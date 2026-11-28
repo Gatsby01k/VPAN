@@ -9,7 +9,7 @@ export function staticContent(slug = '', origin = 'https://www.vladdos.com') {
       ...guide,
       status: 'published',
       publishedAt: '',
-      updatedAt: '',
+      updatedAt: guide.editorialUpdatedAt || '',
       ...(guide.slug === slug ? {} : { sections: [], checklist: [], checklistRu: [] }),
     })),
     sources: sources.map((source) => ({

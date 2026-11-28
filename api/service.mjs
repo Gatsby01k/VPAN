@@ -1,5 +1,6 @@
 // Vercel uses managed Turso when configured; the persistent-service gateway remains supported.
 import { staticContent } from '../growth/static.mjs';
+import { renderSitemap, siteOrigin } from '../growth/engine.mjs';
 export const config = { maxDuration: 60 };
 let managed;
 const unavailable =
@@ -17,19 +18,30 @@ export default async function service(req, res) {
   const routeValues = routed.searchParams.getAll('_route');
   if (
     routeValues.length !== 1 ||
-    !/^\/(?:api\/(?:opportunities|apply|content|events|operations-tick|admin\/[a-z0-9\/-]+)|health|feed\.xml|knowledge\/[a-z0-9-]{1,100})$/.test(
+    !/^\/(?:api\/(?:opportunities|apply|content|events|operations-tick|admin\/[a-z0-9\/-]+)|health|feed\.xml|sitemap\.xml|knowledge\/[a-z0-9-]{1,100})$/.test(
       routeValues[0],
     )
   )
     return fail(404, 'Not found.');
   if (!['GET', 'HEAD', 'POST', 'PATCH'].includes(req.method))
     return fail(405, 'Method not allowed.');
+  const sitemap = routeValues[0] === '/sitemap.xml';
+  if (sitemap && !['GET', 'HEAD'].includes(req.method)) return fail(405, 'Method not allowed.');
+  const fallbackSitemap = () => {
+    const origin = siteOrigin(process.env.PUBLIC_SITE_URL || 'https://www.vladdos.com');
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=60');
+    res.statusCode = 200;
+    return res.end(
+      req.method === 'HEAD' ? undefined : renderSitemap(origin, staticContent().articles),
+    );
+  };
   if (process.env.TURSO_DATABASE_URL && process.env.TURSO_AUTH_TOKEN) {
     if (
       !process.env.TURSO_DATABASE_URL.startsWith('libsql://') &&
       !process.env.TURSO_DATABASE_URL.startsWith('https://')
     )
-      return fail(503, 'Managed database URL is invalid.');
+      return sitemap ? fallbackSitemap() : fail(503, 'Managed database URL is invalid.');
     try {
       managed ||= (await import('../operations/managed.mjs')).createManagedService();
       routed.searchParams.delete('_route');
@@ -37,7 +49,9 @@ export default async function service(req, res) {
     } catch (error) {
       console.error('managed_backend_unavailable', { code: error.code || 'initialization' });
       if (!res.headersSent)
-        return fail(503, 'The managed intake service is unavailable. No receipt is confirmed.');
+        return sitemap
+          ? fallbackSitemap()
+          : fail(503, 'The managed intake service is unavailable. No receipt is confirmed.');
       res.destroy();
       return;
     }
@@ -55,6 +69,7 @@ export default async function service(req, res) {
     )
       throw new Error();
   } catch {
+    if (sitemap) return fallbackSitemap();
     // Reviewed public editorial content is independent of the persistent commercial service.
     const input = new URL(req.url, 'https://local.invalid');
     if (
@@ -73,7 +88,7 @@ export default async function service(req, res) {
   const route = routes[0] || '';
   if (
     routes.length !== 1 ||
-    !/^\/(?:api\/(?:opportunities|apply|content|events|admin\/[a-z0-9\/-]+)|health|feed\.xml|knowledge\/[a-z0-9-]{1,100})$/.test(
+    !/^\/(?:api\/(?:opportunities|apply|content|events|admin\/[a-z0-9\/-]+)|health|feed\.xml|sitemap\.xml|knowledge\/[a-z0-9-]{1,100})$/.test(
       route,
     )
   )
@@ -120,6 +135,10 @@ export default async function service(req, res) {
       redirect: 'manual',
       signal: AbortSignal.timeout(25000),
     });
+    if (sitemap && (!response.ok || !response.headers.get('content-type')?.includes('xml'))) {
+      await response.body?.cancel();
+      return fallbackSitemap();
+    }
     // A redirected or HTML login response must never masquerade as intake receipt.
     if (response.status >= 300 && response.status < 400) return fail(503, unavailable);
     if (
@@ -130,6 +149,7 @@ export default async function service(req, res) {
       return fail(503, unavailable);
     }
     res.statusCode = response.status;
+    if (sitemap) res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300');
     for (const name of [
       'content-type',
       'content-language',
@@ -144,6 +164,6 @@ export default async function service(req, res) {
     if (req.method === 'HEAD') return res.end();
     res.end(Buffer.from(await response.arrayBuffer()));
   } catch {
-    return fail(503, unavailable);
+    return sitemap ? fallbackSitemap() : fail(503, unavailable);
   }
 }

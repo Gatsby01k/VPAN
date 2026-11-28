@@ -478,6 +478,10 @@ export function Knowledge() {
     );
   const checklist = (language === 'ru' ? article?.checklistRu : article?.checklist) ?? [];
   const sources = data.sources.filter((source) => article?.sourceIds.includes(source.id));
+  const paymentGuideSlugs = ['payment-reconciliation-checklist', 'payment-partner-evaluation'];
+  const relatedGuide = paymentGuideSlugs.includes(slug ?? '')
+    ? data.articles.find((guide) => guide.slug !== slug && paymentGuideSlugs.includes(guide.slug))
+    : undefined;
   return (
     <>
       {article ? (
@@ -491,7 +495,7 @@ export function Knowledge() {
           <div className="field-library-intro">
             <p className="world-label">{t('Network library', 'Библиотека сети')}</p>
             <h1>
-              {t('Field', 'Полевые')} <em>{t('notes.', 'заметки.')}</em>
+              {t('Payment', 'Гайды по')} <em>{t('guides.', 'платежам.')}</em>
             </h1>
             <p>
               {t(
@@ -541,7 +545,9 @@ export function Knowledge() {
                 {t('All field notes', 'Все материалы')}
               </ThreadLink>
               <span>{article.author}</span>
-              <time dateTime={article.publishedAt}>{dateLabel(article.publishedAt)}</time>
+              {article.publishedAt && (
+                <time dateTime={article.publishedAt}>{dateLabel(article.publishedAt)}</time>
+              )}
             </div>
             {article.sections.map((s) => (
               <section key={s.id} id={`note-${s.id}`}>
@@ -582,6 +588,29 @@ export function Knowledge() {
                   </p>
                 ))}
               </>
+            )}
+            {relatedGuide && (
+              <section>
+                <h2>
+                  {t(
+                    'Continue preparing for your PSP discussion',
+                    'Подготовьтесь к разговору с PSP',
+                  )}
+                </h2>
+                <p>
+                  <NLink to={'/knowledge/' + relatedGuide.slug}>
+                    {t(relatedGuide.title, relatedGuide.titleRu)}
+                  </NLink>
+                </p>
+                <p>
+                  <NLink to="/find-a-partner">
+                    {t(
+                      'Send a payment partner brief',
+                      'Отправить бриф на поиск платёжного партнёра',
+                    )}
+                  </NLink>
+                </p>
+              </section>
             )}
           </article>
         </div>

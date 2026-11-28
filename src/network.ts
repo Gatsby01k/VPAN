@@ -1,21 +1,6 @@
 import taxonomy from '../shared/taxonomy.json' with { type: 'json' };
 export const { regions, industries, capabilities, companyTypes, countries } = taxonomy;
 export type Language = 'en' | 'ru';
-export const positioning = {
-  en: {
-    headline: 'Global B2B Partnerships & Affiliate Network',
-    focus: 'Payments & High-Risk Industries',
-    markets: 'Asia, LATAM & Africa',
-  },
-  ru: {
-    headline: 'Глобальная сеть B2B-партнёрств и аффилиатов',
-    focus: 'Платежи и high-risk индустрии',
-    markets: 'Азия, LATAM и Африка',
-  },
-};
-export const projectDescription = (language: Language) =>
-  Object.values(positioning[language]).join(' | ');
-
 export const label = (item: { en: string; ru: string } | undefined, language: Language) =>
   item?.[language] || '';
 export const paymentMethodLabel = (method: string, language: Language) =>
@@ -38,31 +23,33 @@ export function networkMeta(path: string, language: Language = 'en') {
   path = path.replace(/\/+$/, '') || '/';
   const ru = language === 'ru';
   const titles: Record<string, [string, string]> = {
-    '/': [positioning.en.headline, positioning.ru.headline],
+    '/': ['B2B Payment Partner Sourcing', 'Поиск платёжных партнёров для бизнеса'],
     '/network': ['How the network works', 'Как работает сеть'],
-    '/industries': ['Industries', 'Индустрии'],
-    '/markets': ['Asia · Latin America · Africa', 'Азия · Латинская Америка · Африка'],
-    '/find-a-partner': ['Find a partner', 'Найти партнёра'],
-    '/join': ['Join the network', 'Стать партнёром'],
+    '/industries': ['Payment Partnerships by Industry', 'Платёжные партнёрства по отраслям'],
+    '/markets': ['Local Payment Markets and Methods', 'Рынки и локальные методы оплаты'],
+    '/find-a-partner': ['Find a Payment Partner', 'Найти платёжного партнёра'],
+    '/join': ['Join the Payment Partner Network', 'Стать партнёром платёжной сети'],
     '/contact': ['Start a conversation', 'Начать разговор'],
-    '/about': ['Independent by design', 'Независимость как принцип'],
+    '/about': ['About Our Payment Partner Network', 'О сети платёжных партнёрств'],
     '/privacy': ['Privacy', 'Конфиденциальность'],
     '/terms': ['Terms of introduction', 'Условия знакомства'],
-    '/knowledge': ['Partner field notes', 'Заметки о партнёрствах'],
+    '/knowledge': ['Payment Operations Guides and Checklists', 'Гайды и чек-листы по платежам'],
     '/admin': ['Deal Desk', 'Deal Desk'],
   };
   const country = countries.find((c) => path === '/markets/' + c.id);
   return {
-    title: `${country ? label(country, language) + (ru ? ': партнёрства' : ' partnerships') : titles[path]?.[ru ? 1 : 0] || (ru ? 'Страница не найдена' : 'Page not found')} — VlaDDoS Network`,
+    title: `${country ? label(country, language) + (ru ? ': локальные методы оплаты' : ' Local Payment Methods') : titles[path]?.[ru ? 1 : 0] || (ru ? 'Страница не найдена' : 'Page not found')} — VlaDDoS Network`,
     description: country
       ? ru
         ? `${country.ru}: ${country.currency}, ${country.methods.join(', ')} и поиск B2B-партнёров. Сведения об инфраструктуре; возможности провайдеров проверяются отдельно.`
         : `${country.en}: ${country.currency}, ${country.methods.join(', ')} and B2B partner sourcing. Infrastructure research; provider capabilities require individual verification.`
       : {
-          '/': projectDescription(language),
+          '/': ru
+            ? 'Подбираем платёжных провайдеров и локальных партнёров для бизнеса в Азии, Латинской Америке и Африке. Организуем знакомство по вашему брифу.'
+            : 'Find payment service providers and local partners in Asia, Latin America and Africa. Share your brief and we’ll arrange an introduction when there’s a fit.',
           '/find-a-partner': ru
-            ? 'I NEED: опишите задачу, страну и нужные возможности. Конфиденциальный бриф для проверки и знакомства с подходящим B2B-партнёром.'
-            : 'I NEED: define your business task, country and required capabilities. One private brief for qualification and a relevant B2B introduction.',
+            ? 'Ищете PSP или локальную платёжную команду? Укажите страны, методы приёма и выплат и вашу задачу в конфиденциальном брифе.'
+            : 'Looking for a PSP or a local payments team? Share your markets, collection and payout needs, and business context in a private brief.',
           '/join': ru
             ? 'I OFFER: представьте компанию, рынки и возможности. Deal Desk проверяет предложения до передачи потенциальным партнёрам.'
             : 'I OFFER: introduce your company, markets and capabilities. The Deal Desk qualifies every offer before sharing it with prospective partners.',
@@ -81,6 +68,9 @@ export function networkMeta(path: string, language: Language = 'en') {
           '/contact': ru
             ? 'Обсудите B2B-задачу или предложение с VlaDDoS Network. Бриф, личный Telegram, прямой email и публичное сообщество.'
             : 'Discuss a B2B need or offer with VlaDDoS Network. A partnership brief, private Telegram chat, business email and public community.',
+          '/knowledge': ru
+            ? 'Гайды для команд платежей: как выбрать PSP, сверить платежи и расчёты и подготовить бриф для локального партнёра.'
+            : 'Guides for payments teams on evaluating a PSP, reconciling transactions and settlements, and preparing a brief for a local partner.',
         }[path] ||
         (ru
           ? 'Независимая международная B2B-сеть: поиск партнёров, локальная экспертиза и квалифицированные знакомства в Азии, Латинской Америке и Африке.'

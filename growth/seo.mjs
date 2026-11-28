@@ -1,4 +1,4 @@
-import { escapeHtml, scriptJson } from './engine.mjs';
+import { escapeHtml, localizedUrl, scriptJson } from './engine.mjs';
 
 export function renderHead(
   html,
@@ -14,24 +14,31 @@ export function renderHead(
     : metadata.description;
   html = html
     .replace(/<html lang="[^"]*"/, `<html lang="${language}"`)
-    .replace(/<title>.*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
+    .replace(/<title>.*?<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
     .replace(
       /(<meta\s+(?:name="description"|property="og:description")\s+content=")[^"]*("\s*\/?>)/g,
-      `$1${escapeHtml(description).replaceAll('$', '$$$$')}$2`,
+      (_, start, end) => start + escapeHtml(description) + end,
     )
     .replace(
-      /(<meta property="og:title" content=")[^"]*("\s*\/?>)/,
-      `$1${escapeHtml(title).replaceAll('$', '$$$$')}$2`,
+      /(<meta\s+property="og:title"\s+content=")[^"]*("\s*\/?>)/,
+      (_, start, end) => start + escapeHtml(title) + end,
     );
   html = html.replace(
     /(<meta property="og:type" content=")[^"]*("\s*\/?>)/,
     `$1${article ? 'article' : 'website'}$2`,
   );
-  let tags =
-    noindex || metadata.noindex ? '<meta name="robots" content="noindex, nofollow" />' : '';
-  if (origin) {
-    const canonical = origin + pathname + (language === 'ru' ? '?lang=ru' : '');
-    tags += `<link rel="canonical" href="${escapeHtml(canonical)}"/><link rel="alternate" hreflang="en" href="${escapeHtml(origin + pathname)}"/><link rel="alternate" hreflang="ru" href="${escapeHtml(origin + pathname + '?lang=ru')}"/><link rel="alternate" hreflang="x-default" href="${escapeHtml(origin + pathname)}"/><meta property="og:url" content="${escapeHtml(canonical)}"/><meta property="og:image" content="${escapeHtml(origin + '/assets/editorial/hero.webp')}"/>`;
+  const indexable = !(noindex || metadata.noindex);
+  let tags = indexable ? '' : '<meta name="robots" content="noindex, nofollow" />';
+  if (origin && indexable) {
+    const canonical = localizedUrl(origin, pathname, language);
+    const english = localizedUrl(origin, pathname, 'en');
+    const russian = localizedUrl(origin, pathname, 'ru');
+    const image =
+      origin +
+      (article || pathname === '/knowledge'
+        ? '/assets/editorial/field-notebook-960.webp'
+        : '/assets/editorial/hero.webp');
+    tags += `<link rel="canonical" href="${escapeHtml(canonical)}"/><link rel="alternate" hreflang="en" href="${escapeHtml(english)}"/><link rel="alternate" hreflang="ru" href="${escapeHtml(russian)}"/><link rel="alternate" hreflang="x-default" href="${escapeHtml(english)}"/><meta property="og:url" content="${escapeHtml(canonical)}"/><meta property="og:image" content="${escapeHtml(image)}"/>`;
     tags += `<meta property="og:locale" content="${language === 'ru' ? 'ru_RU' : 'en_US'}"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${escapeHtml(title)}"/><meta name="twitter:description" content="${escapeHtml(description)}"/>`;
     const graph = [
       {
@@ -64,7 +71,8 @@ export function renderHead(
         '@type': 'Article',
         headline: title.replace(/ — VlaDDoS Network$/, ''),
         description,
-        mainEntityOfPage: canonical,
+        image,
+        mainEntityOfPage: { '@id': canonical + '#page' },
         inLanguage: language,
         ...(article.publishedAt ? { datePublished: article.publishedAt } : {}),
         ...(article.updatedAt ? { dateModified: article.updatedAt } : {}),
@@ -77,12 +85,17 @@ export function renderHead(
       graph.push({
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'VlaDDoS Network', item: origin },
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'VlaDDoS Network',
+            item: localizedUrl(origin, '/', language),
+          },
           {
             '@type': 'ListItem',
             position: 2,
             name: language === 'ru' ? 'База знаний' : 'Knowledge',
-            item: origin + '/knowledge',
+            item: localizedUrl(origin, '/knowledge', language),
           },
           {
             '@type': 'ListItem',
@@ -96,5 +109,5 @@ export function renderHead(
     tags += `<script type="application/ld+json">${scriptJson({ '@context': 'https://schema.org', '@graph': graph })}</script>`;
   }
   tags += `<script id="vladdos-bootstrap" type="application/json">${scriptJson({ ...bootstrap, language })}</script>`;
-  return html.replace('</head>', tags + '</head>');
+  return html.replace('</head>', () => tags + '</head>');
 }

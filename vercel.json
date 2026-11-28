@@ -56,6 +56,10 @@
       "destination": "/api/service?_route=/feed.xml"
     },
     {
+      "source": "/sitemap.xml",
+      "destination": "/api/service?_route=/sitemap.xml"
+    },
+    {
       "source": "/knowledge/:slug(payment-partner-evaluation|payment-reconciliation-checklist|affiliate-introduction-brief)",
       "has": [{ "type": "query", "key": "lang", "value": "ru" }],
       "destination": "/__pages/ru/knowledge/:slug/index.html"

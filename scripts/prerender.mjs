@@ -2,12 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { renderPage, pageMeta } from '../dist-server/entry-server.mjs';
 import { staticRoutes } from '../growth/catalog.mjs';
+import { siteOrigin } from '../growth/engine.mjs';
 import { renderHead } from '../growth/seo.mjs';
 import { staticGuides, staticContent } from '../growth/static.mjs';
 const root = path.resolve('dist');
 const template = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 fs.writeFileSync(path.join(root, 'shell.html'), template);
-const origin = process.env.PUBLIC_SITE_URL || 'https://www.vladdos.com';
+const origin = siteOrigin(process.env.PUBLIC_SITE_URL || 'https://www.vladdos.com');
 const editorialRoutes = staticGuides.map((guide) => '/knowledge/' + guide.slug);
 for (const route of [...staticRoutes, ...editorialRoutes, '/admin', '/404']) {
   const bootstrap = staticContent(
@@ -17,7 +18,7 @@ for (const route of [...staticRoutes, ...editorialRoutes, '/admin', '/404']) {
   for (const language of ['en', 'ru']) {
     const url = route + (language === 'ru' ? '?lang=ru' : '');
     const html = renderHead(
-      template.replace('<!--app-html-->', renderPage(url, { ...bootstrap, language })),
+      template.replace('<!--app-html-->', () => renderPage(url, { ...bootstrap, language })),
       {
         origin,
         pathname: route,
@@ -45,31 +46,5 @@ fs.writeFileSync(
   'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /shell.html\nDisallow: /__pages/\nSitemap: ' +
     origin +
     '/sitemap.xml\n',
-);
-const esc = (s) => s.replaceAll('&', '&amp;');
-fs.writeFileSync(
-  path.join(root, 'sitemap.xml'),
-  '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' +
-    [...staticRoutes, ...editorialRoutes]
-      .map((r) =>
-        ['en', 'ru']
-          .map(
-            (lang) =>
-              '<url><loc>' +
-              esc(origin + r + (lang === 'ru' ? '?lang=ru' : '')) +
-              '</loc><xhtml:link rel="alternate" hreflang="en" href="' +
-              origin +
-              r +
-              '"/><xhtml:link rel="alternate" hreflang="ru" href="' +
-              esc(origin + r + '?lang=ru') +
-              '"/><xhtml:link rel="alternate" hreflang="x-default" href="' +
-              origin +
-              r +
-              '"/></url>',
-          )
-          .join(''),
-      )
-      .join('') +
-    '</urlset>',
 );
 console.log(`Prerendered ${staticRoutes.length + editorialRoutes.length + 2} routes in EN and RU.`);

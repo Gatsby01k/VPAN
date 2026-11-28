@@ -255,8 +255,7 @@ export function createApp({
       };
     let html = fs
       .readFileSync(shellPath, 'utf8')
-      .replace(
-        '<!--app-html-->',
+      .replace('<!--app-html-->', () =>
         renderer.module.renderPage(url.pathname + url.search, { ...data, language }),
       );
     const metadata = renderer.module.pageMeta(pathname, language);
@@ -326,7 +325,7 @@ export function createApp({
         });
       res.writeHead(200, {
         'Content-Type': 'application/xml; charset=utf-8',
-        'Cache-Control': 'public, max-age=300',
+        'Cache-Control': 'public, max-age=60, s-maxage=300',
       });
       return res.end(req.method === 'HEAD' ? undefined : xml);
     }

@@ -51,6 +51,7 @@ const base = (
   checklist,
   checklistRu,
   initial = false,
+  editorialUpdatedAt,
 ) => ({
   slug,
   title,
@@ -64,6 +65,7 @@ const base = (
   checklist,
   checklistRu,
   initial,
+  ...(editorialUpdatedAt ? { editorialUpdatedAt } : {}),
   kind: 'guide',
   author: 'VlaDDoS Network Research',
   generated: false,
@@ -72,10 +74,10 @@ const base = (
 export const catalog = [
   base(
     'payment-partner-evaluation',
-    'Evaluating a payment partner: evidence before integration',
-    'Как оценить платёжного партнёра до интеграции',
-    'A working brief for checking responsibilities, collection, settlement, reconciliation and incident handling with a prospective PSP or local team.',
-    'Практический бриф для проверки ответственности, приёма платежей, расчётов, сверки и обработки инцидентов у PSP или локальной команды.',
+    'How to Evaluate a Payment Service Provider (PSP)',
+    'Как оценить платёжного провайдера (PSP) до подключения',
+    'Use this PSP due diligence checklist to verify the contracting entity, supported payment flows, settlement reports and incident ownership before integration.',
+    'Чек-лист проверки PSP до подключения. Уточните, кто заключает договор, как устроены приём и выплаты, какие отчёты доступны и кто отвечает за инциденты.',
     'provider',
     '',
     ['daraja', 'npci', 'spei'],
@@ -103,6 +105,14 @@ export const catalog = [
         'Проверьте жизненный цикл платежа',
         'Request a walkthrough from payment creation to final status. Discuss authentication, transaction identifiers, callbacks, duplicate requests, retries, reversals and status queries. Safaricom’s Daraja catalogue distinguishes collection and disbursement APIs; that distinction is a useful reminder to test each required flow independently. Use synthetic transactions in an agreed test environment. Document which party decides the final state when an API response, callback and reconciliation report disagree.',
         'Попросите показать путь от создания платежа до конечного статуса: авторизацию, идентификаторы, уведомления, повторные запросы, возвраты и проверку состояния. В каталоге Daraja отдельно представлены приём и выплаты; каждый нужный поток стоит проверять самостоятельно. Используйте тестовые операции в согласованной среде. Зафиксируйте, кто определяет итоговый статус при расхождении ответа API, уведомления и отчёта сверки.',
+        [
+          'Ask each PSP for a sample settlement report and match one test payment to a report entry.',
+          'Ask who investigates when a payout misses its agreed settlement window and how you can reach them.',
+        ],
+        [
+          'Запросите у каждого PSP пример отчёта по расчётам и найдите в нём один тестовый платёж.',
+          'Уточните, кто разбирает задержку выплаты и как связаться с этим специалистом.',
+        ],
       ),
       section(
         'operations',
@@ -127,6 +137,7 @@ export const catalog = [
       'Согласуйте ответственного за инциденты.',
     ],
     true,
+    '2026-11-28',
   ),
   base(
     'affiliate-introduction-brief',
@@ -190,10 +201,10 @@ export const catalog = [
   ),
   base(
     'payment-reconciliation-checklist',
-    'Payment reconciliation: a checklist for a first PSP discussion',
-    'Сверка платежей: что обсудить с PSP',
-    'Prepare transaction identifiers, exception handling and report requirements before connecting a payment flow.',
-    'Подготовьте идентификаторы операций, обработку исключений и требования к отчётам до подключения платежей.',
+    'Payment Reconciliation Checklist for Merchants',
+    'Чек-лист сверки платежей для мерчантов',
+    'Match orders, PSP transactions and settlements. Use a worked example to check gross amounts, fees, net payouts and missing records.',
+    'Сопоставьте заказы, операции PSP и выплаты. На примере проверьте сумму платежа, комиссии, итоговую выплату и пропущенные записи.',
     'merchant',
     '',
     ['spei', 'daraja'],
@@ -219,6 +230,21 @@ export const catalog = [
         'Specify the export format, delivery mechanism, access permissions and escalation contact. Request a sample containing success, pending, failed and adjusted records. Reconcile gross amounts, fees and final settlement separately under the actual agreement. In your VlaDDoS Network merchant brief, identify the markets, payment methods and the reporting problem you are trying to solve. This helps establish a relevant introduction; it does not imply that a provider’s commercial or technical commitments are already confirmed.',
         'Определите формат и способ получения выгрузки, права доступа и контакт для эскалации. Запросите пример с успешными, ожидающими, неуспешными и исправленными записями. Суммы платежей, комиссии и итоговые расчёты сверяйте отдельно по действительному соглашению. В брифе для VlaDDoS Network опишите страны, методы и проблему отчётности. Это помогает подготовить знакомство и не заменяет подтверждение обязательств провайдера.',
       ),
+      section(
+        'settlement-example',
+        'Example: match a payment to its settlement',
+        'Пример сверки платежа с выплатой',
+        'In a fictitious example, order ORD-102 is paid for $100. Your PSP report shows transaction TX-540 for $100, a $3 fee and a net amount of $97. Use the settlement batch ID to match that $97 to the line in the payout report. If the bank deposit covers several transactions, compare the deposit with the batch total after documented refunds and adjustments.',
+        'В условном примере заказ ORD-102 оплачен на $100. Отчёт PSP показывает операцию TX-540 на $100, комиссию $3 и сумму к выплате $97. По идентификатору пакета найдите строку на $97 в отчёте о выплате. Если банк получил одну сумму за несколько операций, сравните её с итогом пакета с учётом зафиксированных возвратов и корректировок.',
+        [
+          'Keep the order ID, PSP transaction ID, batch ID and bank reference in your reconciliation record.',
+          'Track an unmatched $97 as an open exception, with an owner and a date for follow-up.',
+        ],
+        [
+          'Сохраните в записи сверки идентификаторы заказа, операции PSP, пакета и банковского перевода.',
+          'Если $97 не сходятся, зафиксируйте расхождение, ответственного и дату повторной проверки.',
+        ],
+      ),
     ],
     [
       'Map order, provider and payment-method IDs.',
@@ -235,6 +261,7 @@ export const catalog = [
       'Назначьте ответственного за расхождения.',
     ],
     true,
+    '2026-11-28',
   ),
   base(
     'upi-partner-onboarding-brief',

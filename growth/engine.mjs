@@ -12,6 +12,28 @@ export const scriptJson = (value) =>
     .replace(/</g, '\\u003c')
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');
+export const localizedUrl = (origin, route, language) =>
+  origin + route + (language === 'ru' ? '?lang=ru' : '');
+
+export function renderSitemap(origin, guides) {
+  const entries = [
+    ...staticRoutes.map((route) => ({ route })),
+    ...guides.map((guide) => ({ route: '/knowledge/' + guide.slug, modified: guide.updatedAt })),
+  ];
+  const url = (route, language) => escapeHtml(localizedUrl(origin, route, language));
+  return (
+    '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' +
+    entries
+      .flatMap(({ route, modified }) =>
+        ['en', 'ru'].map((language) => {
+          const lastmod = modified ? '<lastmod>' + escapeHtml(modified) + '</lastmod>' : '';
+          return `<url><loc>${url(route, language)}</loc>${lastmod}<xhtml:link rel="alternate" hreflang="en" href="${url(route, 'en')}"/><xhtml:link rel="alternate" hreflang="ru" href="${url(route, 'ru')}"/><xhtml:link rel="alternate" hreflang="x-default" href="${url(route, 'en')}"/></url>`;
+        }),
+      )
+      .join('') +
+    '</urlset>'
+  );
+}
 export function siteOrigin(value) {
   if (!value) return '';
   const url = new URL(value);
@@ -27,6 +49,12 @@ export function siteOrigin(value) {
   return url.origin;
 }
 const hash = (value) => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const editorialUpdates = new Map(
+  catalog.filter((guide) => guide.editorialUpdatedAt).map((guide) => [guide.slug, guide]),
+);
+// Publication state stays in storage. Reviewed editions also reach previously seeded rows.
+const guideBody = (row) =>
+  editorialUpdates.get(row.slug) || JSON.parse(row.body.replace(/\bPAN\b/g, 'VlaDDoS Network'));
 const plain = (value, max) =>
   typeof value === 'string' && value.length <= max && !/[<>\u0000-\u0008]/.test(value);
 const words = (text) =>
@@ -207,13 +235,19 @@ export function createGrowth(
         `SELECT * FROM growth_articles ${all ? '' : "WHERE status = 'published'"} ORDER BY published_at DESC,created_at DESC,slug`,
       )
       .all()
-      .map((row) => ({
-        ...JSON.parse(row.body.replace(/\bPAN\b/g, 'VlaDDoS Network')),
-        status: row.status,
-        publishedAt: row.published_at,
-        updatedAt: row.updated_at,
-        createdAt: row.created_at,
-      }));
+      .map((row) => {
+        const guide = guideBody(row);
+        return {
+          ...guide,
+          status: row.status,
+          publishedAt: row.published_at,
+          updatedAt:
+            guide.editorialUpdatedAt > (row.updated_at || '')
+              ? guide.editorialUpdatedAt
+              : row.updated_at,
+          createdAt: row.created_at,
+        };
+      });
   const sourceState = () =>
     sources.map((s) => {
       const record = db
@@ -232,7 +266,7 @@ export function createGrowth(
     const row = db.prepare('SELECT * FROM growth_articles WHERE slug = ?').get(slug);
     if (!row) throw new Error('Article not found');
     if (row.status === 'published') return false;
-    const guide = JSON.parse(row.body);
+    const guide = guideBody(row);
     const issues = validateGuide(guide, articles());
     if (issues.length) throw new Error(issues.join(', '));
     db.exec('BEGIN IMMEDIATE');
@@ -242,7 +276,7 @@ export function createGrowth(
       ).run('published', stamp(), stamp(), slug);
       db.prepare('INSERT INTO growth_revisions(slug,body,at,reason) VALUES (?,?,?,?)').run(
         slug,
-        row.body,
+        JSON.stringify(guide),
         stamp(),
         reason,
       );
@@ -610,25 +644,7 @@ export function createGrowth(
         .all(),
     };
   };
-  const sitemap = () => {
-    if (!origin) return null;
-    const entries = [
-      ...staticRoutes.map((route) => ({ route })),
-      ...articles().map((g) => ({ route: '/knowledge/' + g.slug, modified: g.updatedAt })),
-    ];
-    return (
-      '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' +
-      entries
-        .flatMap(({ route, modified }) =>
-          ['en', 'ru'].map(
-            (lang) =>
-              `<url><loc>${escapeHtml(origin + route + (lang === 'ru' ? '?lang=ru' : ''))}</loc>${modified ? '<lastmod>' + escapeHtml(modified) + '</lastmod>' : ''}<xhtml:link rel="alternate" hreflang="en" href="${escapeHtml(origin + route)}"/><xhtml:link rel="alternate" hreflang="ru" href="${escapeHtml(origin + route + '?lang=ru')}"/><xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(origin + route)}"/></url>`,
-          ),
-        )
-        .join('') +
-      '</urlset>'
-    );
-  };
+  const sitemap = () => (origin ? renderSitemap(origin, articles()) : null);
   return {
     origin,
     publicData,

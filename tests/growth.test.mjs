@@ -47,14 +47,29 @@ function engine(t, options = {}) {
 }
 
 test('public research is SSR in both languages; canonical, schema, RSS and sitemap follow publication state', async (t) => {
-  const { base } = await app(t);
+  const { base, dbPath } = await app(t);
   const slug = catalog[0].slug;
+  const db = openDatabase(dbPath);
+  try {
+    db.prepare('UPDATE growth_articles SET body=?, updated_at=? WHERE slug=?').run(
+      JSON.stringify({ ...catalog[0], title: 'Evaluating a payment partner' }),
+      '2026-10-09T12:00:00.000Z',
+      slug,
+    );
+  } finally {
+    db.close();
+  }
   const response = await fetch(base + '/knowledge/' + slug + '?utm_source=example', {
     headers: { Host: 'spoofed.example' },
   });
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /Evaluating a payment partner/);
+  assert.match(
+    html,
+    /<title>How to Evaluate a Payment Service Provider \(PSP\) — VlaDDoS Network<\/title>/,
+  );
+  assert.doesNotMatch(html, /Evaluating a payment partner/);
+  assert.match(html, /href="\/knowledge\/payment-reconciliation-checklist"/);
   assert.match(
     html,
     /<link rel="canonical" href="https:\/\/pan.example\/knowledge\/payment-partner-evaluation"/,
@@ -62,18 +77,27 @@ test('public research is SSR in both languages; canonical, schema, RSS and sitem
   assert.doesNotMatch(html, /spoofed.example|utm_source=example/);
   assert.match(html, /"@type":"Article"/);
   assert.match(html, /"datePublished":/);
+  assert.match(html, /"dateModified":"2026-11-28"/);
   assert.match(html, /NPCI|Safaricom/);
   const ru = await fetch(base + '/knowledge/' + slug + '?lang=ru');
   assert.equal(ru.headers.get('content-language'), 'ru');
   const russian = await ru.text();
   assert.match(russian, /<html lang="ru"/);
-  assert.match(russian, /Как оценить платёжного партнёра/);
+  assert.match(russian, /Как оценить платёжного провайдера/);
   assert.match(
     russian,
     /href="https:\/\/pan.example\/knowledge\/payment-partner-evaluation\?lang=ru"/,
   );
+  assert.match(russian, /"item":"https:\/\/pan.example\/knowledge\?lang=ru"/);
+  assert.match(russian, /href="\/knowledge\/payment-reconciliation-checklist\?lang=ru"/);
+  const reconciliation = await (
+    await fetch(base + '/knowledge/payment-reconciliation-checklist')
+  ).text();
+  assert.match(reconciliation, /id="note-settlement-example"/);
+  assert.match(reconciliation, /\$100.*\$3.*\$97/);
   let sitemap = await (await fetch(base + '/sitemap.xml')).text();
   assert.match(sitemap, /payment-partner-evaluation/);
+  assert.match(sitemap, /payment-partner-evaluation<\/loc><lastmod>2026-11-28<\/lastmod>/);
   assert.doesNotMatch(sitemap, /upi-partner-onboarding-brief|\/admin/);
   assert.match(sitemap, /hreflang="ru"/);
   assert.match(
