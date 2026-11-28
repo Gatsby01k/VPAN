@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react()],
+  // Vercel ships the SSR artifact separately from the function's traced dependencies.
+  ssr: { noExternal: true },
   server: {
     host: '127.0.0.1',
     port: 5173,
