@@ -260,6 +260,8 @@ export function Country() {
   const market = markets.find((m) => m.slug === slug);
   const context = marketContext[slug as keyof typeof marketContext];
   if (!market) return <NotFound />;
+  const guide = 'merchantGuide' in context ? context.merchantGuide : undefined;
+  const related = markets.filter((other) => other.region === market.region && other !== market);
   return (
     <>
       <nav className="breadcrumbs wrap" aria-label={t('Breadcrumb', 'Навигационная цепочка')}>
@@ -276,7 +278,12 @@ export function Country() {
           <Eyebrow>
             {regionName(market.region, language)} / {market.currency}
           </Eyebrow>
-          <h1 className="display">{t(market.name, market.ru)}.</h1>
+          <h1 className="display">
+            {t(market.name, market.ru)}{' '}
+            <span className="display-accent">
+              {t('Local payment methods', 'Локальные методы оплаты')}
+            </span>
+          </h1>
           <p className="country-intro">{t(context.en, context.ru)}</p>
           <div className="retained-country-actions">
             <ThreadLink to={`/find-a-partner?country=${market.slug}`}>
@@ -306,6 +313,16 @@ export function Country() {
             <Eyebrow>{t('Country context', 'Контекст страны')}</Eyebrow>
             <h2 className="section-title">{t('What to verify.', 'Что проверить.')}</h2>
             <p className="section-description">{t(context.focus, context.focusRu)}</p>
+            {guide && (
+              <div className="market-merchant-guide">
+                <h3>{t(guide.title, guide.titleRu)}</h3>
+                <ol>
+                  {guide.checks.map((check) => (
+                    <li key={check.en}>{t(check.en, check.ru)}</li>
+                  ))}
+                </ol>
+              </div>
+            )}
           </Reveal>
           <div>
             <Reveal className="country-fact">
@@ -349,6 +366,20 @@ export function Country() {
                   {source.name} <SignatureArrow />
                 </a>
               ))}
+            </Reveal>
+            <Reveal className="country-fact">
+              <span>{t('Compare markets in this region', 'Сравните рынки региона')}</span>
+              <div className="chips">
+                {related.map((other) => (
+                  <Link
+                    className="country-method-link"
+                    key={other.slug}
+                    to={`/markets/${other.slug}`}
+                  >
+                    {t(other.name, other.ru)} <SignatureArrow direction="forward" />
+                  </Link>
+                ))}
+              </div>
             </Reveal>
           </div>
         </div>

@@ -4,6 +4,27 @@
     "ru": "Приём UPI для мерчанта связан с эквайером. Категория бизнеса и название метода сами по себе не подтверждают допустимость подключения.",
     "focus": "Define the acquiring entity, merchant category, INR collection and settlement responsibility. Discuss refunds and reconciliation separately.",
     "focusRu": "Укажите эквайера, категорию мерчанта и ответственность за приём и расчёты в INR. Отдельно обсудите возвраты и сверку.",
+    "merchantGuide": {
+      "updatedAt": "2026-12-05",
+      "title": "UPI payments for merchants in India",
+      "titleRu": "Приём UPI для бизнеса в Индии",
+      "description": "Preparing to accept UPI payments in India? Check the acquiring bank, checkout flow, INR settlement, refunds and reconciliation before choosing a PSP.",
+      "descriptionRu": "Готовите приём UPI в Индии? Сверьте банк-эквайер, сценарий оплаты, расчёты в INR, возвраты и сверку перед выбором PSP.",
+      "checks": [
+        {
+          "en": "Ask the provider to identify the acquiring bank, the merchant entity it will onboard and the merchant category it will submit for approval.",
+          "ru": "Попросите провайдера назвать банк-эквайер, юрлицо мерчанта для подключения и категорию бизнеса, которую он подаст на согласование."
+        },
+        {
+          "en": "Test the checkout you will use in production. For a QR or app handoff, ask how your order is matched to the payment when the customer closes the payment app before returning to the store.",
+          "ru": "Проверьте сценарий, который будет работать у покупателей. Для QR или перехода в приложение уточните, как связать платёж с заказом, если покупатель закрыл приложение и не вернулся в магазин."
+        },
+        {
+          "en": "Request a sample showing the original payment, a refund and the INR settlement entry. Confirm which IDs connect all three and who investigates a mismatch.",
+          "ru": "Запросите пример с исходным платежом, возвратом и записью о перечислении в INR. Уточните, какие идентификаторы связывают эти три операции и кто разбирает расхождения."
+        }
+      ]
+    },
     "sources": [
       { "name": "NPCI · UPI merchant FAQ", "url": "https://www.npci.org.in/what-we-do/upi/faqs" }
     ]
@@ -49,10 +70,35 @@
     "ru": "Pix — система мгновенных платежей Бразилии. Локальный метод и схема расчётов международного мерчанта — отдельные части партнёрства.",
     "focus": "Describe the BRL payment lifecycle, recipient entity, refund handling and settlement arrangement. Establish the provider's role before discussing a commercial launch.",
     "focusRu": "Опишите цикл платежа в BRL, юрлицо получателя, возвраты и схему расчётов. Определите роль провайдера до обсуждения коммерческого запуска.",
+    "merchantGuide": {
+      "updatedAt": "2026-12-05",
+      "title": "Pix payments for merchants in Brazil",
+      "titleRu": "Приём Pix для бизнеса в Бразилии",
+      "description": "Compare Pix checkout options for Brazil. Ask about order-level QR codes, BRL settlement, late payments, refunds and how your provider reports them.",
+      "descriptionRu": "Сравните варианты приёма Pix в Бразилии. Уточните QR-код на заказ, расчёты в BRL, запоздалые платежи, возвраты и отчётность провайдера.",
+      "checks": [
+        {
+          "en": "For online checkout, ask for a sample dynamic QR code with its amount, expiry and transaction identifier. Check how the provider links the payment confirmation to your order.",
+          "ru": "Для онлайн-оплаты запросите пример динамического QR-кода с суммой, сроком действия и идентификатором операции. Проверьте, как провайдер связывает подтверждение платежа с заказом."
+        },
+        {
+          "en": "Walk through an order that expires before the payment confirmation reaches your store. Agree when to fulfil the order, when to investigate it and how refunds appear in the report.",
+          "ru": "Разберите сценарий, в котором заказ истёк до получения подтверждения. Согласуйте, когда исполнять заказ, когда разбирать исключение и как отражаются возвраты."
+        },
+        {
+          "en": "Identify the entity that receives BRL and the account where merchant funds are settled. If you also need conversion or a transfer abroad, ask who handles that leg and request an example settlement report.",
+          "ru": "Определите юрлицо, которое принимает BRL, и счёт, на который поступают средства мерчанта. Если нужна конвертация или перевод за рубеж, уточните исполнителя и запросите пример отчёта о расчётах."
+        }
+      ]
+    },
     "sources": [
       {
         "name": "Banco Central do Brasil · Pix FAQ",
         "url": "https://www.bcb.gov.br/en/financialstability/pixfaqen/1000"
+      },
+      {
+        "name": "Banco Central do Brasil · Pix initiation standards",
+        "url": "https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf"
       }
     ]
   },
@@ -110,8 +156,33 @@
     "ru": "Бизнес-сервисы M-Pesa от Safaricom разделяют приём от клиентов и выплаты получателям. Daraja задаёт контекст интеграции; каждый нужный сервис требует подтверждения.",
     "focus": "Describe KES collection, business shortcodes, payout responsibility and reconciliation. Distinguish a local merchant service from an international distribution or settlement requirement.",
     "focusRu": "Опишите приём KES, бизнес-коды, ответственность за выплаты и сверку. Разделите локальный сервис мерчанта и международную дистрибуцию или расчёты.",
+    "merchantGuide": {
+      "updatedAt": "2026-12-05",
+      "title": "M-Pesa payments for merchants in Kenya",
+      "titleRu": "Приём M-Pesa для бизнеса в Кении",
+      "description": "Planning M-Pesa payments in Kenya? Define the PayBill collection flow, B2C payouts, KES reconciliation and the account or shortcode holder.",
+      "descriptionRu": "Планируете приём M-Pesa в Кении? Уточните схему PayBill, выплаты B2C, сверку в KES и владельца аккаунта или короткого номера.",
+      "checks": [
+        {
+          "en": "For PayBill collections, confirm the shortcode holder and the account reference customers enter. Ask to see how a correct reference and a mistyped reference appear in the report.",
+          "ru": "Для приёма через PayBill уточните владельца короткого номера и референс, который вводит клиент. Запросите пример отчёта с правильным и ошибочным референсами."
+        },
+        {
+          "en": "Scope business-to-customer payouts separately. Name the entity that funds and authorises payouts, and agree what the team checks before retrying a payout with no final status.",
+          "ru": "Опишите выплаты B2C отдельно. Определите, кто пополняет баланс и утверждает выплаты, и что команда проверяет перед повтором операции без итогового статуса."
+        },
+        {
+          "en": "Ask for a KES reconciliation example that ties an order to its M-Pesa receipt and the corresponding statement entry. Check who owns exception handling and any reversal request.",
+          "ru": "Запросите пример сверки в KES, где заказ связан с квитанцией M-Pesa и записью в выписке. Уточните, кто разбирает расхождения и отвечает за запросы на отмену."
+        }
+      ]
+    },
     "sources": [
       { "name": "Safaricom · Daraja", "url": "https://developer.safaricom.co.ke/apis" },
+      {
+        "name": "Safaricom · M-Pesa PayBill",
+        "url": "https://www.business.safaricom.co.ke/products/m-pesa-paybill"
+      },
       {
         "name": "Safaricom · M-Pesa business payments",
         "url": "https://www.safaricom.co.ke/images/Downloads/M-PESA-bulk-payment-b2c.pdf"

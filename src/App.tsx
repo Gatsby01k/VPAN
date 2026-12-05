@@ -8,6 +8,8 @@ import ConnectionEngine from './pages/ConnectionEngine';
 import DealDesk from './pages/DealDesk';
 import { GrowthProvider, type GrowthData } from './growth';
 import { publicRoutes } from './network';
+import { PaymentRfp } from './pages/PaymentRfp';
+import { paymentRfpPath } from './paymentRfp';
 function LegacyRoute({ offer = false }: { offer?: boolean }) {
   const location = useLocation();
   return <Navigate replace to={(offer ? '/join' : '/find-a-partner') + location.search} />;
@@ -60,6 +62,7 @@ function Pages() {
           <Route path="/terms" element={<Legal type="terms" />} />
           <Route path="/knowledge" element={<Knowledge />} />
           <Route path="/knowledge/:slug" element={<Knowledge />} />
+          <Route path={paymentRfpPath} element={<PaymentRfp />} />
           <Route path="/admin" element={<DealDesk />} />
           <Route path="/affiliates" element={<LegacyRoute offer />} />
           <Route path="/teams" element={<LegacyRoute offer />} />

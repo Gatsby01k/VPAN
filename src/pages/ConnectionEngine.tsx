@@ -15,6 +15,7 @@ import {
   scopeFromLegacy,
 } from '../network';
 import { briefEntry, scenarioFor } from '../brief';
+import { paymentRfpPath } from '../paymentRfp';
 import { NLink, Eyebrow, Arrow } from '../components/NetworkLayout';
 import { acquisition, allowsAttribution, type Attribution } from '../components/acquisition';
 import { BriefCounterfoil, type ScopeField, type ScopeRow } from '../components/BriefCounterfoil';
@@ -589,17 +590,27 @@ export default function ConnectionEngine() {
             <p>
               {seeking
                 ? t(
-                    'Tell us which market you have in mind and what you need a partner to handle. We review the fit before an introduction.',
-                    'Укажите рынок и задачу для партнёра. До знакомства мы уточним, подходит ли он вам.',
+                    'Tell us where you need a payment service provider and which methods you need for acceptance or payouts. We review the fit before an introduction.',
+                    'Укажите, где вам нужен платёжный провайдер и какие методы нужны для приёма или выплат. До знакомства мы проверим соответствие вашим требованиям.',
                   )
                 : t(
                     'Tell us which markets you serve and what you offer. This helps us assess who could benefit from an introduction.',
                     'Укажите свои рынки и услуги. По этим данным мы оценим, кому будет полезно знакомство.',
                   )}
             </p>
-            <NLink className="brief-enquiry" to="/contact">
-              {t('General enquiry', 'Задать общий вопрос')}
-            </NLink>
+            <div className="brief-cover-links">
+              <NLink className="brief-enquiry" to="/contact">
+                {t('General enquiry', 'Задать общий вопрос')}
+              </NLink>
+              {seeking && (
+                <NLink className="brief-enquiry" to={paymentRfpPath}>
+                  {t(
+                    'Prepare your requirements with the PSP template',
+                    'Подготовить требования по шаблону для PSP',
+                  )}
+                </NLink>
+              )}
+            </div>
           </div>
         </header>
       )}

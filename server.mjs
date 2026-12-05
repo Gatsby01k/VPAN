@@ -7,6 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createGrowth, cleanAttribution } from './growth/engine.mjs';
 import { staticRoutes } from './growth/catalog.mjs';
 import { renderHead } from './growth/seo.mjs';
+import { staticContent } from './growth/static.mjs';
 import { createDesk } from './operations/desk.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -235,14 +236,24 @@ export function createApp({
   }
   let renderer;
   async function publicPage(req, res, url) {
-    const pathname = url.pathname.replace(/\/$/, '') || '/';
-    const data = growth.publicData(
-      pathname.startsWith('/knowledge/') ? pathname.slice('/knowledge/'.length) : '',
-    );
+    const pathname = url.pathname.replace(/\/+$/, '') || '/';
+    let data;
+    try {
+      data = growth.publicData(
+        pathname.startsWith('/knowledge/') ? pathname.slice('/knowledge/'.length) : '',
+      );
+    } catch (error) {
+      if (pathname !== '/knowledge') throw error;
+      data = staticContent('', growth.origin);
+    }
     const article = data.articles.find((g) => '/knowledge/' + g.slug === pathname);
     const language = url.searchParams.get('lang') === 'ru' ? 'ru' : 'en';
     if (!staticRoutes.includes(pathname) && !article && pathname !== '/admin')
       return serveFile(req, res, url.pathname, language);
+    if (pathname !== url.pathname && pathname !== '/admin') {
+      res.writeHead(308, { Location: pathname + url.search });
+      return res.end();
+    }
     const shellPath = path.join(PUBLIC, 'shell.html');
     if (!fs.existsSync(shellPath)) return serveFile(req, res, url.pathname, language);
     // Reload an updated SSR bundle when the local preview is rebuilt.
@@ -258,15 +269,10 @@ export function createApp({
       .replace('<!--app-html-->', () =>
         renderer.module.renderPage(url.pathname + url.search, { ...data, language }),
       );
-    const metadata = renderer.module.pageMeta(pathname, language);
     html = renderHead(html, {
-      origin: growth.origin,
-      pathname,
       language,
-      metadata,
-      article,
+      seo: renderer.module.pageSeo(pathname, language, data),
       bootstrap: data,
-      noindex: pathname === '/admin',
     });
     res.writeHead(200, {
       'Content-Type': 'text/html; charset=utf-8',

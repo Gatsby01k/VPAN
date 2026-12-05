@@ -419,5 +419,6 @@ export const staticRoutes = [
   '/privacy',
   '/terms',
   '/knowledge',
+  '/payment-provider-rfp',
   ...taxonomy.countries.map((country) => '/markets/' + country.id),
 ];

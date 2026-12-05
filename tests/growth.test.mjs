@@ -98,6 +98,8 @@ test('public research is SSR in both languages; canonical, schema, RSS and sitem
   let sitemap = await (await fetch(base + '/sitemap.xml')).text();
   assert.match(sitemap, /payment-partner-evaluation/);
   assert.match(sitemap, /payment-partner-evaluation<\/loc><lastmod>2026-11-28<\/lastmod>/);
+  assert.match(sitemap, /markets\/brazil\?lang=ru<\/loc><lastmod>2026-12-05<\/lastmod>/);
+  assert.doesNotMatch(sitemap, /markets\/thailand<\/loc><lastmod>/);
   assert.doesNotMatch(sitemap, /upi-partner-onboarding-brief|\/admin/);
   assert.match(sitemap, /hreflang="ru"/);
   assert.match(
@@ -115,6 +117,10 @@ test('public research is SSR in both languages; canonical, schema, RSS and sitem
   assert.equal((await fetch(base + '/knowledge/' + slug)).status, 404);
   sitemap = await (await fetch(base + '/sitemap.xml')).text();
   assert.doesNotMatch(sitemap, /payment-partner-evaluation/);
+  assert.doesNotMatch(
+    await (await fetch(base + '/knowledge')).text(),
+    /payment-partner-evaluation/,
+  );
   assert.equal((await fetch(base + '/knowledge/' + catalog[3].slug)).status, 404);
 });
 

@@ -5,7 +5,8 @@ import { NLink as Link } from './NetworkLayout';
 import { Command, CornerDownLeft, Search } from 'lucide-react';
 import { Brand, Dialog } from './UI';
 import { useLocale } from '../locale';
-import { countries, regions, networkMeta } from '../network';
+import { countries, regions } from '../network';
+import { pageSeo } from '../pageSeo';
 import { useGrowth } from '../growth';
 import { recordPage } from './acquisition';
 import { PageTurnArt } from './PageTurnArt';
@@ -182,8 +183,15 @@ function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) 
 }
 
 export function Header() {
-  const { language, setLanguage, t } = useLocale();
+  const { language, t } = useLocale();
   const location = useLocation();
+  const otherLanguage = language === 'en' ? 'ru' : 'en';
+  // Static HTML is shared by parameterized URLs. Add visit-specific context after hydration.
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
+  const languageParams = new URLSearchParams(hydrated ? location.search : '');
+  languageParams.delete('lang');
+  if (otherLanguage === 'ru') languageParams.set('lang', otherLanguage);
   const [menu, setMenu] = useState(false);
   const [command, setCommand] = useState(false);
   const currentPage = (path: string) =>
@@ -234,13 +242,19 @@ export function Header() {
               {t('Start a brief', 'Составить бриф')}
               <SignatureArrow />
             </Link>
-            <button
+            <Link
               className="counter-language"
-              onClick={() => setLanguage(language === 'en' ? 'ru' : 'en')}
+              to={{
+                pathname: location.pathname,
+                search: languageParams.toString(),
+                hash: hydrated ? location.hash : '',
+              }}
+              hrefLang={otherLanguage}
+              replace
               aria-label={t('Switch to Russian', 'Переключить на английский')}
             >
               {language.toUpperCase()}
-            </button>
+            </Link>
             <button
               className="counter-quick"
               onClick={() => setCommand(true)}
@@ -394,6 +408,58 @@ export function Footer() {
   );
 }
 
+function updatePageHead(seo: ReturnType<typeof pageSeo>) {
+  const { title, description, type, indexable, public: page } = seo;
+  const head = document.head;
+  const update = (
+    tag: 'meta' | 'link' | 'script',
+    identity: Record<string, string>,
+    value: string | undefined,
+  ) => {
+    const selector =
+      tag +
+      Object.entries(identity)
+        .map(([key, entry]) => `[${key}="${entry}"]`)
+        .join('');
+    let element = head.querySelector(selector);
+    if (value === undefined) {
+      element?.remove();
+      return;
+    }
+    if (!element) {
+      element = document.createElement(tag);
+      for (const [key, entry] of Object.entries(identity)) element.setAttribute(key, entry);
+      head.appendChild(element);
+    }
+    if (tag === 'script') {
+      if (element.textContent !== value) element.textContent = value;
+    } else {
+      const attribute = tag === 'meta' ? 'content' : 'href';
+      if (element.getAttribute(attribute) !== value) element.setAttribute(attribute, value);
+    }
+  };
+  document.title = title;
+  update('meta', { name: 'description' }, description);
+  update('meta', { property: 'og:description' }, description);
+  update('meta', { property: 'og:title' }, title);
+  update('meta', { property: 'og:type' }, type);
+  update('meta', { name: 'robots' }, indexable ? undefined : 'noindex, nofollow');
+  update('link', { rel: 'canonical' }, page?.canonical);
+  for (const hreflang of ['en', 'ru', 'x-default'] as const)
+    update('link', { rel: 'alternate', hreflang }, page?.alternates[hreflang]);
+  update('meta', { property: 'og:url' }, page?.canonical);
+  update('meta', { property: 'og:image' }, page?.image);
+  update('meta', { property: 'og:locale' }, page?.locale);
+  update('meta', { name: 'twitter:card' }, page && 'summary_large_image');
+  update('meta', { name: 'twitter:title' }, page && title);
+  update('meta', { name: 'twitter:description' }, page && description);
+  update(
+    'script',
+    { type: 'application/ld+json', id: 'vladdos-page-schema' },
+    page && JSON.stringify(page.structuredData),
+  );
+}
+
 export function RouteEffects() {
   const location = useLocation();
   const navigationType = useNavigationType();
@@ -401,62 +467,7 @@ export function RouteEffects() {
   const { data } = useGrowth();
   const previousScrollLocation = useRef<typeof location | null>(null);
   useEffect(() => {
-    const path = location.pathname.replace(/\/+$/, '') || '/';
-    const metadata = networkMeta(path, language);
-    const article = data.articles.find((g) => '/knowledge/' + g.slug === location.pathname);
-    if (article) {
-      metadata.title = (language === 'ru' ? article.titleRu : article.title) + ' — VlaDDoS Network';
-      metadata.description = language === 'ru' ? article.summaryRu : article.summary;
-    }
-    document.title = metadata.title;
-    for (const selector of ['meta[name="description"]', 'meta[property="og:description"]'])
-      document.querySelector(selector)?.setAttribute('content', metadata.description);
-    document.querySelector('meta[property="og:title"]')?.setAttribute('content', metadata.title);
-    document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', metadata.title);
-    document
-      .querySelector('meta[name="twitter:description"]')
-      ?.setAttribute('content', metadata.description);
-    document
-      .querySelector('meta[property="og:locale"]')
-      ?.setAttribute('content', language === 'ru' ? 'ru_RU' : 'en_US');
-    document
-      .querySelector('meta[property="og:type"]')
-      ?.setAttribute('content', article ? 'article' : 'website');
-    if (data.origin) {
-      const url = data.origin + path + (language === 'ru' ? '?lang=ru' : '');
-      document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
-      document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
-      for (const alternate of document.querySelectorAll<HTMLLinkElement>(
-        'link[rel="alternate"][hreflang]',
-      ))
-        alternate.href = data.origin + path + (alternate.hreflang === 'ru' ? '?lang=ru' : '');
-      // Server JSON-LD belongs to the full document and must not describe a previous SPA route.
-      const structured = document.querySelector('script[type="application/ld+json"]');
-      if (structured)
-        structured.textContent = JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': article ? 'Article' : 'WebPage',
-          name: metadata.title,
-          description: metadata.description,
-          url,
-          inLanguage: language,
-          ...(article
-            ? {
-                headline: language === 'ru' ? article.titleRu : article.title,
-                datePublished: article.publishedAt,
-                dateModified: article.updatedAt,
-                author: { '@type': 'Organization', name: article.author },
-              }
-            : {}),
-        });
-    }
-    document.querySelector('meta[name="robots"]')?.remove();
-    if (metadata.noindex && !article) {
-      const meta = document.createElement('meta');
-      meta.name = 'robots';
-      meta.content = 'noindex, nofollow';
-      document.head.appendChild(meta);
-    }
+    updatePageHead(pageSeo(location.pathname, language, data));
   }, [location.pathname, language, data]);
   useEffect(() => {
     const timer = window.setTimeout(() => recordPage(location.pathname), 100);

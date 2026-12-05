@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { renderPage, pageMeta } from '../dist-server/entry-server.mjs';
+import { renderPage, pageSeo } from '../dist-server/entry-server.mjs';
 import { staticRoutes } from '../growth/catalog.mjs';
 import { siteOrigin } from '../growth/engine.mjs';
 import { renderHead } from '../growth/seo.mjs';
@@ -20,13 +20,9 @@ for (const route of [...staticRoutes, ...editorialRoutes, '/admin', '/404']) {
     const html = renderHead(
       template.replace('<!--app-html-->', () => renderPage(url, { ...bootstrap, language })),
       {
-        origin,
-        pathname: route,
         language,
-        metadata: pageMeta(route, language),
-        article: bootstrap.articles.find((guide) => '/knowledge/' + guide.slug === route),
+        seo: pageSeo(route, language, bootstrap),
         bootstrap,
-        noindex: route === '/admin' || route === '/404',
       },
     );
     // Keep public route paths absent from the filesystem so Vercel can evaluate

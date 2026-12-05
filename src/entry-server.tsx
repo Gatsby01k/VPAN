@@ -11,3 +11,4 @@ export function renderPage(url: string, initialGrowth?: GrowthData) {
   );
 }
 export { networkMeta as pageMeta } from './network';
+export { pageSeo } from './pageSeo';

@@ -2,14 +2,20 @@ import { NLink as Link } from './NetworkLayout';
 import { useGrowth } from '../growth';
 import { useLocale } from '../locale';
 import { FieldNotebook } from './FieldNotebook';
+import { paymentRfpPath } from '../paymentRfp';
 
 export function KnowledgeTeaser({ market = '' }: { market?: string }) {
   const { data } = useGrowth();
   const { t } = useLocale();
-  const guides = data.articles
-    .filter((g) => !market || g.market === market || !g.market)
-    .slice(0, 3);
-  if (!guides.length) return null;
+  const guides = (
+    market
+      ? [
+          ...data.articles.filter((g) => g.market === market),
+          ...data.articles.filter((g) => !g.market),
+        ]
+      : data.articles
+  ).slice(0, 3);
+  const rfpLink = market ? `${paymentRfpPath}?country=${market}` : paymentRfpPath;
   return (
     <section className="field-shelf" aria-labelledby="field-shelf-title">
       <FieldNotebook />
@@ -19,6 +25,16 @@ export function KnowledgeTeaser({ market = '' }: { market?: string }) {
           {t('Before the first', 'До первого')} <em>{t('conversation.', 'разговора.')}</em>
         </h2>
         <ul className="field-shelf-index">
+          <li>
+            <Link to={rfpLink}>
+              {market
+                ? t(
+                    'Prepare a PSP request for this market',
+                    'Подготовить запрос PSP для этого рынка',
+                  )
+                : t('Payment provider RFP template', 'Шаблон RFP для платёжного провайдера')}
+            </Link>
+          </li>
           {guides.map((guide) => (
             <li key={guide.slug}>
               <Link to={'/knowledge/' + guide.slug}>{t(guide.title, guide.titleRu)}</Link>

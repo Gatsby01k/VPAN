@@ -1,4 +1,5 @@
 // Vercel uses managed Turso when configured; the persistent-service gateway remains supported.
+import { readFileSync } from 'node:fs';
 import { staticContent } from '../growth/static.mjs';
 import { renderSitemap, siteOrigin } from '../growth/engine.mjs';
 export const config = { maxDuration: 60 };
@@ -16,17 +17,21 @@ export default async function service(req, res) {
   };
   const routed = new URL(req.url, 'https://local.invalid');
   const routeValues = routed.searchParams.getAll('_route');
+  const route = routeValues[0] || '';
   if (
     routeValues.length !== 1 ||
-    !/^\/(?:api\/(?:opportunities|apply|content|events|operations-tick|admin\/[a-z0-9\/-]+)|health|feed\.xml|sitemap\.xml|knowledge\/[a-z0-9-]{1,100})$/.test(
-      routeValues[0],
+    !/^\/(?:api\/(?:opportunities|apply|content|events|operations-tick|admin\/[a-z0-9\/-]+)|health|feed\.xml|sitemap\.xml|knowledge(?:\/[a-z0-9-]{1,100})?)$/.test(
+      route,
     )
   )
     return fail(404, 'Not found.');
   if (!['GET', 'HEAD', 'POST', 'PATCH'].includes(req.method))
     return fail(405, 'Method not allowed.');
-  const sitemap = routeValues[0] === '/sitemap.xml';
-  if (sitemap && !['GET', 'HEAD'].includes(req.method)) return fail(405, 'Method not allowed.');
+  const sitemap = route === '/sitemap.xml';
+  const knowledge = route === '/knowledge';
+  const language = routed.searchParams.get('lang') === 'ru' ? 'ru' : 'en';
+  if ((sitemap || knowledge) && !['GET', 'HEAD'].includes(req.method))
+    return fail(405, 'Method not allowed.');
   const fallbackSitemap = () => {
     const origin = siteOrigin(process.env.PUBLIC_SITE_URL || 'https://www.vladdos.com');
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
@@ -36,21 +41,39 @@ export default async function service(req, res) {
       req.method === 'HEAD' ? undefined : renderSitemap(origin, staticContent().articles),
     );
   };
+  const fallbackKnowledge = () => {
+    let html;
+    try {
+      html = readFileSync(
+        new URL(`../dist/__pages/${language}/knowledge/index.html`, import.meta.url),
+      );
+    } catch {
+      return fail(503, 'The guide library is temporarily unavailable.');
+    }
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Content-Language', language);
+    res.setHeader('Cache-Control', 'public, max-age=60');
+    res.statusCode = 200;
+    return res.end(req.method === 'HEAD' ? undefined : html);
+  };
+  const editorialFallback = sitemap ? fallbackSitemap : knowledge ? fallbackKnowledge : undefined;
+  routed.searchParams.delete('_route');
   if (process.env.TURSO_DATABASE_URL && process.env.TURSO_AUTH_TOKEN) {
     if (
       !process.env.TURSO_DATABASE_URL.startsWith('libsql://') &&
       !process.env.TURSO_DATABASE_URL.startsWith('https://')
     )
-      return sitemap ? fallbackSitemap() : fail(503, 'Managed database URL is invalid.');
+      return editorialFallback
+        ? editorialFallback()
+        : fail(503, 'Managed database URL is invalid.');
     try {
       managed ||= (await import('../operations/managed.mjs')).createManagedService();
-      routed.searchParams.delete('_route');
-      return await managed(req, res, routeValues[0], routed.searchParams);
+      return await managed(req, res, route, routed.searchParams);
     } catch (error) {
       console.error('managed_backend_unavailable', { code: error.code || 'initialization' });
       if (!res.headersSent)
-        return sitemap
-          ? fallbackSitemap()
+        return editorialFallback
+          ? editorialFallback()
           : fail(503, 'The managed intake service is unavailable. No receipt is confirmed.');
       res.destroy();
       return;
@@ -69,35 +92,18 @@ export default async function service(req, res) {
     )
       throw new Error();
   } catch {
-    if (sitemap) return fallbackSitemap();
+    if (editorialFallback) return editorialFallback();
     // Reviewed public editorial content is independent of the persistent commercial service.
-    const input = new URL(req.url, 'https://local.invalid');
-    if (
-      req.method === 'GET' &&
-      input.searchParams.getAll('_route').length === 1 &&
-      input.searchParams.get('_route') === '/api/content'
-    ) {
+    if (req.method === 'GET' && route === '/api/content') {
       res.statusCode = 200;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      return res.end(JSON.stringify(staticContent(input.searchParams.get('article') || '')));
+      return res.end(JSON.stringify(staticContent(routed.searchParams.get('article') || '')));
     }
     return fail(503, 'The intake service is not configured. No enquiry has been saved.');
   }
-  const input = new URL(req.url, 'https://local.invalid');
-  const routes = input.searchParams.getAll('_route');
-  const route = routes[0] || '';
-  if (
-    routes.length !== 1 ||
-    !/^\/(?:api\/(?:opportunities|apply|content|events|admin\/[a-z0-9\/-]+)|health|feed\.xml|sitemap\.xml|knowledge\/[a-z0-9-]{1,100})$/.test(
-      route,
-    )
-  )
-    return fail(404, 'Not found.');
-  if (!['GET', 'HEAD', 'POST', 'PATCH'].includes(req.method))
-    return fail(405, 'Method not allowed.');
-  input.searchParams.delete('_route');
+  if (route === '/api/operations-tick') return fail(404, 'Not found.');
   const target = new URL(route, backend);
-  target.search = input.searchParams.toString();
+  target.search = routed.searchParams.toString();
   const headers = {
     Accept: req.headers.accept || 'application/json',
     'x-intake-gateway-key': token,
@@ -135,9 +141,13 @@ export default async function service(req, res) {
       redirect: 'manual',
       signal: AbortSignal.timeout(25000),
     });
-    if (sitemap && (!response.ok || !response.headers.get('content-type')?.includes('xml'))) {
+    if (
+      editorialFallback &&
+      (!response.ok ||
+        !response.headers.get('content-type')?.includes(sitemap ? 'xml' : 'text/html'))
+    ) {
       await response.body?.cancel();
-      return fallbackSitemap();
+      return editorialFallback();
     }
     // A redirected or HTML login response must never masquerade as intake receipt.
     if (response.status >= 300 && response.status < 400) return fail(503, unavailable);
@@ -164,6 +174,6 @@ export default async function service(req, res) {
     if (req.method === 'HEAD') return res.end();
     res.end(Buffer.from(await response.arrayBuffer()));
   } catch {
-    return sitemap ? fallbackSitemap() : fail(503, unavailable);
+    return editorialFallback ? editorialFallback() : fail(503, unavailable);
   }
 }

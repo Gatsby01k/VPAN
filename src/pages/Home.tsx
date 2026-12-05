@@ -105,10 +105,10 @@ export default function Home() {
         <div className="world-cover-inner">
           <CoverTicketThreads />
           <div className="world-cover-title">
-            <p className="world-label">
-              {t('B2B payment partner sourcing', 'Поиск платёжных партнёров')}
-            </p>
             <h1 id="hero-title">
+              <span className="world-label">
+                {t('B2B payment partner sourcing', 'Поиск платёжных партнёров для бизнеса')}
+              </span>{' '}
               <span>{t('The other', 'Другая')} </span>
               <em>{t('side.', 'сторона.')}</em>
             </h1>

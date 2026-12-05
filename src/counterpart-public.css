@@ -148,6 +148,7 @@ a:is(:hover, :focus-visible, [aria-current='page']) > .nav-eyelet {
   width: 23px;
 }
 .counter-language {
+  min-width: 44px;
   font: 700 11px/1 var(--counter-meta);
   letter-spacing: 0.09em;
 }
@@ -651,7 +652,9 @@ a:is(:hover, :focus-visible, [aria-current='page']) > .nav-eyelet {
   font-size: clamp(3rem, 6.8vw, 7rem);
 }
 #main[data-public-page='country'] .country-hero h1 .display-accent {
-  font-size: 0.68em;
+  display: block;
+  margin-top: 0.25em;
+  font-size: clamp(1.45rem, 3.4vw, 3.25rem);
 }
 #main[data-public-page='country'] .retained-country-actions {
   gap: 8px 24px;
@@ -707,6 +710,17 @@ a:is(:hover, :focus-visible, [aria-current='page']) > .nav-eyelet {
 }
 #main[data-public-page='country'] :is(.country-coverage, .country-partners) {
   border-radius: 0;
+}
+.market-merchant-guide {
+  margin-top: 1.75rem;
+  max-width: 62ch;
+}
+.market-merchant-guide ol {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding-inline-start: 1.35rem;
+  list-style: decimal;
 }
 #main[data-public-page='about'] .about-statement {
   position: relative;

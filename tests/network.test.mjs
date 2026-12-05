@@ -324,6 +324,7 @@ test('market filters and brief prefills preserve the prerendered markup before h
   const { renderPage } = await import('../dist-server/entry-server.mjs');
   for (const [route, scope] of [
     ['/markets', 'region=asia&q=Thailand'],
+    ['/payment-provider-rfp', 'country=brazil'],
     [
       '/find-a-partner',
       'companyType=merchant&industry=commerce&country=brazil&capabilities=collections',
@@ -366,6 +367,14 @@ test('Vercel gateway fails closed without a durable service and only forwards al
     });
     assert.equal(r.statusCode, 503);
     assert.match(r.body, /No enquiry has been saved/);
+    const library = { url: '/api/service?_route=/knowledge&lang=ru', headers: {} };
+    r = await run({ ...library, method: 'GET' });
+    assert.equal(r.statusCode, 200);
+    assert.equal(r.headers['Content-Language'], 'ru');
+    assert.match(r.body, /href="\/knowledge\/payment-partner-evaluation\?lang=ru"/);
+    r = await run({ ...library, method: 'HEAD' });
+    assert.equal(r.statusCode, 200);
+    assert.equal(r.body, '');
     process.env.INTAKE_SERVICE_ORIGIN = 'https://backend.example';
     process.env.INTAKE_GATEWAY_TOKEN = 'gateway-test-secret-at-least-32-characters';
     r = await run({
@@ -396,9 +405,23 @@ test('Vercel gateway fails closed without a durable service and only forwards al
       'gateway-test-secret-at-least-32-characters',
     );
     assert.equal(sent.headers['x-forwarded-for'], '192.0.2.1');
+    globalThis.fetch = async (url) => {
+      assert.equal(String(url), 'https://backend.example/knowledge?lang=ru');
+      return new Response(
+        '<a href="/knowledge/mpesa-daraja-integration-brief?lang=ru">M-Pesa</a>',
+        {
+          headers: { 'Content-Type': 'text/html', 'Content-Language': 'ru' },
+        },
+      );
+    };
+    r = await run({ ...library, method: 'GET' });
+    assert.match(r.body, /mpesa-daraja-integration-brief/);
     globalThis.fetch = async () => {
       throw new Error('Unreachable');
     };
+    r = await run({ ...library, method: 'GET' });
+    assert.equal(r.statusCode, 200);
+    assert.match(r.body, /href="\/knowledge\/payment-partner-evaluation\?lang=ru"/);
     r = await run({ url: '/api/service?_route=/health', method: 'GET', headers: {} });
     assert.equal(r.statusCode, 503);
     assert.match(r.body, /Receipt is not confirmed/);
@@ -463,7 +486,7 @@ test('static hosting keeps EN/RU documents behind public routes so filesystem pr
     false,
     'root index would shadow the RU rewrite',
   );
-  for (const route of ['', 'join', 'markets/mozambique']) {
+  for (const route of ['', 'join', 'markets/mozambique', 'payment-provider-rfp']) {
     assert.equal(
       fs.existsSync(path.join(dist, route, 'index.html')),
       false,
@@ -476,6 +499,32 @@ test('static hosting keeps EN/RU documents behind public routes so filesystem pr
     assert.match(ru, /hreflang="en"/);
     assert.match(ru, /href="https:\/\/www.vladdos.com/);
   }
+});
+
+test('the localized RFP is linked, indexable and delivers the worksheet in the initial document', async (t) => {
+  const { base } = await fixture(t);
+  const [page, market, library, sitemap] = await Promise.all([
+    fetch(base + '/payment-provider-rfp?country=brazil&lang=ru'),
+    fetch(base + '/markets/brazil?lang=ru'),
+    fetch(base + '/knowledge'),
+    fetch(base + '/sitemap.xml'),
+  ]);
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /Шаблон RFP для платёжного провайдера/);
+  assert.match(html, /Пример сравнения двух предложений по Pix/);
+  assert.match(html, /rel="canonical" href="https:\/\/[^"/?]+\/payment-provider-rfp\?lang=ru"/);
+  const worksheet = html.match(
+    /href="data:text\/plain;charset=utf-8,([^"]+)" download="psp-rfp-template-ru.txt"/,
+  );
+  assert.ok(worksheet);
+  assert.match(decodeURIComponent(worksheet[1]), /Объём|Месячный оборот/);
+  assert.match(await market.text(), /href="\/payment-provider-rfp\?country=brazil&amp;lang=ru"/);
+  assert.match(await library.text(), /href="\/payment-provider-rfp"/);
+  const xml = await sitemap.text();
+  assert.match(xml, /\/payment-provider-rfp<\/loc>/);
+  assert.match(xml, /\/payment-provider-rfp\?lang=ru<\/loc>/);
+  assert.doesNotMatch(xml, /\/payment-provider-rfp\?country/);
 });
 
 test('public editorial pages prerender the original artwork and both brief entry paths', async (t) => {

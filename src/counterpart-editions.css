@@ -535,7 +535,7 @@
   #main[data-public-page='knowledge'] .field-notes > a {
     grid-template-columns: minmax(0, 1fr) 24px;
   }
-  .field-notes a time {
+  .field-notes a :is(time, .field-note-kind) {
     grid-column: 1;
     grid-row: 1;
   }
@@ -672,7 +672,7 @@
   font-size: 1rem;
   line-height: 1.65;
 }
-.network-product .field-notes a time {
+.network-product .field-notes a :is(time, .field-note-kind) {
   font-size: 0.8125rem;
 }
 .network-product .field-checklist {

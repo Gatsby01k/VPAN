@@ -1,7 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
   "regions": ["iad1"],
-  "functions": { "api/service.mjs": { "includeFiles": "{dist-server/**,dist/shell.html}" } },
+  "functions": {
+    "api/service.mjs": {
+      "includeFiles": "{dist-server/**,dist/shell.html,dist/__pages/*/knowledge/index.html}"
+    }
+  },
   "crons": [{ "path": "/api/operations-tick", "schedule": "0 7 * * *" }],
   "redirects": [
     {
@@ -58,6 +63,10 @@
     {
       "source": "/sitemap.xml",
       "destination": "/api/service?_route=/sitemap.xml"
+    },
+    {
+      "source": "/knowledge",
+      "destination": "/api/service?_route=/knowledge"
     },
     {
       "source": "/knowledge/:slug(payment-partner-evaluation|payment-reconciliation-checklist|affiliate-introduction-brief)",

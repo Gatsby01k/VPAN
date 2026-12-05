@@ -6,12 +6,13 @@ import { EditorialRule, SignatureArrow } from '../components/ConnectionProtocol'
 import { useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { useLocale } from '../locale';
-import { industries, label } from '../network';
+import { countries, industries, label } from '../network';
 import { NLink, Action, Arrow, Eyebrow } from '../components/NetworkLayout';
 import { useGrowth } from '../growth';
 import { ThreadLink } from '../components/Editorial';
 import { telegramUsername, telegramUrl } from '../telegram';
 import { ParticipantEconomics } from '../components/CommercialOffer';
+import { paymentRfpPath } from '../paymentRfp';
 
 export function Invitation() {
   const { t } = useLocale();
@@ -478,8 +479,10 @@ export function Knowledge() {
     );
   const checklist = (language === 'ru' ? article?.checklistRu : article?.checklist) ?? [];
   const sources = data.sources.filter((source) => article?.sourceIds.includes(source.id));
+  const market = countries.find((country) => country.id === article?.market);
   const paymentGuideSlugs = ['payment-reconciliation-checklist', 'payment-partner-evaluation'];
-  const relatedGuide = paymentGuideSlugs.includes(slug ?? '')
+  const paymentGuide = paymentGuideSlugs.includes(slug ?? '');
+  const relatedGuide = paymentGuide
     ? data.articles.find((guide) => guide.slug !== slug && paymentGuideSlugs.includes(guide.slug))
     : undefined;
   return (
@@ -589,7 +592,7 @@ export function Knowledge() {
                 ))}
               </>
             )}
-            {relatedGuide && (
+            {(paymentGuide || market) && (
               <section>
                 <h2>
                   {t(
@@ -597,13 +600,33 @@ export function Knowledge() {
                     'Подготовьтесь к разговору с PSP',
                   )}
                 </h2>
+                {relatedGuide && (
+                  <p>
+                    <NLink to={'/knowledge/' + relatedGuide.slug}>
+                      {t(relatedGuide.title, relatedGuide.titleRu)}
+                    </NLink>
+                  </p>
+                )}
+                {market && (
+                  <p>
+                    <NLink to={`/markets/${market.id}`}>
+                      {t(
+                        `Local payment methods in ${market.en}`,
+                        `${market.ru}: локальные методы оплаты`,
+                      )}
+                    </NLink>
+                  </p>
+                )}
                 <p>
-                  <NLink to={'/knowledge/' + relatedGuide.slug}>
-                    {t(relatedGuide.title, relatedGuide.titleRu)}
+                  <NLink to={market ? `${paymentRfpPath}?country=${market.id}` : paymentRfpPath}>
+                    {t(
+                      'Prepare an RFP and compare PSP proposals',
+                      'Подготовить RFP и сравнить предложения PSP',
+                    )}
                   </NLink>
                 </p>
                 <p>
-                  <NLink to="/find-a-partner">
+                  <NLink to={market ? `/find-a-partner?country=${market.id}` : '/find-a-partner'}>
                     {t(
                       'Send a payment partner brief',
                       'Отправить бриф на поиск платёжного партнёра',
@@ -616,6 +639,19 @@ export function Knowledge() {
         </div>
       ) : (
         <div className="wrap page-section field-notes">
+          <NLink to={paymentRfpPath}>
+            <span className="field-note-number field-note-kind">RFP</span>
+            <div>
+              <h2>{t('Payment provider RFP and scorecard', 'Шаблон RFP и таблица оценки PSP')}</h2>
+              <p>
+                {t(
+                  'Prepare a market-specific request and compare what two providers can document.',
+                  'Подготовьте запрос под рынок и сравните подтверждения двух провайдеров.',
+                )}
+              </p>
+            </div>
+            <SignatureArrow />
+          </NLink>
           {data.articles.map((a) => (
             <NLink key={a.slug} to={'/knowledge/' + a.slug}>
               <time dateTime={a.publishedAt}>{dateLabel(a.publishedAt)}</time>

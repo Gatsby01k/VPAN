@@ -102,6 +102,8 @@ test('one metadata source covers every public route and country research is dist
         ),
       );
       assert.match(html, /hreflang="x-default"/);
+      assert.match(html, /class="counter-language"[^>]*href="[^"]+"/);
+      assert.match(html, new RegExp(`hrefLang="${language === 'en' ? 'ru' : 'en'}"`, 'i'));
     }
   }
   for (const country of taxonomy.countries) {
@@ -404,6 +406,16 @@ test('private SSR artifacts are inaccessible; unknown routes stay noindex and le
   const unknown = await fetch(f.base + '/not-a-real-page');
   assert.equal(unknown.status, 404);
   assert.match(await unknown.text(), /noindex, nofollow/);
+  const country = await fetch(f.base + '/markets/india/?lang=ru&utm_source=fixture', {
+    redirect: 'manual',
+  });
+  assert.equal(country.status, 308);
+  assert.equal(country.headers.get('location'), '/markets/india?lang=ru&utm_source=fixture');
+  const countryHtml = await (await fetch(f.base + country.headers.get('location'))).text();
+  assert.match(countryHtml, /Приём UPI для бизнеса в Индии/);
+  assert.match(countryHtml, /class="country-method-link" href="\/markets\/indonesia\?lang=ru"/);
+  assert.match(countryHtml, /"@type":"BreadcrumbList"/);
+  assert.match(countryHtml, /"item":"https:\/\/network.example\/markets\?lang=ru"/);
   assert.equal((await f.request('/api/admin/desk', 'GET', undefined, false)).status, 401);
   const health = await f.request('/health', 'GET', undefined, false);
   assert.equal(health.data.intake, 'durable');

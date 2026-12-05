@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import marketContext from '../shared/market-context.json' with { type: 'json' };
 import { catalog, sources, staticRoutes } from './catalog.mjs';
 import { checkSource, generateGuide, searchConsoleConnector } from './connectors.mjs';
 
@@ -17,7 +18,12 @@ export const localizedUrl = (origin, route, language) =>
 
 export function renderSitemap(origin, guides) {
   const entries = [
-    ...staticRoutes.map((route) => ({ route })),
+    ...staticRoutes.map((route) => ({
+      route,
+      modified: route.startsWith('/markets/')
+        ? marketContext[route.slice('/markets/'.length)]?.merchantGuide?.updatedAt
+        : undefined,
+    })),
     ...guides.map((guide) => ({ route: '/knowledge/' + guide.slug, modified: guide.updatedAt })),
   ];
   const url = (route, language) => escapeHtml(localizedUrl(origin, route, language));

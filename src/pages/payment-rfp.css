@@ -1,0 +1,94 @@
+.rfp-workbench {
+  display: grid;
+  gap: clamp(20px, 4vw, 48px);
+  padding-block: 12px clamp(42px, 8vw, 96px);
+  color: var(--counter-ink);
+}
+.rfp-workbench > section {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: clamp(16px, 3vw, 36px);
+  border: 1px solid var(--counter-rule);
+  background: var(--counter-paper);
+}
+.rfp-workbench h2 {
+  font: 550 clamp(1.65rem, 3vw, 2.5rem)/1.05 var(--counter-display);
+}
+.rfp-workbench h3 {
+  font: 700 1rem/1.3 var(--counter-meta);
+}
+.rfp-workbench p {
+  max-width: 74ch;
+}
+.rfp-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+}
+.rfp-fields label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-weight: 650;
+}
+.rfp-fields :is(select, input) {
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 8px;
+  border: 1px solid var(--counter-rule);
+  border-radius: 0;
+  background: #fffaf0;
+  color: var(--counter-ink);
+  font: inherit;
+  font-weight: 500;
+}
+.rfp-fields :is(select, input):focus-visible {
+  outline: 2px solid var(--protocol-accent);
+  outline-offset: 2px;
+}
+.rfp-context {
+  display: grid;
+  gap: 6px;
+  padding-inline-start: 14px;
+  border-inline-start: 2px solid var(--counter-gold);
+}
+.rfp-export {
+  display: flex;
+  align-items: flex-start;
+}
+.rfp-criteria {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+.rfp-criteria li {
+  display: grid;
+  gap: 10px;
+  padding-block: 15px;
+  border-top: 1px solid var(--counter-rule);
+}
+.rfp-provider {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+.rfp-summary,
+.rfp-reading {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+.rfp-summary {
+  padding-block: 12px;
+  border-block: 1px solid var(--counter-rule);
+}
+.rfp-summary strong {
+  margin-inline-end: 0.4em;
+}
+.rfp-reading a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
