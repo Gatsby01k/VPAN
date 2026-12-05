@@ -82,6 +82,11 @@
       "destination": "/api/service?_route=/knowledge/:slug"
     },
     {
+      "source": "/markets/mozambique",
+      "has": [{ "type": "query", "key": "lang", "value": "pt" }],
+      "destination": "/__pages/pt/markets/mozambique/index.html"
+    },
+    {
       "source": "/",
       "has": [
         {

@@ -8,6 +8,7 @@ import { createGrowth, cleanAttribution } from './growth/engine.mjs';
 import { staticRoutes } from './growth/catalog.mjs';
 import { renderHead } from './growth/seo.mjs';
 import { staticContent } from './growth/static.mjs';
+import mozambique from './shared/mozambique.json' with { type: 'json' };
 import { createDesk } from './operations/desk.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -247,7 +248,9 @@ export function createApp({
       data = staticContent('', growth.origin);
     }
     const article = data.articles.find((g) => '/knowledge/' + g.slug === pathname);
-    const language = url.searchParams.get('lang') === 'ru' ? 'ru' : 'en';
+    const locale = url.searchParams.get('lang');
+    const language =
+      locale === 'pt' && pathname === mozambique.path ? 'pt' : locale === 'ru' ? 'ru' : 'en';
     if (!staticRoutes.includes(pathname) && !article && pathname !== '/admin')
       return serveFile(req, res, url.pathname, language);
     if (pathname !== url.pathname && pathname !== '/admin') {

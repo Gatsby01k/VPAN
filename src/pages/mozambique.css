@@ -1,0 +1,108 @@
+.mz-workbench {
+  display: grid;
+  gap: 28px;
+  padding-block: 24px 42px;
+  color: var(--counter-ink);
+}
+.mz-workbench > section {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: clamp(16px, 3vw, 36px);
+  border: 1px solid var(--counter-rule);
+  background: var(--counter-paper);
+  scroll-margin-top: 110px;
+}
+.mz-workbench h2,
+.mz-local-intro h1 {
+  font: 550 clamp(1.9rem, 4.4vw, 3.8rem)/1.05 var(--counter-display);
+}
+.mz-workbench h3 {
+  font: 700 1.1rem/1.3 var(--counter-meta);
+}
+.mz-workbench :is(a:not(.action), .text-link) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.mz-providers,
+.mz-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 12px;
+}
+.mz-providers {
+  padding: 0;
+  list-style: none;
+}
+.mz-providers li {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--counter-rule);
+}
+.mz-providers dl,
+.mz-form,
+.mz-telegram,
+.mz-fields label {
+  display: grid;
+  gap: 10px;
+}
+.mz-providers dt {
+  font-weight: 700;
+}
+.mz-providers dd {
+  margin: 0;
+}
+.mz-questions {
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+}
+.mz-questions li + li {
+  margin-top: 8px;
+}
+.mz-form[hidden] {
+  display: none;
+}
+.mz-form .action,
+.mz-telegram :is(.action, button) {
+  justify-self: start;
+}
+.mz-fields :is(select, input),
+.mz-telegram textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--counter-rule);
+  background: #fffaf0;
+  color: var(--counter-ink);
+  font: inherit;
+}
+.mz-form fieldset label {
+  display: inline-block;
+  padding: 8px 18px 8px 0;
+}
+.mz-consent {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.mz-local-header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-block: 20px;
+  border-bottom: 1px solid var(--counter-rule);
+  font-weight: 700;
+}
+.mz-local-intro {
+  display: grid;
+  justify-items: start;
+  gap: 15px;
+  padding-block: 30px 12px;
+}
+.mz-local-intro p {
+  max-width: 72ch;
+}

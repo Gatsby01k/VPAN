@@ -69,6 +69,35 @@ const qualify = (f, id, extra = {}) =>
     share_consent: true,
     ...extra,
   });
+test('Mozambique compares public providers in three languages and accepts a Portuguese brief', async (t) => {
+  const fixtureSite = await fixture(t);
+  for (const language of ['en', 'ru', 'pt']) {
+    const route = '/markets/mozambique' + (language === 'en' ? '' : '?lang=' + language);
+    const response = await fetch(fixtureSite.base + route);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.ok(html.includes(`<html lang="${language}"`));
+    assert.ok(html.includes(`rel="canonical" href="https://network.example${route}"`));
+    assert.match(html, /hreflang="pt-MZ"/);
+    assert.match(html, /ClicPay.*PaySuite.*ePay/s);
+    assert.match(html, /id="mozambique-brief"/);
+  }
+  const pt = fs.readFileSync(path.join('dist', '__pages/pt/markets/mozambique/index.html'), 'utf8');
+  assert.match(pt, /Compare três fornecedores de pagamentos/);
+  const sitemap = await (await fetch(fixtureSite.base + '/sitemap.xml')).text();
+  assert.match(sitemap, /mozambique\?lang=pt<\/loc><lastmod>2026-12-05<\/lastmod>/);
+  const response = await send(
+    fixtureSite,
+    body('need', {
+      language: 'pt',
+      attribution: { entry: 'mozambique-brief', landing: '/markets/mozambique' },
+    }),
+  );
+  assert.equal(response.status, 201);
+  const entry = (await report(fixtureSite)).opportunities[0];
+  assert.equal(entry.profile.language, 'pt');
+  assert.equal(entry.attribution.entry, 'mozambique-brief');
+});
 test('one taxonomy keeps industries, participant types, countries, capabilities and local methods distinct', () => {
   assert.equal(new Set(taxonomy.countries.map((c) => c.id)).size, taxonomy.countries.length);
   for (const c of taxonomy.countries) assert.ok(taxonomy.regions.some((r) => r.id === c.region));

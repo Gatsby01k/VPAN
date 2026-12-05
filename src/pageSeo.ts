@@ -1,20 +1,29 @@
 import type { Guide, ResearchSource } from './growth';
 import { label, networkMeta, type Language } from './network';
 import { paymentRfpPath, rfpTitle } from './paymentRfp';
+import mozambique from '../shared/mozambique.json';
 
 export function pageSeo(
   pathname: string,
-  language: Language,
+  language: Language | 'pt',
   { origin, articles, sources }: { origin: string; articles: Guide[]; sources: ResearchSource[] },
 ) {
   const path = pathname.replace(/\/+$/, '') || '/';
-  const metadata = networkMeta(path, language);
+  const baseLanguage = language === 'pt' ? 'en' : language;
+  const metadata = networkMeta(path, baseLanguage);
+  const portuguese = path === mozambique.path && language === 'pt';
   const article = articles.find((guide) => path === '/knowledge/' + guide.slug);
-  const articleTitle = article && label({ en: article.title, ru: article.titleRu }, language);
-  const title = articleTitle ? `${articleTitle} — VlaDDoS Network` : metadata.title;
-  const description = article
-    ? label({ en: article.summary, ru: article.summaryRu }, language)
-    : metadata.description;
+  const articleTitle = article && label({ en: article.title, ru: article.titleRu }, baseLanguage);
+  const title = portuguese
+    ? `${mozambique.title.pt} — VlaDDoS Network`
+    : articleTitle
+      ? `${articleTitle} — VlaDDoS Network`
+      : metadata.title;
+  const description = portuguese
+    ? mozambique.description.pt
+    : article
+      ? label({ en: article.summary, ru: article.summaryRu }, baseLanguage)
+      : metadata.description;
   const indexable = Boolean(article) || !metadata.noindex;
   const type = article ? 'article' : 'website';
   const rfp = path === paymentRfpPath;
@@ -23,8 +32,9 @@ export function pageSeo(
 
   const english = origin + path;
   const russian = english + '?lang=ru';
-  const canonical = language === 'ru' ? russian : english;
-  const locale = language === 'ru' ? 'ru_RU' : 'en_US';
+  const ptUrl = path === mozambique.path ? english + '?lang=pt' : undefined;
+  const canonical = portuguese ? ptUrl! : language === 'ru' ? russian : english;
+  const locale = portuguese ? 'pt_MZ' : language === 'ru' ? 'ru_RU' : 'en_US';
   const image =
     origin +
     (article || rfp || path === '/knowledge'
@@ -46,7 +56,7 @@ export function pageSeo(
       ...website,
       name: 'VlaDDoS Network',
       url: origin,
-      inLanguage: ['en', 'ru'],
+      inLanguage: ['en', 'ru', 'pt-MZ'],
       publisher: organization,
     },
     {
@@ -78,8 +88,8 @@ export function pageSeo(
     const parent = article || rfp ? '/knowledge' : '/markets';
     const parentLabel =
       article || rfp
-        ? label({ en: 'Payment guides', ru: 'Гайды по платежам' }, language)
-        : label({ en: 'Markets', ru: 'Рынки' }, language);
+        ? label({ en: 'Payment guides', ru: 'Гайды по платежам' }, baseLanguage)
+        : label({ en: 'Markets', ru: 'Рынки' }, baseLanguage);
     const trail = [
       { name: 'VlaDDoS Network', item: origin + '/' },
       { name: parentLabel, item: origin + parent },
@@ -92,7 +102,13 @@ export function pageSeo(
           item: item + (language === 'ru' ? '?lang=ru' : ''),
         })),
         {
-          name: articleTitle || (rfp ? label(rfpTitle, language) : metadata.countryName),
+          name:
+            articleTitle ||
+            (rfp
+              ? label(rfpTitle, baseLanguage)
+              : portuguese
+                ? 'Moçambique'
+                : metadata.countryName),
           item: canonical,
         },
       ].map((item, index) => ({ '@type': 'ListItem', position: index + 1, ...item })),
@@ -102,7 +118,12 @@ export function pageSeo(
     ...base,
     public: {
       canonical,
-      alternates: { en: english, ru: russian, 'x-default': english },
+      alternates: {
+        en: english,
+        ru: russian,
+        ...(ptUrl ? { 'pt-MZ': ptUrl } : {}),
+        'x-default': english,
+      },
       image,
       locale,
       structuredData: { '@context': 'https://schema.org', '@graph': graph },

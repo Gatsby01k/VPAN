@@ -40,7 +40,7 @@ export interface GrowthData {
   articles: Guide[];
   sources: ResearchSource[];
   origin: string;
-  language?: 'en' | 'ru';
+  language?: 'en' | 'ru' | 'pt';
 }
 export const emptyGrowth: GrowthData = { articles: [], sources: [], origin: '' };
 const GrowthContext = createContext({ data: emptyGrowth, loaded: false, failed: false });

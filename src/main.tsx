@@ -18,7 +18,7 @@ import './counterpart-finishing.css';
 import './brief-edition.css';
 import './contact-edition.css';
 import { emptyGrowth, type GrowthData } from './growth';
-import { languageFromSearch } from './locale';
+import { documentLanguage } from './locale';
 
 const root = document.getElementById('root')!;
 let initialGrowth: GrowthData = emptyGrowth;
@@ -35,7 +35,7 @@ const app = (
     </BrowserRouter>
   </StrictMode>
 );
-const language = languageFromSearch(window.location.search);
+const language = documentLanguage(window.location.pathname, window.location.search);
 // Static hosts can serve the English fallback document for an unknown Russian URL.
 if (document.documentElement.lang === language && root.firstElementChild) hydrateRoot(root, app);
 else createRoot(root).render(app);

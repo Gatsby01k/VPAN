@@ -13,6 +13,8 @@ import { NotFound } from './NetworkPages';
 import { countries, paymentMethodLabel, regions } from '../network';
 import type { Language } from '../network';
 import marketContext from '../../shared/market-context.json';
+import mozambique from '../../shared/mozambique.json';
+import { MozambiqueComparison } from './Mozambique';
 
 // Preserve the original page structures; derive every market from the shared catalogue.
 const markets = countries.map((c) => ({ ...c, slug: c.id, name: c.en }));
@@ -262,6 +264,7 @@ export function Country() {
   if (!market) return <NotFound />;
   const guide = 'merchantGuide' in context ? context.merchantGuide : undefined;
   const related = markets.filter((other) => other.region === market.region && other !== market);
+  const pilot = market.slug === 'mozambique';
   return (
     <>
       <nav className="breadcrumbs wrap" aria-label={t('Breadcrumb', 'Навигационная цепочка')}>
@@ -281,17 +284,32 @@ export function Country() {
           <h1 className="display">
             {t(market.name, market.ru)}{' '}
             <span className="display-accent">
-              {t('Local payment methods', 'Локальные методы оплаты')}
+              {pilot ? 'M-Pesa & e-Mola' : t('Local payment methods', 'Локальные методы оплаты')}
             </span>
           </h1>
           <p className="country-intro">{t(context.en, context.ru)}</p>
           <div className="retained-country-actions">
-            <ThreadLink to={`/find-a-partner?country=${market.slug}`}>
+            <ThreadLink
+              to={
+                pilot
+                  ? `${mozambique.path}#mozambique-brief`
+                  : `/find-a-partner?country=${market.slug}`
+              }
+            >
               {t('Find a partner here', 'Найти партнёра здесь')}
             </ThreadLink>
             <ThreadLink to={`/join?country=${market.slug}`}>
               {t('Offer local capabilities', 'Предложить возможности')}
             </ThreadLink>
+            {pilot && (
+              <Link
+                to={{ pathname: mozambique.path, search: '?lang=pt' }}
+                hrefLang="pt-MZ"
+                lang="pt"
+              >
+                Português
+              </Link>
+            )}
           </div>
         </div>
         <figure className="country-plate">
@@ -307,6 +325,7 @@ export function Country() {
           </figcaption>
         </figure>
       </section>
+      {pilot && <MozambiqueComparison language={language} />}
       <section className="country-details section">
         <div className="wrap country-details-grid">
           <Reveal>

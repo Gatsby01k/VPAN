@@ -1,0 +1,73 @@
+{
+  "path": "/markets/mozambique",
+  "reviewed": "2026-12-05",
+  "title": {
+    "en": "Compare M-Pesa and e-Mola payment providers in Mozambique",
+    "ru": "M-Pesa и e-Mola в Мозамбике: сравнение провайдеров",
+    "pt": "M-Pesa e e-Mola em Moçambique: compare fornecedores de pagamentos"
+  },
+  "description": {
+    "en": "Compare what ClicPay, PaySuite and ePay document for M-Pesa and e-Mola collections, payouts and MZN settlement. Request a provider shortlist for your business.",
+    "ru": "Сравните ClicPay, PaySuite и ePay по приёму M-Pesa и e-Mola, выплатам и расчётам в MZN. Оставьте бриф на подбор провайдера.",
+    "pt": "Compare a documentação de ClicPay, PaySuite e ePay sobre cobranças M-Pesa e e-Mola, pagamentos a terceiros e liquidação em MZN. Peça ajuda para seleccionar um fornecedor."
+  },
+  "providers": [
+    {
+      "name": "ClicPay",
+      "url": "https://www.clicpay.co.mz/api/documentation",
+      "collections": {
+        "en": "C2B API for M-Pesa and e-Mola.",
+        "ru": "API для приёма C2B через M-Pesa и e-Mola.",
+        "pt": "API de cobranças C2B por M-Pesa e e-Mola."
+      },
+      "payouts": {
+        "en": "B2C wallet endpoints for both methods. Confirm production access for your company.",
+        "ru": "Есть методы API B2C для обоих кошельков. Уточните доступ для вашей компании в продакшене.",
+        "pt": "Endpoints B2C para as duas carteiras. Confirme o acesso em produção para a sua empresa."
+      },
+      "settlement": {
+        "en": "The API documents balances and transaction history. Request bank settlement terms and a sample MZN statement.",
+        "ru": "В API описаны балансы и история операций. Запросите условия банковских расчётов и пример отчёта в MZN.",
+        "pt": "A API descreve saldos e histórico de transacções. Peça as condições de liquidação bancária e um extracto de exemplo em MZN."
+      }
+    },
+    {
+      "name": "PaySuite",
+      "url": "https://paysuite.co.mz/en/",
+      "collections": {
+        "en": "M-Pesa and e-Mola checkout via payment link, shop plugin or API.",
+        "ru": "Приём M-Pesa и e-Mola по ссылке, через плагин или API.",
+        "pt": "Cobranças por M-Pesa e e-Mola via link, plugin de loja ou API."
+      },
+      "payouts": {
+        "en": "The public page describes merchant withdrawals. Ask separately about B2C payouts to third parties.",
+        "ru": "На сайте описан вывод баланса мерчанта. Выплаты B2C третьим лицам уточняйте отдельно.",
+        "pt": "A página descreve levantamentos do comerciante. Confirme em separado os pagamentos B2C a terceiros."
+      },
+      "settlement": {
+        "en": "The provider lists withdrawals via M-Pesa or bank transfer. Confirm the destination account, fees and timing.",
+        "ru": "Провайдер указывает вывод на M-Pesa или банковским переводом. Уточните счёт зачисления, комиссии и сроки.",
+        "pt": "O fornecedor indica levantamentos por M-Pesa ou transferência bancária. Confirme a conta de destino, as comissões e os prazos."
+      }
+    },
+    {
+      "name": "ePay",
+      "url": "https://painel.epay.co.mz/docs/api",
+      "collections": {
+        "en": "MZN checkout API for M-Pesa, e-Mola and IZI. Confirmation by webhook.",
+        "ru": "API приёма в MZN через M-Pesa, e-Mola и IZI. Подтверждение через вебхук.",
+        "pt": "API de cobrança em MZN por M-Pesa, e-Mola e IZI. Confirmação por webhook."
+      },
+      "payouts": {
+        "en": "The public checkout API documents collections and balance enquiries. Ask about third-party payouts.",
+        "ru": "Публичный API описывает приём и просмотр баланса. Уточните, доступны ли выплаты третьим лицам.",
+        "pt": "A API pública descreve cobranças e consultas de saldo. Confirme se há pagamentos a terceiros."
+      },
+      "settlement": {
+        "en": "The API reports available, maturing and in-transit MZN balances. Merchant withdrawals are outside the API.",
+        "ru": "В API виден доступный баланс в MZN, средства до разблокировки и суммы в пути. Вывод мерчанта выполняется вне API.",
+        "pt": "A API mostra em MZN o saldo disponível, em carência e em trânsito. Os levantamentos do comerciante são feitos fora da API."
+      }
+    }
+  ]
+}

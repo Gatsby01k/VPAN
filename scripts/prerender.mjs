@@ -5,6 +5,7 @@ import { staticRoutes } from '../growth/catalog.mjs';
 import { siteOrigin } from '../growth/engine.mjs';
 import { renderHead } from '../growth/seo.mjs';
 import { staticGuides, staticContent } from '../growth/static.mjs';
+import mozambique from '../shared/mozambique.json' with { type: 'json' };
 const root = path.resolve('dist');
 const template = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 fs.writeFileSync(path.join(root, 'shell.html'), template);
@@ -15,8 +16,8 @@ for (const route of [...staticRoutes, ...editorialRoutes, '/admin', '/404']) {
     route.startsWith('/knowledge/') ? route.slice('/knowledge/'.length) : '',
     origin,
   );
-  for (const language of ['en', 'ru']) {
-    const url = route + (language === 'ru' ? '?lang=ru' : '');
+  for (const language of route === mozambique.path ? ['en', 'ru', 'pt'] : ['en', 'ru']) {
+    const url = route + (language === 'en' ? '' : '?lang=' + language);
     const html = renderHead(
       template.replace('<!--app-html-->', () => renderPage(url, { ...bootstrap, language })),
       {

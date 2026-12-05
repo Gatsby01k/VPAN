@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import marketContext from '../shared/market-context.json' with { type: 'json' };
+import mozambique from '../shared/mozambique.json' with { type: 'json' };
 import { catalog, sources, staticRoutes } from './catalog.mjs';
 import { checkSource, generateGuide, searchConsoleConnector } from './connectors.mjs';
 
@@ -14,15 +15,18 @@ export const scriptJson = (value) =>
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');
 export const localizedUrl = (origin, route, language) =>
-  origin + route + (language === 'ru' ? '?lang=ru' : '');
+  origin + route + (language === 'en' ? '' : '?lang=' + language);
 
 export function renderSitemap(origin, guides) {
   const entries = [
     ...staticRoutes.map((route) => ({
       route,
-      modified: route.startsWith('/markets/')
-        ? marketContext[route.slice('/markets/'.length)]?.merchantGuide?.updatedAt
-        : undefined,
+      modified:
+        route === mozambique.path
+          ? mozambique.reviewed
+          : route.startsWith('/markets/')
+            ? marketContext[route.slice('/markets/'.length)]?.merchantGuide?.updatedAt
+            : undefined,
     })),
     ...guides.map((guide) => ({ route: '/knowledge/' + guide.slug, modified: guide.updatedAt })),
   ];
@@ -30,12 +34,19 @@ export function renderSitemap(origin, guides) {
   return (
     '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' +
     entries
-      .flatMap(({ route, modified }) =>
-        ['en', 'ru'].map((language) => {
+      .flatMap(({ route, modified }) => {
+        const languages = route === mozambique.path ? ['en', 'ru', 'pt'] : ['en', 'ru'];
+        const alternates = languages
+          .map(
+            (language) =>
+              `<xhtml:link rel="alternate" hreflang="${language === 'pt' ? 'pt-MZ' : language}" href="${url(route, language)}"/>`,
+          )
+          .join('');
+        return languages.map((language) => {
           const lastmod = modified ? '<lastmod>' + escapeHtml(modified) + '</lastmod>' : '';
-          return `<url><loc>${url(route, language)}</loc>${lastmod}<xhtml:link rel="alternate" hreflang="en" href="${url(route, 'en')}"/><xhtml:link rel="alternate" hreflang="ru" href="${url(route, 'ru')}"/><xhtml:link rel="alternate" hreflang="x-default" href="${url(route, 'en')}"/></url>`;
-        }),
-      )
+          return `<url><loc>${url(route, language)}</loc>${lastmod}${alternates}<xhtml:link rel="alternate" hreflang="x-default" href="${url(route, 'en')}"/></url>`;
+        });
+      })
       .join('') +
     '</urlset>'
   );

@@ -106,7 +106,9 @@ export function validateOpportunity(body) {
       source: str(body.attribution?.source, 100),
       campaign: str(body.attribution?.campaign, 100),
       ref: str(body.attribution?.ref, 100),
-      ...(body.attribution?.entry === 'payment-atlas' ? { entry: 'payment-atlas' } : {}),
+      ...(['payment-atlas', 'mozambique-brief'].includes(body.attribution?.entry)
+        ? { entry: body.attribution.entry }
+        : {}),
       ...Object.fromEntries(
         ['medium', 'landing', 'referrer'].flatMap((key) => {
           const value = str(body.attribution?.[key], key === 'landing' ? 180 : 120);
@@ -114,7 +116,7 @@ export function validateOpportunity(body) {
         }),
       ),
     },
-    language: body.language === 'ru' ? 'ru' : 'en',
+    language: ['pt', 'ru'].includes(body.language) ? body.language : 'en',
     consentVersion: '2026-10-27',
     ...optional,
   };

@@ -1,5 +1,6 @@
 import taxonomy from '../shared/taxonomy.json' with { type: 'json' };
 import marketContext from '../shared/market-context.json' with { type: 'json' };
+import mozambique from '../shared/mozambique.json' with { type: 'json' };
 import { paymentRfpPath } from './paymentRfp.ts';
 export const { regions, industries, capabilities, companyTypes, countries } = taxonomy;
 export type Language = 'en' | 'ru';
@@ -49,58 +50,64 @@ export function networkMeta(path: string, language: Language = 'en') {
   const country = countries.find((c) => path === '/markets/' + c.id);
   const context = country && marketContext[country.id as keyof typeof marketContext];
   const guide = context && 'merchantGuide' in context ? context.merchantGuide : undefined;
-  const countryTitle = guide
-    ? ru
-      ? guide.titleRu
-      : guide.title
-    : country &&
-      (ru ? `${country.ru}: локальные методы оплаты` : `${country.en} Local Payment Methods`);
+  const countryTitle =
+    path === mozambique.path
+      ? mozambique.title[language]
+      : guide
+        ? ru
+          ? guide.titleRu
+          : guide.title
+        : country &&
+          (ru ? `${country.ru}: локальные методы оплаты` : `${country.en} Local Payment Methods`);
   return {
     countryName: country && label(country, language),
     title: `${countryTitle || titles[path]?.[ru ? 1 : 0] || (ru ? 'Страница не найдена' : 'Page not found')} — VlaDDoS Network`,
-    description: guide
-      ? ru
-        ? guide.descriptionRu
-        : guide.description
-      : country
-        ? ru
-          ? `${country.ru}: ${country.currency}, ${country.methods.map((method) => paymentMethodLabel(method, language)).join(', ')} и вопросы для выбора платёжного партнёра.`
-          : `${country.en}: ${country.currency}, ${country.methods.join(', ')} and B2B partner sourcing. Infrastructure research; provider capabilities require individual verification.`
-        : {
-            '/': ru
-              ? 'Подбираем платёжных провайдеров и локальных партнёров для бизнеса в Азии, Латинской Америке и Африке. Организуем знакомство по вашему брифу.'
-              : 'Find payment service providers and local partners in Asia, Latin America and Africa. Share your brief and we’ll arrange an introduction when there’s a fit.',
-            '/find-a-partner': ru
-              ? 'Подбор платёжных провайдеров в Азии, Латинской Америке и Африке. Укажите рынок и нужные методы приёма или выплат в конфиденциальном брифе.'
-              : 'Source a local payment service provider for acceptance or payouts in Asia, Latin America and Africa. Share your market and requirements in a private brief.',
-            '/join': ru
-              ? 'I OFFER: представьте компанию, рынки и возможности. Deal Desk проверяет предложения до передачи потенциальным партнёрам.'
-              : 'I OFFER: introduce your company, markets and capabilities. The Deal Desk qualifies every offer before sharing it with prospective partners.',
-            '/network': ru
-              ? 'От задачи или предложения к проверке, согласованному знакомству и подтверждённому коммерческому результату. Понятные условия до знакомства.'
-              : 'From demand or supply to qualification, consented introductions and evidenced commercial outcomes. Commercial terms agreed before an introduction.',
-            '/industries': ru
-              ? 'Payments и Fintech, iGaming и беттинг, обмен и OTC, цифровая коммерция и другие B2B-задачи. Выберите контекст партнёрства.'
-              : 'Payments & Fintech, iGaming & Betting, Exchange & OTC, Digital Commerce and other B2B opportunities. Choose the context for your partnership.',
-            '/markets': ru
-              ? 'Азия, Латинская Америка и Африка: страны, валюты, локальная платёжная инфраструктура и прозрачный статус исследования.'
-              : 'Asia, Latin America and Africa: countries, currencies, local payment infrastructure and transparent research status.',
-            '/about': ru
-              ? 'VlaDDoS Network: независимая практика B2B-партнёрств и формирования сделок. Локальная экспертиза, проверка и конфиденциальность.'
-              : 'VlaDDoS Network: an independent B2B partnership and deal origination practice built on local expertise, qualification and discretion.',
-            '/contact': ru
-              ? 'Обсудите B2B-задачу или предложение с VlaDDoS Network. Бриф, личный Telegram, прямой email и публичное сообщество.'
-              : 'Discuss a B2B need or offer with VlaDDoS Network. A partnership brief, private Telegram chat, business email and public community.',
-            '/knowledge': ru
-              ? 'Гайды для команд платежей: как выбрать PSP, сверить платежи и расчёты и подготовить бриф для локального партнёра.'
-              : 'Guides for payments teams on evaluating a PSP, reconciling transactions and settlements, and preparing a brief for a local partner.',
-            [paymentRfpPath]: ru
-              ? 'Скачайте шаблон запроса предложения под ваш рынок. Сравните два PSP по приёму, выплатам, расчётам, комиссиям и отчётности.'
-              : 'Download a payment provider RFP for your market. Compare two PSP proposals on local methods, settlement, fees and reconciliation using an evidence scorecard.',
-          }[path] ||
-          (ru
-            ? 'Независимая международная B2B-сеть: поиск партнёров, локальная экспертиза и квалифицированные знакомства в Азии, Латинской Америке и Африке.'
-            : 'Independent international B2B partner sourcing, local expertise and qualified introductions across Asia, Latin America and Africa.'),
+    description:
+      path === mozambique.path
+        ? mozambique.description[language]
+        : guide
+          ? ru
+            ? guide.descriptionRu
+            : guide.description
+          : country
+            ? ru
+              ? `${country.ru}: ${country.currency}, ${country.methods.map((method) => paymentMethodLabel(method, language)).join(', ')} и вопросы для выбора платёжного партнёра.`
+              : `${country.en}: ${country.currency}, ${country.methods.join(', ')} and B2B partner sourcing. Infrastructure research; provider capabilities require individual verification.`
+            : {
+                '/': ru
+                  ? 'Подбираем платёжных провайдеров и локальных партнёров для бизнеса в Азии, Латинской Америке и Африке. Организуем знакомство по вашему брифу.'
+                  : 'Find payment service providers and local partners in Asia, Latin America and Africa. Share your brief and we’ll arrange an introduction when there’s a fit.',
+                '/find-a-partner': ru
+                  ? 'Подбор платёжных провайдеров в Азии, Латинской Америке и Африке. Укажите рынок и нужные методы приёма или выплат в конфиденциальном брифе.'
+                  : 'Source a local payment service provider for acceptance or payouts in Asia, Latin America and Africa. Share your market and requirements in a private brief.',
+                '/join': ru
+                  ? 'I OFFER: представьте компанию, рынки и возможности. Deal Desk проверяет предложения до передачи потенциальным партнёрам.'
+                  : 'I OFFER: introduce your company, markets and capabilities. The Deal Desk qualifies every offer before sharing it with prospective partners.',
+                '/network': ru
+                  ? 'От задачи или предложения к проверке, согласованному знакомству и подтверждённому коммерческому результату. Понятные условия до знакомства.'
+                  : 'From demand or supply to qualification, consented introductions and evidenced commercial outcomes. Commercial terms agreed before an introduction.',
+                '/industries': ru
+                  ? 'Payments и Fintech, iGaming и беттинг, обмен и OTC, цифровая коммерция и другие B2B-задачи. Выберите контекст партнёрства.'
+                  : 'Payments & Fintech, iGaming & Betting, Exchange & OTC, Digital Commerce and other B2B opportunities. Choose the context for your partnership.',
+                '/markets': ru
+                  ? 'Азия, Латинская Америка и Африка: страны, валюты, локальная платёжная инфраструктура и прозрачный статус исследования.'
+                  : 'Asia, Latin America and Africa: countries, currencies, local payment infrastructure and transparent research status.',
+                '/about': ru
+                  ? 'VlaDDoS Network: независимая практика B2B-партнёрств и формирования сделок. Локальная экспертиза, проверка и конфиденциальность.'
+                  : 'VlaDDoS Network: an independent B2B partnership and deal origination practice built on local expertise, qualification and discretion.',
+                '/contact': ru
+                  ? 'Обсудите B2B-задачу или предложение с VlaDDoS Network. Бриф, личный Telegram, прямой email и публичное сообщество.'
+                  : 'Discuss a B2B need or offer with VlaDDoS Network. A partnership brief, private Telegram chat, business email and public community.',
+                '/knowledge': ru
+                  ? 'Гайды для команд платежей: как выбрать PSP, сверить платежи и расчёты и подготовить бриф для локального партнёра.'
+                  : 'Guides for payments teams on evaluating a PSP, reconciling transactions and settlements, and preparing a brief for a local partner.',
+                [paymentRfpPath]: ru
+                  ? 'Скачайте шаблон запроса предложения под ваш рынок. Сравните два PSP по приёму, выплатам, расчётам, комиссиям и отчётности.'
+                  : 'Download a payment provider RFP for your market. Compare two PSP proposals on local methods, settlement, fees and reconciliation using an evidence scorecard.',
+              }[path] ||
+              (ru
+                ? 'Независимая международная B2B-сеть: поиск партнёров, локальная экспертиза и квалифицированные знакомства в Азии, Латинской Америке и Африке.'
+                : 'Independent international B2B partner sourcing, local expertise and qualified introductions across Asia, Latin America and Africa.'),
     noindex: !publicRoutes.includes(path),
   };
 }

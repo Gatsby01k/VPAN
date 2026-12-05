@@ -1,5 +1,5 @@
 import { Route, Routes, Navigate, useLocation } from 'react-router-dom';
-import { LocaleProvider } from './locale';
+import { documentLanguage, LocaleProvider } from './locale';
 import { Header, Footer, RouteEffects } from './components/Layout';
 import { Network, Industries, Contact, Legal, NotFound, Knowledge } from './pages/NetworkPages';
 import Home from './pages/Home';
@@ -10,6 +10,7 @@ import { GrowthProvider, type GrowthData } from './growth';
 import { publicRoutes } from './network';
 import { PaymentRfp } from './pages/PaymentRfp';
 import { paymentRfpPath } from './paymentRfp';
+import { MozambiquePortuguese } from './pages/Mozambique';
 function LegacyRoute({ offer = false }: { offer?: boolean }) {
   const location = useLocation();
   return <Navigate replace to={(offer ? '/join' : '/find-a-partner') + location.search} />;
@@ -19,6 +20,13 @@ function Pages() {
   const pagePath = location.pathname.replace(/\/+$/, '') || '/';
   const knownPage = publicRoutes.includes(pagePath);
   const countryPage = knownPage && pagePath.startsWith('/markets/');
+  if (documentLanguage(location.pathname, location.search) === 'pt')
+    return (
+      <>
+        <RouteEffects />
+        <MozambiquePortuguese />
+      </>
+    );
   return (
     <>
       <Header />
@@ -83,7 +91,7 @@ function LegacyApply() {
 }
 export default function App({ initialGrowth }: { initialGrowth?: GrowthData }) {
   return (
-    <LocaleProvider initialLanguage={initialGrowth?.language}>
+    <LocaleProvider>
       <GrowthProvider initial={initialGrowth}>
         <Pages />
       </GrowthProvider>

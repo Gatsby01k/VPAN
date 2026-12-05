@@ -4,7 +4,7 @@ import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { NLink as Link } from './NetworkLayout';
 import { Command, CornerDownLeft, Search } from 'lucide-react';
 import { Brand, Dialog } from './UI';
-import { useLocale } from '../locale';
+import { documentLanguage, useLocale } from '../locale';
 import { countries, regions } from '../network';
 import { pageSeo } from '../pageSeo';
 import { useGrowth } from '../growth';
@@ -445,7 +445,7 @@ function updatePageHead(seo: ReturnType<typeof pageSeo>) {
   update('meta', { property: 'og:type' }, type);
   update('meta', { name: 'robots' }, indexable ? undefined : 'noindex, nofollow');
   update('link', { rel: 'canonical' }, page?.canonical);
-  for (const hreflang of ['en', 'ru', 'x-default'] as const)
+  for (const hreflang of ['en', 'ru', 'pt-MZ', 'x-default'] as const)
     update('link', { rel: 'alternate', hreflang }, page?.alternates[hreflang]);
   update('meta', { property: 'og:url' }, page?.canonical);
   update('meta', { property: 'og:image' }, page?.image);
@@ -463,7 +463,7 @@ function updatePageHead(seo: ReturnType<typeof pageSeo>) {
 export function RouteEffects() {
   const location = useLocation();
   const navigationType = useNavigationType();
-  const { language } = useLocale();
+  const language = documentLanguage(location.pathname, location.search);
   const { data } = useGrowth();
   const previousScrollLocation = useRef<typeof location | null>(null);
   useEffect(() => {
