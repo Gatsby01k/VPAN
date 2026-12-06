@@ -40,7 +40,7 @@ Four source-linked research starting points are available in Acquisition. They a
 7. **Collect:** Request periodic statements, reconcile the eligible fee, record the invoice and actual collection evidence. Follow up on outstanding recorded fees. Do not calculate VlaDDoS revenue from a counterparty’s TPV, customer balances or unsupported forecasts.
 8. **Pay and reconcile:** Check collected balance, activation/delivery, accepted attribution, contractual hold and unpaid amount. Make an authorised payment externally; the desk only records evidence. Export the ledger for accounting. Review gross fees, obligations, reserves, paid expenses and collected net contribution separately.
 
-LinkedIn headline, About copy, four editable post drafts, discovery questions and a practical cadence are in the private Acquisition kit. Nothing is posted automatically. LinkedIn’s [User Agreement](https://ac.linkedin.com/legal/user-agreement) restricts unauthorised automated access and messaging; its [community policies](https://www.linkedin.com/legal/professional-community-policies) prohibit spam. Use manual research, permitted tools and relevant messages.
+LinkedIn headline, About copy, editable post drafts, discovery questions and a practical cadence are in the private Acquisition kit. Nothing is posted automatically. LinkedIn’s [User Agreement](https://ac.linkedin.com/legal/user-agreement) restricts unauthorised automated access and messaging; its [community policies](https://www.linkedin.com/legal/professional-community-policies) prohibit spam. Use manual research, permitted tools and relevant messages.
 
 ## Attribution and commission rules
 

@@ -260,6 +260,10 @@
   font-size: 0.8rem;
   line-height: 1.6;
 }
+.commercial-post-draft {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .commercial-record label {
   margin: 14px 0;
 }

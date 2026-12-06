@@ -110,8 +110,8 @@ export default function Home() {
               <span className="world-label">
                 {t('B2B payment partner sourcing', 'Поиск платёжных партнёров для бизнеса')}
               </span>{' '}
-              <span>{t('Find your', 'Найдите свой')} </span>
-              <em>{t('payment route.', 'маршрут платежей.')}</em>
+              <span>{t('Which PSP can', 'Какой PSP')} </span>
+              <em>{t('onboard your business?', 'подключит ваш бизнес?')}</em>
             </h1>
           </div>
           <div className="cover-print" aria-hidden="true">
@@ -120,11 +120,17 @@ export default function Home() {
           <div className="world-cover-invitation">
             <p>
               {t(
-                'Choose a market and get a plan for accepting payments or paying out. If you need help, ask us to find providers that fit your business.',
-                'Выберите страну и получите план для приёма платежей или выплат. Если нужна помощь, подберём провайдеров под ваш бизнес.',
+                'Start with Pix in Brazil. Compare provider requirements for your legal entity and get the questions to ask before you integrate.',
+                'Начните с Pix в Бразилии. Сравните требования провайдеров к вашему юрлицу и узнайте, что подтвердить перед интеграцией.',
               )}
             </p>
-            <BriefTickets startWithRoute />
+            <BriefTickets startWithPix />
+            <Link className="cover-route-link" to={paymentRouteLink()}>
+              {t(
+                'Planning another market? Build a payment route',
+                'Другой рынок? Соберите платёжный маршрут',
+              )}
+            </Link>
           </div>
         </div>
       </section>

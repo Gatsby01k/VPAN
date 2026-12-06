@@ -477,8 +477,14 @@ test('commercial migration is additive and restart preserves signed attribution 
 
 test('paid sourcing can be contracted and collected before an introduction, without inventing a counterparty', (t) => {
   const f = fixture(t),
-    receipt = f.desk.submit(scope()),
+    receipt = f.desk.submit(
+      scope('need', {
+        requestedService: 'sourcing-quote',
+        attribution: { entry: 'payment-fee-check' },
+      }),
+    ),
     client = f.desk.report().opportunities.find((o) => o.reference === receipt.reference);
+  assert.deepEqual(f.desk.report().feeCheckPipeline, { briefs: 1, collected: [] });
   f.desk.patch(client.id, { status: 'qualified', verification: 'verified', evidence: proof });
   const agreement = f.desk.agreement({
     opportunityId: client.id,
@@ -509,6 +515,10 @@ test('paid sourcing can be contracted and collected before an introduction, with
   });
   f.desk.updateRevenue(fee.id, { status: 'received', evidence: 'Actual retainer bank receipt' });
   assert.equal(f.desk.report().introductions.length, 0);
+  assert.deepEqual(JSON.parse(JSON.stringify(f.desk.report().feeCheckPipeline)), {
+    briefs: 1,
+    collected: [{ currency: 'USD', amount_minor: 50000 }],
+  });
   assert.equal(f.c.report().obligations[0].payable_minor, 0);
   f.c.deliver({
     agreementId: agreement.id,

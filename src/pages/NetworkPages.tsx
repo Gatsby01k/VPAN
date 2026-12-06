@@ -6,7 +6,7 @@ import { EditorialRule, SignatureArrow } from '../components/ConnectionProtocol'
 import { useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { useLocale } from '../locale';
-import { countries, industries, label } from '../network';
+import { countries, industries, label, paymentCostPath } from '../network';
 import { NLink, Action, Arrow, Eyebrow } from '../components/NetworkLayout';
 import { useGrowth } from '../growth';
 import { ThreadLink } from '../components/Editorial';
@@ -568,6 +568,11 @@ export function Knowledge() {
                 variant="utility"
               >
                 {t('Open the payout calculator', 'Открыть калькулятор выплат')}
+              </ThreadLink>
+            )}
+            {paymentGuide && (
+              <ThreadLink to={paymentCostPath} variant="utility">
+                {t('Calculate and compare PSP fees', 'Рассчитать и сравнить комиссии PSP')}
               </ThreadLink>
             )}
             {article.sections.map((s) => (

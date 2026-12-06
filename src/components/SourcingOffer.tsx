@@ -7,6 +7,7 @@ type SourcingScope = {
   countries?: string[];
   methods?: string[];
   capabilities?: string[];
+  requestedService?: string;
 };
 
 export type SourcingLead = {
@@ -15,7 +16,7 @@ export type SourcingLead = {
   repeated: { country: string; method: string; companies: number } | null;
 };
 
-export type AtlasPipeline = {
+export type SourcingPipeline = {
   briefs: number;
   collected: { currency: string; amount_minor: number }[];
 };
@@ -35,8 +36,12 @@ export function SourcingOffer({ profile }: { profile: SourcingScope }) {
     .map((capability) => label(capability, draftLanguage))
     .join(', ');
   const scope = [markets, methods, requested].filter(Boolean).join(' / ');
-  const draft =
-    draftLanguage === 'ru'
+  const fitReview = profile.requestedService === 'psp-fit-review';
+  const draft = fitReview
+    ? draftLanguage === 'ru'
+      ? `Здравствуйте! Предлагаем проверить подключение вашей компании к Pix (${scope}). Сначала согласуем объём, срок и фиксированную стоимость. Запросим у провайдеров письменные условия по стороне договора, допустимости подключения, счёту и валюте зачисления, срокам, комиссиям и резервам. Сведём ответы и открытые вопросы в одну таблицу.`
+      : `Hello! We can review Pix onboarding and settlement for your company (${scope}). We first agree the scope, timeline and fixed fee. We will request written terms covering the contracting entity, eligibility, receiving account and currency, settlement schedule, fees and reserves. You will receive a comparison of replies and open questions.`
+    : draftLanguage === 'ru'
       ? `Здравствуйте! По вашей задаче (${scope}) можем предложить отдельный платный поиск партнёров. Сначала согласуем критерии, сроки и фиксированную стоимость. По итогам вы получите список найденных кандидатов с результатами проверки и открытыми вопросами. Если подходящих вариантов не окажется, мы покажем, что проверили и где возникли ограничения. Хотите обсудить объём поиска?`
       : `Hello! We can offer a paid partner search for your brief (${scope}). We would first agree the criteria, timeline and fixed fee. You would receive a shortlist with our findings and open questions. If no suitable options turn up, we would share what we checked and where we found limitations. Would you like to discuss the scope?`;
   const field = useRef<HTMLTextAreaElement>(null);
@@ -56,7 +61,11 @@ export function SourcingOffer({ profile }: { profile: SourcingScope }) {
 
   return (
     <details className="commercial-form desk-sourcing-offer">
-      <summary>{t('Draft a paid search offer', 'Черновик предложения на платный поиск')}</summary>
+      <summary>
+        {fitReview
+          ? t('Draft a Pix review offer', 'Черновик предложения на проверку Pix')
+          : t('Draft a paid search offer', 'Черновик предложения на платный поиск')}
+      </summary>
       <div>
         <p>
           {t(

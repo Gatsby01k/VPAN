@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useLocale } from '../locale';
+import { countries, label, regions } from '../network';
 import { saveOpportunity, validOpportunityContact } from '../opportunitySubmission';
 import { routeCapabilities, type PaymentRoute } from '../paymentRoute';
 import { telegramDraft } from '../telegram';
@@ -57,19 +58,21 @@ type Outcome =
   | { status: 'unavailable' | 'draft'; text: string }
   | { status: 'received'; reference: string; scope: string };
 
-export function RouteQuoteRequest({
-  route,
-  scope,
-  registration,
-  fromAtlas,
-}: {
-  route: PaymentRoute;
-  scope: string;
-  registration: string;
-  fromAtlas: boolean;
-}) {
+type QuoteRequestProps =
+  | {
+      route: PaymentRoute;
+      scope: string;
+      context: string;
+      entry: 'payment-atlas' | 'payment-route' | 'pix-fit-check';
+    }
+  | { route?: undefined; costSummary?: string };
+
+export function RouteQuoteRequest(props: QuoteRequestProps) {
   const { t, language } = useLocale();
   const manualDelivery = useTelegramDelivery();
+  const entry = props.route ? props.entry : 'payment-fee-check';
+  const fitReview = entry === 'pix-fit-check';
+  const needsIncorporation = fitReview && props.route?.registration === 'foreign';
   const [outcome, setOutcome] = useState<Outcome>({ status: 'idle' });
   const pending = useRef(false);
   const lastRequest = useRef<{ signature: string; id: string } | null>(null);
@@ -81,15 +84,47 @@ export function RouteQuoteRequest({
     const contact = String(fields.get('contact') ?? '').trim();
     const business = businesses.find(({ id }) => id === fields.get('business'));
     const note = String(fields.get('note') ?? '').trim();
-    if (!business || !validOpportunityContact(contact) || fields.get('consent') !== 'on') {
+    const incorporation = String(fields.get('incorporation') ?? '')
+      .trim()
+      .slice(0, 100);
+    const route = props.route;
+    const market = countries.find(({ id }) => id === (route?.countryId ?? fields.get('country')));
+    if (
+      !market ||
+      !business ||
+      (needsIncorporation && !incorporation) ||
+      !validOpportunityContact(contact) ||
+      fields.get('consent') !== 'on'
+    ) {
       setOutcome({ status: 'invalid' });
       return;
     }
-    const request = t(
-      'Please quote a scoped payment provider shortlist.',
-      'Прошу оценить стоимость подбора платёжных провайдеров.',
-    );
-    const message = [scope, business[language], registration, note].filter(Boolean).join('\n');
+    const scope = props.route
+      ? props.scope
+      : label(market, language) + ' · ' + t('Payment acceptance', 'Приём платежей');
+    const request = fitReview
+      ? t(
+          'Please quote a written Pix onboarding and settlement review for my company.',
+          'Прошу оценить стоимость письменной проверки подключения к Pix и расчётов для моей компании.',
+        )
+      : route
+        ? t(
+            'Please quote a scoped payment provider shortlist.',
+            'Прошу оценить стоимость подбора платёжных провайдеров.',
+          )
+        : t(
+            'Please quote a search for an alternative PSP and a comparison of its costs.',
+            'Прошу оценить стоимость поиска альтернативного PSP и сравнения его комиссий.',
+          );
+    const context = props.route
+      ? props.context
+      : fields.has('includeFees')
+        ? props.costSummary
+        : undefined;
+    const origin = incorporation
+      ? t('Country of incorporation', 'Страна регистрации компании') + ' · ' + incorporation
+      : '';
+    const message = [scope, business[language], context, origin, note].filter(Boolean).join('\n');
     const text = [request, message, contact].join('\n');
     if (manualDelivery) {
       setOutcome({ status: 'draft', text });
@@ -99,20 +134,21 @@ export function RouteQuoteRequest({
       side: 'need',
       industry: business.industry,
       companyType: business.companyType,
-      countries: [route.countryId],
-      capabilities: routeCapabilities(route.flow),
-      methods: route.method ? [route.method] : [],
+      countries: [market.id],
+      capabilities: route ? routeCapabilities(route.flow) : ['collections'],
+      methods: route?.method ? [route.method] : [],
       contact,
       consent: true,
       message,
       commercialIntent: request,
-      requestedService: 'sourcing-quote',
+      requestedService: fitReview ? 'psp-fit-review' : 'sourcing-quote',
+      ...(fitReview ? { targetType: 'psp' } : {}),
       language,
       attribution: allowsAttribution()
         ? {
             source: 'website',
             ...acquisition(),
-            entry: fromAtlas ? 'payment-atlas' : 'payment-route',
+            entry,
           }
         : {},
     };
@@ -185,6 +221,33 @@ export function RouteQuoteRequest({
             {t('Details for a shortlist quote', 'Данные для оценки стоимости подбора')}
           </legend>
           <div className="route-input-grid">
+            {!props.route && (
+              <label>
+                {t('Target market', 'Целевой рынок')}
+                <select name="country" required defaultValue="">
+                  <option value="" disabled>
+                    {t('Choose a country', 'Выберите страну')}
+                  </option>
+                  {regions.map((region) => (
+                    <optgroup key={region.id} label={label(region, language)}>
+                      {countries
+                        .filter((country) => country.region === region.id)
+                        .map((country) => (
+                          <option value={country.id} key={country.id}>
+                            {label(country, language)}
+                          </option>
+                        ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
+            )}
+            {needsIncorporation && (
+              <label>
+                {t('Country of incorporation', 'Страна регистрации компании')}
+                <input name="incorporation" autoComplete="country-name" maxLength={100} required />
+              </label>
+            )}
             <label>
               {t('Your business', 'Ваш бизнес')}
               <select name="business" required defaultValue="">
@@ -211,11 +274,21 @@ export function RouteQuoteRequest({
           </div>
           <label>
             {t(
-              'Deal-breaker or deadline (optional)',
-              'Критичное требование или срок (необязательно)',
+              fitReview
+                ? 'Business website or requirement (optional)'
+                : 'Deal-breaker or deadline (optional)',
+              fitReview
+                ? 'Сайт бизнеса или особое условие (необязательно)'
+                : 'Критичное требование или срок (необязательно)',
             )}
             <textarea name="note" rows={2} maxLength={500} />
           </label>
+          {!props.route && props.costSummary && (
+            <label className="route-consent">
+              <input type="checkbox" name="includeFees" />
+              <span>{t('Attach my fee calculation', 'Приложить мой расчёт комиссий')}</span>
+            </label>
+          )}
           <label className="route-consent">
             <input type="checkbox" required name="consent" />
             <span>
@@ -237,10 +310,20 @@ export function RouteQuoteRequest({
         </fieldset>
         {outcome.status === 'invalid' && (
           <p role="alert">
-            {t(
-              'Choose a business category and enter a valid email or @Telegram username.',
-              'Укажите категорию бизнеса и корректный email или @имя в Telegram.',
-            )}
+            {needsIncorporation
+              ? t(
+                  'Enter your country of incorporation, business category and a valid contact.',
+                  'Укажите страну регистрации, категорию бизнеса и корректный контакт.',
+                )
+              : props.route
+                ? t(
+                    'Choose a business category and enter a valid email or @Telegram username.',
+                    'Укажите категорию бизнеса и корректный email или @имя в Telegram.',
+                  )
+                : t(
+                    'Choose a market and business category and enter a valid email or @Telegram username.',
+                    'Укажите рынок, категорию бизнеса и корректный email или @имя в Telegram.',
+                  )}
           </p>
         )}
         {outcome.status === 'unavailable' && (

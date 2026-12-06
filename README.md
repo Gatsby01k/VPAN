@@ -46,7 +46,7 @@ The private `/admin` desk includes Founder view, Opportunities, Introductions, A
 
 Paid sourcing mandates can be signed against a verified client before an introduction. Other agreement models require an actual introduction. Record structured signed obligations and every beneficiary split before the first fee statement. Founder view separates gross fees, collections, affiliate liabilities, payout reserves, paid costs, retained cash and collected net contribution. Payouts are evidence records for external payments, not transfers performed by this service.
 
-Acquisition stores source-backed company research, manual contact permission, draft approval, suppression and follow-up dates. Replied enquiries convert into the existing CRM without becoming verified automatically. LinkedIn positioning, four post drafts, discovery questions and four clearly labelled prospect research starting points are included. Optional AI drafting reuses the existing AI Gateway variables and caps attempts at ten per UTC day; template drafts work without an AI key. No outreach is sent automatically.
+Acquisition stores source-backed company research, manual contact permission, draft approval, suppression and follow-up dates. Replied enquiries convert into the existing CRM without becoming verified automatically. LinkedIn positioning, editable post drafts, discovery questions and four clearly labelled prospect research starting points are included. Optional AI drafting reuses the existing AI Gateway variables and caps attempts at ten per UTC day; template drafts work without an AI key. No outreach is sent automatically.
 
 ## Product architecture
 
@@ -55,6 +55,7 @@ Acquisition stores source-backed company research, manual contact permission, dr
 - `src/pages/Home.tsx`, `src/components/Editorial.tsx`, `src/components/Layout.tsx`: original artwork, compositions, signature, navigation and footer with the updated positioning.
 - `src/pages/RetainedExplore.tsx`: original market cards, country compositions and About layout, populated from the shared catalogue and new business copy.
 - `src/components/PaymentRoutePlanner.tsx`: a self-serve payment route plan backed by market research, with a prefilled RFP and an optional quote for paid sourcing.
+- `src/pages/PixProviderFit.tsx`: compares public Pix onboarding and settlement models from `shared/pix-fit.json`, exports questions for a PSP and sends review requests to the sourcing queue.
 - `src/pages/NetworkPages.tsx`: network, industries, contact, legal and field-note content.
 - `src/pages/ConnectionEngine.tsx`: one two-step private brief (scope → context/contact), role-specific guidance and progressive operational details. Company, message and operating context are optional.
 - `operations/desk.mjs`: validation, additive migration, CRM, qualifications, matching candidates, introductions, agreements, revenue records and notification outbox.

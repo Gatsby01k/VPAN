@@ -20,21 +20,30 @@ import './counterpart-editions.css';
 import './counterpart-finishing.css';
 import './brief-edition.css';
 import './contact-edition.css';
+import './pages/payment-fee.css';
+import './pages/pix-provider-fit.css';
 import { emptyGrowth, type GrowthData } from './growth';
 import { documentLanguage, useLocale } from './locale';
+import { paymentCostPath, pixFitPath } from './network';
 import { paymentRfpPath } from './paymentRfp';
 
 const pageLoaders = {
   ConnectionEngine: () => import('./pages/ConnectionEngine'),
   DealDesk: () => import('./pages/DealDesk'),
+  PaymentFeeCheck: () =>
+    import('./pages/PaymentFeeCheck').then(({ PaymentFeeCheck }) => ({ default: PaymentFeeCheck })),
   PaymentRfp: () =>
     import('./pages/PaymentRfp').then(({ PaymentRfp }) => ({ default: PaymentRfp })),
+  PixProviderFit: () =>
+    import('./pages/PixProviderFit').then(({ PixProviderFit }) => ({ default: PixProviderFit })),
 };
 const splitRoutes: Record<string, keyof RoutePages | undefined> = {
   '/find-a-partner': 'ConnectionEngine',
   '/join': 'ConnectionEngine',
   '/admin': 'DealDesk',
+  [paymentCostPath]: 'PaymentFeeCheck',
   [paymentRfpPath]: 'PaymentRfp',
+  [pixFitPath]: 'PixProviderFit',
 };
 const loadError = {
   en: 'Reload the page to retry loading the controls.',
@@ -62,7 +71,9 @@ function lazyPage(page: keyof RoutePages) {
 const deferredPages: RoutePages = {
   ConnectionEngine: lazyPage('ConnectionEngine'),
   DealDesk: lazyPage('DealDesk'),
+  PaymentFeeCheck: lazyPage('PaymentFeeCheck'),
   PaymentRfp: lazyPage('PaymentRfp'),
+  PixProviderFit: lazyPage('PixProviderFit'),
 };
 
 const root = document.getElementById('root')!;

@@ -1,8 +1,12 @@
 {
-  "version": "2026-11-10",
+  "version": "2026-12-06",
   "headline": "Founder, VlaDDoS Network | B2B payment partnerships & commercial introductions | Asia · LATAM · Africa",
   "about": "I build specific B2B relationships between international merchants, PSPs and aggregators, local payment operators, exchange/OTC businesses, introducers and strategic partners. VlaDDoS Network is an independent partner sourcing and deal origination practice focused on Asia, Latin America and Africa. The starting point is a concrete brief: country, business category, payment flow, operating responsibility and commercial goal. When there is a credible fit, we qualify the scope, obtain permission to introduce and agree the commercial terms in writing. Sourcing mandates, success fees and recurring revenue shares are negotiated individually. VlaDDoS does not hold client funds or execute payments. If you have a specific need or evidenced capability, start at vladdos.com with I NEED or I OFFER.",
   "posts": [
+    {
+      "title": "Who will onboard your company for Pix? (company post after launch)",
+      "body": "Selling into Brazil from abroad? Before you integrate Pix, ask who will sign with your company and which bank account will receive the funds.\n\nIn its Pix documentation, Adyen requires a Brazilian entity. EBANX documents a cross-border model in Brazil. If your company is registered abroad, that distinction changes who you should approach first.\n\nWe built a short Pix onboarding check. Choose where your company is registered and where you need settlement. You’ll see what providers document, with source links and questions to ask in writing.\n\nFor a company-specific review, we agree a fixed fee upfront, request written terms from providers and compare their replies.\n\nCheck your setup at https://www.vladdos.com/pix-provider-fit?utm_source=linkedin&utm_medium=organic_social&utm_campaign=pix_onboarding"
+    },
     {
       "title": "A country flag is not a payment capability",
       "body": "A useful local payment conversation needs more than a country name. Which legal entity delivers the service? Which business categories can it onboard? Who handles settlement and reconciliation? Which methods are available for this particular merchant? These are the questions I want a partnership brief to answer. VlaDDoS Network connects a specific need with a relevant business, with scope and permission reviewed before an introduction. Working on a defined country and payment flow? Share that brief through I NEED at vladdos.com."

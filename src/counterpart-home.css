@@ -162,6 +162,15 @@
   grid-area: 3 / 2;
   min-width: 0;
 }
+.cover-route-link {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--counter-mark);
+  font-size: 0.86rem;
+  font-weight: 740;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .world-cover-invitation > p {
   max-width: 37ch;
   margin: clamp(21px, 2.3vw, 38px) 0 clamp(18px, 1.8vw, 30px);

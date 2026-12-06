@@ -1,0 +1,88 @@
+{
+  "reviewed": "2026-12-06",
+  "providers": [
+    {
+      "id": "ebanx",
+      "name": "EBANX",
+      "localEntityRequired": false,
+      "entityModels": { "local": true, "foreign": true },
+      "settlementModels": { "local": "local", "foreign": "abroad" },
+      "entity": {
+        "en": "EBANX lists Pix in Brazil and documents local and cross-border pay-in models.",
+        "ru": "EBANX указывает Pix в Бразилии и описывает местную и трансграничную схемы приёма."
+      },
+      "settlement": {
+        "en": "In the cross-border model, settlement goes to a merchant in another country. In the local model it goes to the local company.",
+        "ru": "При трансграничной схеме средства перечисляют мерчанту в другой стране. При местной схеме получатель — местное юрлицо."
+      },
+      "firstQuestion": {
+        "en": "Confirm the model for your company, the receiving account, settlement currency and the full FX cost.",
+        "ru": "Подтвердите схему для своего юрлица, счёт получателя, валюту расчётов и полную стоимость конвертации."
+      },
+      "sources": [
+        {
+          "url": "https://docs.ebanx.com/docs/pay-in/processing/payment-methods/country-specific/brazil/brazil-country-overview",
+          "en": "Brazil payment methods",
+          "ru": "Методы оплаты в Бразилии"
+        },
+        {
+          "url": "https://docs.ebanx.com/docs/get-started/api-operability",
+          "en": "Local and cross-border models",
+          "ru": "Местная и трансграничная схемы"
+        }
+      ]
+    },
+    {
+      "id": "dlocal",
+      "name": "dLocal",
+      "localEntityRequired": false,
+      "entityModels": { "local": false, "foreign": false },
+      "settlementModels": { "local": null, "foreign": null },
+      "entity": {
+        "en": "The Pix guide documents Brazilian checkout in BRL, with direct or hosted payment flows.",
+        "ru": "В руководстве описан приём Pix в BRL через свой интерфейс или страницу dLocal."
+      },
+      "settlement": {
+        "en": "Request the settlement currency and destination account for your company.",
+        "ru": "Запросите валюту зачисления и допустимый счёт получателя для вашей компании."
+      },
+      "firstQuestion": {
+        "en": "Which dLocal entity would contract with your company for this Pix setup?",
+        "ru": "Какое юрлицо dLocal заключит договор с вашей компанией для приёма Pix?"
+      },
+      "sources": [
+        {
+          "url": "https://docs.dlocal.com/docs/pix-payments",
+          "en": "Pix acceptance guide",
+          "ru": "Руководство по приёму Pix"
+        }
+      ]
+    },
+    {
+      "id": "adyen",
+      "name": "Adyen",
+      "localEntityRequired": true,
+      "entityModels": { "local": true, "foreign": false },
+      "settlementModels": { "local": null, "foreign": null },
+      "entity": {
+        "en": "The public Pix integration requires a merchant entity in Brazil.",
+        "ru": "В документации по Pix указано требование к мерчанту иметь юрлицо в Бразилии."
+      },
+      "settlement": {
+        "en": "Adyen describes a transfer to the merchant’s bank account after collection.",
+        "ru": "Adyen описывает перечисление собранных средств на банковский счёт мерчанта."
+      },
+      "firstQuestion": {
+        "en": "Confirm the contracting Brazilian entity and which bank account is eligible for settlement.",
+        "ru": "Уточните бразильское юрлицо в договоре и банковский счёт, на который можно получать средства."
+      },
+      "sources": [
+        {
+          "url": "https://docs.adyen.com/payment-methods/pix/",
+          "en": "Pix integration and entity requirement",
+          "ru": "Интеграция Pix и требование к юрлицу"
+        }
+      ]
+    }
+  ]
+}

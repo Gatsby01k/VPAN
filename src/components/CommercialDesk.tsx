@@ -11,7 +11,7 @@ import {
 } from '../network';
 import playbook from '../../shared/commercial-playbook.json';
 import researchTargets from '../../shared/acquisition-targets.json';
-import type { AtlasPipeline, SourcingLead } from './SourcingOffer';
+import type { SourcingLead, SourcingPipeline } from './SourcingOffer';
 
 type Row = Record<string, any>;
 type Option = { id: string; name: string };
@@ -29,7 +29,12 @@ type Request = (path?: string, method?: string, body?: unknown) => Promise<any>;
 type Props = {
   section: string;
   data: Row;
-  report: Row & { sourcingLeads?: SourcingLead[]; atlasPipeline?: AtlasPipeline };
+  report: Row & {
+    sourcingLeads?: SourcingLead[];
+    atlasPipeline?: SourcingPipeline;
+    feeCheckPipeline?: SourcingPipeline;
+    pixFitPipeline?: SourcingPipeline;
+  };
   busy: boolean;
   request: Request;
   perform: (fn: () => Promise<unknown>) => Promise<void>;
@@ -169,7 +174,15 @@ export function CommercialDesk({
   const [draftBody, setDraftBody] = useState('');
   const [draftId, setDraftId] = useState('');
   const [decisionEvidence, setDecisionEvidence] = useState('');
-  const atlas = report.atlasPipeline;
+  const sourcingPipelines = [
+    ['pix', t('Requests for Pix reviews', 'Запросы на проверку Pix'), report.pixFitPipeline],
+    ['atlas', t('Briefs from the atlas', 'Брифы из атласа'), report.atlasPipeline],
+    [
+      'fees',
+      t('Requests from the fee calculator', 'Заявки из калькулятора комиссий'),
+      report.feeCheckPipeline,
+    ],
+  ] as const;
   const save = (path: string, body: unknown, method = 'POST') =>
     perform(() => request('/commercial/' + path, method, body));
   const agreementOptions = opt(
@@ -243,16 +256,18 @@ export function CommercialDesk({
                 'Сначала показаны запросы стоимости. Проверенный спрос без подходящего кандидата отсортирован по числу компаний с одной задачей.',
               )}
             </p>
-            {atlas && atlas.briefs > 0 && (
-              <p className="commercial-caption">
-                {t('Briefs from the atlas', 'Брифы из атласа')}: <strong>{atlas.briefs}</strong>
-                {' · '}
-                {t('Gross fees collected', 'Полученные комиссии')}:{' '}
-                <strong>
-                  {atlas.collected.map((r) => money(r.amount_minor, r.currency)).join(' / ') ||
-                    t('No collected fees', 'Оплаты пока нет')}
-                </strong>
-              </p>
+            {sourcingPipelines.map(([channel, name, pipeline]) =>
+              pipeline && pipeline.briefs > 0 ? (
+                <p key={channel} className="commercial-caption">
+                  {name} · <strong>{pipeline.briefs}</strong>
+                  {' · '}
+                  {t('Gross fees collected', 'Полученные комиссии')} ·{' '}
+                  <strong>
+                    {pipeline.collected.map((r) => money(r.amount_minor, r.currency)).join(' / ') ||
+                      t('No collected fees', 'Оплаты пока нет')}
+                  </strong>
+                </p>
+              ) : null,
             )}
             {report.sourcingLeads?.length ? (
               <ul className="commercial-task-list">
@@ -274,7 +289,9 @@ export function CommercialDesk({
                         </strong>
                         {quoteRequested && (
                           <small>
-                            {t('Shortlist quote requested', 'Запрошена стоимость подбора')}
+                            {row.profile.requestedService === 'psp-fit-review'
+                              ? t('Pix review requested', 'Запрошена проверка Pix')
+                              : t('Shortlist quote requested', 'Запрошена стоимость подбора')}
                           </small>
                         )}
                         {repeated && (
@@ -852,7 +869,7 @@ export function CommercialDesk({
             {playbook.posts.map((post) => (
               <div className="commercial-record" key={post.title}>
                 <strong>{post.title}</strong>
-                <p>{post.body}</p>
+                <p className="commercial-post-draft">{post.body}</p>
               </div>
             ))}
             <h3>Discovery call</h3>

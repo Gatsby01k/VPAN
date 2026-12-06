@@ -556,13 +556,13 @@ test('the localized RFP is linked, indexable and delivers the worksheet in the i
   assert.doesNotMatch(xml, /\/payment-provider-rfp\?country/);
 });
 
-test('public editorial pages prerender the route planner and existing partner entries', async (t) => {
+test('public editorial pages prerender the Pix check, route planner and partner entries', async (t) => {
   const f = await fixture(t);
   const html = await (await fetch(f.base + '/')).text();
   assert.match(html, /assets\/editorial\/hero.webp/);
   assert.match(html, /<h1 id="hero-title">/);
-  assert.match(html, /Find your/);
-  assert.match(html, /payment route\./);
+  assert.match(html, /Which PSP can/);
+  assert.match(html, /data-intent="need" href="\/pix-provider-fit"/);
   assert.match(html, /assets\/editorial\/connection.webp/);
   assert.match(html, /assets\/editorial\/people.webp/);
   assert.match(html, /id="forge"/);
@@ -574,6 +574,9 @@ test('public editorial pages prerender the route planner and existing partner en
   assert.match(html, /\/find-a-partner/);
   assert.match(html, /\/join/);
   assert.doesNotMatch(html, /Private Affiliate Network|PAN \//);
+  const footer = html.match(/<footer class="counter-footer[\s\S]*?<\/footer>/)?.[0] ?? '';
+  assert.match(footer, /href="mailto:hello@vladdos\.com"/);
+  assert.doesNotMatch(footer, /v1addos/i);
   const markets = await (await fetch(f.base + '/markets')).text();
   assert.match(markets, /class="region-picker"/);
   assert.match(markets, /aria-label="Search countries"/);
@@ -584,6 +587,86 @@ test('public editorial pages prerender the route planner and existing partner en
   const contact = await (await fetch(f.base + '/contact')).text();
   assert.match(contact, /href="mailto:hello@vladdos.com"/);
   assert.match(contact, /assets\/editorial\/contact.webp/);
+});
+
+test('the fee calculator is indexable in both languages and linked from pricing-related pages', async (t) => {
+  const f = await fixture(t);
+  const route = '/payment-fee-calculator';
+  for (const lang of ['en', 'ru']) {
+    const page = await fetch(f.base + route + (lang === 'ru' ? '?lang=ru' : ''));
+    assert.equal(page.status, 200);
+    const html = await page.text();
+    assert.match(html, new RegExp('<html lang="' + lang + '"'));
+    assert.match(html, /class="fee-console"/);
+    assert.match(html, /class="fee-result-actions"/);
+    assert.match(html, lang === 'ru' ? /Посмотреть пример сравнения/ : /See a comparison example/);
+    const suffix = lang === 'ru' ? '\\?lang=ru' : '';
+    assert.match(html, new RegExp('rel="canonical" href="https://[^"]+' + route + suffix + '"'));
+    const staticHtml = fs.readFileSync(
+      path.join('dist', '__pages', lang, route, 'index.html'),
+      'utf8',
+    );
+    assert.match(staticHtml, /class="fee-console"/);
+  }
+  const [sitemap, guide, worksheet] = await Promise.all(
+    ['/sitemap.xml', '/knowledge/payment-reconciliation-checklist', '/payment-provider-rfp'].map(
+      async (pathname) => (await fetch(f.base + pathname)).text(),
+    ),
+  );
+  assert.match(sitemap, /\/payment-fee-calculator<\/loc>/);
+  assert.match(sitemap, /\/payment-fee-calculator\?lang=ru<\/loc>/);
+  for (const html of [guide, worksheet]) assert.match(html, /href="\/payment-fee-calculator"/);
+});
+
+test('the Brazil Pix check publishes evidence in both languages and accepts a distinct review request', async (t) => {
+  const f = await fixture(t);
+  const route = '/pix-provider-fit';
+  for (const lang of ['en', 'ru']) {
+    const query = lang === 'ru' ? '?lang=ru' : '';
+    const response = await fetch(f.base + route + query);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, new RegExp('<html lang="' + lang + '"'));
+    assert.ok(html.includes('rel="canonical" href="https://network.example' + route + query + '"'));
+    for (const document of [
+      html,
+      fs.readFileSync(path.join('dist', '__pages', lang, route, 'index.html'), 'utf8'),
+    ]) {
+      assert.match(document, /class="pix-fit-cards"/);
+      assert.match(document, /data-fit="local-entity-required"/);
+      assert.match(document, /docs\.ebanx\.com/);
+      assert.match(document, /docs\.dlocal\.com/);
+      assert.match(document, /docs\.adyen\.com/);
+    }
+  }
+  const sitemap = await (await fetch(f.base + '/sitemap.xml')).text();
+  assert.match(sitemap, /\/pix-provider-fit<\/loc>/);
+  assert.match(sitemap, /\/pix-provider-fit\?lang=ru<\/loc>/);
+  const brazil = await (await fetch(f.base + '/markets/brazil')).text();
+  assert.match(brazil, /href="\/pix-provider-fit"/);
+
+  const payload = body('need', {
+    requestedService: 'psp-fit-review',
+    contact: 'pix-applicant@example.test',
+    companyType: 'merchant',
+    countries: ['brazil'],
+    capabilities: ['collections'],
+    methods: ['Pix'],
+    settlementCurrencies: [],
+    message: 'Brazil · Pix. Company incorporated in Germany. Settle outside Brazil.',
+    attribution: { entry: 'pix-fit-check', source: 'linkedin', campaign: 'pix_onboarding' },
+  });
+  const receipt = await send(f, payload);
+  assert.equal(receipt.status, 201);
+  assert.equal((await send(f, payload)).data.reference, receipt.data.reference);
+  const desk = await report(f);
+  const [request] = desk.opportunities;
+  assert.equal(request.profile.requestedService, 'psp-fit-review');
+  assert.equal(request.profile.message, payload.message);
+  assert.equal(request.verification, 'unverified');
+  assert.equal(desk.agreements.length, 0);
+  assert.deepEqual(desk.sourcingLeads, [{ id: request.id, repeated: null, quoteRequested: true }]);
+  assert.deepEqual(desk.pixFitPipeline, { briefs: 1, collected: [] });
 });
 
 test('a shortlist quote reaches the sourcing queue without advancing its qualification', async (t) => {

@@ -10,7 +10,7 @@ import { Action, Eyebrow, PageHeading, Reveal } from '../components/UI';
 import { useLocale } from '../locale';
 import { KnowledgeTeaser } from '../components/KnowledgeTeaser';
 import { NotFound } from './NetworkPages';
-import { countries, paymentMethodLabel, regions } from '../network';
+import { countries, paymentMethodLabel, pixFitPath, regions } from '../network';
 import type { Language } from '../network';
 import marketContext from '../../shared/market-context.json';
 import mozambique from '../../shared/mozambique.json';
@@ -290,6 +290,11 @@ export function Country() {
           </h1>
           <p className="country-intro">{t(context.en, context.ru)}</p>
           <div className="retained-country-actions">
+            {market.slug === 'brazil' && (
+              <ThreadLink to={pixFitPath}>
+                {t('Check who can onboard you for Pix', 'Проверить, кто подключит вас к Pix')}
+              </ThreadLink>
+            )}
             <ThreadLink
               to={pilot ? `${mozambique.path}#mozambique-brief` : paymentRouteLink(market.slug)}
             >

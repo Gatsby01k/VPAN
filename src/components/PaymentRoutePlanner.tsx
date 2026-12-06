@@ -324,8 +324,8 @@ export function PaymentRoutePlanner() {
               <RouteQuoteRequest
                 route={route}
                 scope={scope}
-                registration={registration}
-                fromAtlas={params.get('entry') === 'payment-atlas'}
+                context={registration}
+                entry={params.get('entry') === 'payment-atlas' ? 'payment-atlas' : 'payment-route'}
               />
             )}
           </section>

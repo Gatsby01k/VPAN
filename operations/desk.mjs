@@ -22,6 +22,7 @@ const states = new Set([
   'unsuitable',
 ]);
 const verificationStates = new Set(['unverified', 'in-review', 'verified', 'rejected']);
+const sourcingRequests = new Set(['sourcing-quote', 'psp-fit-review']);
 const digest = (value) => crypto.createHash('sha256').update(value).digest('hex');
 const now = () => new Date().toISOString();
 const notifyReal = `NOT EXISTS (
@@ -75,8 +76,8 @@ export function validateOpportunity(body) {
       ? 'local-partner'
       : 'strategic';
   const optional = {};
-  if (body.side === 'need' && body.requestedService === 'sourcing-quote')
-    optional.requestedService = 'sourcing-quote';
+  if (body.side === 'need' && sourcingRequests.has(body.requestedService))
+    optional.requestedService = body.requestedService;
   for (const key of ['licensingContext', 'commercialIntent']) {
     if (typeof body[key] === 'string' && body[key].length > 600)
       throw error('Keep operating and commercial context within 600 characters.');
@@ -108,7 +109,13 @@ export function validateOpportunity(body) {
       source: str(body.attribution?.source, 100),
       campaign: str(body.attribution?.campaign, 100),
       ref: str(body.attribution?.ref, 100),
-      ...(['payment-atlas', 'mozambique-brief', 'payment-route'].includes(body.attribution?.entry)
+      ...([
+        'payment-atlas',
+        'mozambique-brief',
+        'payment-route',
+        'payment-fee-check',
+        'pix-fit-check',
+      ].includes(body.attribution?.entry)
         ? { entry: body.attribution.entry }
         : {}),
       ...Object.fromEntries(
@@ -485,7 +492,7 @@ export function createDesk(
     }
     return openDemand
       .filter(
-        (item) => byOpportunity.has(item.id) || item.profile.requestedService === 'sourcing-quote',
+        (item) => byOpportunity.has(item.id) || sourcingRequests.has(item.profile.requestedService),
       )
       .map(({ id, profile }) => {
         const routes = byOpportunity.get(id) ?? [];
@@ -495,7 +502,7 @@ export function createDesk(
         );
         return {
           id,
-          ...(profile.requestedService === 'sourcing-quote' ? { quoteRequested: true } : {}),
+          ...(sourcingRequests.has(profile.requestedService) ? { quoteRequested: true } : {}),
           repeated: repeated
             ? {
                 country: repeated.country,
@@ -511,21 +518,21 @@ export function createDesk(
           (b.repeated?.companies ?? 1) - (a.repeated?.companies ?? 1),
       );
   }
-  function atlasPipeline() {
-    const fromAtlas = `FROM opportunities WHERE owner<>'deployment-verification'
-      AND CASE WHEN json_valid(attribution) THEN json_extract(attribution, '$.entry') END='payment-atlas'`;
+  function sourcingPipeline(entry) {
+    const opportunities = `FROM opportunities WHERE owner<>'deployment-verification'
+      AND CASE WHEN json_valid(attribution) THEN json_extract(attribution, '$.entry') END=?`;
     return {
-      briefs: db.prepare(`SELECT COUNT(*) AS count ${fromAtlas}`).get().count,
+      briefs: db.prepare(`SELECT COUNT(*) AS count ${opportunities}`).get(entry).count,
       collected: db
         .prepare(
-          `WITH atlas AS (SELECT id ${fromAtlas})
+          `WITH attributed AS (SELECT id ${opportunities})
          SELECT r.currency,SUM(r.amount_minor) AS amount_minor FROM revenue_entries r
          JOIN agreements a ON a.id=r.agreement_id
          LEFT JOIN introductions i ON i.id=a.introduction_id
-         JOIN atlas ON atlas.id=COALESCE(i.demand_id,a.opportunity_id)
+         JOIN attributed ON attributed.id=COALESCE(i.demand_id,a.opportunity_id)
          WHERE r.status='received' GROUP BY r.currency ORDER BY r.currency`,
         )
-        .all(),
+        .all(entry),
     };
   }
   function patch(id, body) {
@@ -1035,7 +1042,9 @@ export function createDesk(
         commercial: commercial.report(),
         opportunities,
         sourcingLeads: sourcingLeads(opportunities, introductions, agreements),
-        atlasPipeline: atlasPipeline(),
+        atlasPipeline: sourcingPipeline('payment-atlas'),
+        feeCheckPipeline: sourcingPipeline('payment-fee-check'),
+        pixFitPipeline: sourcingPipeline('pix-fit-check'),
         companies: db
           .prepare(
             'SELECT c.*,(SELECT group_concat(contact) FROM network_contacts WHERE company_id=c.id) AS contacts FROM network_companies c ORDER BY c.created_at DESC',

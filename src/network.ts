@@ -8,6 +8,8 @@ export const label = (item: { en: string; ru: string } | undefined, language: La
   item?.[language] || '';
 export const paymentMethodLabel = (method: string, language: Language) =>
   language === 'ru' && method === 'Bank transfers' ? 'Банковские переводы' : method;
+export const paymentCostPath = '/payment-fee-calculator';
+export const pixFitPath = '/pix-provider-fit';
 export const publicRoutes = [
   '/',
   '/network',
@@ -20,7 +22,9 @@ export const publicRoutes = [
   '/privacy',
   '/terms',
   '/knowledge',
+  paymentCostPath,
   paymentRfpPath,
+  pixFitPath,
   ...countries.map((c) => '/markets/' + c.id),
 ];
 export function networkMeta(path: string, language: Language = 'en') {
@@ -41,6 +45,14 @@ export function networkMeta(path: string, language: Language = 'en') {
     '/privacy': ['Privacy', 'Конфиденциальность'],
     '/terms': ['Terms of introduction', 'Условия знакомства'],
     '/knowledge': ['Payment Operations Guides and Checklists', 'Гайды и чек-листы по платежам'],
+    [paymentCostPath]: [
+      'PSP Fee Calculator and Break-Even Rate',
+      'Калькулятор комиссий PSP и предельной ставки',
+    ],
+    [pixFitPath]: [
+      'Pix for Foreign Companies in Brazil – PSP Eligibility Check',
+      'Приём Pix в Бразилии для иностранных компаний',
+    ],
     [paymentRfpPath]: [
       'Payment Provider RFP Template & PSP Scorecard',
       'Шаблон RFP и таблица оценки PSP',
@@ -75,8 +87,8 @@ export function networkMeta(path: string, language: Language = 'en') {
               : `${country.en}: ${country.currency}, ${country.methods.join(', ')} and B2B partner sourcing. Infrastructure research; provider capabilities require individual verification.`
             : {
                 '/': ru
-                  ? 'Составьте план приёма платежей или выплат в Азии, Латинской Америке и Африке. Проверьте требования к PSP и запросите подбор провайдеров.'
-                  : 'Plan local payment acceptance or payouts in Asia, Latin America and Africa. Get checks for evaluating PSPs and request a shortlist for your business.',
+                  ? 'Проверьте условия подключения к Pix в Бразилии для своего юрлица. VlaDDoS Network помогает подбирать платёжных партнёров в Азии, Латинской Америке и Африке.'
+                  : 'Check Pix provider eligibility for your company in Brazil. VlaDDoS Network helps source payment partners in Asia, Latin America and Africa.',
                 '/find-a-partner': ru
                   ? 'Подбор платёжных провайдеров в Азии, Латинской Америке и Африке. Укажите рынок и нужные методы приёма или выплат в конфиденциальном брифе.'
                   : 'Source a local payment service provider for acceptance or payouts in Asia, Latin America and Africa. Share your market and requirements in a private brief.',
@@ -101,6 +113,12 @@ export function networkMeta(path: string, language: Language = 'en') {
                 '/knowledge': ru
                   ? 'Гайды для команд платежей: как выбрать PSP, сверить платежи и расчёты и подготовить бриф для локального партнёра.'
                   : 'Guides for payments teams on evaluating a PSP, reconciling transactions and settlements, and preparing a brief for a local partner.',
+                [paymentCostPath]: ru
+                  ? 'Рассчитайте эффективную комиссию по выписке, сравните стоимость двух тарифов и узнайте предельную ставку для альтернативного платёжного провайдера.'
+                  : 'Calculate your effective payment processing rate from a statement. Compare a PSP quote on the same volume and find the break-even percentage.',
+                [pixFitPath]: ru
+                  ? 'Сравните EBANX, dLocal и Adyen по приёму Pix, требованиям к юрлицу и зачислению. Запросите письменную проверку условий для своей компании.'
+                  : 'Compare EBANX, dLocal and Adyen for Pix acceptance, entity requirements and settlement in Brazil. Request written terms for your company.',
                 [paymentRfpPath]: ru
                   ? 'Скачайте шаблон запроса предложения под ваш рынок. Сравните два PSP по приёму, выплатам, расчётам, комиссиям и отчётности.'
                   : 'Download a payment provider RFP for your market. Compare two PSP proposals on local methods, settlement, fees and reconciliation using an evidence scorecard.',

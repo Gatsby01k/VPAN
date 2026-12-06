@@ -5,14 +5,13 @@ import { NLink as Link } from './NetworkLayout';
 import { Command, CornerDownLeft, Search } from 'lucide-react';
 import { Brand, Dialog } from './UI';
 import { documentLanguage, useLocale } from '../locale';
-import { countries, regions } from '../network';
+import { countries, paymentCostPath, pixFitPath, regions } from '../network';
 import { pageSeo } from '../pageSeo';
-import { paymentRouteId, paymentRouteLink } from '../paymentRoute';
+import { paymentRouteLink } from '../paymentRoute';
 import { useGrowth } from '../growth';
 import { recordPage } from './acquisition';
 import { PageTurnArt } from './PageTurnArt';
 import { completePageNavigation, startPageTurn } from './pageTurn';
-import { telegramUsername, telegramUrl } from '../telegram';
 
 function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { language, t } = useLocale();
@@ -21,6 +20,16 @@ function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) 
   const [active, setActive] = useState(0);
   const resultsId = useId();
   const items = [
+    {
+      title: t('Check Pix onboarding', 'Проверить подключение к Pix'),
+      subtitle: t('Company eligibility and settlement in Brazil', 'Юрлицо и зачисление в Бразилии'),
+      path: pixFitPath,
+    },
+    {
+      title: t('Check PSP fees', 'Проверить комиссии PSP'),
+      subtitle: t('Effective rate and quote comparison', 'Эффективная ставка и сравнение тарифов'),
+      path: paymentCostPath,
+    },
     {
       title: t('How the network works', 'Как работает сеть'),
       subtitle: t('Qualification and introductions', 'Проверка и знакомства'),
@@ -203,10 +212,6 @@ export function Header() {
   const languageParams = new URLSearchParams(hydrated ? location.search : '');
   languageParams.delete('lang');
   if (otherLanguage === 'ru') languageParams.set('lang', otherLanguage);
-  const planner =
-    hydrated && location.pathname === '/'
-      ? { pathname: '/', search: location.search, hash: '#' + paymentRouteId }
-      : paymentRouteLink();
   const [menu, setMenu] = useState(false);
   const [command, setCommand] = useState(false);
   const currentPage = (path: string) =>
@@ -253,8 +258,8 @@ export function Header() {
             ))}
           </nav>
           <div className="counter-header-tools">
-            <Link className="counter-header-brief" to={planner}>
-              {t('Build a route', 'Собрать маршрут')}
+            <Link className="counter-header-brief" to={pixFitPath} animate={false}>
+              {t('Check Pix fit', 'Проверка Pix')}
               <SignatureArrow />
             </Link>
             <Link
@@ -303,9 +308,9 @@ export function Header() {
       >
         <Brand />
         <div className="mobile-intents">
-          <Link to={planner} onClick={() => setMenu(false)}>
+          <Link to={pixFitPath} onClick={() => setMenu(false)} animate={false}>
             <small>I NEED</small>
-            <span>{t('Build a payment route', 'Собрать платёжный маршрут')}</span>
+            <span>{t('Check Pix onboarding', 'Проверить подключение Pix')}</span>
             <SignatureArrow />
           </Link>
           <Link to="/join" onClick={() => setMenu(false)}>
@@ -380,15 +385,6 @@ export function Footer() {
                 <SignatureArrow />
               </Link>
               <Link to="/contact">{t('Contact', 'Контакты')}</Link>
-              <a
-                className="counter-footer-telegram"
-                href={telegramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>Telegram · @{telegramUsername}</span>
-                <SignatureArrow />
-              </a>
               <Link to="/knowledge">{t('Field notes', 'Материалы')}</Link>
             </div>
           </nav>

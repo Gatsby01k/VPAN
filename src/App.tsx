@@ -6,14 +6,16 @@ import { Network, Industries, Contact, Legal, NotFound, Knowledge } from './page
 import Home from './pages/Home';
 import { Markets, Country, About } from './pages/RetainedExplore';
 import { GrowthProvider, type GrowthData } from './growth';
-import { publicRoutes } from './network';
+import { paymentCostPath, pixFitPath, publicRoutes } from './network';
 import { paymentRfpPath } from './paymentRfp';
 import { MozambiquePortuguese } from './pages/Mozambique';
 
 export type RoutePages = {
   ConnectionEngine: ComponentType;
   DealDesk: ComponentType;
+  PaymentFeeCheck: ComponentType;
   PaymentRfp: ComponentType;
+  PixProviderFit: ComponentType;
 };
 
 function LegacyRoute({ offer = false }: { offer?: boolean }) {
@@ -21,7 +23,7 @@ function LegacyRoute({ offer = false }: { offer?: boolean }) {
   return <Navigate replace to={(offer ? '/join' : '/find-a-partner') + location.search} />;
 }
 function Pages({ routePages }: { routePages: RoutePages }) {
-  const { ConnectionEngine, DealDesk, PaymentRfp } = routePages;
+  const { ConnectionEngine, DealDesk, PaymentFeeCheck, PaymentRfp, PixProviderFit } = routePages;
   const location = useLocation();
   const { t } = useLocale();
   const pagePath = location.pathname.replace(/\/+$/, '') || '/';
@@ -55,7 +57,8 @@ function Pages({ routePages }: { routePages: RoutePages }) {
                     : '404'
         }
         className={
-          ['/', '/contact', '/markets', '/about'].includes(pagePath) || countryPage
+          ['/', '/contact', '/markets', '/about', paymentCostPath, pixFitPath].includes(pagePath) ||
+          countryPage
             ? ''
             : 'network-product'
         }
@@ -84,7 +87,9 @@ function Pages({ routePages }: { routePages: RoutePages }) {
             <Route path="/terms" element={<Legal type="terms" />} />
             <Route path="/knowledge" element={<Knowledge />} />
             <Route path="/knowledge/:slug" element={<Knowledge />} />
+            <Route path={paymentCostPath} element={<PaymentFeeCheck />} />
             <Route path={paymentRfpPath} element={<PaymentRfp />} />
+            <Route path={pixFitPath} element={<PixProviderFit />} />
             <Route path="/admin" element={<DealDesk />} />
             <Route path="/affiliates" element={<LegacyRoute offer />} />
             <Route path="/teams" element={<LegacyRoute offer />} />

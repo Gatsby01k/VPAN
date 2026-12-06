@@ -4,7 +4,12 @@ import { useLocale } from '../locale';
 import { SignatureArrow } from './ConnectionProtocol';
 import { startPageTurn } from './pageTurn';
 
-export function NLink({ to, children, ...props }: LinkProps) {
+export function NLink({
+  to,
+  children,
+  animate = true,
+  ...props
+}: LinkProps & { animate?: boolean }) {
   const { language } = useLocale();
   let target = to;
   if (typeof to === 'string' && to.startsWith('/')) {
@@ -22,6 +27,7 @@ export function NLink({ to, children, ...props }: LinkProps) {
       onClick={(event) => {
         props.onClick?.(event);
         if (
+          !animate ||
           event.defaultPrevented ||
           event.button !== 0 ||
           event.metaKey ||

@@ -3,7 +3,11 @@ import { LockKeyhole, LogOut, RefreshCw } from 'lucide-react';
 import { useLocale } from '../locale';
 import { countries, industries, capabilities, companyTypes, label } from '../network';
 import { Eyebrow } from '../components/NetworkLayout';
-import { SourcingOffer, type AtlasPipeline, type SourcingLead } from '../components/SourcingOffer';
+import {
+  SourcingOffer,
+  type SourcingPipeline,
+  type SourcingLead,
+} from '../components/SourcingOffer';
 const CommercialDesk = lazy(() =>
   import('../components/CommercialDesk').then((m) => ({ default: m.CommercialDesk })),
 );
@@ -40,7 +44,9 @@ const emptyReport = {
   revenue: [] as Row[],
   totals: [] as Row[],
   sourcingLeads: [] as SourcingLead[],
-  atlasPipeline: { briefs: 0, collected: [] } as AtlasPipeline,
+  atlasPipeline: { briefs: 0, collected: [] } as SourcingPipeline,
+  feeCheckPipeline: { briefs: 0, collected: [] } as SourcingPipeline,
+  pixFitPipeline: { briefs: 0, collected: [] } as SourcingPipeline,
   notifications: {
     configured: false,
     pending: 0,
