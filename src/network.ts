@@ -75,8 +75,8 @@ export function networkMeta(path: string, language: Language = 'en') {
               : `${country.en}: ${country.currency}, ${country.methods.join(', ')} and B2B partner sourcing. Infrastructure research; provider capabilities require individual verification.`
             : {
                 '/': ru
-                  ? 'Подбираем платёжных провайдеров и локальных партнёров для бизнеса в Азии, Латинской Америке и Африке. Организуем знакомство по вашему брифу.'
-                  : 'Find payment service providers and local partners in Asia, Latin America and Africa. Share your brief and we’ll arrange an introduction when there’s a fit.',
+                  ? 'Составьте план приёма платежей или выплат в Азии, Латинской Америке и Африке. Проверьте требования к PSP и запросите подбор провайдеров.'
+                  : 'Plan local payment acceptance or payouts in Asia, Latin America and Africa. Get checks for evaluating PSPs and request a shortlist for your business.',
                 '/find-a-partner': ru
                   ? 'Подбор платёжных провайдеров в Азии, Латинской Америке и Африке. Укажите рынок и нужные методы приёма или выплат в конфиденциальном брифе.'
                   : 'Source a local payment service provider for acceptance or payouts in Asia, Latin America and Africa. Share your market and requirements in a private brief.',

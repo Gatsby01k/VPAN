@@ -1,7 +1,10 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import App from './App';
+import App, { type RoutePages } from './App';
+import './components/brief-controls.css';
+import './commercial.css';
+import './pages/payment-rfp.css';
 import './fonts.css';
 import './styles.css';
 import './editorial-controls.css';
@@ -18,7 +21,49 @@ import './counterpart-finishing.css';
 import './brief-edition.css';
 import './contact-edition.css';
 import { emptyGrowth, type GrowthData } from './growth';
-import { documentLanguage } from './locale';
+import { documentLanguage, useLocale } from './locale';
+import { paymentRfpPath } from './paymentRfp';
+
+const pageLoaders = {
+  ConnectionEngine: () => import('./pages/ConnectionEngine'),
+  DealDesk: () => import('./pages/DealDesk'),
+  PaymentRfp: () =>
+    import('./pages/PaymentRfp').then(({ PaymentRfp }) => ({ default: PaymentRfp })),
+};
+const splitRoutes: Record<string, keyof RoutePages | undefined> = {
+  '/find-a-partner': 'ConnectionEngine',
+  '/join': 'ConnectionEngine',
+  '/admin': 'DealDesk',
+  [paymentRfpPath]: 'PaymentRfp',
+};
+const loadError = {
+  en: 'Reload the page to retry loading the controls.',
+  ru: 'Перезагрузите страницу, чтобы повторить загрузку элементов управления.',
+};
+
+function RouteLoadError() {
+  const { language } = useLocale();
+  return (
+    <p className="wrap" role="alert">
+      {loadError[language]}
+    </p>
+  );
+}
+
+function lazyPage(page: keyof RoutePages) {
+  return lazy(() =>
+    pageLoaders[page]().catch((error: unknown) => {
+      console.error(error);
+      return { default: RouteLoadError };
+    }),
+  );
+}
+
+const deferredPages: RoutePages = {
+  ConnectionEngine: lazyPage('ConnectionEngine'),
+  DealDesk: lazyPage('DealDesk'),
+  PaymentRfp: lazyPage('PaymentRfp'),
+};
 
 const root = document.getElementById('root')!;
 let initialGrowth: GrowthData = emptyGrowth;
@@ -28,14 +73,35 @@ try {
 } catch {
   /* The API can load public content after hydration. */
 }
-const app = (
-  <StrictMode>
-    <BrowserRouter>
-      <App initialGrowth={initialGrowth} />
-    </BrowserRouter>
-  </StrictMode>
-);
 const language = documentLanguage(window.location.pathname, window.location.search);
-// Static hosts can serve the English fallback document for an unknown Russian URL.
-if (document.documentElement.lang === language && root.firstElementChild) hydrateRoot(root, app);
-else createRoot(root).render(app);
+
+function mount(routePages: RoutePages) {
+  const app = (
+    <StrictMode>
+      <BrowserRouter>
+        <App initialGrowth={initialGrowth} routePages={routePages} />
+      </BrowserRouter>
+    </StrictMode>
+  );
+  // Static hosts can serve the English fallback document for an unknown Russian URL.
+  if (document.documentElement.lang === language && root.firstElementChild) hydrateRoot(root, app);
+  else createRoot(root).render(app);
+}
+
+const initialPage = splitRoutes[window.location.pathname.toLowerCase().replace(/\/+$/, '')];
+if (initialPage) {
+  // Keep the existing HTML visible while the initial route loads its client code.
+  void pageLoaders[initialPage]().then(
+    ({ default: Page }) => mount({ ...deferredPages, [initialPage]: Page }),
+    (error: unknown) => {
+      console.error(error);
+      const notice = document.createElement('p');
+      notice.className = 'wrap';
+      notice.setAttribute('role', 'alert');
+      notice.textContent = loadError[language === 'ru' ? 'ru' : 'en'];
+      (root.querySelector('main') ?? root).prepend(notice);
+    },
+  );
+} else {
+  mount(deferredPages);
+}

@@ -24,7 +24,6 @@ import { BriefRolePicker } from '../components/BriefRolePicker';
 import { TelegramBriefReview } from '../components/TelegramBriefReview';
 import { telegramUsername } from '../telegram';
 import { useTelegramDelivery } from '../useDelivery';
-import '../components/brief-controls.css';
 
 type BriefField = ScopeField | 'contact' | 'consent';
 type FieldErrors = Partial<Record<BriefField, boolean>>;

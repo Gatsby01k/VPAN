@@ -2,7 +2,7 @@
 
 The active website reframes the original editorial artwork in `public/assets/editorial/`: ivory paper, black torn fabric, engraved gold, fuchsia thread and the original character.
 
-- `hero.webp`: the original opening character and gold roulette composition, cut into the paper cover scene, with the original eyelet aligned to the live SVG cord and headline.
+- `hero.webp`: the opening character and gold roulette composition, cut into the paper cover scene, with the original eyelet aligned to the live SVG cord and headline. `hero-580.webp` and `hero-900.webp` serve smaller screens.
 - `connection.webp`: the physical connection scene; also retained on About.
 - `people.webp`: the knot and two-sided relationship composition.
 - `exchange.webp`: the engraved V and thread behind the brief and inside the country medallions.
@@ -10,11 +10,11 @@ The active website reframes the original editorial artwork in `public/assets/edi
 - `paper.webp`: the repeating paper substrate.
 - `counterpart-{clasps,doorway,map}-v1.jpg`: three ImageGen illustrations extending the original materials for the homepage partner folios. Each has a responsive `-600.jpg` sibling; the existing source plates are unchanged. See [the finishing notes and exact prompts](research/COUNTERPART_FINISHING_2026-11-18.md).
 - `brief-doorway.webp` and `brief-clasps.webp` are 510px WebP versions of the doorway and clasp illustrations for the two brief covers.
-- `public/assets/vladdos-signature-v2.webp`: the original signature used as the header's mask, with the NETWORK caption in HTML.
+- `public/assets/vladdos-signature-v2.webp`: the original signature. The header uses `public/assets/vladdos-signature-mask.webp` and an HTML caption.
 - `public/favicon.svg`: the gold V monogram with the fuchsia thread on black, matching the editorial V-and-thread motif. `public/icons/thread.svg` keeps the former icon URL compatible.
 - `public/favicon.ico`, `public/icons/vladdos-network-{16,32}.png` and `public/apple-touch-icon.png`: raster exports of the same native SVG for small browser icons and saved shortcuts. The HTML uses a versioned favicon URL to refresh the former circular icon.
 
-Text, controls and forms remain live HTML. The Counterpart uses the source plates without re-encoding or replacing them. Market coverage and introductions are never implied by artwork or selection. Other historical identity assets remain in `research/legacy-assets`. Historical notes record provenance, not current business claims.
+Text, controls and forms remain live HTML. The site serves resized copies of selected source artwork. Market coverage and introductions are never implied by artwork or selection. Other historical identity assets remain in `research/legacy-assets`. Historical notes record provenance, not current business claims.
 
 See `research/COUNTERPART.md` for current typography, materials and interactions. Original asset preparation is recorded in `research/VLADDOS_EDITORIAL_DESIGN.md`.
 

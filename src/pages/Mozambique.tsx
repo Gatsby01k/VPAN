@@ -5,6 +5,7 @@ import { acquisition, allowsAttribution } from '../components/acquisition';
 import { industries } from '../network';
 import { telegramDraft } from '../telegram';
 import { useTelegramDelivery } from '../useDelivery';
+import { saveOpportunity, validOpportunityContact } from '../opportunitySubmission';
 import './mozambique.css';
 
 type MarketLanguage = 'en' | 'ru' | 'pt';
@@ -134,7 +135,7 @@ function MozambiqueBrief({ language }: { language: MarketLanguage }) {
       !entity ||
       !industry ||
       form.get('consent') !== 'on' ||
-      !/^(?:[^\s@]+@[^\s@]+\.[^\s@]+|@[a-z][a-z0-9_]{4,31})$/i.test(contact)
+      !validOpportunityContact(contact)
     ) {
       setMessage(
         t(
@@ -173,20 +174,7 @@ function MozambiqueBrief({ language }: { language: MarketLanguage }) {
     if (retry.current?.body !== body) retry.current = { body, id: crypto.randomUUID() };
     setBusy(true);
     try {
-      const response = await fetch('/api/opportunities', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: AbortSignal.timeout(15000),
-        body: JSON.stringify({ ...payload, requestId: retry.current.id }),
-      });
-      const result = await response.json();
-      if (
-        !response.ok ||
-        result.status !== 'received' ||
-        !/^VN-\d{4}-[A-F0-9]{10}$/.test(result.reference || '')
-      )
-        throw new Error('Receipt unavailable');
-      setReceipt(result.reference);
+      setReceipt(await saveOpportunity(payload, retry.current.id));
     } catch {
       setMessage(
         t(

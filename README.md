@@ -54,7 +54,7 @@ Acquisition stores source-backed company research, manual contact permission, dr
 - `src/network.ts`: shared frontend labels and route metadata.
 - `src/pages/Home.tsx`, `src/components/Editorial.tsx`, `src/components/Layout.tsx`: original artwork, compositions, signature, navigation and footer with the updated positioning.
 - `src/pages/RetainedExplore.tsx`: original market cards, country compositions and About layout, populated from the shared catalogue and new business copy.
-- `src/components/ConnectionStudio.tsx`: a compact six-role entry to the single brief; explicit intent is retained and scenario context carries into the form.
+- `src/components/PaymentRoutePlanner.tsx`: a self-serve payment route plan backed by market research, with a prefilled RFP and an optional quote for paid sourcing.
 - `src/pages/NetworkPages.tsx`: network, industries, contact, legal and field-note content.
 - `src/pages/ConnectionEngine.tsx`: one two-step private brief (scope → context/contact), role-specific guidance and progressive operational details. Company, message and operating context are optional.
 - `operations/desk.mjs`: validation, additive migration, CRM, qualifications, matching candidates, introductions, agreements, revenue records and notification outbox.

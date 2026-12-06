@@ -15,6 +15,7 @@ import type { Language } from '../network';
 import marketContext from '../../shared/market-context.json';
 import mozambique from '../../shared/mozambique.json';
 import { MozambiqueComparison } from './Mozambique';
+import { paymentRouteLink } from '../paymentRoute';
 
 // Preserve the original page structures; derive every market from the shared catalogue.
 const markets = countries.map((c) => ({ ...c, slug: c.id, name: c.en }));
@@ -290,13 +291,11 @@ export function Country() {
           <p className="country-intro">{t(context.en, context.ru)}</p>
           <div className="retained-country-actions">
             <ThreadLink
-              to={
-                pilot
-                  ? `${mozambique.path}#mozambique-brief`
-                  : `/find-a-partner?country=${market.slug}`
-              }
+              to={pilot ? `${mozambique.path}#mozambique-brief` : paymentRouteLink(market.slug)}
             >
-              {t('Find a partner here', 'Найти партнёра здесь')}
+              {pilot
+                ? t('Find a partner here', 'Найти партнёра здесь')
+                : t('Plan payments in this market', 'Собрать маршрут для этой страны')}
             </ThreadLink>
             <ThreadLink to={`/join?country=${market.slug}`}>
               {t('Offer local capabilities', 'Предложить возможности')}

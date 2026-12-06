@@ -85,7 +85,7 @@ const topicSources = (query) =>
         ? /upi/i.test(query)
         : source.id === 'daraja'
           ? /m.?pesa|daraja/i.test(query)
-          : /spei/i.test(query),
+          : source.id === 'spei' && /spei/i.test(query),
     )
     .map((s) => s.id);
 function similarity(a, b) {

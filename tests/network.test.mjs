@@ -556,16 +556,19 @@ test('the localized RFP is linked, indexable and delivers the worksheet in the i
   assert.doesNotMatch(xml, /\/payment-provider-rfp\?country/);
 });
 
-test('public editorial pages prerender the original artwork and both brief entry paths', async (t) => {
+test('public editorial pages prerender the route planner and existing partner entries', async (t) => {
   const f = await fixture(t);
   const html = await (await fetch(f.base + '/')).text();
   assert.match(html, /assets\/editorial\/hero.webp/);
   assert.match(html, /<h1 id="hero-title">/);
-  assert.match(html, /The other/);
-  assert.match(html, /side\./);
+  assert.match(html, /Find your/);
+  assert.match(html, /payment route\./);
   assert.match(html, /assets\/editorial\/connection.webp/);
   assert.match(html, /assets\/editorial\/people.webp/);
-  assert.match(html, /assets\/editorial\/exchange.webp/);
+  assert.match(html, /id="forge"/);
+  assert.match(html, /href="\/#forge"/);
+  assert.match(html, /Example route/);
+  assert.match(html, /Trace the funds to the account/);
   assert.match(html, /type="radio" name="home-intention" checked="" value="need"/);
   assert.match(html, /type="radio" name="home-intention" value="offer"/);
   assert.match(html, /\/find-a-partner/);
@@ -581,4 +584,37 @@ test('public editorial pages prerender the original artwork and both brief entry
   const contact = await (await fetch(f.base + '/contact')).text();
   assert.match(contact, /href="mailto:hello@vladdos.com"/);
   assert.match(contact, /assets\/editorial\/contact.webp/);
+});
+
+test('a shortlist quote reaches the sourcing queue without advancing its qualification', async (t) => {
+  const f = await fixture(t);
+  const payload = body('need', {
+    requestedService: 'sourcing-quote',
+    contact: 'route-fixture@example.test',
+    industry: 'commerce',
+    companyType: 'merchant',
+    countries: ['brazil'],
+    capabilities: ['collections'],
+    methods: ['Pix'],
+    attribution: { entry: 'payment-route' },
+  });
+  assert.equal((await send(f, payload)).status, 201);
+  assert.equal((await send(f, payload)).status, 200);
+  const first = await report(f);
+  const [opportunity] = first.opportunities;
+  assert.equal(first.opportunities.length, 1);
+  assert.equal(first.agreements.length, 0);
+  assert.deepEqual(first.sourcingLeads, [
+    { id: opportunity.id, quoteRequested: true, repeated: null },
+  ]);
+  assert.equal(opportunity.status, 'new');
+  assert.equal(opportunity.verification, 'unverified');
+  assert.equal(opportunity.attribution.entry, 'payment-route');
+  const url = '/api/admin/desk/opportunities/' + opportunity.id;
+  const edited = await f.request(url, 'PATCH', {
+    profile: { ...payload, requestedService: undefined },
+  });
+  assert.equal(edited.data.profile.requestedService, 'sourcing-quote');
+  assert.equal((await f.request(url, 'PATCH', { status: 'closed' })).status, 200);
+  assert.deepEqual((await report(f)).sourcingLeads, []);
 });

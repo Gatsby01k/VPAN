@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLocale } from '../locale';
 import { BriefTickets, briefIntents } from '../components/BriefTickets';
 import { NLink as Link } from '../components/NetworkLayout';
-import { ConnectionStudio } from '../components/ConnectionStudio';
+import { PaymentRoutePlanner } from '../components/PaymentRoutePlanner';
 import { ThreadLink } from '../components/Editorial';
 import {
   CounterSeal,
@@ -17,6 +17,7 @@ import { PaymentAtlas } from '../components/PaymentAtlas';
 import { RegionImpression } from '../components/MarketImpression';
 import { regions } from '../network';
 import { scenarioLink } from '../brief';
+import { paymentRouteLink } from '../paymentRoute';
 import '../counterpart-home.css';
 
 type Side = 'need' | 'offer';
@@ -92,10 +93,10 @@ export default function Home() {
     setSide(next);
     if (explicit) setIntentExplicit(true);
   };
-  const activePath = side === 'need' ? '/find-a-partner' : '/join';
+  const activePath = side === 'need' ? paymentRouteLink() : '/join';
   const activeLabel =
     side === 'need'
-      ? t('Find a partner', 'Найти партнёра')
+      ? t('Build a payment route', 'Собрать платёжный маршрут')
       : t('Join the network', 'Стать партнёром');
 
   return (
@@ -109,8 +110,8 @@ export default function Home() {
               <span className="world-label">
                 {t('B2B payment partner sourcing', 'Поиск платёжных партнёров для бизнеса')}
               </span>{' '}
-              <span>{t('The other', 'Другая')} </span>
-              <em>{t('side.', 'сторона.')}</em>
+              <span>{t('Find your', 'Найдите свой')} </span>
+              <em>{t('payment route.', 'маршрут платежей.')}</em>
             </h1>
           </div>
           <div className="cover-print" aria-hidden="true">
@@ -119,19 +120,11 @@ export default function Home() {
           <div className="world-cover-invitation">
             <p>
               {t(
-                'We find payment partners for your business and arrange an introduction when both sides are ready to talk.',
-                'Подбираем платёжных партнёров под вашу задачу и знакомим вас, когда обе стороны готовы к разговору.',
+                'Choose a market and get a plan for accepting payments or paying out. If you need help, ask us to find providers that fit your business.',
+                'Выберите страну и получите план для приёма платежей или выплат. Если нужна помощь, подберём провайдеров под ваш бизнес.',
               )}
             </p>
-            <BriefTickets />
-            <ThreadLink
-              to="/#connection"
-              direction="down"
-              variant="utility"
-              className="cover-follow"
-            >
-              {t('Follow the thread', 'Следуйте за нитью')}
-            </ThreadLink>
+            <BriefTickets startWithRoute />
           </div>
         </div>
       </section>
@@ -148,6 +141,10 @@ export default function Home() {
           ))}
         </div>
       </nav>
+
+      <div id="exchange">
+        <PaymentRoutePlanner />
+      </div>
 
       <section className="world-connection" id="connection" aria-labelledby="object-title">
         <div className="connection-station">
@@ -190,8 +187,8 @@ export default function Home() {
               <p role="status">
                 {side === 'need'
                   ? t(
-                      'Describe the capability or local partner you need.',
-                      'Опишите, какие возможности или какой местный партнёр вам нужны.',
+                      'Choose a market to get a plan for testing payments and finding a provider.',
+                      'Выберите страну и получите план проверки платежей и поиска провайдера.',
                     )
                   : t(
                       'Share your company’s capabilities or commercial opportunity.',
@@ -281,21 +278,6 @@ export default function Home() {
         </ol>
       </section>
 
-      <div className="world-exchange" id="exchange">
-        <div className="exchange-impression" aria-hidden="true">
-          <img
-            src="/assets/editorial/exchange.webp"
-            alt=""
-            width="1586"
-            height="992"
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
-        <div className="counter-forge" id="forge">
-          <ConnectionStudio side={side} onSide={chooseSide} intentExplicit={intentExplicit} />
-        </div>
-      </div>
       <KnowledgeTeaser />
     </div>
   );

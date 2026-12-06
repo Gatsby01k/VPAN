@@ -8,7 +8,6 @@ import { useLocale } from '../locale';
 import { countries, label, paymentMethodLabel } from '../network';
 import { evidenceStates, rfpChecks, rfpFlows, rfpTitle } from '../paymentRfp';
 import { PageIntro } from './NetworkPages';
-import './payment-rfp.css';
 
 type EvidenceState = keyof typeof evidenceStates;
 type Flow = (typeof rfpFlows)[number]['id'];
@@ -21,15 +20,20 @@ const downloadText = (text: string) => 'data:text/plain;charset=utf-8,' + encode
 export function PaymentRfp() {
   const { language, t } = useLocale();
   const { search } = useLocation();
-  const prefill = new URLSearchParams(search).get('country') || '';
+  const params = new URLSearchParams(search);
+  const prefill = params.get('country') || '';
+  const prefillMethod = params.get('method') || '';
+  const prefillFlow = params.get('flow') || '';
   const [countryId, setCountry] = useState('');
   const [method, setMethod] = useState('');
   const [flow, setFlow] = useState<Flow>('collections');
   const [scopedAssessments, setScopedAssessments] = useState<Record<string, Assessment>>({});
   useEffect(() => {
-    setCountry(countries.some((country) => country.id === prefill) ? prefill : '');
-    setMethod('');
-  }, [prefill]);
+    const market = countries.find((country) => country.id === prefill);
+    setCountry(market?.id ?? '');
+    setMethod(market?.methods.includes(prefillMethod) ? prefillMethod : '');
+    setFlow(rfpFlows.find((entry) => entry.id === prefillFlow)?.id ?? 'collections');
+  }, [prefill, prefillFlow, prefillMethod]);
 
   const country = countries.find((entry) => entry.id === countryId);
   const context = marketContext[countryId as keyof typeof marketContext];
@@ -294,8 +298,11 @@ export function PaymentRfp() {
               </NLink>
             </li>
             <li>
-              <NLink to="/knowledge/payment-reconciliation-checklist">
-                {t('Payment reconciliation checklist', 'Чек-лист сверки платежей')}
+              <NLink to="/knowledge/payment-reconciliation-checklist#note-payout-calculator">
+                {t(
+                  'Test a PSP payout with the reconciliation calculator',
+                  'Проверить выплату PSP в калькуляторе сверки',
+                )}
               </NLink>
             </li>
           </ul>

@@ -149,12 +149,12 @@
 }
 .world-cover-title h1 {
   margin: 0;
-  font: 520 clamp(4.25rem, 7.8vw, 8.25rem)/0.86 var(--counter-display);
+  font: 520 clamp(3.2rem, 6.6vw, 7.4rem)/0.92 var(--counter-display);
   letter-spacing: -0.06em;
 }
 .world-cover-title h1 em {
   display: block;
-  padding-left: 0.78em;
+  padding-left: 0.18em;
   color: var(--counter-mark);
   font-weight: 490;
 }
@@ -230,9 +230,6 @@
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.17em;
-}
-.cover-follow {
-  margin-top: 6px;
 }
 .cover-ticket-threads {
   display: none;
@@ -580,63 +577,6 @@
   color: var(--counter-dim);
 }
 
-.world-exchange {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: 370px;
-  border-block: 1px solid #9570445e;
-}
-.exchange-impression {
-  position: absolute;
-  z-index: -1;
-  inset: 0 auto 0 0;
-  width: min(82%, 1150px);
-  mask-image: linear-gradient(to right, #000 48%, #0009 68%, transparent 99%);
-}
-.exchange-impression img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: left 58%;
-}
-.counter-forge {
-  width: var(--counter-span);
-  margin-inline: auto;
-  padding: 35px 0 42px 43%;
-}
-.counter-forge .brief-entry {
-  --counter-span: 100%;
-  display: flex;
-  flex-direction: column;
-  max-width: 33rem;
-  gap: 12px;
-  padding: 16px 19px 21px;
-  background: #f9efddd9 url('/assets/editorial/paper.webp') repeat;
-  clip-path: polygon(
-    0 0,
-    calc(100% - 14px) 0,
-    100% 14px,
-    100% 100%,
-    14px 100%,
-    0 calc(100% - 14px)
-  );
-}
-.counter-forge .brief-entry-title {
-  margin-bottom: 0;
-}
-.counter-forge .brief-entry-title .folio {
-  margin: 10px 0 6px;
-}
-.counter-forge .brief-entry-form,
-.counter-forge .brief-entry-next {
-  width: 100%;
-}
-.counter-forge .brief-entry-next p {
-  margin-bottom: 0;
-  font-size: 0.85rem;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .hero-thread-path {
     stroke-dasharray: 1;
@@ -670,11 +610,11 @@
     margin-bottom: 12px;
   }
   .world-cover-title h1 {
-    font-size: clamp(2.7rem, 11.7vw, 5rem);
+    font-size: clamp(2.4rem, 9.6vw, 4.7rem);
     line-height: 1;
   }
   .world-cover-title h1 em {
-    display: inline;
+    display: block;
     padding: 0;
   }
   .cover-print {
@@ -790,22 +730,6 @@
   }
   .procedure-stitches h3 {
     padding-top: 4px;
-  }
-  .exchange-impression {
-    inset: 0 0 auto;
-    width: 100%;
-    height: 100%;
-    mask-image: linear-gradient(#000 10%, transparent 75%);
-  }
-  .exchange-impression img {
-    object-position: 30% top;
-    height: 80%;
-  }
-  .counter-forge {
-    padding: 95px 0 32px;
-  }
-  .counter-forge .brief-entry {
-    margin-right: 0;
   }
 }
 @media (max-width: 430px) {

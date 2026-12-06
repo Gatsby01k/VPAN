@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import marketContext from '../../shared/market-context.json';
 import { countries, paymentMethodLabel, regions } from '../network';
 import { useLocale } from '../locale';
+import { paymentRouteLink } from '../paymentRoute';
 import { SignatureArrow } from './ConnectionProtocol';
 import { Engraving } from './CounterpartArt';
 import { NLink } from './NetworkLayout';
@@ -422,7 +423,7 @@ export function PaymentAtlas() {
               />
               <div className="atlas-shuttle" data-traced={Boolean(method)}>
                 <img
-                  src="/assets/editorial/atlas-shuttle.png"
+                  src="/assets/editorial/atlas-shuttle.webp"
                   width="780"
                   height="600"
                   alt=""
@@ -504,6 +505,12 @@ export function PaymentAtlas() {
                     {focus}
                   </p>
                   <div className="atlas-ticket-links">
+                    <NLink
+                      className="atlas-market-link"
+                      to={paymentRouteLink(selected.id, method, 'payment-atlas')}
+                    >
+                      {t('Build a route', 'Собрать маршрут')} <SignatureArrow />
+                    </NLink>
                     <NLink className="atlas-brief-link" to={`/find-a-partner?${brief}`}>
                       {method
                         ? t(

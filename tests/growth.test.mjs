@@ -56,6 +56,10 @@ test('public research is SSR in both languages; canonical, schema, RSS and sitem
       '2026-10-09T12:00:00.000Z',
       slug,
     );
+    db.prepare('UPDATE growth_articles SET updated_at=? WHERE slug=?').run(
+      '2026-11-28T12:00:00.000Z',
+      'payment-reconciliation-checklist',
+    );
   } finally {
     db.close();
   }
@@ -95,9 +99,14 @@ test('public research is SSR in both languages; canonical, schema, RSS and sitem
   ).text();
   assert.match(reconciliation, /id="note-settlement-example"/);
   assert.match(reconciliation, /\$100.*\$3.*\$97/);
+  assert.match(reconciliation, /id="note-payout-calculator"/);
+  assert.match(reconciliation, /id="note-virtual-iban"/);
+  assert.match(reconciliation, /data-result="bank">-5\.00</);
+  assert.match(reconciliation, /stripe\.com\/payments\/bank-transfers/);
   let sitemap = await (await fetch(base + '/sitemap.xml')).text();
   assert.match(sitemap, /payment-partner-evaluation/);
   assert.match(sitemap, /payment-partner-evaluation<\/loc><lastmod>2026-11-28<\/lastmod>/);
+  assert.match(sitemap, /payment-reconciliation-checklist<\/loc><lastmod>2026-12-05<\/lastmod>/);
   assert.match(sitemap, /markets\/brazil\?lang=ru<\/loc><lastmod>2026-12-05<\/lastmod>/);
   assert.doesNotMatch(sitemap, /markets\/thailand<\/loc><lastmod>/);
   assert.doesNotMatch(sitemap, /upi-partner-onboarding-brief|\/admin/);
@@ -136,7 +145,7 @@ test('scheduled publishing is capped, durable, respects pause, and leaves existi
   });
   const first = await growth.run();
   assert.equal(first.published.length, 1);
-  assert.equal(checks, 3);
+  assert.equal(checks, sources.length);
   assert.equal(growth.articles().length, 4);
   assert.equal((await growth.run()).skipped, 'not_due_or_paused');
   assert.deepEqual((await growth.run(true)).published, []);
@@ -161,7 +170,7 @@ test('scheduled publishing is capped, durable, respects pause, and leaves existi
     },
   });
   const failedSources = await failing.run();
-  assert.equal(failedSources.sourceErrors.length, 3);
+  assert.equal(failedSources.sourceErrors.length, sources.length);
   assert.deepEqual(failedSources.published, []);
   assert.equal(growth.articles().length, 5);
   assert.equal(growth.report().runs[0].status, 'partial');

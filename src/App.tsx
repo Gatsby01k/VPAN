@@ -1,22 +1,29 @@
+import { Suspense, type ComponentType } from 'react';
 import { Route, Routes, Navigate, useLocation } from 'react-router-dom';
-import { documentLanguage, LocaleProvider } from './locale';
+import { documentLanguage, LocaleProvider, useLocale } from './locale';
 import { Header, Footer, RouteEffects } from './components/Layout';
 import { Network, Industries, Contact, Legal, NotFound, Knowledge } from './pages/NetworkPages';
 import Home from './pages/Home';
 import { Markets, Country, About } from './pages/RetainedExplore';
-import ConnectionEngine from './pages/ConnectionEngine';
-import DealDesk from './pages/DealDesk';
 import { GrowthProvider, type GrowthData } from './growth';
 import { publicRoutes } from './network';
-import { PaymentRfp } from './pages/PaymentRfp';
 import { paymentRfpPath } from './paymentRfp';
 import { MozambiquePortuguese } from './pages/Mozambique';
+
+export type RoutePages = {
+  ConnectionEngine: ComponentType;
+  DealDesk: ComponentType;
+  PaymentRfp: ComponentType;
+};
+
 function LegacyRoute({ offer = false }: { offer?: boolean }) {
   const location = useLocation();
   return <Navigate replace to={(offer ? '/join' : '/find-a-partner') + location.search} />;
 }
-function Pages() {
+function Pages({ routePages }: { routePages: RoutePages }) {
+  const { ConnectionEngine, DealDesk, PaymentRfp } = routePages;
   const location = useLocation();
+  const { t } = useLocale();
   const pagePath = location.pathname.replace(/\/+$/, '') || '/';
   const knownPage = publicRoutes.includes(pagePath);
   const countryPage = knownPage && pagePath.startsWith('/markets/');
@@ -53,32 +60,40 @@ function Pages() {
             : 'network-product'
         }
       >
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/network" element={<Network />} />
-          <Route path="/industries" element={<Industries />} />
-          <Route path="/markets" element={<Markets />} />
-          <Route path="/markets/:slug" element={<Country />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route
-            path="/find-a-partner"
-            element={<ConnectionEngine key={'need' + location.pathname} />}
-          />
-          <Route path="/join" element={<ConnectionEngine key={'offer' + location.pathname} />} />
-          <Route path="/privacy" element={<Legal type="privacy" />} />
-          <Route path="/terms" element={<Legal type="terms" />} />
-          <Route path="/knowledge" element={<Knowledge />} />
-          <Route path="/knowledge/:slug" element={<Knowledge />} />
-          <Route path={paymentRfpPath} element={<PaymentRfp />} />
-          <Route path="/admin" element={<DealDesk />} />
-          <Route path="/affiliates" element={<LegacyRoute offer />} />
-          <Route path="/teams" element={<LegacyRoute offer />} />
-          <Route path="/payment-partners" element={<LegacyRoute offer />} />
-          <Route path="/merchants" element={<LegacyRoute />} />
-          <Route path="/apply" element={<LegacyApply />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <Suspense
+          fallback={
+            <p className="wrap" role="status">
+              {t('Loading page…', 'Страница загружается…')}
+            </p>
+          }
+        >
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/network" element={<Network />} />
+            <Route path="/industries" element={<Industries />} />
+            <Route path="/markets" element={<Markets />} />
+            <Route path="/markets/:slug" element={<Country />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route
+              path="/find-a-partner"
+              element={<ConnectionEngine key={'need' + location.pathname} />}
+            />
+            <Route path="/join" element={<ConnectionEngine key={'offer' + location.pathname} />} />
+            <Route path="/privacy" element={<Legal type="privacy" />} />
+            <Route path="/terms" element={<Legal type="terms" />} />
+            <Route path="/knowledge" element={<Knowledge />} />
+            <Route path="/knowledge/:slug" element={<Knowledge />} />
+            <Route path={paymentRfpPath} element={<PaymentRfp />} />
+            <Route path="/admin" element={<DealDesk />} />
+            <Route path="/affiliates" element={<LegacyRoute offer />} />
+            <Route path="/teams" element={<LegacyRoute offer />} />
+            <Route path="/payment-partners" element={<LegacyRoute offer />} />
+            <Route path="/merchants" element={<LegacyRoute />} />
+            <Route path="/apply" element={<LegacyApply />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </main>
       <Footer />
     </>
@@ -89,11 +104,17 @@ function LegacyApply() {
   const role = new URLSearchParams(search).get('role');
   return <LegacyRoute offer={['affiliate', 'team', 'provider', 'regional'].includes(role || '')} />;
 }
-export default function App({ initialGrowth }: { initialGrowth?: GrowthData }) {
+export default function App({
+  initialGrowth,
+  routePages,
+}: {
+  initialGrowth?: GrowthData;
+  routePages: RoutePages;
+}) {
   return (
     <LocaleProvider>
       <GrowthProvider initial={initialGrowth}>
-        <Pages />
+        <Pages routePages={routePages} />
       </GrowthProvider>
     </LocaleProvider>
   );

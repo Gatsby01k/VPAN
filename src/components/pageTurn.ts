@@ -47,14 +47,16 @@ function readyArtwork() {
     '#main [data-page-art]',
   )) {
     const box = cover.getBoundingClientRect();
+    if (!box.width || box.top >= innerHeight || box.bottom <= 0) continue;
+    const image = cover.querySelector('img');
     const source = cover.dataset.pageArt;
-    if (!source || !box.width || box.top >= innerHeight || box.bottom <= 0) continue;
-    const entry = decodeArtwork(source);
-    if (entry.decoded) continue;
+    const entry = !image && source ? decodeArtwork(source) : undefined;
+    const ready = image?.decode() ?? (entry?.decoded ? undefined : entry?.ready);
+    if (!ready) continue;
 
     cover.setAttribute('data-art-pending', '');
     pending.push(
-      entry.ready.then(
+      ready.then(
         () => cover.removeAttribute('data-art-pending'),
         () => cover.removeAttribute('data-art-pending'),
       ),

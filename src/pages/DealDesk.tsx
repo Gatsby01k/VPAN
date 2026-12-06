@@ -4,7 +4,6 @@ import { useLocale } from '../locale';
 import { countries, industries, capabilities, companyTypes, label } from '../network';
 import { Eyebrow } from '../components/NetworkLayout';
 import { SourcingOffer, type AtlasPipeline, type SourcingLead } from '../components/SourcingOffer';
-import '../commercial.css';
 const CommercialDesk = lazy(() =>
   import('../components/CommercialDesk').then((m) => ({ default: m.CommercialDesk })),
 );
@@ -724,10 +723,11 @@ export default function DealDesk() {
                   </p>
                 )}
               </div>
-              {report.sourcingLeads?.some((lead) => lead.id === selected.id) &&
-                detail.candidates.length === 0 && (
-                  <SourcingOffer key={selected.id} profile={detail.profile} />
-                )}
+              {report.sourcingLeads?.some(
+                (lead) =>
+                  lead.id === selected.id &&
+                  (lead.quoteRequested || detail.candidates.length === 0),
+              ) && <SourcingOffer key={selected.id} profile={detail.profile} />}
               <form
                 className="desk-note"
                 onSubmit={(e) => {

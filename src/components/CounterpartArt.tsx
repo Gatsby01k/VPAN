@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef } from 'react';
-import { preload } from 'react-dom';
 
 const engravingAngles = Array.from({ length: 24 }, (_, index) => index * 7.5);
 
@@ -88,8 +87,8 @@ export function Engraving({ className }: { className?: string }) {
 
 export function HeroImpression() {
   const edge = useId();
-  const artwork = '/assets/editorial/hero.webp';
-  preload(artwork, { as: 'image', fetchPriority: 'high' });
+  const hero = '/assets/editorial/hero';
+  const smallSources = `${hero}-580.webp 580w, ${hero}-900.webp 900w`;
 
   return (
     <svg
@@ -97,14 +96,31 @@ export function HeroImpression() {
       viewBox="0 0 575 452"
       aria-hidden="true"
       fill="none"
-      data-page-art={artwork}
+      data-page-art=""
     >
       <defs>
         <clipPath id={edge}>
           <path d="M0 12H495l-2 8 3 3-6 7 3 8-11 14 3 12-6 12 4 10-5 11 4 12-3 14 7 12-1 9 8 12-2 9 10 12 1 10 8 9-3 8 12 12 2 11 11 8-1 10 14 12 3 12 10 9-1 10 12 13 3 11 10 8v140H0Z" />
         </clipPath>
       </defs>
-      <image href={artwork} y="12" width="700" height="438" clipPath={`url(#${edge})`} />
+      <foreignObject y="12" width="700" height="438" clipPath={`url(#${edge})`}>
+        <picture>
+          <source
+            media="(max-width: 740px)"
+            srcSet={smallSources}
+            sizes="(max-width: 450px) calc(122vw - 58px), 487px"
+          />
+          <img
+            src={`${hero}.webp`}
+            srcSet={`${smallSources}, ${hero}.webp 1586w`}
+            sizes="(max-width: 1750px) 56vw, 924px"
+            width="700"
+            height="438"
+            alt=""
+            fetchPriority="high"
+          />
+        </picture>
+      </foreignObject>
       <path
         className="hero-thread-shadow"
         d="M449 82c25 2 36 15 33 39-4 29-21 33-20 16 1-21 39-26 54-3 10 16 20 19 46 15"

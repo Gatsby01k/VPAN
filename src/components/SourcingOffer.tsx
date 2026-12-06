@@ -11,6 +11,7 @@ type SourcingScope = {
 
 export type SourcingLead = {
   id: string;
+  quoteRequested?: boolean;
   repeated: { country: string; method: string; companies: number } | null;
 };
 

@@ -7,6 +7,7 @@ import { Brand, Dialog } from './UI';
 import { documentLanguage, useLocale } from '../locale';
 import { countries, regions } from '../network';
 import { pageSeo } from '../pageSeo';
+import { paymentRouteId, paymentRouteLink } from '../paymentRoute';
 import { useGrowth } from '../growth';
 import { recordPage } from './acquisition';
 import { PageTurnArt } from './PageTurnArt';
@@ -24,6 +25,14 @@ function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) 
       title: t('How the network works', 'Как работает сеть'),
       subtitle: t('Qualification and introductions', 'Проверка и знакомства'),
       path: '/network',
+    },
+    {
+      title: t('Build a payment route', 'Собрать платёжный маршрут'),
+      subtitle: t(
+        'Market, payment methods and provider checks',
+        'Страна, способы оплаты и проверка PSP',
+      ),
+      path: paymentRouteLink(),
     },
     { title: t('Find a partner', 'Найти партнёра'), subtitle: 'I NEED', path: '/find-a-partner' },
     { title: t('Join the network', 'Стать партнёром'), subtitle: 'I OFFER', path: '/join' },
@@ -85,8 +94,10 @@ function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) 
   }, [active, query, open, resultsId]);
   const go = (path: string) => {
     onClose();
-    const target = path + (language === 'ru' ? (path.includes('?') ? '&' : '?') + 'lang=ru' : '');
-    if (!startPageTurn(path.split('?')[0], () => navigate(target))) navigate(target);
+    const url = new URL(path, 'https://local.invalid');
+    if (language === 'ru') url.searchParams.set('lang', 'ru');
+    const target = url.pathname + url.search + url.hash;
+    if (!startPageTurn(url.pathname, () => navigate(target))) navigate(target);
   };
   return (
     <Dialog
@@ -192,6 +203,10 @@ export function Header() {
   const languageParams = new URLSearchParams(hydrated ? location.search : '');
   languageParams.delete('lang');
   if (otherLanguage === 'ru') languageParams.set('lang', otherLanguage);
+  const planner =
+    hydrated && location.pathname === '/'
+      ? { pathname: '/', search: location.search, hash: '#' + paymentRouteId }
+      : paymentRouteLink();
   const [menu, setMenu] = useState(false);
   const [command, setCommand] = useState(false);
   const currentPage = (path: string) =>
@@ -238,8 +253,8 @@ export function Header() {
             ))}
           </nav>
           <div className="counter-header-tools">
-            <Link className="counter-header-brief" to="/find-a-partner">
-              {t('Start a brief', 'Составить бриф')}
+            <Link className="counter-header-brief" to={planner}>
+              {t('Build a route', 'Собрать маршрут')}
               <SignatureArrow />
             </Link>
             <Link
@@ -288,9 +303,9 @@ export function Header() {
       >
         <Brand />
         <div className="mobile-intents">
-          <Link to="/find-a-partner" onClick={() => setMenu(false)}>
+          <Link to={planner} onClick={() => setMenu(false)}>
             <small>I NEED</small>
-            <span>{t('Find a partner', 'Найти партнёра')}</span>
+            <span>{t('Build a payment route', 'Собрать платёжный маршрут')}</span>
             <SignatureArrow />
           </Link>
           <Link to="/join" onClick={() => setMenu(false)}>

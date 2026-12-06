@@ -13,6 +13,7 @@ import { ThreadLink } from '../components/Editorial';
 import { telegramUsername, telegramUrl } from '../telegram';
 import { ParticipantEconomics } from '../components/CommercialOffer';
 import { paymentRfpPath } from '../paymentRfp';
+import { SettlementCalculator } from '../components/SettlementCalculator';
 
 export function Invitation() {
   const { t } = useLocale();
@@ -481,6 +482,7 @@ export function Knowledge() {
   const sources = data.sources.filter((source) => article?.sourceIds.includes(source.id));
   const market = countries.find((country) => country.id === article?.market);
   const paymentGuideSlugs = ['payment-reconciliation-checklist', 'payment-partner-evaluation'];
+  const reconciliation = slug === 'payment-reconciliation-checklist';
   const paymentGuide = paymentGuideSlugs.includes(slug ?? '');
   const relatedGuide = paymentGuide
     ? data.articles.find((guide) => guide.slug !== slug && paymentGuideSlugs.includes(guide.slug))
@@ -551,7 +553,23 @@ export function Knowledge() {
               {article.publishedAt && (
                 <time dateTime={article.publishedAt}>{dateLabel(article.publishedAt)}</time>
               )}
+              {reconciliation &&
+                article.updatedAt &&
+                article.updatedAt.slice(0, 10) !== article.publishedAt?.slice(0, 10) && (
+                  <span>
+                    {t('Updated', 'Обновлено')}{' '}
+                    <time dateTime={article.updatedAt}>{dateLabel(article.updatedAt)}</time>
+                  </span>
+                )}
             </div>
+            {reconciliation && (
+              <ThreadLink
+                to="/knowledge/payment-reconciliation-checklist#note-payout-calculator"
+                variant="utility"
+              >
+                {t('Open the payout calculator', 'Открыть калькулятор выплат')}
+              </ThreadLink>
+            )}
             {article.sections.map((s) => (
               <section key={s.id} id={`note-${s.id}`}>
                 <h2>{t(s.heading, s.headingRu)}</h2>
@@ -564,6 +582,7 @@ export function Knowledge() {
                       <li key={x}>{x}</li>
                     ))}
                 </ul>
+                {reconciliation && s.id === 'payout-calculator' && <SettlementCalculator />}
               </section>
             ))}
             {checklist.length > 0 && (

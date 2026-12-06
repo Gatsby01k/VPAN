@@ -75,6 +75,8 @@ export function validateOpportunity(body) {
       ? 'local-partner'
       : 'strategic';
   const optional = {};
+  if (body.side === 'need' && body.requestedService === 'sourcing-quote')
+    optional.requestedService = 'sourcing-quote';
   for (const key of ['licensingContext', 'commercialIntent']) {
     if (typeof body[key] === 'string' && body[key].length > 600)
       throw error('Keep operating and commercial context within 600 characters.');
@@ -106,7 +108,7 @@ export function validateOpportunity(body) {
       source: str(body.attribution?.source, 100),
       campaign: str(body.attribution?.campaign, 100),
       ref: str(body.attribution?.ref, 100),
-      ...(['payment-atlas', 'mozambique-brief'].includes(body.attribution?.entry)
+      ...(['payment-atlas', 'mozambique-brief', 'payment-route'].includes(body.attribution?.entry)
         ? { entry: body.attribution.entry }
         : {}),
       ...Object.fromEntries(
@@ -435,26 +437,29 @@ export function createDesk(
       ...introductions.filter((intro) => intro.status !== 'lost').map((intro) => intro.demand_id),
       ...agreements.filter((agreement) => agreement.ends_on >= today).map((a) => a.opportunity_id),
     ]);
-    const demand = opportunities.filter(
+    const openDemand = opportunities.filter(
       (item) =>
         item.side === 'need' &&
-        item.status !== 'agreed' &&
+        !['agreed', 'closed'].includes(item.status) &&
         item.owner !== 'deployment-verification' &&
-        eligible(item, today) &&
+        (!item.expires_at || item.expires_at >= today) &&
         item.profile.countries?.length &&
         item.profile.capabilities?.length &&
         !inProgress.has(item.id),
     );
-    if (!demand.length) return [];
+    if (!openDemand.length) return [];
+    const demand = openDemand.filter((item) => eligible(item, today));
 
     const offersByIndustry = new Map();
-    const offers = db
-      .prepare(
-        `SELECT company_id,industry,profile FROM opportunities
+    const offers = demand.length
+      ? db
+          .prepare(
+            `SELECT company_id,industry,profile FROM opportunities
        WHERE side='offer' AND verification='verified' AND owner<>'deployment-verification'
          AND status IN ('qualified','discussion','agreed') AND (expires_at='' OR expires_at>=?)`,
-      )
-      .all(today);
+          )
+          .all(today)
+      : [];
     for (const row of offers) {
       if (!offersByIndustry.has(row.industry)) offersByIndustry.set(row.industry, []);
       offersByIndustry.get(row.industry).push({ ...row, profile: asJson(row.profile) });
@@ -478,15 +483,19 @@ export function createDesk(
       }
       byOpportunity.set(item.id, routes);
     }
-    return gaps
-      .map(({ id }) => {
-        const routes = byOpportunity.get(id);
+    return openDemand
+      .filter(
+        (item) => byOpportunity.has(item.id) || item.profile.requestedService === 'sourcing-quote',
+      )
+      .map(({ id, profile }) => {
+        const routes = byOpportunity.get(id) ?? [];
         const repeated = routes.reduce(
           (best, route) => (route.companies.size > (best?.companies.size ?? 1) ? route : best),
           null,
         );
         return {
           id,
+          ...(profile.requestedService === 'sourcing-quote' ? { quoteRequested: true } : {}),
           repeated: repeated
             ? {
                 country: repeated.country,
@@ -496,7 +505,11 @@ export function createDesk(
             : null,
         };
       })
-      .sort((a, b) => (b.repeated?.companies ?? 1) - (a.repeated?.companies ?? 1));
+      .sort(
+        (a, b) =>
+          Number(Boolean(b.quoteRequested)) - Number(Boolean(a.quoteRequested)) ||
+          (b.repeated?.companies ?? 1) - (a.repeated?.companies ?? 1),
+      );
   }
   function atlasPipeline() {
     const fromAtlas = `FROM opportunities WHERE owner<>'deployment-verification'
@@ -543,7 +556,12 @@ export function createDesk(
       const contact = db
         .prepare('SELECT contact FROM network_contacts WHERE company_id=? LIMIT 1')
         .get(item.company_id)?.contact;
-      const checked = validateOpportunity({ ...body.profile, contact, consent: true });
+      const checked = validateOpportunity({
+        ...body.profile,
+        requestedService: item.profile.requestedService,
+        contact,
+        consent: true,
+      });
       const { contact: _contact, company: _company, attribution: _attribution, ...scope } = checked;
       profile = { ...scope, legacy: !!item.legacy_id };
       side = checked.side;

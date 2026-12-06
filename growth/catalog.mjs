@@ -28,6 +28,24 @@ export const sources = [
       'Banco de México operates SPEI, an interbank electronic transfer system. Payment reference and transfer information are used when investigating a transfer.',
     checked: '2026-10-09',
   },
+  {
+    id: 'adyen-settlement',
+    name: 'Adyen — Settlement details report',
+    url: 'https://docs.adyen.com/reporting/settlement-reconciliation/transaction-level/settlement-details-report/',
+    markers: ['merchantpayout', 'batch'],
+    facts:
+      'The report distinguishes settlement, refunds, fees and adjustments. MerchantPayout identifies the amount paid to the bank and provides a batch reference.',
+    checked: '2026-12-05',
+  },
+  {
+    id: 'stripe-bank-transfers',
+    name: 'Stripe — Bank transfer payments',
+    url: 'https://docs.stripe.com/payments/bank-transfers',
+    markers: ['bank transfer', 'reconciliation'],
+    facts:
+      'Stripe uses virtual account details for incoming bank transfers and reconciles money received with the customer balance and open payments.',
+    checked: '2026-12-05',
+  },
 ];
 const section = (id, heading, headingRu, body, bodyRu, bullets = [], bulletsRu = []) => ({
   id,
@@ -201,13 +219,13 @@ export const catalog = [
   ),
   base(
     'payment-reconciliation-checklist',
-    'Payment Reconciliation Checklist for Merchants',
-    'Чек-лист сверки платежей для мерчантов',
-    'Match orders, PSP transactions and settlements. Use a worked example to check gross amounts, fees, net payouts and missing records.',
-    'Сопоставьте заказы, операции PSP и выплаты. На примере проверьте сумму платежа, комиссии, итоговую выплату и пропущенные записи.',
+    'Merchant Payment Reconciliation: Checklist and Payout Calculator',
+    'Сверка платежей мерчанта: чек-лист и калькулятор выплат',
+    'Match merchant orders to PSP payouts and bank deposits. Use a worked example and calculator to isolate fees, refunds, adjustments and payout differences.',
+    'Сопоставьте заказы, выплаты PSP и банковскую выписку. На примере и в калькуляторе проверьте комиссии, возвраты, корректировки и расхождения.',
     'merchant',
     '',
-    ['spei', 'daraja'],
+    ['spei', 'adyen-settlement', 'stripe-bank-transfers'],
     [
       section(
         'identifiers',
@@ -245,6 +263,20 @@ export const catalog = [
           'Если $97 не сходятся, зафиксируйте расхождение, ответственного и дату повторной проверки.',
         ],
       ),
+      section(
+        'payout-calculator',
+        'Calculate the difference for a settlement batch',
+        'Рассчитайте расхождение по пакету выплат',
+        'Start with one payout ID, one settlement currency and the same report cut-off. In this example, gross sales are 1,000.00, refunds are 25.00, fees are 40.00 and a reserve adjustment is −15.00. That gives an expected payout of 920.00. The PSP reports 920.00, but the bank credits 915.00. The PSP figures tie out and the 5.00 difference is between the payout and the bank credit. Check the payout reference, value date and any separate bank fee before classifying it.',
+        'Возьмите один идентификатор выплаты, одну валюту расчётов и одинаковую границу отчётного периода. В примере продажи составили 1 000,00, возвраты — 25,00, комиссии — 40,00, корректировка резерва — −15,00. Ожидаемая выплата равна 920,00. PSP указал 920,00, а банк зачислил 915,00. Данные PSP сходятся, расхождение в 5,00 возникло между выплатой и зачислением. Проверьте референс, дату валютирования и отдельную банковскую комиссию, прежде чем закрывать сверку.',
+      ),
+      section(
+        'virtual-iban',
+        'How virtual IBANs help reconcile incoming transfers',
+        'Как виртуальные IBAN помогают сверять входящие переводы',
+        'If a PSP assigns a virtual IBAN or local account number to a customer, the receiving account gives you a way to identify that customer when the transfer arrives. If several invoices share the same virtual account, match the transfer to the invoice using a reference and amount. Then link the matched transfer to the PSP balance movement and any later payout. For example, Stripe describes matching transfers against customer balances and open payments. Agree how to handle partial payments, overpayments, reused references and amounts unmatched at close.',
+        'Если PSP назначает клиенту виртуальный IBAN или локальный номер счёта, реквизиты получателя помогают определить клиента при входящем переводе. Если один виртуальный счёт используется для нескольких инвойсов, ищите нужный по референсу и сумме. Затем свяжите перевод с движением баланса PSP и последующей выплатой. Например, Stripe описывает сверку переводов с балансом клиента и открытыми платежами. Согласуйте обработку частичных оплат, переплат, повторных референсов и сумм, которые остались без совпадения на конец периода.',
+      ),
     ],
     [
       'Map order, provider and payment-method IDs.',
@@ -261,7 +293,7 @@ export const catalog = [
       'Назначьте ответственного за расхождения.',
     ],
     true,
-    '2026-11-28',
+    '2026-12-05',
   ),
   base(
     'upi-partner-onboarding-brief',

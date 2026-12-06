@@ -239,8 +239,8 @@ export function CommercialDesk({
             </h3>
             <p>
               {t(
-                'Verified requests without a suitable candidate in the Deal Desk. Repeated demand from distinct companies appears first.',
-                'Проверенные запросы без подходящего кандидата в Deal Desk. Повторяющийся спрос от разных компаний показан первым.',
+                'Quote requests appear first. Verified demand without a suitable candidate is ranked by the number of distinct companies with the same need.',
+                'Сначала показаны запросы стоимости. Проверенный спрос без подходящего кандидата отсортирован по числу компаний с одной задачей.',
               )}
             </p>
             {atlas && atlas.briefs > 0 && (
@@ -256,7 +256,7 @@ export function CommercialDesk({
             )}
             {report.sourcingLeads?.length ? (
               <ul className="commercial-task-list">
-                {report.sourcingLeads.map(({ id, repeated }) => {
+                {report.sourcingLeads.map(({ id, repeated, quoteRequested }) => {
                   const row = report.opportunities.find((item: Row) => item.id === id);
                   if (!row) return null;
                   const markets = countries
@@ -272,6 +272,11 @@ export function CommercialDesk({
                         <strong>
                           {row.reference} · {[markets, methods].filter(Boolean).join(' · ')}
                         </strong>
+                        {quoteRequested && (
+                          <small>
+                            {t('Shortlist quote requested', 'Запрошена стоимость подбора')}
+                          </small>
+                        )}
                         {repeated && (
                           <small>
                             {t('Distinct companies', 'Разных компаний')}: {repeated.companies}
