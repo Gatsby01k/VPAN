@@ -1,13 +1,13 @@
 import data from '../shared/pix-fit.json' with { type: 'json' };
 
 export const pixEntityOptions = [
-  { id: 'foreign', en: 'Outside Brazil', ru: 'За пределами Бразилии' },
+  { id: 'foreign', en: 'Outside Brazil', ru: 'Вне Бразилии' },
   { id: 'local', en: 'In Brazil', ru: 'В Бразилии' },
 ] as const;
 
 export const pixSettlementOptions = [
-  { id: 'undecided', en: 'Compare settlement options', ru: 'Сравнить варианты' },
-  { id: 'abroad', en: 'Account outside Brazil', ru: 'Счёт за пределами Бразилии' },
+  { id: 'undecided', en: 'Compare options', ru: 'Сравнить варианты' },
+  { id: 'abroad', en: 'Outside Brazil', ru: 'Счёт вне Бразилии' },
   { id: 'local', en: 'Account in Brazil', ru: 'Счёт в Бразилии' },
 ] as const;
 

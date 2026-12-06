@@ -73,11 +73,16 @@
   width: 100%;
   min-width: 0;
   min-height: 44px;
-  padding: 6px 8px;
-  border: 1px solid var(--counter-rule);
-  background: #fffaf0;
+  padding-block: 6px;
   color: var(--counter-ink);
   font: inherit;
+}
+.mz-fields input,
+.mz-telegram textarea {
+  padding-inline: 12px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--control-radius);
+  background: var(--surface);
 }
 .mz-form fieldset label {
   display: inline-block;

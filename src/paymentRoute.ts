@@ -5,8 +5,8 @@ export const paymentRouteId = 'forge';
 
 export const registrationOptions = [
   { id: 'unknown', en: 'Still deciding', ru: 'Ещё уточняю' },
-  { id: 'local', en: 'Registered in this market', ru: 'В этой стране' },
-  { id: 'foreign', en: 'Registered abroad', ru: 'За рубежом' },
+  { id: 'local', en: 'In this market', ru: 'В этой стране' },
+  { id: 'foreign', en: 'Abroad', ru: 'За рубежом' },
 ] as const;
 
 type Flow = (typeof rfpFlows)[number]['id'];

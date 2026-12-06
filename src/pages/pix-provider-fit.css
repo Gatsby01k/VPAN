@@ -136,13 +136,7 @@
 }
 .pix-fit-controls select {
   width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  padding: 6px 8px;
-  border: 1px solid #ab9585;
-  border-radius: 7px;
-  background: #fffdfa;
-  color: inherit;
+  padding-block: 8px;
   font: 560 1rem/1.25 var(--counter-sans);
 }
 .pix-fit-match {
@@ -304,12 +298,14 @@
 }
 @media (max-width: 760px) {
   .pix-fit-cards,
-  .pix-fit-offer,
-  .pix-fit-controls {
+  .pix-fit-offer {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+@media (max-width: 860px) {
   .pix-fit-controls {
     --pix-stop-gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
   }
   .pix-route-stop {
     grid-template-columns: 34px minmax(0, 1fr);
@@ -340,7 +336,7 @@
     transform-origin: left center;
   }
 }
-@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
   .pix-route-line > span {
     animation-name: pix-draw-thread-vertical;
   }

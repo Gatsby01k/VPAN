@@ -74,10 +74,6 @@
   gap: 7px;
   font-size: 0.78rem;
 }
-.fee-page .fee-currency select {
-  min-width: 69px;
-  padding-inline: 6px;
-}
 .fee-statement-fields,
 .fee-extra-fields {
   display: grid;
@@ -106,6 +102,9 @@
   color: var(--counter-ink);
   font: 565 1rem/1.25 var(--counter-sans);
   font-variant-numeric: tabular-nums;
+}
+.fee-page .fee-currency select {
+  width: 92px;
 }
 .fee-page input::placeholder {
   color: #75655b;

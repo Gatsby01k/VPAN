@@ -6,6 +6,7 @@
   --border-soft: #28251f20;
   --border-strong: #28251f45;
   --text-secondary: #666258;
+  --control-line: #96785d;
   --control-radius: 12px;
   --motion-fast: 180ms;
   --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -37,6 +38,65 @@ button {
     border-color var(--motion-fast),
     color var(--motion-fast);
 }
+
+/* Style the closed field while keeping the browser's keyboard and touch picker. */
+#main :where(select:not([multiple], [size], .engine-select > select, .atlas-select-slot select)) {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding-inline: 12px 34px;
+  border: 1px solid var(--select-accent, var(--control-line));
+  border-radius: var(--control-radius);
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent 41%,
+      var(--select-accent, var(--control-line)) 42% 59%,
+      transparent 60%
+    ),
+    linear-gradient(
+      -45deg,
+      transparent 41%,
+      var(--select-accent, var(--control-line)) 42% 59%,
+      transparent 60%
+    );
+  background-position:
+    right 17px center,
+    right 12px center;
+  background-repeat: no-repeat;
+  background-size: 6px 6px;
+  color: var(--counter-ink);
+  font-size: 16px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+#main :where(select:enabled:is(:hover, :focus-visible)) {
+  --select-accent: var(--counter-mark);
+}
+#main :where(select[aria-invalid='true']) {
+  --select-accent: #a3344f;
+}
+#main
+  :where(
+    select:not([multiple], [size], .engine-select > select, .atlas-select-slot select)
+  ):disabled {
+  border-color: #c0aa91;
+  background-color: var(--surface-soft);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+@media (forced-colors: active) {
+  #main :where(select:not([multiple], [size], .engine-select > select, .atlas-select-slot select)) {
+    -webkit-appearance: auto;
+    appearance: auto;
+    padding-inline-end: 12px;
+    background-image: none;
+  }
+}
+
 .skip-link {
   z-index: 150;
   border-radius: 0 0 10px 10px;

@@ -63,6 +63,9 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
+.route-inputs .route-input-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 216px), 1fr));
+}
 .route-select-label,
 .route-quote-form label {
   display: grid;
@@ -76,16 +79,16 @@
   width: 100%;
   min-width: 0;
   min-height: 44px;
-  padding: 6px 8px;
-  border: 1px solid #947758;
-  border-radius: 0;
-  background: #fff9ef;
+  padding-block: 8px;
   color: var(--counter-ink);
   font: inherit;
   font-weight: 500;
 }
-.route-inputs select:disabled {
-  opacity: 0.62;
+.route-quote :is(input:not([type='checkbox']), textarea) {
+  padding-inline: 12px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--control-radius);
+  background: var(--surface);
 }
 .route-flow {
   min-width: 0;
@@ -100,7 +103,11 @@
 .route-flow > div {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--control-radius);
+  background: var(--surface-soft);
 }
 .route-flow label {
   position: relative;
@@ -119,22 +126,32 @@
 .route-flow span {
   display: grid;
   place-content: center;
-  min-height: 47px;
-  padding: 6px;
-  border: 1px solid #947758;
+  min-height: 44px;
+  padding: 6px 4px;
+  border-radius: 8px;
   color: var(--counter-ink);
   font: 690 0.79rem/1.25 var(--counter-sans);
   text-align: center;
+  text-wrap: balance;
+}
+@media (hover: hover) {
+  .route-flow input:not(:checked):hover + span {
+    background: var(--surface);
+  }
 }
 .route-flow input:checked + span {
-  border-color: var(--counter-mark);
   background: var(--counter-mark);
   color: #fff9ef;
 }
-.route-flow input:focus-visible + span,
-.route-inputs select:focus-visible {
+.route-flow input:focus-visible + span {
   outline: 2px solid var(--counter-mark);
-  outline-offset: 3px;
+  outline-offset: 1px;
+}
+@media (forced-colors: active) {
+  .route-flow input:checked + span {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
 .route-result {
   display: grid;
@@ -325,9 +342,13 @@
 .route-quote :is(p, fieldset) {
   margin: 0;
 }
-@media (max-width: 740px) {
-  .route-planner-heading,
+@media (max-width: 900px) {
   .route-console {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 740px) {
+  .route-planner-heading {
     grid-template-columns: minmax(0, 1fr);
   }
 }

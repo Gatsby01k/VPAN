@@ -35,13 +35,16 @@
 .rfp-fields :is(select, input) {
   width: 100%;
   min-height: 44px;
-  padding: 5px 8px;
-  border: 1px solid var(--counter-rule);
-  border-radius: 0;
-  background: #fffaf0;
+  padding-block: 6px;
   color: var(--counter-ink);
   font: inherit;
   font-weight: 500;
+}
+.rfp-fields input {
+  padding-inline: 12px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--control-radius);
+  background: var(--surface);
 }
 .rfp-fields :is(select, input):focus-visible {
   outline: 2px solid var(--protocol-accent);
