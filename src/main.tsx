@@ -21,10 +21,10 @@ import './counterpart-finishing.css';
 import './brief-edition.css';
 import './contact-edition.css';
 import './pages/payment-fee.css';
-import './pages/pix-provider-fit.css';
+import './pages/provider-fit.css';
 import { emptyGrowth, type GrowthData } from './growth';
 import { documentLanguage, useLocale } from './locale';
-import { paymentCostPath, pixFitPath } from './network';
+import { paymentCostPath, providerFitPaths } from './network';
 import { paymentRfpPath } from './paymentRfp';
 
 const pageLoaders = {
@@ -34,8 +34,8 @@ const pageLoaders = {
     import('./pages/PaymentFeeCheck').then(({ PaymentFeeCheck }) => ({ default: PaymentFeeCheck })),
   PaymentRfp: () =>
     import('./pages/PaymentRfp').then(({ PaymentRfp }) => ({ default: PaymentRfp })),
-  PixProviderFit: () =>
-    import('./pages/PixProviderFit').then(({ PixProviderFit }) => ({ default: PixProviderFit })),
+  ProviderFit: () =>
+    import('./pages/ProviderFit').then(({ ProviderFit }) => ({ default: ProviderFit })),
 };
 const splitRoutes: Record<string, keyof RoutePages | undefined> = {
   '/find-a-partner': 'ConnectionEngine',
@@ -43,7 +43,7 @@ const splitRoutes: Record<string, keyof RoutePages | undefined> = {
   '/admin': 'DealDesk',
   [paymentCostPath]: 'PaymentFeeCheck',
   [paymentRfpPath]: 'PaymentRfp',
-  [pixFitPath]: 'PixProviderFit',
+  ...Object.fromEntries(providerFitPaths.map((path) => [path, 'ProviderFit'] as const)),
 };
 const loadError = {
   en: 'Reload the page to retry loading the controls.',
@@ -73,7 +73,7 @@ const deferredPages: RoutePages = {
   DealDesk: lazyPage('DealDesk'),
   PaymentFeeCheck: lazyPage('PaymentFeeCheck'),
   PaymentRfp: lazyPage('PaymentRfp'),
-  PixProviderFit: lazyPage('PixProviderFit'),
+  ProviderFit: lazyPage('ProviderFit'),
 };
 
 const root = document.getElementById('root')!;

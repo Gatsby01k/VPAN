@@ -162,9 +162,16 @@
   grid-area: 3 / 2;
   min-width: 0;
 }
-.cover-route-link {
-  display: inline-block;
+.cover-tool-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
   margin-top: 10px;
+}
+.cover-route-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 33px;
   color: var(--counter-mark);
   font-size: 0.86rem;
   font-weight: 740;

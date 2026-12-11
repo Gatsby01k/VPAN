@@ -34,6 +34,7 @@ type Props = {
     atlasPipeline?: SourcingPipeline;
     feeCheckPipeline?: SourcingPipeline;
     pixFitPipeline?: SourcingPipeline;
+    providerFitPipeline?: SourcingPipeline;
   };
   busy: boolean;
   request: Request;
@@ -175,7 +176,11 @@ export function CommercialDesk({
   const [draftId, setDraftId] = useState('');
   const [decisionEvidence, setDecisionEvidence] = useState('');
   const sourcingPipelines = [
-    ['pix', t('Requests for Pix reviews', 'Запросы на проверку Pix'), report.pixFitPipeline],
+    [
+      'providers',
+      t('Requests for provider reviews', 'Запросы на проверку PSP'),
+      report.providerFitPipeline ?? report.pixFitPipeline,
+    ],
     ['atlas', t('Briefs from the atlas', 'Брифы из атласа'), report.atlasPipeline],
     [
       'fees',
@@ -290,7 +295,7 @@ export function CommercialDesk({
                         {quoteRequested && (
                           <small>
                             {row.profile.requestedService === 'psp-fit-review'
-                              ? t('Pix review requested', 'Запрошена проверка Pix')
+                              ? t('Provider review requested', 'Запрошена проверка PSP')
                               : t('Shortlist quote requested', 'Запрошена стоимость подбора')}
                           </small>
                         )}

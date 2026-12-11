@@ -5,7 +5,15 @@ import { NLink as Link } from './NetworkLayout';
 import { Command, CornerDownLeft, Search } from 'lucide-react';
 import { Brand, Dialog } from './UI';
 import { documentLanguage, useLocale } from '../locale';
-import { countries, paymentCostPath, pixFitPath, regions } from '../network';
+import {
+  countries,
+  label,
+  paymentCostPath,
+  providerFitPath,
+  providerFitPaths,
+  providerFitReviews,
+  regions,
+} from '../network';
 import { pageSeo } from '../pageSeo';
 import { paymentRouteLink } from '../paymentRoute';
 import { useGrowth } from '../growth';
@@ -21,10 +29,21 @@ function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) 
   const resultsId = useId();
   const items = [
     {
-      title: t('Check Pix onboarding', 'Проверить подключение к Pix'),
-      subtitle: t('Company eligibility and settlement in Brazil', 'Юрлицо и зачисление в Бразилии'),
-      path: pixFitPath,
+      title: t('Check provider eligibility', 'Проверить подключение к PSP'),
+      subtitle: t('Company and settlement requirements', 'Требования к юрлицу и зачислению'),
+      path: providerFitPath,
     },
+    ...providerFitReviews.map(({ country, method, path }) => ({
+      title:
+        label(
+          countries.find(({ id }) => id === country),
+          language,
+        ) +
+        ' · ' +
+        method,
+      subtitle: t('Provider onboarding check', 'Проверка подключения'),
+      path,
+    })),
     {
       title: t('Check PSP fees', 'Проверить комиссии PSP'),
       subtitle: t('Effective rate and quote comparison', 'Эффективная ставка и сравнение тарифов'),
@@ -258,8 +277,8 @@ export function Header() {
             ))}
           </nav>
           <div className="counter-header-tools">
-            <Link className="counter-header-brief" to={pixFitPath} animate={false}>
-              {t('Check Pix fit', 'Проверка Pix')}
+            <Link className="counter-header-brief" to={providerFitPath} animate={false}>
+              {t('Check PSPs', 'Проверка PSP')}
               <SignatureArrow />
             </Link>
             <Link
@@ -308,9 +327,9 @@ export function Header() {
       >
         <Brand />
         <div className="mobile-intents">
-          <Link to={pixFitPath} onClick={() => setMenu(false)} animate={false}>
+          <Link to={providerFitPath} onClick={() => setMenu(false)} animate={false}>
             <small>I NEED</small>
-            <span>{t('Check Pix onboarding', 'Проверить подключение Pix')}</span>
+            <span>{t('Check provider eligibility', 'Проверить подключение к PSP')}</span>
             <SignatureArrow />
           </Link>
           <Link to="/join" onClick={() => setMenu(false)}>
@@ -487,6 +506,14 @@ export function RouteEffects() {
   useLayoutEffect(() => {
     const previous = previousScrollLocation.current;
     previousScrollLocation.current = location;
+    if (
+      navigationType === 'PUSH' &&
+      location.state?.providerFitFilter === true &&
+      previous &&
+      providerFitPaths.includes(previous.pathname) &&
+      providerFitPaths.includes(location.pathname)
+    )
+      return;
     const atlasLocation =
       location.pathname === '/' && new URLSearchParams(location.search).has('atlas');
     const atlasChange = atlasLocation && location.hash === '#atlas' && navigationType === 'REPLACE';

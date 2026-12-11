@@ -1,0 +1,193 @@
+{
+  "india-upi": {
+    "reviewed": "2026-12-07",
+    "providers": [
+      {
+        "id": "cashfree",
+        "name": "Cashfree",
+        "entityModels": { "local": false, "foreign": true },
+        "settlementModels": { "local": null, "foreign": "abroad" },
+        "entity": {
+          "en": "Cashfree describes UPI acceptance by eligible overseas merchants through its India Import product.",
+          "ru": "Cashfree описывает приём UPI иностранными мерчантами через продукт India Import после проверки."
+        },
+        "settlement": {
+          "en": "Its published import model converts INR after verification and sends funds to an overseas bank account.",
+          "ru": "По опубликованной схеме после проверки платежа INR конвертируются, средства перечисляются на зарубежный банковский счёт."
+        },
+        "firstQuestion": {
+          "en": "Confirm our incorporation and account countries, eligible business category, and which event starts the settlement clock.",
+          "ru": "Подтвердите страну юрлица и счёта, допустимость нашей категории бизнеса и момент, с которого считается срок зачисления."
+        },
+        "sources": [
+          {
+            "url": "https://www.cashfree.com/accept-international-payments-from-india/",
+            "en": "Cross-border product and settlement",
+            "ru": "Трансграничный продукт и зачисление"
+          },
+          {
+            "url": "https://www.cashfree.com/docs/payments/international-payments/collect-from-india/overview",
+            "en": "India Imports guide",
+            "ru": "Документация India Imports"
+          }
+        ]
+      },
+      {
+        "id": "razorpay",
+        "name": "Razorpay",
+        "entityModels": { "local": false, "foreign": true },
+        "settlementModels": { "local": null, "foreign": "abroad" },
+        "entity": {
+          "en": "Razorpay documents UPI for overseas businesses selling into India. The cross-border feature is activated on request.",
+          "ru": "Razorpay описывает приём UPI от покупателей из Индии иностранным бизнесом. Трансграничная схема подключается по запросу."
+        },
+        "settlement": {
+          "en": "For this product, Razorpay describes settlement to the merchant’s overseas bank account.",
+          "ru": "Для этого продукта Razorpay указывает зачисление на зарубежный банковский счёт мерчанта."
+        },
+        "firstQuestion": {
+          "en": "Which purpose code applies to what we sell, and can you enable UPI for our company and receiving country?",
+          "ru": "Какой код назначения платежа подходит нашим продажам? Доступен ли UPI для нашего юрлица и страны счёта?"
+        },
+        "sources": [
+          {
+            "url": "https://razorpay.com/docs/payments/international-payments#international-businesses",
+            "en": "International businesses and activation",
+            "ru": "Подключение иностранного бизнеса"
+          },
+          {
+            "url": "https://razorpay.com/accept-international-payments-from-india/",
+            "en": "India collections for overseas merchants",
+            "ru": "Приём платежей из Индии"
+          }
+        ]
+      },
+      {
+        "id": "adyen",
+        "name": "Adyen",
+        "localEntityRequired": true,
+        "entityModels": { "local": true, "foreign": false },
+        "settlementModels": { "local": "local", "foreign": null },
+        "entity": {
+          "en": "Adyen’s UPI integration requires an entity and a local integration in India.",
+          "ru": "Для подключения UPI через Adyen требуются юрлицо и локальная интеграция в Индии."
+        },
+        "settlement": {
+          "en": "UPI settles in INR. Adyen lists INR payout to a bank account in India.",
+          "ru": "Валюта зачисления UPI — INR. Adyen указывает зачисление INR на банковский счёт в Индии."
+        },
+        "firstQuestion": {
+          "en": "Confirm the Indian entity that signs and which UPI Intent or QR flow will be enabled in production.",
+          "ru": "Уточните, какое юрлицо в Индии подпишет договор и какой сценарий UPI Intent или QR будет доступен в продакшене."
+        },
+        "sources": [
+          {
+            "url": "https://docs.adyen.com/payment-methods/upi/",
+            "en": "UPI integration and local requirements",
+            "ru": "Интеграция UPI и местные требования"
+          },
+          {
+            "url": "https://www.adyen.com/payment-methods/upi",
+            "en": "UPI settlement currency",
+            "ru": "Валюта зачисления для UPI"
+          },
+          {
+            "url": "https://docs.adyen.com/account/supported-currencies/#india-in",
+            "en": "Bank account geography for INR",
+            "ru": "География банковского счёта для INR"
+          }
+        ]
+      }
+    ]
+  },
+  "kenya-mpesa": {
+    "reviewed": "2026-12-07",
+    "providers": [
+      {
+        "id": "paystack",
+        "name": "Paystack",
+        "entityModels": { "local": true, "foreign": false },
+        "settlementModels": { "local": "local", "foreign": null },
+        "entity": {
+          "en": "Paystack documents M-Pesa checkout for Kenya-based businesses. Its registered-company checklist asks for Kenyan incorporation documents.",
+          "ru": "Paystack описывает приём M-Pesa для бизнеса в Кении. Для регистрации компании запрашиваются документы кенийского реестра."
+        },
+        "settlement": {
+          "en": "Paystack’s Kenya guidance lists a business bank account in the registered company’s name for settlement.",
+          "ru": "Для зачисления кенийскому бизнесу Paystack указывает банковский счёт на имя зарегистрированной компании."
+        },
+        "firstQuestion": {
+          "en": "Will our contracting company qualify for Kenya M-Pesa, and which account can receive the proceeds on that contract?",
+          "ru": "Подключите ли вы M-Pesa нашему юрлицу и на какой счёт поступят средства по этому договору?"
+        },
+        "sources": [
+          {
+            "url": "https://paystack.com/docs/v2/ke/payments/channels",
+            "en": "Kenya payment channels",
+            "ru": "Кенийские способы оплаты"
+          },
+          {
+            "url": "https://support.paystack.com/en/articles/2123906",
+            "en": "Registration documents",
+            "ru": "Документы для подключения"
+          },
+          {
+            "url": "https://support.paystack.com/en/articles/2125314",
+            "en": "Settlement accounts",
+            "ru": "Счета для зачисления"
+          }
+        ]
+      },
+      {
+        "id": "flutterwave",
+        "name": "Flutterwave",
+        "entityModels": { "local": true, "foreign": false },
+        "settlementModels": { "local": "local", "foreign": null },
+        "entity": {
+          "en": "Flutterwave’s Kenya onboarding guide lists M-Pesa collections for Kenyan businesses and requires business documents for limited companies.",
+          "ru": "Flutterwave указывает приём M-Pesa для бизнеса в Кении и перечисляет корпоративные документы для подключения юрлица."
+        },
+        "settlement": {
+          "en": "The Kenyan merchant guide describes receiving funds through a bank account or a mobile money account in Kenya.",
+          "ru": "В руководстве для кенийских мерчантов описано получение средств на банковский счёт или счёт mobile money в Кении."
+        },
+        "firstQuestion": {
+          "en": "Will M-Pesa be enabled on our merchant account, and can you confirm the account owner and settlement schedule?",
+          "ru": "Будет ли M-Pesa доступен нашему мерчанту? Подтвердите получателя и расписание зачислений."
+        },
+        "sources": [
+          {
+            "url": "https://flutterwave.com/us/support/onboarding/onboarding-requirements-for-using-flutterwave-in-kenya",
+            "en": "Kenya onboarding and local accounts",
+            "ru": "Подключение и счета в Кении"
+          }
+        ]
+      },
+      {
+        "id": "dlocal",
+        "name": "dLocal",
+        "entityModels": { "local": false, "foreign": false },
+        "settlementModels": { "local": null, "foreign": null },
+        "entity": {
+          "en": "dLocal’s Kenya integration lists Safaricom M-Pesa online acceptance in KES. Ask which merchant entity can use this integration.",
+          "ru": "dLocal документирует онлайн-приём Safaricom M-Pesa в KES. Уточните, с каким юрлицом доступна эта интеграция."
+        },
+        "settlement": {
+          "en": "Confirm the receiving country, bank account and currency for this merchant setup.",
+          "ru": "Подтвердите страну получателя, банковский счёт и валюту зачисления для вашего мерчанта."
+        },
+        "firstQuestion": {
+          "en": "Can our entity contract for Kenya M-Pesa, and can you send a sample from the KES payment to the final credit?",
+          "ru": "Может ли наше юрлицо заключить договор на M-Pesa в Кении? Пришлите пример движения средств от платежа в KES до зачисления."
+        },
+        "sources": [
+          {
+            "url": "https://docs.dlocal.com/docs/kenya",
+            "en": "Kenya M-Pesa integration",
+            "ru": "Интеграция M-Pesa в Кении"
+          }
+        ]
+      }
+    ]
+  }
+}

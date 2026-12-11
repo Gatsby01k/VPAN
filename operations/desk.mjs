@@ -115,6 +115,7 @@ export function validateOpportunity(body) {
         'payment-route',
         'payment-fee-check',
         'pix-fit-check',
+        'provider-fit-check',
       ].includes(body.attribution?.entry)
         ? { entry: body.attribution.entry }
         : {}),
@@ -518,11 +519,12 @@ export function createDesk(
           (b.repeated?.companies ?? 1) - (a.repeated?.companies ?? 1),
       );
   }
-  function sourcingPipeline(entry) {
+  function sourcingPipeline(...entries) {
     const opportunities = `FROM opportunities WHERE owner<>'deployment-verification'
-      AND CASE WHEN json_valid(attribution) THEN json_extract(attribution, '$.entry') END=?`;
+      AND CASE WHEN json_valid(attribution) THEN json_extract(attribution, '$.entry') END
+      IN (${entries.map(() => '?').join(',')})`;
     return {
-      briefs: db.prepare(`SELECT COUNT(*) AS count ${opportunities}`).get(entry).count,
+      briefs: db.prepare(`SELECT COUNT(*) AS count ${opportunities}`).get(...entries).count,
       collected: db
         .prepare(
           `WITH attributed AS (SELECT id ${opportunities})
@@ -532,7 +534,7 @@ export function createDesk(
          JOIN attributed ON attributed.id=COALESCE(i.demand_id,a.opportunity_id)
          WHERE r.status='received' GROUP BY r.currency ORDER BY r.currency`,
         )
-        .all(entry),
+        .all(...entries),
     };
   }
   function patch(id, body) {
@@ -1045,6 +1047,7 @@ export function createDesk(
         atlasPipeline: sourcingPipeline('payment-atlas'),
         feeCheckPipeline: sourcingPipeline('payment-fee-check'),
         pixFitPipeline: sourcingPipeline('pix-fit-check'),
+        providerFitPipeline: sourcingPipeline('provider-fit-check', 'pix-fit-check'),
         companies: db
           .prepare(
             'SELECT c.*,(SELECT group_concat(contact) FROM network_contacts WHERE company_id=c.id) AS contacts FROM network_companies c ORDER BY c.created_at DESC',

@@ -1,6 +1,7 @@
 import taxonomy from '../shared/taxonomy.json' with { type: 'json' };
 import marketContext from '../shared/market-context.json' with { type: 'json' };
 import mozambique from '../shared/mozambique.json' with { type: 'json' };
+import providerFit from '../shared/provider-fit-catalog.json' with { type: 'json' };
 import { paymentRfpPath } from './paymentRfp.ts';
 export const { regions, industries, capabilities, companyTypes, countries } = taxonomy;
 export type Language = 'en' | 'ru';
@@ -9,7 +10,25 @@ export const label = (item: { en: string; ru: string } | undefined, language: La
 export const paymentMethodLabel = (method: string, language: Language) =>
   language === 'ru' && method === 'Bank transfers' ? 'Банковские переводы' : method;
 export const paymentCostPath = '/payment-fee-calculator';
-export const pixFitPath = '/pix-provider-fit';
+export const providerFitPath = providerFit.path;
+export const providerFitReviews = providerFit.reviews;
+export const providerFitPaths = [
+  providerFitPath,
+  ...providerFitReviews.map((review) => review.path),
+];
+
+export function providerFitLink(marketId = '', method?: string) {
+  const market = countries.find(({ id }) => id === marketId);
+  if (!market) return providerFitPath;
+  const review = providerFitReviews.find(
+    (item) => item.country === market.id && (method === undefined || item.method === method),
+  );
+  if (review) return review.path;
+  const params = new URLSearchParams({ market: market.id });
+  if (method && market.methods.includes(method)) params.set('method', method);
+  return providerFitPath + '?' + params.toString();
+}
+
 export const publicRoutes = [
   '/',
   '/network',
@@ -24,7 +43,7 @@ export const publicRoutes = [
   '/knowledge',
   paymentCostPath,
   paymentRfpPath,
-  pixFitPath,
+  ...providerFitPaths,
   ...countries.map((c) => '/markets/' + c.id),
 ];
 export function networkMeta(path: string, language: Language = 'en') {
@@ -49,9 +68,9 @@ export function networkMeta(path: string, language: Language = 'en') {
       'PSP Fee Calculator and Break-Even Rate',
       'Калькулятор комиссий PSP и предельной ставки',
     ],
-    [pixFitPath]: [
-      'Pix for Foreign Companies in Brazil – PSP Eligibility Check',
-      'Приём Pix в Бразилии для иностранных компаний',
+    [providerFitPath]: [
+      'Payment Provider Eligibility Check',
+      'Проверка подключения к платёжным провайдерам',
     ],
     [paymentRfpPath]: [
       'Payment Provider RFP Template & PSP Scorecard',
@@ -59,6 +78,7 @@ export function networkMeta(path: string, language: Language = 'en') {
     ],
     '/admin': ['Deal Desk', 'Deal Desk'],
   };
+  const fitReview = providerFitReviews.find((review) => review.path === path);
   const country = countries.find((c) => path === '/markets/' + c.id);
   const context = country && marketContext[country.id as keyof typeof marketContext];
   const guide = context && 'merchantGuide' in context ? context.merchantGuide : undefined;
@@ -73,7 +93,7 @@ export function networkMeta(path: string, language: Language = 'en') {
           (ru ? `${country.ru}: локальные методы оплаты` : `${country.en} Local Payment Methods`);
   return {
     countryName: country && label(country, language),
-    title: `${countryTitle || titles[path]?.[ru ? 1 : 0] || (ru ? 'Страница не найдена' : 'Page not found')} — VlaDDoS Network`,
+    title: `${countryTitle || fitReview?.title[language] || titles[path]?.[ru ? 1 : 0] || (ru ? 'Страница не найдена' : 'Page not found')} — VlaDDoS Network`,
     description:
       path === mozambique.path
         ? mozambique.description[language]
@@ -85,10 +105,11 @@ export function networkMeta(path: string, language: Language = 'en') {
             ? ru
               ? `${country.ru}: ${country.currency}, ${country.methods.map((method) => paymentMethodLabel(method, language)).join(', ')} и вопросы для выбора платёжного партнёра.`
               : `${country.en}: ${country.currency}, ${country.methods.join(', ')} and B2B partner sourcing. Infrastructure research; provider capabilities require individual verification.`
-            : {
+            : fitReview?.description[language] ||
+              {
                 '/': ru
-                  ? 'Проверьте условия подключения к Pix в Бразилии для своего юрлица. VlaDDoS Network помогает подбирать платёжных партнёров в Азии, Латинской Америке и Африке.'
-                  : 'Check Pix provider eligibility for your company in Brazil. VlaDDoS Network helps source payment partners in Asia, Latin America and Africa.',
+                  ? 'Подберите платёжного провайдера по рынку, юрлицу и счёту получателя. Сравните UPI, Pix и M-Pesa по открытой документации.'
+                  : 'Find a payment provider by market, legal entity and settlement destination. Compare published UPI, Pix and M-Pesa onboarding models.',
                 '/find-a-partner': ru
                   ? 'Подбор платёжных провайдеров в Азии, Латинской Америке и Африке. Укажите рынок и нужные методы приёма или выплат в конфиденциальном брифе.'
                   : 'Source a local payment service provider for acceptance or payouts in Asia, Latin America and Africa. Share your market and requirements in a private brief.',
@@ -116,9 +137,9 @@ export function networkMeta(path: string, language: Language = 'en') {
                 [paymentCostPath]: ru
                   ? 'Рассчитайте эффективную комиссию по выписке, сравните стоимость двух тарифов и узнайте предельную ставку для альтернативного платёжного провайдера.'
                   : 'Calculate your effective payment processing rate from a statement. Compare a PSP quote on the same volume and find the break-even percentage.',
-                [pixFitPath]: ru
-                  ? 'Сравните EBANX, dLocal и Adyen по приёму Pix, требованиям к юрлицу и зачислению. Запросите письменную проверку условий для своей компании.'
-                  : 'Compare EBANX, dLocal and Adyen for Pix acceptance, entity requirements and settlement in Brazil. Request written terms for your company.',
+                [providerFitPath]: ru
+                  ? 'Выберите рынок, метод, юрлицо и счёт. Узнайте, какие схемы подключения описаны провайдерами, и запросите письменную проверку условий.'
+                  : 'Choose a market, payment method, entity and receiving account. Check published provider models and request written terms for your company.',
                 [paymentRfpPath]: ru
                   ? 'Скачайте шаблон запроса предложения под ваш рынок. Сравните два PSP по приёму, выплатам, расчётам, комиссиям и отчётности.'
                   : 'Download a payment provider RFP for your market. Compare two PSP proposals on local methods, settlement, fees and reconciliation using an evidence scorecard.',

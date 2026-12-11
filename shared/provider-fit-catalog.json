@@ -1,0 +1,47 @@
+{
+  "path": "/payment-provider-fit",
+  "reviews": [
+    {
+      "id": "india-upi",
+      "country": "india",
+      "method": "UPI",
+      "path": "/payment-provider-fit/india-upi",
+      "title": {
+        "en": "UPI for Foreign Companies in India – PSP Eligibility Check",
+        "ru": "Приём UPI в Индии для иностранных компаний"
+      },
+      "description": {
+        "en": "Compare Cashfree, Razorpay and Adyen for UPI in India. Check local entity requirements, overseas settlement and what to confirm before integration.",
+        "ru": "Сравните Cashfree, Razorpay и Adyen для приёма UPI. Требования к юрлицу, зачисление за рубеж и вопросы провайдеру перед интеграцией."
+      }
+    },
+    {
+      "id": "brazil-pix",
+      "country": "brazil",
+      "method": "Pix",
+      "path": "/pix-provider-fit",
+      "title": {
+        "en": "Pix for Foreign Companies in Brazil – PSP Eligibility Check",
+        "ru": "Приём Pix в Бразилии для иностранных компаний"
+      },
+      "description": {
+        "en": "Compare EBANX, dLocal and Adyen for Pix acceptance, entity requirements and settlement in Brazil. Request written terms for your company.",
+        "ru": "Сравните EBANX, dLocal и Adyen по приёму Pix, требованиям к юрлицу и зачислению. Запросите письменную проверку условий для своей компании."
+      }
+    },
+    {
+      "id": "kenya-mpesa",
+      "country": "kenya",
+      "method": "M-Pesa",
+      "path": "/payment-provider-fit/kenya-mpesa",
+      "title": {
+        "en": "Accept M-Pesa in Kenya – PSP and Settlement Check",
+        "ru": "Приём M-Pesa в Кении: выбор PSP и зачисление"
+      },
+      "description": {
+        "en": "Compare Paystack, Flutterwave and dLocal for M-Pesa checkout in Kenya. Check merchant requirements and where KES collections can settle.",
+        "ru": "Сравните Paystack, Flutterwave и dLocal по приёму M-Pesa в Кении, требованиям к мерчанту и счёту для зачисления средств."
+      }
+    }
+  ]
+}

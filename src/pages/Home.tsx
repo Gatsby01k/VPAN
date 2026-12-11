@@ -15,7 +15,7 @@ import { KnowledgeTeaser } from '../components/KnowledgeTeaser';
 import { ConnectionThread } from '../components/ConnectionThread';
 import { PaymentAtlas } from '../components/PaymentAtlas';
 import { RegionImpression } from '../components/MarketImpression';
-import { regions } from '../network';
+import { countries, label, providerFitPath, providerFitReviews, regions } from '../network';
 import { scenarioLink } from '../brief';
 import { paymentRouteLink } from '../paymentRoute';
 import '../counterpart-home.css';
@@ -86,17 +86,17 @@ const milestones = [
 ] as const;
 
 export default function Home() {
-  const { t } = useLocale();
+  const { t, language } = useLocale();
   const [side, setSide] = useState<Side>('need');
   const [intentExplicit, setIntentExplicit] = useState(false);
   const chooseSide = (next: Side, explicit = true) => {
     setSide(next);
     if (explicit) setIntentExplicit(true);
   };
-  const activePath = side === 'need' ? paymentRouteLink() : '/join';
+  const activePath = side === 'need' ? providerFitPath : '/join';
   const activeLabel =
     side === 'need'
-      ? t('Build a payment route', 'Собрать платёжный маршрут')
+      ? t('Check providers', 'Проверить PSP')
       : t('Join the network', 'Стать партнёром');
 
   return (
@@ -120,17 +120,28 @@ export default function Home() {
           <div className="world-cover-invitation">
             <p>
               {t(
-                'Start with Pix in Brazil. Compare provider requirements for your legal entity and get the questions to ask before you integrate.',
-                'Начните с Pix в Бразилии. Сравните требования провайдеров к вашему юрлицу и узнайте, что подтвердить перед интеграцией.',
+                'Check who can contract with your company, where funds settle and what to confirm in writing.',
+                'Узнайте, кто заключит договор с вашим юрлицом, куда поступят деньги и что подтвердить письменно.',
               )}
             </p>
-            <BriefTickets startWithPix />
-            <Link className="cover-route-link" to={paymentRouteLink()}>
-              {t(
-                'Planning another market? Build a payment route',
-                'Другой рынок? Соберите платёжный маршрут',
-              )}
-            </Link>
+            <BriefTickets startWithProviderFit />
+            <nav
+              className="cover-tool-links"
+              aria-label={t('Payment checks', 'Проверки подключения')}
+            >
+              {providerFitReviews.map(({ country, method, path }) => (
+                <Link className="cover-route-link" key={path} to={path} animate={false}>
+                  {label(
+                    countries.find(({ id }) => id === country),
+                    language,
+                  )}{' '}
+                  · {method}
+                </Link>
+              ))}
+              <Link className="cover-route-link" to={paymentRouteLink()}>
+                {t('Plan a route', 'Спланировать платежи')}
+              </Link>
+            </nav>
           </div>
         </div>
       </section>

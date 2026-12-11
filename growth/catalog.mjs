@@ -1,4 +1,5 @@
 import taxonomy from '../shared/taxonomy.json' with { type: 'json' };
+import providerFit from '../shared/provider-fit-catalog.json' with { type: 'json' };
 // Reviewed editorial inputs. These describe infrastructure and preparation, not VlaDDoS Network capacity.
 export const sources = [
   {
@@ -453,6 +454,7 @@ export const staticRoutes = [
   '/knowledge',
   '/payment-fee-calculator',
   '/payment-provider-rfp',
-  '/pix-provider-fit',
+  providerFit.path,
+  ...providerFit.reviews.map(({ path }) => path),
   ...taxonomy.countries.map((country) => '/markets/' + country.id),
 ];

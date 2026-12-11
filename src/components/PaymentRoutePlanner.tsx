@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowDown, ArrowUpRight, Download } from 'lucide-react';
 import marketContext from '../../shared/market-context.json';
-import { label, countries, regions, paymentMethodLabel } from '../network';
+import { label, countries, regions, paymentMethodLabel, providerFitLink } from '../network';
 import { paymentRfpPath, rfpFlows } from '../paymentRfp';
 import {
   paymentRouteId,
@@ -275,6 +275,15 @@ export function PaymentRoutePlanner() {
                 <NLink className="route-small-link" to={`${paymentRfpPath}?${rfp}`}>
                   {t('Compare PSP proposals', 'Сравнить предложения PSP')}
                 </NLink>
+                {route.flow === 'collections' && (
+                  <NLink
+                    className="route-small-link"
+                    to={providerFitLink(destination.id, result.method || undefined)}
+                    animate={false}
+                  >
+                    {t('Check onboarding', 'Проверить подключение')}
+                  </NLink>
+                )}
               </div>
             )}
           </div>

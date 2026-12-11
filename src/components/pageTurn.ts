@@ -1,3 +1,5 @@
+import { providerFitPaths } from '../network.ts';
+
 type Artwork = { decoded: boolean; ready: Promise<void> };
 
 type PageTurn = {
@@ -109,6 +111,7 @@ export function startPageTurn(pathname: string, action: () => void) {
     !canMove() ||
     !publicRoute(from) ||
     !publicRoute(path) ||
+    providerFitPaths.includes(path) ||
     from === path ||
     panels.length !== 2
   )

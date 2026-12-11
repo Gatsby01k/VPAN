@@ -63,7 +63,7 @@ type QuoteRequestProps =
       route: PaymentRoute;
       scope: string;
       context: string;
-      entry: 'payment-atlas' | 'payment-route' | 'pix-fit-check';
+      entry: 'payment-atlas' | 'payment-route' | 'pix-fit-check' | 'provider-fit-check';
     }
   | { route?: undefined; costSummary?: string };
 
@@ -71,7 +71,7 @@ export function RouteQuoteRequest(props: QuoteRequestProps) {
   const { t, language } = useLocale();
   const manualDelivery = useTelegramDelivery();
   const entry = props.route ? props.entry : 'payment-fee-check';
-  const fitReview = entry === 'pix-fit-check';
+  const fitReview = entry === 'pix-fit-check' || entry === 'provider-fit-check';
   const needsIncorporation = fitReview && props.route?.registration === 'foreign';
   const [outcome, setOutcome] = useState<Outcome>({ status: 'idle' });
   const pending = useRef(false);
@@ -104,8 +104,8 @@ export function RouteQuoteRequest(props: QuoteRequestProps) {
       : label(market, language) + ' · ' + t('Payment acceptance', 'Приём платежей');
     const request = fitReview
       ? t(
-          'Please quote a written Pix onboarding and settlement review for my company.',
-          'Прошу оценить стоимость письменной проверки подключения к Pix и расчётов для моей компании.',
+          'Please quote a written onboarding and settlement review for my company.',
+          'Прошу оценить стоимость письменной проверки подключения и зачисления средств для моей компании.',
         )
       : route
         ? t(

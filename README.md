@@ -55,7 +55,7 @@ Acquisition stores source-backed company research, manual contact permission, dr
 - `src/pages/Home.tsx`, `src/components/Editorial.tsx`, `src/components/Layout.tsx`: original artwork, compositions, signature, navigation and footer with the updated positioning.
 - `src/pages/RetainedExplore.tsx`: original market cards, country compositions and About layout, populated from the shared catalogue and new business copy.
 - `src/components/PaymentRoutePlanner.tsx`: a self-serve payment route plan backed by market research, with a prefilled RFP and an optional quote for paid sourcing.
-- `src/pages/PixProviderFit.tsx`: compares public Pix onboarding and settlement models from `shared/pix-fit.json`, exports questions for a PSP and sends review requests to the sourcing queue.
+- `src/pages/ProviderFit.tsx`: checks provider onboarding by market, method, entity and settlement. Published comparisons for UPI, Pix and M-Pesa use source-linked evidence. Review requests go to the sourcing queue for any catalogue market.
 - `src/pages/NetworkPages.tsx`: network, industries, contact, legal and field-note content.
 - `src/pages/ConnectionEngine.tsx`: one two-step private brief (scope → context/contact), role-specific guidance and progressive operational details. Company, message and operating context are optional.
 - `operations/desk.mjs`: validation, additive migration, CRM, qualifications, matching candidates, introductions, agreements, revenue records and notification outbox.

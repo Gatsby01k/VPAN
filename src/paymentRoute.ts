@@ -35,11 +35,17 @@ export function readPaymentRoute(
   };
 }
 
-export function paymentRouteLink(countryId = '', method = '', entry = '') {
-  const route = readPaymentRoute(countryId, method);
+export function paymentRouteLink(
+  countryId = '',
+  method = '',
+  entry = '',
+  flow: Flow = 'collections',
+) {
+  const route = readPaymentRoute(countryId, method, flow);
   const params = new URLSearchParams();
   if (route.countryId) params.set('routeMarket', route.countryId);
   if (route.method) params.set('routeMethod', route.method);
+  if (route.flow !== 'collections') params.set('routeFlow', route.flow);
   if (entry === 'payment-atlas') params.set('entry', entry);
   return `/${params.size ? '?' + params : ''}#${paymentRouteId}`;
 }

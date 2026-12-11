@@ -5,7 +5,7 @@ import marketContext from '../../shared/market-context.json';
 import { NLink } from '../components/NetworkLayout';
 import { ThreadLink } from '../components/Editorial';
 import { useLocale } from '../locale';
-import { countries, label, paymentCostPath, paymentMethodLabel, pixFitPath } from '../network';
+import { countries, label, paymentCostPath, paymentMethodLabel, providerFitLink } from '../network';
 import { evidenceStates, rfpChecks, rfpFlows, rfpTitle } from '../paymentRfp';
 import { PageIntro } from './NetworkPages';
 
@@ -288,11 +288,8 @@ export function PaymentRfp() {
           </p>
           <ul className="rfp-reading">
             <li>
-              <NLink to={pixFitPath} animate={false}>
-                {t(
-                  'Check Pix provider eligibility first',
-                  'Проверить доступность подключения к Pix',
-                )}
+              <NLink to={providerFitLink(country?.id, method || undefined)} animate={false}>
+                {t('Check provider eligibility first', 'Проверить возможность подключения')}
               </NLink>
             </li>
             <li>

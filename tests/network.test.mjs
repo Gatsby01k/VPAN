@@ -556,13 +556,15 @@ test('the localized RFP is linked, indexable and delivers the worksheet in the i
   assert.doesNotMatch(xml, /\/payment-provider-rfp\?country/);
 });
 
-test('public editorial pages prerender the Pix check, route planner and partner entries', async (t) => {
+test('public editorial pages prerender provider checks, route planner and partner entries', async (t) => {
   const f = await fixture(t);
   const html = await (await fetch(f.base + '/')).text();
   assert.match(html, /assets\/editorial\/hero.webp/);
   assert.match(html, /<h1 id="hero-title">/);
   assert.match(html, /Which PSP can/);
-  assert.match(html, /data-intent="need" href="\/pix-provider-fit"/);
+  assert.match(html, /data-intent="need" href="\/payment-provider-fit"/);
+  assert.match(html, /href="\/payment-provider-fit\/india-upi"/);
+  assert.match(html, /href="\/payment-provider-fit\/kenya-mpesa"/);
   assert.match(html, /assets\/editorial\/connection.webp/);
   assert.match(html, /assets\/editorial\/people.webp/);
   assert.match(html, /id="forge"/);
@@ -632,7 +634,7 @@ test('the Brazil Pix check publishes evidence in both languages and accepts a di
       html,
       fs.readFileSync(path.join('dist', '__pages', lang, route, 'index.html'), 'utf8'),
     ]) {
-      assert.match(document, /class="pix-fit-cards"/);
+      assert.match(document, /class="fit-cards"/);
       assert.match(document, /data-fit="local-entity-required"/);
       assert.match(document, /docs\.ebanx\.com/);
       assert.match(document, /docs\.dlocal\.com/);
@@ -667,6 +669,67 @@ test('the Brazil Pix check publishes evidence in both languages and accepts a di
   assert.equal(desk.agreements.length, 0);
   assert.deepEqual(desk.sourcingLeads, [{ id: request.id, repeated: null, quoteRequested: true }]);
   assert.deepEqual(desk.pixFitPipeline, { briefs: 1, collected: [] });
+  assert.deepEqual(desk.providerFitPipeline, { briefs: 1, collected: [] });
+});
+
+test('the shared provider check is crawlable and non-Pix quote requests retain their scope', async (t) => {
+  const f = await fixture(t);
+  const hub = '/payment-provider-fit';
+  const india = hub + '/india-upi';
+  const kenya = hub + '/kenya-mpesa';
+  const sitemap = await (await fetch(f.base + '/sitemap.xml')).text();
+  for (const lang of ['en', 'ru']) {
+    const query = lang === 'ru' ? '?lang=ru' : '';
+    for (const [route, text] of [
+      [hub, /Choose a country|Выберите страну/],
+      [india, /Cashfree.*Razorpay.*Adyen/s],
+      [kenya, /Paystack.*Flutterwave.*dLocal/s],
+    ]) {
+      const response = await fetch(f.base + route + query);
+      assert.equal(response.status, 200);
+      const html = await response.text();
+      assert.ok(
+        html.includes('rel="canonical" href="https://network.example' + route + query + '"'),
+      );
+      assert.match(html, text);
+      assert.match(
+        fs.readFileSync(path.join('dist', '__pages', lang, route, 'index.html'), 'utf8'),
+        text,
+      );
+      assert.ok(sitemap.includes(route + query + '</loc>'));
+    }
+  }
+  assert.match(
+    await (await fetch(f.base + '/markets/india')).text(),
+    /href="\/payment-provider-fit\/india-upi"/,
+  );
+  assert.match(
+    await (await fetch(f.base + '/markets/mexico')).text(),
+    /href="\/payment-provider-fit\?market=mexico"/,
+  );
+
+  const payload = body('need', {
+    requestedService: 'psp-fit-review',
+    contact: 'upi-applicant@example.test',
+    countries: ['india'],
+    capabilities: ['collections'],
+    methods: ['UPI'],
+    settlementCurrencies: [],
+    message: 'India · UPI. Foreign entity. Overseas bank account.',
+    attribution: { entry: 'provider-fit-check', source: 'website' },
+  });
+  const receipt = await send(f, payload);
+  assert.equal(receipt.status, 201);
+  assert.equal((await send(f, payload)).data.reference, receipt.data.reference);
+  const desk = await report(f);
+  const [request] = desk.opportunities;
+  assert.deepEqual(request.profile.countries, ['india']);
+  assert.deepEqual(request.profile.methods, ['UPI']);
+  assert.equal(request.profile.requestedService, 'psp-fit-review');
+  assert.equal(request.attribution.entry, 'provider-fit-check');
+  assert.equal(request.verification, 'unverified');
+  assert.deepEqual(desk.pixFitPipeline, { briefs: 0, collected: [] });
+  assert.deepEqual(desk.providerFitPipeline, { briefs: 1, collected: [] });
 });
 
 test('a shortlist quote reaches the sourcing queue without advancing its qualification', async (t) => {
