@@ -2,7 +2,7 @@ import { EditorialRule, NavigationGlyph, SignatureArrow } from './ConnectionProt
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { NLink as Link } from './NetworkLayout';
-import { Command, CornerDownLeft, Search } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, CornerDownLeft, Globe2, Menu, Search } from 'lucide-react';
 import { Brand, Dialog } from './UI';
 import { documentLanguage, useLocale } from '../locale';
 import {
@@ -16,6 +16,7 @@ import {
 } from '../network';
 import { pageSeo } from '../pageSeo';
 import { paymentRouteLink } from '../paymentRoute';
+import { paymentRfpPath } from '../paymentRfp';
 import { useGrowth } from '../growth';
 import { recordPage } from './acquisition';
 import { PageTurnArt } from './PageTurnArt';
@@ -50,6 +51,16 @@ function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) 
       path: paymentCostPath,
     },
     {
+      title: t('Payment atlas', 'Атлас платежей'),
+      subtitle: t('Explore methods on the map', 'Способы оплаты на карте'),
+      path: '/#atlas',
+    },
+    {
+      title: t('Payment provider RFP template', 'Шаблон RFP для платёжного провайдера'),
+      subtitle: t('Compare proposals', 'Сравнить предложения'),
+      path: paymentRfpPath,
+    },
+    {
       title: t('How the network works', 'Как работает сеть'),
       subtitle: t('Qualification and introductions', 'Проверка и знакомства'),
       path: '/network',
@@ -62,16 +73,28 @@ function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) 
       ),
       path: paymentRouteLink(),
     },
-    { title: t('Find a partner', 'Найти партнёра'), subtitle: 'I NEED', path: '/find-a-partner' },
-    { title: t('Join the network', 'Стать партнёром'), subtitle: 'I OFFER', path: '/join' },
     {
-      title: t('Industries', 'Индустрии'),
+      title: t('Find a partner', 'Найти партнёра'),
+      subtitle: t('I NEED', 'Ищу'),
+      path: '/find-a-partner',
+    },
+    {
+      title: t('Join the network', 'Стать партнёром'),
+      subtitle: t('I OFFER', 'Предлагаю'),
+      path: '/join',
+    },
+    {
+      title: t('Industries', 'Отрасли'),
       subtitle: t('Your business context', 'Контекст бизнеса'),
       path: '/industries',
     },
-    { title: t('Markets', 'Рынки'), subtitle: 'Asia / LATAM / Africa', path: '/markets' },
     {
-      title: t('Field notes', 'Практика'),
+      title: t('Markets', 'Рынки'),
+      subtitle: t('Asia / LATAM / Africa', 'Азия / Латинская Америка / Африка'),
+      path: '/markets',
+    },
+    {
+      title: t('Field notes', 'Материалы'),
       subtitle: t('Preparation for partnerships', 'Подготовка к партнёрству'),
       path: '/knowledge',
     },
@@ -134,9 +157,7 @@ function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) 
       title={t('Quick navigation', 'Быстрая навигация')}
       className="command-dialog counter-command"
     >
-      <p className="command-eyebrow">
-        {t('THE NETWORK, AT YOUR FINGERTIPS', 'ВСЯ СЕТЬ — ПОД РУКОЙ')}
-      </p>
+      <p className="command-eyebrow">{t('Quick navigation', 'Быстрая навигация')}</p>
       <div className="command-search">
         <Search size={20} />
         <input
@@ -233,28 +254,53 @@ export function Header() {
   if (otherLanguage === 'ru') languageParams.set('lang', otherLanguage);
   const [menu, setMenu] = useState(false);
   const [command, setCommand] = useState(false);
+  const toolsMenu = useRef<HTMLDetailsElement>(null);
   const currentPage = (path: string) =>
     location.pathname === path || location.pathname.startsWith(`${path}/`) ? 'page' : undefined;
   useEffect(() => {
     setMenu(false);
+    if (toolsMenu.current) toolsMenu.current.open = false;
   }, [location.pathname, location.hash, location.search]);
   useEffect(() => {
+    const dismiss = (event: Event) => {
+      const panel = toolsMenu.current;
+      if (panel?.open && !panel.contains(event.target as Node)) panel.open = false;
+    };
     const key = (e: KeyboardEvent) => {
+      const panel = toolsMenu.current;
+      if (e.key === 'Escape' && panel?.open) {
+        panel.open = false;
+        panel.querySelector('summary')?.focus();
+      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        if (panel) panel.open = false;
         setMenu(false);
         setCommand((v) => !v);
       }
     };
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
     window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+      window.removeEventListener('keydown', key);
+    };
   }, []);
   const links = [
     ['/network', t('Network', 'Сеть')],
-    ['/industries', t('Industries', 'Индустрии')],
     ['/markets', t('Markets', 'Рынки')],
+    ['/industries', t('Industries', 'Отрасли')],
+    ['/knowledge', t('Field notes', 'Материалы')],
     ['/about', t('About', 'О нас')],
-    ['/contact', t('Contact', 'Обсудим')],
+  ];
+  const utilities = [
+    [providerFitPath, t('Check providers', 'Проверить PSP')],
+    [paymentRouteLink(), t('Plan a route', 'Спланировать платежи')],
+    ['/#atlas', t('Payment atlas', 'Атлас платежей')],
+    [paymentCostPath, t('Fee calculator', 'Калькулятор комиссий')],
+    [paymentRfpPath, t('Compare PSP quotes', 'Сравнить предложения PSP')],
   ];
   return (
     <>
@@ -271,16 +317,39 @@ export function Header() {
           <nav className="counter-nav" aria-label={t('Main navigation', 'Основная навигация')}>
             {links.map(([path, label]) => (
               <Link key={path} to={path} aria-current={currentPage(path)}>
-                <i className="nav-eyelet" aria-hidden="true" />
                 {label}
               </Link>
             ))}
+            <details ref={toolsMenu} className="counter-tools">
+              <summary>
+                {t('Tools', 'Инструменты')}
+                <ChevronDown size={14} aria-hidden="true" />
+              </summary>
+              <div>
+                {utilities.map(([path, label]) => (
+                  <Link
+                    key={path}
+                    to={path}
+                    onClick={() => {
+                      if (toolsMenu.current) toolsMenu.current.open = false;
+                    }}
+                  >
+                    {label}
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </Link>
+                ))}
+              </div>
+            </details>
           </nav>
           <div className="counter-header-tools">
-            <Link className="counter-header-brief" to={providerFitPath} animate={false}>
-              {t('Check PSPs', 'Проверка PSP')}
-              <SignatureArrow />
-            </Link>
+            <button
+              className="counter-quick"
+              onClick={() => setCommand(true)}
+              aria-label={t('Open quick navigation', 'Открыть быструю навигацию')}
+              aria-keyshortcuts="Meta+K Control+K"
+            >
+              <NavigationGlyph search />
+            </button>
             <Link
               className="counter-language"
               to={{
@@ -292,19 +361,17 @@ export function Header() {
               replace
               aria-label={t('Switch to Russian', 'Переключить на английский')}
             >
+              <Globe2 size={17} strokeWidth={1.55} aria-hidden="true" />
               {language.toUpperCase()}
             </Link>
-            <button
-              className="counter-quick"
-              onClick={() => setCommand(true)}
-              aria-label={t('Open quick navigation', 'Открыть быструю навигацию')}
-              aria-keyshortcuts="Meta+K Control+K"
+            <Link
+              className="counter-header-brief"
+              to="/contact"
+              aria-current={currentPage('/contact')}
             >
-              <NavigationGlyph search />
-              <kbd>
-                <Command size={11} /> K
-              </kbd>
-            </button>
+              {t('Get in touch', 'Связаться')}
+              <SignatureArrow />
+            </Link>
             <button
               className="counter-menu-toggle"
               onClick={() => setMenu(true)}
@@ -313,7 +380,7 @@ export function Header() {
               aria-controls="mobile-navigation"
               aria-haspopup="dialog"
             >
-              <NavigationGlyph />
+              <Menu size={23} strokeWidth={1.6} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -326,32 +393,6 @@ export function Header() {
         className="mobile-menu counter-menu"
       >
         <Brand />
-        <div className="mobile-intents">
-          <Link to={providerFitPath} onClick={() => setMenu(false)} animate={false}>
-            <small>I NEED</small>
-            <span>{t('Check provider eligibility', 'Проверить подключение к PSP')}</span>
-            <SignatureArrow />
-          </Link>
-          <Link to="/join" onClick={() => setMenu(false)}>
-            <small>I OFFER</small>
-            <span>{t('Join the network', 'Стать партнёром')}</span>
-            <SignatureArrow />
-          </Link>
-        </div>
-        <nav
-          className="mobile-menu-links"
-          aria-label={t('Mobile navigation', 'Мобильная навигация')}
-        >
-          {links.map(([path, label]) => (
-            <div key={path}>
-              <Link to={path} aria-current={currentPage(path)} onClick={() => setMenu(false)}>
-                <i className="nav-eyelet" aria-hidden="true" />
-                {label}
-                <SignatureArrow />
-              </Link>
-            </div>
-          ))}
-        </nav>
         <button
           className="mobile-search"
           onClick={() => {
@@ -362,6 +403,38 @@ export function Header() {
           <Search size={18} />
           {t('Search the network', 'Поиск по сети')}
         </button>
+        <div className="mobile-intents">
+          <Link to={providerFitPath} onClick={() => setMenu(false)} animate={false}>
+            {t('Check providers', 'Проверить PSP')}
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </Link>
+          <Link to="/join" onClick={() => setMenu(false)}>
+            {t('Join the network', 'Стать партнёром')}
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </Link>
+        </div>
+        <nav
+          className="mobile-menu-links"
+          aria-label={t('Mobile navigation', 'Мобильная навигация')}
+        >
+          {[...links, ['/contact', t('Contact', 'Контакты')]].map(([path, label]) => (
+            <div key={path}>
+              <Link to={path} aria-current={currentPage(path)} onClick={() => setMenu(false)}>
+                <i className="nav-eyelet" aria-hidden="true" />
+                {label}
+                <ArrowUpRight size={18} aria-hidden="true" />
+              </Link>
+            </div>
+          ))}
+        </nav>
+        <nav className="mobile-utilities" aria-label={t('Tools', 'Инструменты')}>
+          <strong>{t('Tools', 'Инструменты')}</strong>
+          {utilities.slice(1).map(([path, label]) => (
+            <Link key={path} to={path} onClick={() => setMenu(false)}>
+              {label}
+            </Link>
+          ))}
+        </nav>
       </Dialog>
       <CommandMenu open={command} onClose={() => setCommand(false)} />
     </>

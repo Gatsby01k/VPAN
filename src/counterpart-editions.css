@@ -160,19 +160,55 @@
 
 .market-index-cover {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 15px var(--counter-column);
-  padding-block: calc(var(--counter-header-height) + clamp(26px, 4.4vw, 62px))
-    clamp(18px, 3vw, 34px);
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px var(--counter-column);
+  padding-block: calc(var(--counter-header-height) + clamp(26px, 3.1vw, 48px))
+    clamp(26px, 3vw, 46px);
 }
 .market-index-cover h1 {
   max-width: none;
-  margin-bottom: 0;
+  margin-block: 12px 19px;
+}
+.market-index-cover h1 em {
+  font-weight: 490;
+  color: var(--counter-mark);
+}
+.market-index-cover .eyebrow {
+  color: #735128;
+  font: 680 0.7rem/1.45 var(--counter-meta);
+  letter-spacing: 0.14em;
 }
 .market-index-note p {
-  max-width: 39ch;
+  max-width: 49ch;
   color: var(--counter-dim);
+  margin-bottom: 8px;
+  font-size: clamp(0.96rem, 1.3vw, 1.12rem);
+}
+.market-index-print {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+}
+.market-index-print img {
+  width: min(76%, 360px);
+  height: auto;
+  transform: rotate(3deg);
+  border: 6px solid #fff8ec;
+  outline: 1px solid #7654287a;
+  box-shadow:
+    2px 5px 0 #bca278,
+    0 12px 18px #42240922;
+}
+.market-index-print svg {
+  width: min(75%, 305px);
+  position: absolute;
+  inset: auto;
+  left: -10%;
+  color: #9a651f;
+  opacity: 0.42;
+  z-index: -1;
 }
 #main[data-public-page='markets'] .region-picker button {
   position: relative;
@@ -189,8 +225,33 @@
   width: 100%;
   height: auto;
   aspect-ratio: 1.5;
-  border: 1px solid #a582544d;
-  background: #eee0c3;
+  border: 1px solid #a5825488;
+  background: #f8e8c8;
+  opacity: 1;
+}
+#main[data-public-page='markets'] .region-picker button {
+  align-content: center;
+}
+#main[data-public-page='markets'] .region-picker button:is(:hover, :focus-visible) {
+  background-color: #fff8e694;
+}
+#main[data-public-page='markets'] .region-picker button[aria-pressed='true'] {
+  box-shadow: inset 0 -3px var(--counter-mark);
+  background-color: #eacbd15e;
+}
+#main[data-public-page='markets']
+  .region-picker
+  button:is(:hover, :focus-visible, [aria-pressed='true'])
+  .region-impression
+  path {
+  fill: var(--counter-mark);
+}
+#main[data-public-page='markets']
+  .region-picker
+  button:is(:hover, :focus-visible, [aria-pressed='true'])
+  .region-impression
+  circle {
+  fill: #ffdb8e;
 }
 .region-impression path {
   fill: #9c365237;
@@ -208,6 +269,7 @@
   min-width: 0;
   margin: 0;
   text-align: left;
+  color: var(--counter-ink);
 }
 #main[data-public-page='markets'] .region-picker .market-region-label strong {
   margin: 0;
@@ -236,13 +298,41 @@
   margin-bottom: 0;
 }
 #main[data-public-page='markets'] .country-search {
-  min-height: 46px;
-  border-width: 0 0 1px;
-  background: none;
+  min-height: 48px;
+  padding-block: 0;
+  border: 1px solid #907c63;
+  border-radius: 4px;
+  background: #fffaf0;
+}
+#main[data-public-page='markets'] .country-search input {
+  padding-block: 10px;
+  height: 46px;
+  color: var(--counter-ink);
+  font-size: 1rem;
+}
+#main[data-public-page='markets'] .country-search input::placeholder {
+  color: var(--counter-dim);
 }
 #main[data-public-page='markets'] .region-reset {
   min-height: 44px;
-  border-radius: 0;
+  border-radius: 4px;
+  font-size: 0.87rem;
+  font-weight: 640;
+  padding-inline: 20px;
+  border: 1px solid var(--counter-rule);
+}
+#main[data-public-page='markets'] .region-reset[aria-pressed='true'] {
+  border-color: var(--counter-ink);
+  background: var(--counter-ink);
+  color: var(--counter-ivory);
+}
+.market-filter-heading .country-result-count {
+  margin: 0;
+  color: var(--counter-dim);
+  font: 550 clamp(0.75rem, 1vw, 0.875rem)/1.4 var(--counter-sans);
+}
+#main[data-public-page='markets'] .market-active-filters {
+  margin: 16px 0 0;
 }
 #main[data-public-page='markets'] .market-active-filters button {
   max-width: min(100%, 26rem);
@@ -383,6 +473,9 @@
   padding-block: 8px;
   color: var(--counter-mark);
 }
+.about-geography h3 .signature-arrow {
+  margin-inline-end: 0.25em;
+}
 .about-geography ul {
   margin: 0;
   padding: 0;
@@ -485,6 +578,9 @@
   .network-cover-inner,
   .market-index-cover {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .market-index-print {
+    display: none;
   }
   .network-cover-art {
     width: min(100%, 460px);

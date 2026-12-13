@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { useLocale } from '../locale';
 import { BriefTickets, briefIntents } from '../components/BriefTickets';
 import { NLink as Link } from '../components/NetworkLayout';
@@ -106,12 +107,10 @@ export default function Home() {
         <div className="world-cover-inner">
           <CoverTicketThreads />
           <div className="world-cover-title">
+            <p className="world-label">{t('B2B payment network', 'Сеть платёжных партнёров')}</p>
             <h1 id="hero-title">
-              <span className="world-label">
-                {t('B2B payment partner sourcing', 'Поиск платёжных партнёров для бизнеса')}
-              </span>{' '}
-              <span>{t('Which PSP can', 'Какой PSP')} </span>
-              <em>{t('onboard your business?', 'подключит ваш бизнес?')}</em>
+              <span>{t('Which PSP can', 'Какой PSP')}</span>{' '}
+              <span>{t('onboard your', 'подключит')}</span> <em>{t('business?', 'ваш бизнес?')}</em>
             </h1>
           </div>
           <div className="cover-print" aria-hidden="true">
@@ -120,8 +119,8 @@ export default function Home() {
           <div className="world-cover-invitation">
             <p>
               {t(
-                'Check who can contract with your company, where funds settle and what to confirm in writing.',
-                'Узнайте, кто заключит договор с вашим юрлицом, куда поступят деньги и что подтвердить письменно.',
+                'Compare payment providers by market, company registration and where you need to receive funds.',
+                'Сравните условия подключения по стране, месту регистрации компании и счёту для зачисления средств.',
               )}
             </p>
             <BriefTickets startWithProviderFit />
@@ -131,16 +130,16 @@ export default function Home() {
             >
               {providerFitReviews.map(({ country, method, path }) => (
                 <Link className="cover-route-link" key={path} to={path} animate={false}>
-                  {label(
-                    countries.find(({ id }) => id === country),
-                    language,
-                  )}{' '}
-                  · {method}
+                  <span>
+                    {label(
+                      countries.find(({ id }) => id === country),
+                      language,
+                    )}
+                  </span>{' '}
+                  <strong>{method}</strong>
+                  <ArrowUpRight size={14} aria-hidden="true" />
                 </Link>
               ))}
-              <Link className="cover-route-link" to={paymentRouteLink()}>
-                {t('Plan a route', 'Спланировать платежи')}
-              </Link>
             </nav>
           </div>
         </div>
@@ -149,6 +148,7 @@ export default function Home() {
         <div className="cover-market-inner">
           <Link to="/markets" className="cover-market-index">
             {t('Market directory', 'Каталог рынков')}
+            <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
           {regions.map((region) => (
             <Link key={region.id} to={'/markets?region=' + region.id} className="cover-market-stop">
@@ -156,6 +156,10 @@ export default function Home() {
               <span>{t(region.en, region.ru)}</span>
             </Link>
           ))}
+          <Link className="cover-planner" to={paymentRouteLink()}>
+            {t('Plan a route', 'Построить маршрут')}
+            <ArrowUpRight size={19} aria-hidden="true" />
+          </Link>
         </div>
       </nav>
 
@@ -166,14 +170,14 @@ export default function Home() {
       <section className="world-connection" id="connection" aria-labelledby="object-title">
         <div className="connection-station">
           <div className="connection-intro">
-            <p className="world-label">{t('The physical thread', 'Физическая нить')}</p>
+            <p className="world-label">{t('Partner introductions', 'Знакомство с партнёрами')}</p>
             <h2 id="object-title">
-              {t('Take the', 'Возьмите')} <em>{t('other end.', 'другой конец.')}</em>
+              {t('What brings', 'Какая у вас')} <em>{t('you here?', 'задача?')}</em>
             </h2>
             <p className="station-instruction">
               {t(
-                'Pull the ring toward an eyelet, or choose an intent below.',
-                'Потяните кольцо к одному из ушек или выберите намерение ниже.',
+                'Drag the ring to one of the two points or choose an option below.',
+                'Перетяните кольцо к одной из двух точек или выберите вариант ниже.',
               )}
             </p>
           </div>
@@ -194,7 +198,7 @@ export default function Home() {
                   />
                   <i aria-hidden="true" />
                   <span>
-                    <strong>{code}</strong>
+                    <strong>{t(code, id === 'need' ? 'Ищу' : 'Предлагаю')}</strong>
                     <small>{t(en, ru)}</small>
                   </span>
                 </label>

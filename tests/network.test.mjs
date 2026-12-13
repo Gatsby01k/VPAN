@@ -591,6 +591,28 @@ test('public editorial pages prerender provider checks, route planner and partne
   assert.match(contact, /assets\/editorial\/contact.webp/);
 });
 
+test('the cover and tool menu expose both partner paths, the atlas and the planner without scripts', async (t) => {
+  const { base } = await fixture(t);
+  for (const lang of ['en', 'ru']) {
+    const suffix = lang === 'ru' ? '?lang=ru' : '';
+    const html = await (await fetch(base + '/' + suffix)).text();
+    const tools = html.match(/<details class="counter-tools">[\s\S]*?<\/details>/)?.[0] ?? '';
+    const cover = html.match(/<section class="world-cover"[\s\S]*?<\/section>/)?.[0] ?? '';
+    assert.ok(tools.includes(`href="/${suffix}#atlas"`));
+    assert.ok(tools.includes(`href="/${suffix}#forge"`));
+    assert.match(cover, /<img[^>]*src="\/assets\/editorial\/hero\.webp"/);
+    assert.ok(cover.includes(`data-intent="need" href="/payment-provider-fit${suffix}"`));
+    assert.ok(cover.includes(`data-intent="offer" href="/join${suffix}"`));
+    for (const path of [
+      '/payment-provider-fit/india-upi',
+      '/pix-provider-fit',
+      '/payment-provider-fit/kenya-mpesa',
+    ]) {
+      assert.ok(cover.includes(`href="${path}${suffix}"`));
+    }
+  }
+});
+
 test('the fee calculator is indexable in both languages and linked from pricing-related pages', async (t) => {
   const f = await fixture(t);
   const route = '/payment-fee-calculator';

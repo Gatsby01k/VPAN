@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { clamp, stepSpring } from './thread-physics';
 
 const engravingAngles = Array.from({ length: 24 }, (_, index) => index * 7.5);
 
@@ -86,98 +87,150 @@ export function Engraving({ className }: { className?: string }) {
 }
 
 export function HeroImpression() {
-  const edge = useId();
   const hero = '/assets/editorial/hero';
-  const smallSources = `${hero}-580.webp 580w, ${hero}-900.webp 900w`;
-
   return (
-    <svg
-      className="hero-impression"
-      viewBox="0 0 575 452"
-      aria-hidden="true"
-      fill="none"
-      data-page-art=""
-    >
-      <defs>
-        <clipPath id={edge}>
-          <path d="M0 12H495l-2 8 3 3-6 7 3 8-11 14 3 12-6 12 4 10-5 11 4 12-3 14 7 12-1 9 8 12-2 9 10 12 1 10 8 9-3 8 12 12 2 11 11 8-1 10 14 12 3 12 10 9-1 10 12 13 3 11 10 8v140H0Z" />
-        </clipPath>
-      </defs>
-      <foreignObject y="12" width="700" height="438" clipPath={`url(#${edge})`}>
-        <picture>
-          <source
-            media="(max-width: 740px)"
-            srcSet={smallSources}
-            sizes="(max-width: 450px) calc(122vw - 58px), 487px"
-          />
-          <img
-            src={`${hero}.webp`}
-            srcSet={`${smallSources}, ${hero}.webp 1586w`}
-            sizes="(max-width: 1750px) 56vw, 924px"
-            width="700"
-            height="438"
-            alt=""
-            fetchPriority="high"
-          />
-        </picture>
-      </foreignObject>
-      <path
-        className="hero-thread-shadow"
-        d="M449 82c25 2 36 15 33 39-4 29-21 33-20 16 1-21 39-26 54-3 10 16 20 19 46 15"
+    <div className="hero-impression" aria-hidden="true" data-page-art="">
+      <img
+        src={`${hero}.webp`}
+        srcSet={`${hero}-580.webp 580w, ${hero}-900.webp 900w, ${hero}.webp 1586w`}
+        sizes="(max-width: 740px) 136vw, (max-width: 960px) 90vw, (max-width: 1920px) 78vw, 1380px"
+        width="1586"
+        height="992"
+        alt=""
+        fetchPriority="high"
       />
-      <path
-        className="hero-thread-path"
-        pathLength="1"
-        d="M449 82c25 2 36 15 33 39-4 29-21 33-20 16 1-21 39-26 54-3 10 16 20 19 46 15"
-      />
-      <circle className="hero-thread-eye" cx="562" cy="149" r="4" />
-    </svg>
+      <svg viewBox="0 0 1586 992" fill="none" focusable="false">
+        <circle className="hero-thread-eye" cx="1014" cy="154" r="2" />
+        <path className="rim-glint" d="M632 506C709 367 1119 599 1183 822" pathLength="1" />
+      </svg>
+    </div>
   );
 }
 
-// The eyelet lives inside the illustration, while the perforations follow the live text layout.
+// Keep the native eyelet and both ticket perforations in one coordinate system.
+// The path can then move between tickets without measuring the DOM on each frame.
+function measureCord(svg: SVGSVGElement, eyelet: Element, tickets: NodeListOf<HTMLElement>) {
+  const frame = svg.getBoundingClientRect();
+  const eye = eyelet.getBoundingClientRect();
+  const first = tickets[0].getBoundingClientRect();
+  const second = tickets[1].getBoundingClientRect();
+  const x = eye.left + eye.width / 2 - frame.left;
+  const y = eye.top + eye.height / 2 - frame.top;
+  const left = first.left - frame.left;
+  const mid = first.top + first.height / 2 - frame.top;
+  const notch = second.left - frame.left;
+  const scaleX = (left - x) / 160;
+  const scaleY = (mid - y) / 358;
+  const point = (u: number, v: number) => [x + u * scaleX, y + v * scaleY].join(' ');
+
+  return (tension: number) => {
+    // Tighten the bow as the cord reaches over the first ticket, then drop
+    // its end through the gap. A negative pull selects the nearer notch.
+    const pull = Math.max(tension, 0);
+    const tighten = Math.abs(tension);
+    const lift = Math.min(1, pull * 3);
+    const end = left + (notch - left) * clamp((pull - 0.16) / 0.5);
+    const top = mid - (first.height / 2 + 13) * lift;
+
+    const drop = Math.max(0, (pull - 0.68) / 0.32);
+    const bend = Math.min(18, (mid - top) * drop);
+    const gap = end - 5 * pull;
+    const tip = top + (mid - top) * drop;
+    return [
+      ['M', x, y],
+      ['C', point(82, -6), point(115 - 12 * tension, 69), point(69, 121 - 14 * tension)],
+      [
+        'C',
+        point(9 + 42 * tighten, 192 - 55 * tighten),
+        point(31 + 18 * tighten, 64),
+        point(98 - 14 * tighten, 119 - 8 * tension),
+      ],
+      ['C', point(163 - 16 * tighten, 175), left - 118 * scaleX, top, left, top],
+      ['Q', (left + end) / 2, top + 10 * pull, end - bend, top],
+      ['Q', gap, top, gap, top + bend],
+      ['Q', gap, tip, end, tip],
+    ]
+      .map((command) => command.join(' '))
+      .join(' ');
+  };
+}
+
 export function CoverTicketThreads() {
   const overlay = useRef<SVGSVGElement>(null);
+  const cord = useId();
   useEffect(() => {
     const svg = overlay.current;
     const spread = svg?.parentElement;
     const eyelet = spread?.querySelector('.hero-thread-eye');
     const tickets = spread?.querySelectorAll<HTMLElement>('.thread-ticket');
-    if (!svg || !spread || !eyelet || !tickets?.length || typeof ResizeObserver === 'undefined')
+    const path = svg?.querySelector('path');
+    if (!svg || !spread || !eyelet || !path || tickets?.length !== 2 || !window.ResizeObserver)
       return;
 
-    const draw = () => {
-      const frame = svg.getBoundingClientRect();
-      if (!frame.width) return;
-      const eye = eyelet.getBoundingClientRect();
-      const x = eye.left + eye.width / 2 - frame.left;
-      const y = eye.top + eye.height / 2 - frame.top;
-      const seam = (x + tickets[0].getBoundingClientRect().left - frame.left) / 2;
-      tickets.forEach((link) => {
-        const rect = link.getBoundingClientRect();
-        const left = rect.left - frame.left;
-        const right = rect.right - frame.left;
-        const mid = rect.top - frame.top + rect.height / 2;
-        const top = rect.top - frame.top - 9;
-        const curve =
-          link.dataset.intent === 'need'
-            ? `M${x} ${y} C${seam + 18} ${y},${seam - 28} ${mid},${left + 2} ${mid}`
-            : `M${x} ${y} C${seam + 18} ${y},${seam - 18} ${top},${seam + 34} ${top} H${right - 15} Q${right + 10} ${top},${right + 10} ${top + 19} V${mid - 11} Q${right + 10} ${mid},${right - 2} ${mid}`;
-        svg.querySelector(`[data-thread="${link.dataset.intent}"]`)?.setAttribute('d', curve);
-      });
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const spring = { value: 0, velocity: 0 };
+    let geometry = measureCord(svg, eyelet, tickets);
+    let target = 0;
+    let frame = 0;
+    let last = 0;
+    const animate = (now: number) => {
+      frame = 0;
+      stepSpring(spring, target, Math.max(0, now - last) / 1000, 14);
+      last = now;
+      if (
+        reduce.matches ||
+        (Math.abs(spring.value - target) < 0.001 && Math.abs(spring.velocity) < 0.01)
+      ) {
+        spring.value = target;
+        spring.velocity = 0;
+      } else frame = requestAnimationFrame(animate);
+      path.setAttribute('d', geometry(spring.value));
     };
-    const observer = new ResizeObserver(draw);
+    const update = () => {
+      const next = tickets[1].matches(':hover, :focus-visible')
+        ? 1
+        : tickets[0].matches(':hover, :focus-visible')
+          ? -1
+          : 0;
+      if (target === next) return;
+      target = next;
+      if (!frame) {
+        last = performance.now();
+        animate(last);
+      }
+    };
+    const observer = new ResizeObserver(() => {
+      if (!svg.clientWidth) return;
+      geometry = measureCord(svg, eyelet, tickets);
+      path.setAttribute('d', geometry(spring.value));
+    });
     observer.observe(spread);
     spread
-      .querySelectorAll('.world-cover-title, .world-cover-invitation, .thread-ticket')
+      .querySelectorAll('.cover-print, .world-cover-title, .world-cover-invitation, .thread-ticket')
       .forEach((element) => observer.observe(element));
-    draw();
-    return () => observer.disconnect();
+    const listeners = new AbortController();
+    tickets.forEach((ticket) => {
+      for (const event of ['pointerenter', 'pointerleave', 'focus', 'blur'])
+        ticket.addEventListener(event, update, { signal: listeners.signal });
+    });
+    path.setAttribute('d', geometry(0));
+    update();
+    return () => {
+      observer.disconnect();
+      listeners.abort();
+      cancelAnimationFrame(frame);
+    };
   }, []);
   return (
     <svg ref={overlay} className="cover-ticket-threads" aria-hidden="true" focusable="false">
-      <path data-thread="need" pathLength="1" />
-      <path data-thread="offer" pathLength="1" />
+      <defs>
+        <path id={cord} />
+      </defs>
+      <g className="silk-strand">
+        <use href={'#' + cord} className="cord-ink" />
+        <use href={'#' + cord} className="cord-color" />
+        <use href={'#' + cord} className="cord-sheen" />
+      </g>
     </svg>
   );
 }

@@ -94,18 +94,24 @@ export function Markets() {
       <header className="market-index-cover wrap">
         <div>
           <Eyebrow>{t('Market research', 'Исследование рынков')}</Eyebrow>
-          <h1>{t('Market directory.', 'Каталог рынков.')}</h1>
+          <h1>
+            {t('Market', 'Каталог')} <em>{t('directory.', 'рынков.')}</em>
+          </h1>
+          <div className="market-index-note">
+            <p>
+              {t(
+                'Explore local currencies and payment methods across Asia, Latin America and Africa.',
+                'Валюты и способы оплаты в Азии, Латинской Америке и Африке.',
+              )}
+            </p>
+            <ThreadLink to="/#atlas" variant="utility">
+              {t('Open the payment atlas', 'Открыть платёжный атлас')}
+            </ThreadLink>
+          </div>
         </div>
-        <div className="market-index-note">
-          <p>
-            {t(
-              'Countries, currencies and local payment methods across Asia, Latin America and Africa.',
-              'Страны, валюты и местные способы оплаты в Азии, Латинской Америке и Африке.',
-            )}
-          </p>
-          <ThreadLink to="/#atlas" variant="utility">
-            {t('Open the atlas', 'Открыть атлас')}
-          </ThreadLink>
+        <div className="market-index-print" aria-hidden="true">
+          <Engraving />
+          <img src="/assets/editorial/counterpart-map-v1-600.jpg" width="600" height="400" alt="" />
         </div>
       </header>
       <section
@@ -142,6 +148,9 @@ export function Markets() {
             >
               {t('All regions', 'Все регионы')}
             </button>
+            <p className="country-result-count" role="status">
+              {t('Countries found', 'Найдено стран')} · {filtered.length}
+            </p>
           </div>
           <div className="search-field country-search">
             <Search size={18} aria-hidden="true" />
@@ -163,10 +172,6 @@ export function Markets() {
             )}
           </div>
         </div>
-        <p className="country-result-count" role="status">
-          {region ? t(region.name, region.ru) : t('All regions', 'Все регионы')} <span>/</span>{' '}
-          {t('Countries found', 'Найдено стран')}: {filtered.length}
-        </p>
         {(query || region) && (
           <div
             className="market-active-filters"

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { NLink } from '../components/NetworkLayout';
+import { CountryImpression } from '../components/MarketImpression';
 import { RouteQuoteRequest } from '../components/RouteQuoteRequest';
 import { useLocale } from '../locale';
 import {
@@ -63,27 +64,36 @@ export function ProviderFit() {
     <article className="provider-fit">
       <div className="wrap fit-inner">
         <header className="fit-heading">
-          {market && (
+          <div>
             <p className="fit-market">
-              {[marketName, methodName, t('Payment acceptance', 'Приём платежей')]
-                .filter(Boolean)
-                .join(' · ')}
+              {market
+                ? [marketName, methodName, t('Payment acceptance', 'Приём платежей')]
+                    .filter(Boolean)
+                    .join(' · ')
+                : t('Provider eligibility', 'Проверка подключения')}
             </p>
-          )}
-          <h1>
-            {t('Which PSP can', 'Какой PSP')}{' '}
-            <em>
-              {review
-                ? t(`onboard you for ${methodName}?`, `подключит вас к ${methodName}?`)
-                : t('onboard your business?', 'подключит ваш бизнес?')}
-            </em>
-          </h1>
-          <p>
-            {t(
-              'Check who can contract with your company, where funds arrive and what to verify before integration.',
-              'Узнайте, кто может заключить договор с вашим юрлицом, куда поступят деньги и что проверить до интеграции.',
+            <h1>
+              {t('Which PSP can', 'Какой PSP')}{' '}
+              <em>
+                {review
+                  ? t(`onboard you for ${methodName}?`, `подключит вас к ${methodName}?`)
+                  : t('onboard your business?', 'подключит ваш бизнес?')}
+              </em>
+            </h1>
+            <p>
+              {t(
+                'Check who can sign a contract with your company, where funds can settle and what to confirm before integration.',
+                'Проверьте, кто заключит договор с вашей компанией, куда поступят деньги и что уточнить до интеграции.',
+              )}
+            </p>
+          </div>
+          <div className="fit-plate" key={market?.id} aria-hidden="true">
+            {market ? (
+              <CountryImpression code={market.code} />
+            ) : (
+              <img src="/assets/editorial/brief-clasps.webp" width="510" height="340" alt="" />
             )}
-          </p>
+          </div>
         </header>
 
         <div className="fit-picker">

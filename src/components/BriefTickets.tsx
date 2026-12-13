@@ -1,4 +1,5 @@
 import { useLocale } from '../locale';
+import { ArrowUpRight } from 'lucide-react';
 import { NLink } from './NetworkLayout';
 import { providerFitPath } from '../network';
 
@@ -23,6 +24,9 @@ export function BriefTickets({ startWithProviderFit = false }: { startWithProvid
           >
             <small>{t(code, id === 'need' ? 'Ищу' : 'Предлагаю')}</small>
             <strong>{checkProvider ? t('Check providers', 'Проверить PSP') : t(en, ru)}</strong>
+            {startWithProviderFit && (
+              <ArrowUpRight size={24} strokeWidth={1.5} aria-hidden="true" />
+            )}
           </NLink>
         );
       })}

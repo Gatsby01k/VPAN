@@ -2,7 +2,7 @@
 
 The active website reframes the original editorial artwork in `public/assets/editorial/`: ivory paper, black torn fabric, engraved gold, fuchsia thread and the original character.
 
-- `hero.webp`: the opening character and gold roulette composition, cut into the paper cover scene, with the original eyelet aligned to the live SVG cord and headline. `hero-580.webp` and `hero-900.webp` serve smaller screens.
+- The cover uses the original character and gold roulette in `hero.webp`, with responsive copies at `hero-580.webp` and `hero-900.webp`. The SVG overlay anchors the cord to the original eyelet and the live ticket controls.
 - `connection.webp`: the physical connection scene; also retained on About.
 - `people.webp`: the knot and two-sided relationship composition.
 - `exchange.webp`: the engraved V and thread behind the brief and inside the country medallions.

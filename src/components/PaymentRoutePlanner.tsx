@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowDown, ArrowUpRight, Download } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Download, Route } from 'lucide-react';
 import marketContext from '../../shared/market-context.json';
 import { label, countries, regions, paymentMethodLabel, providerFitLink } from '../network';
 import { paymentRfpPath, rfpFlows } from '../paymentRfp';
@@ -123,36 +123,40 @@ export function PaymentRoutePlanner() {
     >
       <div className="wrap route-planner-inner">
         <div className="route-planner-heading">
-          <h2 id="payment-route-title">
-            {t('Build your payment', 'Соберите платёжный')} <em>{t('route.', 'маршрут.')}</em>
-          </h2>
+          <div>
+            <p className="world-label">
+              <Route size={16} aria-hidden="true" /> {t('Route planner', 'Планировщик')}
+            </p>
+            <h2 id="payment-route-title">
+              {t('Plan your', 'Платёжный')} <em>{t('payments.', 'маршрут.')}</em>
+            </h2>
+          </div>
           <p>
             {t(
-              'Pick a market and get the checks, documents and questions to bring to a PSP.',
-              'Выберите страну и получите список проверок, документов и вопросов для провайдера.',
+              'Choose a market and payment method to get a checklist for your first conversation with a provider.',
+              'Укажите страну и способ оплаты, чтобы получить список вопросов для первого разговора с провайдером.',
             )}
           </p>
         </div>
         <div className="route-console">
           <div className="route-inputs">
-            <div
-              className="route-examples"
-              role="group"
-              aria-label={t('Try a route', 'Попробовать маршрут')}
-            >
-              {examples.map((example) => (
-                <button
-                  type="button"
-                  key={example.countryId}
-                  aria-pressed={
-                    route.countryId === example.countryId && route.method === example.method
-                  }
-                  onClick={() => setRoute(example)}
-                >
-                  {example[language]} <span>· {example.method}</span>
-                </button>
-              ))}
-            </div>
+            <fieldset className="route-presets">
+              <legend>{t('Try a route', 'Примеры маршрутов')}</legend>
+              <div className="route-examples">
+                {examples.map((example) => (
+                  <button
+                    type="button"
+                    key={example.countryId}
+                    aria-pressed={
+                      route.countryId === example.countryId && route.method === example.method
+                    }
+                    onClick={() => setRoute(example)}
+                  >
+                    {example[language]} <span>· {example.method}</span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
             <label className="route-select-label">
               {t('Target market', 'Целевой рынок')}
               <select
@@ -222,6 +226,17 @@ export function PaymentRoutePlanner() {
                 </select>
               </label>
             </div>
+            <nav
+              className="route-regions"
+              aria-label={t('Browse markets by region', 'Рынки по регионам')}
+            >
+              {regions.map((region) => (
+                <NLink key={region.id} to={`/markets?region=${region.id}`}>
+                  {label(region, language)}
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </NLink>
+              ))}
+            </nav>
           </div>
           <div className="route-result" aria-labelledby="route-destination">
             <div className="route-result-header">
@@ -236,7 +251,7 @@ export function PaymentRoutePlanner() {
                   {method} · {flow}
                 </p>
               </div>
-              <div className="route-imprint" aria-hidden="true">
+              <div className="route-imprint" key={destination.id} aria-hidden="true">
                 <CountryImpression code={destination.code} />
               </div>
             </div>
@@ -252,40 +267,47 @@ export function PaymentRoutePlanner() {
               <summary>{t('What to verify in this market', 'Что уточнить на этом рынке')}</summary>
               <p>{focus}</p>
             </details>
-            <NLink className="route-profile" to={profile}>
-              {destination.id === 'mozambique'
-                ? t('Compare providers and sources', 'Сравнить провайдеров и источники')
-                : t('Market profile and sources', 'Профиль рынка и источники')}{' '}
-              <ArrowUpRight aria-hidden="true" size={15} />
-            </NLink>
-            {preview ? (
-              <button className="route-primary" type="button" onClick={() => setRoute(examples[0])}>
-                {t('Try this route', 'Попробовать этот маршрут')}
-              </button>
-            ) : (
-              <div className="route-result-actions">
-                <a
+            <div className="route-result-actions">
+              {preview ? (
+                <button
                   className="route-primary"
-                  href={`data:text/plain;charset=utf-8,${encodeURIComponent(worksheet)}`}
-                  download={`vladdos-route-${destination.id}-${language}.txt`}
+                  type="button"
+                  onClick={() => setRoute(examples[0])}
                 >
-                  {t('Download my plan', 'Скачать мой план')}{' '}
-                  <Download aria-hidden="true" size={16} />
-                </a>
-                <NLink className="route-small-link" to={`${paymentRfpPath}?${rfp}`}>
-                  {t('Compare PSP proposals', 'Сравнить предложения PSP')}
-                </NLink>
-                {route.flow === 'collections' && (
-                  <NLink
-                    className="route-small-link"
-                    to={providerFitLink(destination.id, result.method || undefined)}
-                    animate={false}
+                  {t('Try this route', 'Попробовать этот маршрут')}
+                  <ArrowRight aria-hidden="true" size={17} />
+                </button>
+              ) : (
+                <>
+                  <a
+                    className="route-primary"
+                    href={`data:text/plain;charset=utf-8,${encodeURIComponent(worksheet)}`}
+                    download={`vladdos-route-${destination.id}-${language}.txt`}
                   >
-                    {t('Check onboarding', 'Проверить подключение')}
+                    {t('Download my plan', 'Скачать мой план')}{' '}
+                    <Download aria-hidden="true" size={16} />
+                  </a>
+                  <NLink className="route-small-link" to={`${paymentRfpPath}?${rfp}`}>
+                    {t('Compare PSP proposals', 'Сравнить предложения PSP')}
                   </NLink>
-                )}
-              </div>
-            )}
+                  {route.flow === 'collections' && (
+                    <NLink
+                      className="route-small-link"
+                      to={providerFitLink(destination.id, result.method || undefined)}
+                      animate={false}
+                    >
+                      {t('Check onboarding', 'Проверить подключение')}
+                    </NLink>
+                  )}
+                </>
+              )}
+              <NLink className="route-profile" to={profile}>
+                {destination.id === 'mozambique'
+                  ? t('Compare providers and sources', 'Сравнить провайдеров и источники')
+                  : t('Market profile and sources', 'Профиль рынка и источники')}{' '}
+                <ArrowUpRight aria-hidden="true" size={15} />
+              </NLink>
+            </div>
           </div>
         </div>
         <div className="route-quote-offer">
@@ -293,8 +315,8 @@ export function PaymentRoutePlanner() {
             <h3>{t('Want us to shortlist providers?', 'Подобрать для вас провайдеров?')}</h3>
             <p>
               {t(
-                'Paid research for one market. Get candidates with sources, what fits your requirements and what still needs confirmation. We quote a fixed fee before work starts.',
-                'Платный поиск для одной страны. Вы получите кандидатов с источниками, оценкой соответствия и списком открытых вопросов. Согласуем объём и фиксированную стоимость до начала работы.',
+                'Get a shortlist for one market, with sources and questions to verify. We agree on a fixed research fee before work starts.',
+                'Подберём кандидатов для одной страны, приложим источники и список открытых вопросов. Фиксированную цену согласуем до начала работы.',
               )}
             </p>
           </div>

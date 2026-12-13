@@ -343,11 +343,11 @@ export function ConnectionThread({
       </div>
       <div className="connection-sockets" aria-hidden="true">
         <span data-socket="need">
-          <b>I NEED</b>
+          <b>{t('I NEED', 'ИЩУ')}</b>
           <i />
         </span>
         <span data-socket="offer">
-          <b>I OFFER</b>
+          <b>{t('I OFFER', 'ПРЕДЛАГАЮ')}</b>
           <i />
         </span>
       </div>

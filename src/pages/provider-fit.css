@@ -14,27 +14,50 @@
 }
 .fit-heading {
   display: grid;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 27%);
+  align-items: center;
+  gap: clamp(20px, 4vw, 60px);
+  padding-bottom: clamp(17px, 2vw, 34px);
+  border-bottom: 1px solid var(--counter-rule);
+}
+.fit-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 6px solid var(--counter-ivory);
+  outline: 1px solid #946b4499;
+  box-shadow:
+    3px 5px 0 #be9f6c,
+    0 9px 20px #4b321225;
+  transform: rotate(-3deg);
+}
+.fit-plate .country-impression {
+  max-height: 228px;
+  display: block;
 }
 .fit-heading h1 {
-  margin: 0;
-  font: 530 clamp(2.45rem, 5.1vw, 4.55rem)/1 var(--counter-display);
+  margin: 13px 0 16px;
+  font: 530 clamp(2.45rem, 5.1vw, 4.25rem)/1 var(--counter-display);
   letter-spacing: -0.045em;
 }
 .fit-heading em {
+  display: block;
   color: var(--counter-mark);
+  font-weight: 500;
 }
 .provider-fit p {
   margin: 0;
 }
-.fit-heading > p:last-child {
-  max-width: 68ch;
+.fit-heading > div > p:last-child {
+  max-width: 60ch;
   color: var(--counter-dim);
+  text-wrap: pretty;
 }
 .fit-market {
-  color: var(--counter-mark);
-  font-size: 0.81rem;
-  font-weight: 750;
+  color: #76501f;
+  font: 680 0.71rem/1.45 var(--counter-meta);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
 }
 .fit-picker {
   display: grid;
@@ -45,7 +68,7 @@
 .fit-market-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 .fit-research {
   display: grid;
@@ -292,15 +315,20 @@
 }
 .provider-fit .fit-market-links a {
   display: flex;
+  flex: 1;
+  justify-content: center;
   flex-wrap: wrap;
   align-items: center;
   min-height: 44px;
   padding: 6px 10px;
   border: 1px solid var(--fit-rule);
-  border-radius: 8px;
+  border-radius: 3px;
   background: var(--fit-paper);
   color: var(--counter-ink);
   text-decoration: none;
+}
+.provider-fit .fit-related {
+  margin-block: 10px;
 }
 .fit-market-links a span {
   margin-inline-start: 0.3em;
@@ -334,6 +362,12 @@
   outline-offset: 3px;
 }
 @media (max-width: 760px) {
+  .fit-heading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fit-plate {
+    display: none;
+  }
   .fit-cards,
   .fit-offer {
     grid-template-columns: minmax(0, 1fr);
