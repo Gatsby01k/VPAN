@@ -1,9 +1,10 @@
-import { bearing, blink, createHeroMotion, plate, rotationDelta } from './hero-motion';
+import { paintChip } from './hero-chip';
+import { bearing, blink, chipHome, createHeroMotion, plate, rotationDelta } from './hero-motion';
 import { paintPortrait } from './hero-portrait';
 import { paintWheel } from './hero-wheel';
 import { clamp, type Point } from './thread-physics';
 
-// Rasterize only the two moving details. The static print is always underneath.
+// Rasterize just the moving details. The static print is always underneath.
 function surface(x: number, y: number, w: number, h: number) {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
@@ -38,12 +39,16 @@ function surface(x: number, y: number, w: number, h: number) {
 export function mountHero(root: HTMLDivElement, image: HTMLImageElement) {
   const layer = root.querySelector<HTMLElement>('.hero-motion');
   const control = layer?.querySelector<HTMLButtonElement>('.hero-spin');
+  const flip = layer?.querySelector<HTMLButtonElement>('.hero-chip');
   const cover = root.closest<HTMLElement>('.world-cover');
-  if (!layer || !control || !cover) return;
+  if (!layer || !control || !flip || !cover) return;
   const portrait = surface(284, 0, 420, 460);
   const wheel = surface(570, 416, 674, 576);
-  if (!portrait || !wheel) return;
-  layer.append(portrait.canvas, wheel.canvas);
+  const chip = surface(810, 136, 306, 438);
+  if (!portrait || !wheel || !chip) return;
+  flip.style.left = (chipHome.x / plate.width) * 100 + '%';
+  flip.style.top = (chipHome.y / plate.height) * 100 + '%';
+  layer.append(portrait.canvas, wheel.canvas, chip.canvas);
   const state = createHeroMotion();
   const events = new AbortController();
   const passive = { signal: events.signal, passive: true };
@@ -99,6 +104,8 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement) {
     const dt = last ? clamp((now - last) / 1000, 0, 0.064) : 1 / 60;
     last = now;
     const redraw = dirty || resize;
+    const resized = resize;
+    const previousChip = state.chip;
     if (redraw) {
       const rect = image.getBoundingClientRect();
       if (rect.width < 1 || rect.height < 1) return;
@@ -106,6 +113,7 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement) {
         const scale = clamp(((devicePixelRatio + 0.5) * rect.width) / plate.width, 0.75, 1.5);
         portrait.resize(scale);
         wheel.resize(scale);
+        chip.resize(scale);
       }
       const point =
         pointer && pointer.y >= rect.top && pointer.y <= rect.bottom
@@ -123,6 +131,7 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement) {
     const age = (now - blinkStart) / 1000;
     paintPortrait(portrait.clear(), image, state, blink(age));
     if (redraw || turning || moving) paintWheel(wheel.clear(), image, state);
+    if (resized || previousChip !== state.chip) paintChip(chip.clear(), state.chip);
     if (age >= 0.185 && blinkStart >= 0) {
       blinkStart = -1000;
       scheduleBlink(3800 + Math.random() * 2800);
@@ -162,6 +171,15 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement) {
   );
   cover.addEventListener('pointerleave', reset, passive);
   cover.addEventListener('pointercancel', reset, passive);
+  flip.addEventListener(
+    'click',
+    () => {
+      state.toss();
+      scheduleBlink(3600);
+      wake();
+    },
+    passive,
+  );
   function angleOf(event: PointerEvent) {
     const box = image.getBoundingClientRect();
     return bearing(
@@ -241,5 +259,6 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement) {
     syncVisibility();
     portrait.canvas.remove();
     wheel.canvas.remove();
+    chip.canvas.remove();
   };
 }

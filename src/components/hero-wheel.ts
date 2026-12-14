@@ -19,13 +19,13 @@ const hub = new Path2D(
 const weight = new Path2D('M902 789 C906 756 960 769 958 798 C956 831 897 821 902 789Z');
 const bead = new Path2D('M997 816 C1004 769 1081 781 1080 827 C1080 878 988 867 997 816Z');
 
-function gradient(p: Pen, x0: number, y0: number, x1: number, y1: number, colors: string[]) {
+export function gradient(p: Pen, x0: number, y0: number, x1: number, y1: number, colors: string[]) {
   const g = p.createLinearGradient(x0, y0, x1, y1);
   colors.forEach((color, i) => g.addColorStop(i / (colors.length - 1), color));
   return g;
 }
 
-function stroke(p: Pen, path: Path2D, color: string | CanvasGradient, width: number) {
+export function stroke(p: Pen, path: Path2D, color: string | CanvasGradient, width: number) {
   p.lineWidth = width;
   p.strokeStyle = color;
   p.stroke(path);
@@ -39,7 +39,7 @@ function inlay(p: Pen, image: HTMLImageElement, shape: Path2D) {
   p.restore();
 }
 
-function flare(p: Pen, x: number, y: number, strength: number) {
+export function flare(p: Pen, x: number, y: number, strength: number) {
   if (strength < 0.01) return;
   p.save();
   p.translate(x, y);
@@ -57,25 +57,38 @@ function flare(p: Pen, x: number, y: number, strength: number) {
   p.restore();
 }
 
-function pockets(p: Pen, phase: number, light: number) {
+function pockets(p: Pen, motion: HeroMotion, light: number, flash: number) {
+  const phase = motion.rotor.value;
   p.fillStyle = gradient(p, 713, 903, 979, 538, ['#060304', '#171515', '#0a0706', '#32231b']);
   p.fill(lip);
   p.save();
   p.clip(lip);
   p.fillStyle = gradient(p, 720, 530, 1080, 921, ['#ff0068', '#dd0053', '#fb0066', '#e60058']);
   const step = turn / 24;
-  const sectors = new Path2D();
-  for (let i = 0; i < 24; i += 2) {
-    const start = phase + i * step + 0.2;
+  const startAngle = phase + 0.2;
+  const sector = (path: Path2D, i: number) => {
+    const start = startAngle + i * step;
     const a = project(start, 352);
     const b = project(start + step, 352);
-    sectors.moveTo(899, 710);
-    sectors.lineTo(904 + a.x, 718 + a.y);
-    sectors.lineTo(904 + b.x, 718 + b.y);
-    sectors.closePath();
-  }
+    path.moveTo(903, 717);
+    path.lineTo(903 + a.x, 717 + a.y);
+    path.lineTo(903 + b.x, 717 + b.y);
+    path.closePath();
+  };
+  const sectors = new Path2D();
+  for (let i = 0; i < 24; i += 2) sector(sectors, i);
   p.fill(sectors);
   stroke(p, sectors, '#ffc361b3', 1.3);
+  if (flash > 0) {
+    const landing = new Path2D();
+    sector(landing, Math.floor((motion.ball.value - startAngle) / step));
+    p.save();
+    p.globalAlpha = flash;
+    p.fillStyle = '#ffb439';
+    p.fill(landing);
+    stroke(p, landing, '#fff2bd', 4);
+    p.restore();
+  }
   // Reflections stay in world space as the enamel moves underneath them.
   const x = 817 + light * 175;
   p.fillStyle = gradient(p, x - 80, 800, x + 100, 640, ['#fff0db00', '#ffdfaf1c', '#fff0db00']);
@@ -175,6 +188,24 @@ function spindle(p: Pen, image: HTMLImageElement, phase: number) {
   inlay(p, image, hub);
 }
 
+function streak(p: Pen, motion: HeroMotion) {
+  const speed = motion.ball.velocity;
+  const intensity = clamp((Math.abs(speed) - 14) / 18);
+  if (!intensity) return;
+  p.save();
+  p.clip(lip);
+  p.lineCap = 'round';
+  const tail = new Path2D();
+  for (let i = 0; i <= 16; i++) {
+    const point = project(motion.ball.value - speed * 0.002 * i, 249, 12);
+    tail.lineTo(903 + point.x, 717 + point.y);
+  }
+  p.globalAlpha = intensity;
+  stroke(p, tail, '#ffad373d', 16);
+  stroke(p, tail, '#ffe3a58c', 5);
+  p.restore();
+}
+
 function marble(p: Pen, image: HTMLImageElement, ball: ReturnType<typeof pearl>, light: number) {
   const { x, y, scale, contactX, contactY } = ball;
   p.save();
@@ -201,7 +232,10 @@ export function paintWheel(p: Pen, image: HTMLImageElement, motion: HeroMotion) 
   const angle = motion.rotor.value;
   const light = motion.head.x.value;
   const ball = pearl(motion.ball.value, motion.rolling.value);
-  pockets(p, angle, light);
+  const t = motion.glintProgress;
+  const flash = t < 1 ? Math.sin(Math.PI * Math.sqrt(t)) : 0;
+  pockets(p, motion, light, flash);
+  streak(p, motion);
   if (ball.behind) marble(p, image, ball, light);
   spindle(p, image, angle);
   if (!ball.behind) marble(p, image, ball, light);
@@ -209,4 +243,17 @@ export function paintWheel(p: Pen, image: HTMLImageElement, motion: HeroMotion) 
   flare(p, 920, 656, energy * (0.5 + 0.3 * Math.sin(angle * 4)));
   const arc = project(angle - 1.74, 333);
   flare(p, 902 + arc.x, 710 + arc.y, energy * 0.94);
+  if (flash > 0) {
+    flare(p, ball.x - 9, ball.y - 17, 1.23 * flash);
+    for (let i = 0; i < 5; i++) {
+      const a = (i * turn) / 5 + 0.32;
+      const r = 34 + (35 + (i % 2) * 25) * t;
+      flare(
+        p,
+        ball.x + Math.cos(a) * r,
+        ball.y + Math.sin(a) * r * 0.78,
+        flash * (0.32 + i * 0.048),
+      );
+    }
+  }
 }

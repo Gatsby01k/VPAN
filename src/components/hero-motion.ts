@@ -2,6 +2,11 @@ import { clamp, stepSpring, type Point, type Spring } from './thread-physics.ts'
 
 export const plate = { width: 1586, height: 992 };
 export const turn = Math.PI * 2;
+export const chipHome = { x: 1010, y: 456 };
+const flight = 0.72;
+const rebound = 0.2;
+const reveal = flight + 1.04;
+const finish = reveal + 0.56;
 const tilt = 0.671;
 const cos = Math.cos(tilt),
   sin = Math.sin(tilt);
@@ -48,6 +53,24 @@ export function blink(t: number) {
   return phase * phase * (3 - 2 * phase);
 }
 
+// A full flip, then a much smaller hop on impact. At the apex the reverse
+// faces the viewer. Both ends of the flight share the same point on the paper.
+function chipPose(time: number, hover: number) {
+  const t = clamp(time / flight);
+  const arc = 4 * t * (1 - t);
+  const hop = clamp((time - flight) / rebound);
+  const bounce = 4 * hop * (1 - hop);
+  const lift = hover * (1 - arc);
+  return {
+    x: chipHome.x - 96 * arc,
+    y: chipHome.y - 214 * arc - 16 * bounce - 11 * lift,
+    tilt: turn * t + (0.64 - 0.27 * lift) * (1 - arc) + 0.23 * bounce,
+    rotation: -0.39 + 0.26 * lift + 0.68 * arc - 0.14 * bounce,
+    scale: 1 + 0.13 * arc + 0.05 * lift,
+    shine: lift + arc,
+  };
+}
+
 const axis = (value = 0): Spring => ({ value, velocity: 0 });
 
 export function createHeroMotion() {
@@ -57,6 +80,9 @@ export function createHeroMotion() {
   const rotor = axis();
   const ball = axis(0.31);
   const rolling = axis();
+  const hover = axis();
+  let tossTime = finish;
+  let chip = chipPose(tossTime, 0);
   let axleOffset = 0;
   let beadOffset = 0;
   let pointer: Point | null = null;
@@ -69,6 +95,19 @@ export function createHeroMotion() {
     rotor,
     ball,
     rolling,
+    get chip() {
+      return chip;
+    },
+    get wink() {
+      return blink((tossTime - reveal) * 0.68);
+    },
+    get glintProgress() {
+      return clamp((tossTime - reveal) / (finish - reveal));
+    },
+    toss() {
+      if (tossTime < finish) return;
+      tossTime = 0;
+    },
     look(point: Point | null, progress: number) {
       pointer = point;
       scroll = clamp(progress);
@@ -84,29 +123,49 @@ export function createHeroMotion() {
       beadOffset -= delta * 0.72;
     },
     advance(dt: number, held = false) {
-      const dx = pointer ? pointer.x - 490 : 0;
-      const dy = pointer ? pointer.y - 148 : 0;
-      const distance = Math.hypot(dx, dy, 140);
-      const x = pointer ? dx / distance : 0.78;
-      const y = pointer ? dy / distance : -0.25 + 1.1 * scroll;
-      const pan = pointer ? clamp((pointer.x - 805) / 760, -1, 1) : 0;
-      const lift = pointer ? clamp((pointer.y - 440) / 510, -1, 1) : 0;
-      const steer = 1.07 * pan + 0.37 * lift;
-      let moving = false;
-      function follow(s: Spring, target: number, rate: number) {
-        stepSpring(s, target, dt, rate);
+      const previous = tossTime;
+      tossTime = Math.min(finish, previous + dt);
+      let moving = previous < finish;
+      function follow(s: Spring, target: number, rate: number, seconds = dt) {
+        stepSpring(s, target, seconds, rate);
         if (Math.abs(s.value - target) < 0.00015 && Math.abs(s.velocity) < 0.001) {
           s.value = target;
           s.velocity = 0;
         } else moving = true;
       }
+
+      const previousHover = hover.value;
+      const near = pointer && Math.hypot(pointer.x - chipHome.x, pointer.y - chipHome.y) < 76;
+      follow(hover, near ? 1 : 0, 18);
+      if (previous < flight + rebound || previousHover !== hover.value) {
+        chip = chipPose(tossTime, hover.value);
+      }
+      const aim = tossTime < flight ? chip : tossTime < reveal ? { x: 903, y: 717 } : pointer;
+      const dx = aim ? aim.x - 490 : 0;
+      const dy = aim ? aim.y - 148 : 0;
+      const distance = Math.hypot(dx, dy, 140);
+      const x = aim ? dx / distance : 0.78;
+      const y = aim ? dy / distance : -0.25 + 1.1 * scroll;
+      const pan = pointer ? clamp((pointer.x - 805) / 760, -1, 1) : 0;
+      const lift = pointer ? clamp((pointer.y - 440) / 510, -1, 1) : 0;
+      const steer = 1.07 * pan + 0.37 * lift;
       // Eyes lead the neck. The pearl takes longer to settle than the axle.
       follow(eyes.x, x, 27);
       follow(eyes.y, y, 27);
-      follow(head.x, pointer ? x * 0.66 + pan * 0.34 : 0, 10);
-      follow(head.y, pointer ? y : Math.min(1, scroll * 3), 11);
-      follow(rotor, axleOffset + 6.8 * scroll + steer, held ? 26 : 9);
-      follow(ball, 0.31 + beadOffset - 10.8 * scroll - 1.8 * steer, 6.8);
+      follow(head.x, aim ? x * 0.66 + pan * 0.34 : 0, 10);
+      follow(head.y, aim ? y : Math.min(1, scroll * 3), 11);
+      function spinFor(seconds: number) {
+        follow(rotor, axleOffset + 6.8 * scroll + steer, held ? 26 : 9, seconds);
+        follow(ball, 0.31 + beadOffset - 10.8 * scroll - 1.8 * steer, 6.8, seconds);
+      }
+      // Split the frame at impact so the launch is independent of refresh rate.
+      // A hand already gripping the wheel takes priority over the toss.
+      if (previous < flight && tossTime >= flight && !held) {
+        spinFor(flight - previous);
+        axleOffset += turn + 0.44;
+        beadOffset -= 2 * turn + 0.91;
+        spinFor(tossTime - flight);
+      } else spinFor(dt);
       follow(rolling, clamp(Math.abs(ball.velocity) / 3.6), 10);
       follow(hand, clamp(Math.abs(rotor.velocity) * 0.22 + 0.19 * lift + 0.25 * scroll), 13);
       return moving;

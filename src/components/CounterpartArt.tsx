@@ -136,6 +136,14 @@ export function HeroImpression() {
           className="hero-spin"
           aria-label={t('Spin the wheel', 'Раскрутить рулетку')}
         />
+        <button
+          type="button"
+          className="hero-chip"
+          aria-label={t(
+            'Flip the chip and spin the wheel',
+            'Подбросить фишку и раскрутить рулетку',
+          )}
+        />
       </div>
       <svg viewBox="0 0 1586 992" fill="none" focusable="false" aria-hidden="true">
         <circle className="hero-thread-eye" cx="1014" cy="154" r="2" />

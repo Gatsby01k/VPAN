@@ -114,10 +114,27 @@
   display: block;
   max-width: none;
 }
-.hero-spin {
+.hero-motion button {
   display: none;
   position: absolute;
   pointer-events: auto;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.hero-motion:has(canvas) button {
+  display: block;
+}
+.hero-chip {
+  width: max(44px, 9.5%);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.hero-spin {
   touch-action: pan-y pinch-zoom;
   cursor: grab;
   left: 56.94%;
@@ -125,18 +142,11 @@
   width: 39%;
   height: 27%;
   transform: translate(-50%, -50%) rotate(38.45deg);
-  border-radius: 50%;
-  background: transparent;
-  border: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.hero-motion:has(canvas) .hero-spin {
-  display: block;
 }
 .hero-motion .hero-spin:active {
   cursor: grabbing;
 }
-.counterpart-home .hero-spin:focus-visible {
+.counterpart-home .hero-motion button:focus-visible {
   outline: 3px solid var(--counter-thread);
   outline-offset: 6px;
 }

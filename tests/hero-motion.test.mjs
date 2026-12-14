@@ -98,3 +98,62 @@ test('rapid taps produce one bounded spin and the wrist settles without a perman
   assert.equal(scene.ball.value, 0.31 - turn);
   assert.equal(scene.hand.velocity, 0);
 });
+
+test('the chip lifts on hover, shows its reverse at the apex and returns to the paper', () => {
+  const scene = createHeroMotion();
+  const home = scene.chip;
+  scene.look(home, 0);
+  assert.equal(step(scene, 2.5), false);
+  assert.ok(scene.chip.y < home.y && scene.chip.scale > home.scale);
+  scene.look(null, 0);
+  assert.equal(step(scene, 2.5), false);
+  assert.deepEqual(scene.chip, home);
+  scene.toss();
+  step(scene, 0.36, 100);
+  assert.ok(scene.chip.y < home.y - 200);
+  assert.ok(Math.cos(scene.chip.tilt) < -0.99);
+  assert.equal(scene.rotor.value, 0);
+  step(scene, 0.45, 100);
+  assert.ok(scene.chip.y < home.y);
+  assert.ok(scene.rotor.velocity > 0 && scene.ball.velocity < 0);
+  step(scene, 0.25, 100);
+  assert.deepEqual(scene.chip, home);
+});
+
+test('one impact launches a single spin at 30, 60 and 120 Hz, followed by a wink and a flash', () => {
+  const frames = [30, 60, 120].map((hz) => {
+    const scene = createHeroMotion();
+    scene.toss();
+    step(scene, 0.6, hz);
+    scene.toss();
+    step(scene, 0.3, hz);
+    const result = [scene.rotor.value, scene.ball.value];
+    assert.ok(result[0] > 1 && result[1] < -2);
+    assert.equal(scene.glintProgress, 0);
+    step(scene, 1, hz);
+    assert.ok(scene.wink > 0.8);
+    assert.ok(scene.glintProgress > 0 && scene.glintProgress < 1);
+    assert.equal(step(scene, 2, hz), false);
+    assert.equal(scene.wink, 0);
+    assert.equal(scene.glintProgress, 1);
+    assert.ok(scene.rotor.value > turn && scene.rotor.value < 1.5 * turn);
+    assert.ok(scene.ball.value < -2 * turn);
+    return result;
+  });
+  for (const [rotor, ball] of frames) {
+    assert.ok(Math.abs(rotor - frames[0][0]) < 1e-6);
+    assert.ok(Math.abs(ball - frames[0][1]) < 1e-6);
+  }
+});
+
+test('the chip cannot pull a held wheel away from the pointer', () => {
+  const scene = createHeroMotion();
+  scene.toss();
+  for (let i = 0; i < 60; i++) scene.advance(1 / 60, true);
+  assert.equal(step(scene, 3), false);
+  assert.equal(scene.rotor.value, 0);
+  assert.equal(scene.ball.value, createHeroMotion().ball.value);
+  scene.toss();
+  step(scene, 1);
+  assert.ok(scene.rotor.velocity > 0);
+});

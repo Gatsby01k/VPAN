@@ -153,7 +153,7 @@ export function paintPortrait(p: Pen, image: HTMLImageElement, motion: HeroMotio
   p.drawImage(image, 0, 0, plate.width, plate.height);
   p.lineCap = 'round';
   eye(p, left, motion, closed);
-  eye(p, right, motion, closed);
+  eye(p, right, motion, Math.max(closed, motion.wink));
   p.restore();
   pullThread(p, image, motion);
 }

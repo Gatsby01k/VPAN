@@ -3,7 +3,7 @@
 The active website reframes the original editorial artwork in `public/assets/editorial/`: ivory paper, black torn fabric, engraved gold, fuchsia thread and the original character.
 
 - The cover uses the original character and gold roulette in `hero.webp`, with responsive copies at `hero-580.webp` and `hero-900.webp`. The SVG overlay anchors the cord to the original eyelet and the live ticket controls.
-- Two small canvas layers draw the moving portrait and wheel over the cover. Keep the same crop across image sizes. Both layers sample the plate using its 1586 × 992 coordinates, with the wheel centred at (903, 717).
+- Three small canvas layers draw the portrait, wheel and chip over the cover. Keep the same crop across image sizes. The portrait and wheel sample the original 1586 × 992 plate, with the wheel centred at (903, 717). `hero-chip.ts` draws the striped chip, brass V and reverse star at (1010, 456).
 - `connection.webp`: the physical connection scene; also retained on About.
 - `people.webp`: the knot and two-sided relationship composition.
 - `exchange.webp`: the engraved V and thread behind the brief and inside the country medallions.
