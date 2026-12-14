@@ -113,7 +113,7 @@ export default function Home() {
               <span>{t('onboard your', 'подключит')}</span> <em>{t('business?', 'ваш бизнес?')}</em>
             </h1>
           </div>
-          <div className="cover-print" aria-hidden="true">
+          <div className="cover-print">
             <HeroImpression />
           </div>
           <div className="world-cover-invitation">

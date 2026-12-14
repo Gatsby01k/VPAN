@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { useLocale } from '../locale';
 import { clamp, stepSpring } from './thread-physics';
 
 const engravingAngles = Array.from({ length: 24 }, (_, index) => index * 7.5);
@@ -87,9 +88,39 @@ export function Engraving({ className }: { className?: string }) {
 }
 
 export function HeroImpression() {
+  const { t } = useLocale();
   const hero = '/assets/editorial/hero';
+  const print = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = print.current;
+    const image = root?.querySelector('img');
+    if (!root || !image || !window.IntersectionObserver || !window.ResizeObserver) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let dispose: (() => void) | undefined;
+    let request = 0;
+    const sync = async () => {
+      const current = ++request;
+      dispose?.();
+      dispose = undefined;
+      if (reduce.matches) return;
+      try {
+        const [scene] = await Promise.all([import('./hero-scene'), image.decode()]);
+        if (current === request) dispose = scene.mountHero(root, image);
+      } catch {
+        // The original responsive plate remains usable if the enhancement fails.
+      }
+    };
+    void sync();
+    reduce.addEventListener('change', sync);
+    return () => {
+      request++;
+      reduce.removeEventListener('change', sync);
+      dispose?.();
+    };
+  }, []);
   return (
-    <div className="hero-impression" aria-hidden="true" data-page-art="">
+    <div ref={print} className="hero-impression" data-page-art="">
       <img
         src={`${hero}.webp`}
         srcSet={`${hero}-580.webp 580w, ${hero}-900.webp 900w, ${hero}.webp 1586w`}
@@ -99,7 +130,14 @@ export function HeroImpression() {
         alt=""
         fetchPriority="high"
       />
-      <svg viewBox="0 0 1586 992" fill="none" focusable="false">
+      <div className="hero-motion">
+        <button
+          type="button"
+          className="hero-spin"
+          aria-label={t('Spin the wheel', 'Раскрутить рулетку')}
+        />
+      </div>
+      <svg viewBox="0 0 1586 992" fill="none" focusable="false" aria-hidden="true">
         <circle className="hero-thread-eye" cx="1014" cy="154" r="2" />
         <path className="rim-glint" d="M632 506C709 367 1119 599 1183 822" pathLength="1" />
       </svg>

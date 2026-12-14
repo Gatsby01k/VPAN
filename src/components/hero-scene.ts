@@ -1,0 +1,245 @@
+import { bearing, blink, createHeroMotion, plate, rotationDelta } from './hero-motion';
+import { paintPortrait } from './hero-portrait';
+import { paintWheel } from './hero-wheel';
+import { clamp, type Point } from './thread-physics';
+
+// Rasterize only the two moving details. The static print is always underneath.
+function surface(x: number, y: number, w: number, h: number) {
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  const p = canvas.getContext('2d');
+  if (!p?.roundRect) return;
+  const css = canvas.style;
+  css.left = (x / plate.width) * 100 + '%';
+  css.top = (y / plate.height) * 100 + '%';
+  css.width = (w / plate.width) * 100 + '%';
+  css.height = (h / plate.height) * 100 + '%';
+  return {
+    canvas,
+    resize(scale: number) {
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(h * scale);
+      p.setTransform(
+        canvas.width / w,
+        0,
+        0,
+        canvas.height / h,
+        (-x * canvas.width) / w,
+        (-y * canvas.height) / h,
+      );
+    },
+    clear() {
+      p.clearRect(x, y, w, h);
+      return p;
+    },
+  };
+}
+
+export function mountHero(root: HTMLDivElement, image: HTMLImageElement) {
+  const layer = root.querySelector<HTMLElement>('.hero-motion');
+  const control = layer?.querySelector<HTMLButtonElement>('.hero-spin');
+  const cover = root.closest<HTMLElement>('.world-cover');
+  if (!layer || !control || !cover) return;
+  const portrait = surface(284, 0, 420, 460);
+  const wheel = surface(570, 416, 674, 576);
+  if (!portrait || !wheel) return;
+  layer.append(portrait.canvas, wheel.canvas);
+  const state = createHeroMotion();
+  const events = new AbortController();
+  const passive = { signal: events.signal, passive: true };
+  let pointer: Point | null = null;
+  let drag: {
+    id: number;
+    angle: number | null;
+    time: number;
+    speed: number;
+    distance: number;
+  } | null = null;
+  let dragged = false;
+  let frame = 0;
+  let timer = 0;
+  let last = 0;
+  let blinkStart = -1000;
+  let exposed = false;
+  let resize = true;
+  let dirty = true;
+  let first = true;
+
+  const visible = () => exposed && !document.hidden && !events.signal.aborted;
+  const wake = () => {
+    if (visible() && !frame) frame = requestAnimationFrame(tick);
+  };
+  const update = () => {
+    dirty = true;
+    wake();
+  };
+  const scheduleBlink = (delay: number) => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      blinkStart = performance.now();
+      wake();
+    }, delay);
+  };
+  const syncVisibility = () => {
+    if (!visible()) {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      frame = last = 0;
+      pointer = drag = null;
+      return;
+    }
+    if (first) state.spin(true);
+    scheduleBlink(first ? 1050 : 3700);
+    first = false;
+    update();
+  };
+  const tick = (now: number) => {
+    frame = 0;
+    if (!visible()) return;
+    const dt = last ? clamp((now - last) / 1000, 0, 0.064) : 1 / 60;
+    last = now;
+    const redraw = dirty || resize;
+    if (redraw) {
+      const rect = image.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) return;
+      if (resize) {
+        const scale = clamp(((devicePixelRatio + 0.5) * rect.width) / plate.width, 0.75, 1.5);
+        portrait.resize(scale);
+        wheel.resize(scale);
+      }
+      const point =
+        pointer && pointer.y >= rect.top && pointer.y <= rect.bottom
+          ? {
+              x: ((pointer.x - rect.left) * plate.width) / rect.width,
+              y: ((pointer.y - rect.top) * plate.height) / rect.height,
+            }
+          : null;
+      state.look(point, window.scrollY / (rect.height * 0.92));
+      dirty = resize = false;
+    }
+    const turning =
+      state.rotor.velocity !== 0 || state.ball.velocity !== 0 || state.rolling.velocity !== 0;
+    const moving = state.advance(dt, drag !== null);
+    const age = (now - blinkStart) / 1000;
+    paintPortrait(portrait.clear(), image, state, blink(age));
+    if (redraw || turning || moving) paintWheel(wheel.clear(), image, state);
+    if (age >= 0.185 && blinkStart >= 0) {
+      blinkStart = -1000;
+      scheduleBlink(3800 + Math.random() * 2800);
+    }
+    if (moving || blinkStart >= 0) wake();
+    else last = 0;
+  };
+
+  const reset = () => {
+    pointer = drag = null;
+    update();
+  };
+  const size = new ResizeObserver(() => {
+    resize = true;
+    update();
+  });
+  size.observe(image);
+  const viewport = new IntersectionObserver(
+    ([entry]) => {
+      exposed = entry.isIntersecting;
+      syncVisibility();
+    },
+    { rootMargin: '-60px 0px 0px' },
+  );
+  viewport.observe(root);
+  document.addEventListener('visibilitychange', syncVisibility, passive);
+  window.addEventListener('scroll', update, passive);
+  window.addEventListener('blur', reset, passive);
+  cover.addEventListener(
+    'pointermove',
+    (event) => {
+      if (!event.isPrimary || event.pointerType === 'touch') return;
+      pointer = { x: event.clientX, y: event.clientY };
+      update();
+    },
+    passive,
+  );
+  cover.addEventListener('pointerleave', reset, passive);
+  cover.addEventListener('pointercancel', reset, passive);
+  function angleOf(event: PointerEvent) {
+    const box = image.getBoundingClientRect();
+    return bearing(
+      ((event.clientX - box.left) * plate.width) / box.width - 903,
+      ((event.clientY - box.top) * plate.height) / box.height - 717,
+    );
+  }
+  control.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (!event.isPrimary || event.button !== 0) return;
+      dragged = false;
+      drag = {
+        id: event.pointerId,
+        angle: angleOf(event),
+        time: event.timeStamp,
+        speed: 0,
+        distance: 0,
+      };
+      control.setPointerCapture(event.pointerId);
+    },
+    passive,
+  );
+  control.addEventListener(
+    'pointermove',
+    (event) => {
+      if (drag?.id !== event.pointerId) return;
+      const next = angleOf(event);
+      if (next !== null && drag.angle !== null) {
+        const delta = rotationDelta(drag.angle, next);
+        drag.distance += Math.abs(delta);
+        dragged = drag.distance > 0.055;
+        const dt = Math.max(4, event.timeStamp - drag.time);
+        drag.speed = 0.6 * drag.speed + 0.4 * clamp((delta * 1000) / dt, -12, 12);
+        state.twist(delta);
+        wake();
+      } else drag.speed = 0;
+      drag.angle = next;
+      drag.time = event.timeStamp;
+    },
+    passive,
+  );
+  control.addEventListener(
+    'pointerup',
+    (event) => {
+      if (drag?.id !== event.pointerId) return;
+      if (dragged) {
+        const decay = Math.exp(-(event.timeStamp - drag.time) / 80);
+        state.twist(drag.speed * decay * 0.2);
+        wake();
+      }
+      drag = null;
+    },
+    passive,
+  );
+  control.addEventListener(
+    'lostpointercapture',
+    () => {
+      drag = null;
+    },
+    passive,
+  );
+  control.addEventListener(
+    'click',
+    (event) => {
+      if (dragged && event.detail) return;
+      state.spin();
+      scheduleBlink(180);
+      wake();
+    },
+    passive,
+  );
+  return () => {
+    events.abort();
+    size.disconnect();
+    viewport.disconnect();
+    syncVisibility();
+    portrait.canvas.remove();
+    wheel.canvas.remove();
+  };
+}

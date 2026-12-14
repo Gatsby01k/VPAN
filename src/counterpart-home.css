@@ -67,11 +67,13 @@
 .world-cover {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  /* The artwork bleeds outside its frame. Focusing the wheel must not scroll the frame. */
+  overflow: clip;
   padding-top: var(--counter-header-height);
 }
 .world-cover-inner {
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 55% minmax(0, 1fr);
   grid-template-rows: 1fr auto auto 1fr;
@@ -94,7 +96,7 @@
 }
 /* Crop the 1586 × 992 plate to x=74…1242 and y=0…944, centred on x=658.
    Keep the masked bitmap outside SVG so WebKit scales both layers together. */
-.hero-impression > :is(img, svg) {
+.hero-impression > :is(img, svg, .hero-motion) {
   --plate-center: calc(100% * 658 / 1586);
   display: block;
   position: absolute;
@@ -107,7 +109,38 @@
   aspect-ratio: 1586 / 992;
   transform: translateX(calc(-1 * var(--plate-center)));
 }
-.hero-impression img {
+.hero-motion canvas {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+.hero-spin {
+  display: none;
+  position: absolute;
+  pointer-events: auto;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  left: 56.94%;
+  top: 72.28%;
+  width: 39%;
+  height: 27%;
+  transform: translate(-50%, -50%) rotate(38.45deg);
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.hero-motion:has(canvas) .hero-spin {
+  display: block;
+}
+.hero-motion .hero-spin:active {
+  cursor: grabbing;
+}
+.counterpart-home .hero-spin:focus-visible {
+  outline: 3px solid var(--counter-thread);
+  outline-offset: 6px;
+}
+.hero-impression :is(img, .hero-motion) {
   mask-image: linear-gradient(
     to right,
     black calc(var(--plate-center) + 48cqw),
@@ -836,7 +869,7 @@
     grid-area: 1/1;
     width: 100%;
     aspect-ratio: 1.255;
-    overflow: hidden;
+    overflow: clip;
     margin: 0;
     clip-path: polygon(
       0 0,
@@ -872,7 +905,7 @@
     transform: translateY(-1px);
     height: 100%;
   }
-  .hero-impression img {
+  .hero-impression :is(img, .hero-motion) {
     mask-image: none;
   }
   .world-cover-title,
@@ -1082,6 +1115,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .hero-motion {
+    display: none;
+  }
   .counterpart-home *,
   .counterpart-home *::before,
   .counterpart-home *::after {
