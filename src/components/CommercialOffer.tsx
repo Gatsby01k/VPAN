@@ -81,12 +81,8 @@ export function ParticipantEconomics() {
           <div>
             <p>{t(copy, copyRu)}</p>
             <nav aria-label={t(`${en} next steps`, `${ru}: следующие шаги`)}>
-              <NLink to={scenarioLink(id, 'need')}>
-                I NEED / {t('Find a partner', 'Найти партнёра')}
-                <SignatureArrow />
-              </NLink>
-              <NLink to={scenarioLink(id, 'offer')}>
-                I OFFER / {t('Discuss a partnership', 'Предложить партнёрство')}
+              <NLink to={scenarioLink(id)}>
+                {t('Discuss a partnership', 'Обсудить партнёрство')}
                 <SignatureArrow />
               </NLink>
             </nav>

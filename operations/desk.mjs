@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import taxonomy from '../shared/taxonomy.json' with { type: 'json' };
+import { messageLimit, readMessage } from '../shared/message.mjs';
 import { createCommercial } from './commercial.mjs';
 import { createTelegramAlerts } from './telegram-alerts.mjs';
 
@@ -53,15 +54,44 @@ function list(value, allowed, required = true) {
   if (required && !result.length) throw error('Choose at least one option.');
   return result;
 }
-export function validateOpportunity(body) {
-  if (!['need', 'offer'].includes(body.side)) throw error('Choose I NEED or I OFFER.');
-  if (!valid.industries.has(body.industry)) throw error('Choose an industry.');
-  const countries = list(body.countries, valid.countries);
-  const capabilities = list(body.capabilities, valid.capabilities);
+function contactFor(body) {
+  if (typeof body.contact !== 'string' || body.contact.trim().length > 180)
+    throw error('Enter a valid business contact.');
   const contact = str(body.contact).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) && !/^@[a-z][a-z0-9_]{4,31}$/.test(contact))
     throw error('Enter a valid business email or Telegram username.');
   if (body.consent !== true) throw error('Please agree to the privacy notice.');
+  return contact;
+}
+function messageProfile(body) {
+  if (
+    typeof body.message !== 'string' ||
+    body.message.trim().length < 8 ||
+    body.message.length > messageLimit
+  )
+    throw error('Enter a business message within the length limit.');
+  const message = body.message.trim();
+  const contact = contactFor(body);
+  const hints = readMessage(message);
+  return {
+    message,
+    contact,
+    ...hints,
+    company: '',
+    companyType: '',
+    targetType: '',
+    settlementCurrencies: [],
+    attribution: attributionFor(body),
+    language: ['pt', 'ru'].includes(body.language) ? body.language : 'en',
+    consentVersion: '2026-12-14',
+  };
+}
+export function validateOpportunity(body) {
+  if (!['need', 'offer'].includes(body.side)) throw error('Invalid opportunity direction.');
+  if (!valid.industries.has(body.industry)) throw error('Choose an industry.');
+  const countries = list(body.countries, valid.countries);
+  const capabilities = list(body.capabilities, valid.capabilities);
+  const contact = contactFor(body);
   if (typeof body.message === 'string' && body.message.length > 1500)
     throw error('Keep your introduction within 1500 characters.');
   const methods = list(
@@ -105,30 +135,33 @@ export function validateOpportunity(body) {
     ].filter(
       (c) => Array.isArray(body.settlementCurrencies) && body.settlementCurrencies.includes(c),
     ),
-    attribution: {
-      source: str(body.attribution?.source, 100),
-      campaign: str(body.attribution?.campaign, 100),
-      ref: str(body.attribution?.ref, 100),
-      ...([
-        'payment-atlas',
-        'mozambique-brief',
-        'payment-route',
-        'payment-fee-check',
-        'pix-fit-check',
-        'provider-fit-check',
-      ].includes(body.attribution?.entry)
-        ? { entry: body.attribution.entry }
-        : {}),
-      ...Object.fromEntries(
-        ['medium', 'landing', 'referrer'].flatMap((key) => {
-          const value = str(body.attribution?.[key], key === 'landing' ? 180 : 120);
-          return value ? [[key, value]] : [];
-        }),
-      ),
-    },
+    attribution: attributionFor(body),
     language: ['pt', 'ru'].includes(body.language) ? body.language : 'en',
     consentVersion: '2026-10-27',
     ...optional,
+  };
+}
+function attributionFor(body) {
+  return {
+    source: str(body.attribution?.source, 100),
+    campaign: str(body.attribution?.campaign, 100),
+    ref: str(body.attribution?.ref, 100),
+    ...([
+      'payment-atlas',
+      'mozambique-brief',
+      'payment-route',
+      'payment-fee-check',
+      'pix-fit-check',
+      'provider-fit-check',
+    ].includes(body.attribution?.entry)
+      ? { entry: body.attribution.entry }
+      : {}),
+    ...Object.fromEntries(
+      ['medium', 'landing', 'referrer'].flatMap((key) => {
+        const value = str(body.attribution?.[key], key === 'landing' ? 180 : 120);
+        return value ? [[key, value]] : [];
+      }),
+    ),
   };
 }
 function transaction(db, fn) {
@@ -334,8 +367,21 @@ export function createDesk(
     )
       throw error('Invalid request ID.', 400);
     if (str(body.site)) throw error('Unable to accept this request.', 422);
-    const profile = validateOpportunity(body),
-      hash = digest(JSON.stringify(profile));
+    const profile = body.format === 'message' ? messageProfile(body) : validateOpportunity(body);
+    // A retry must survive a change to the classification rules.
+    const hash = digest(
+      JSON.stringify(
+        profile.intake
+          ? {
+              format: 'message',
+              message: profile.message,
+              contact: profile.contact,
+              language: profile.language,
+              attribution: profile.attribution,
+            }
+          : profile,
+      ),
+    );
     const saved = db
       .prepare('SELECT reference,payload_hash FROM opportunities WHERE request_key=?')
       .get(body.requestId);
@@ -377,11 +423,18 @@ export function createDesk(
         at,
         at,
       );
-      event(id, 'received', 'Opportunity received. Capabilities are self-declared and unverified.');
+      event(
+        id,
+        'received',
+        profile.intake
+          ? 'Message received. Suggested tags are unverified. Queue: ' + profile.intake.route
+          : 'Opportunity received. Capabilities are self-declared and unverified.',
+      );
       commercial.capture(id, attribution.ref);
-      db.prepare(
-        'INSERT INTO notification_outbox(id,opportunity_id,reference,next_at) VALUES(?,?,?,?)',
-      ).run(crypto.randomUUID(), id, reference, at);
+      if (profile.intake?.route !== 'context')
+        db.prepare(
+          'INSERT INTO notification_outbox(id,opportunity_id,reference,next_at) VALUES(?,?,?,?)',
+        ).run(crypto.randomUUID(), id, reference, at);
       return { reference, replay: false };
     });
     if (background) queueMicrotask(() => void flush());
@@ -567,12 +620,19 @@ export function createDesk(
         .get(item.company_id)?.contact;
       const checked = validateOpportunity({
         ...body.profile,
+        ...(item.profile.intake ? { message: '', language: item.profile.language } : {}),
         requestedService: item.profile.requestedService,
         contact,
         consent: true,
       });
       const { contact: _contact, company: _company, attribution: _attribution, ...scope } = checked;
       profile = { ...scope, legacy: !!item.legacy_id };
+      if (item.profile.intake)
+        Object.assign(profile, {
+          intake: { ...item.profile.intake, classified: true },
+          message: item.profile.message,
+          consentVersion: item.profile.consentVersion,
+        });
       side = checked.side;
       industry = checked.industry;
       next.verification = 'unverified';
@@ -580,6 +640,14 @@ export function createDesk(
       next.share_consent = 0;
       next.evidence = '';
     }
+    if (
+      item.profile.intake &&
+      side === 'unclassified' &&
+      (next.verification === 'verified' ||
+        next.share_consent ||
+        ['qualified', 'discussion', 'agreed'].includes(next.status))
+    )
+      throw error('Confirm the business scope before qualification.');
     transaction(db, () => {
       db.prepare('UPDATE opportunities SET profile=?,side=?,industry=? WHERE id=?').run(
         JSON.stringify(profile),

@@ -1,6 +1,6 @@
 import { FieldNotebook } from '../components/FieldNotebook';
 import { CounterSeal, Engraving } from '../components/CounterpartArt';
-import { BriefTickets } from '../components/BriefTickets';
+import { PartnerMessage } from '../components/PartnerMessage';
 import { ContactAddress } from '../components/ContactAddress';
 import { EditorialRule, SignatureArrow } from '../components/ConnectionProtocol';
 import { useState } from 'react';
@@ -25,7 +25,7 @@ export function Invitation() {
         {t('What could we', 'Что мы можем')}
         <em>{t('build between us?', 'построить вместе?')}</em>
       </h2>
-      <Action to="/contact">{t('Start a conversation', 'Начать разговор')}</Action>
+      <Action to="/join">{t('Start a conversation', 'Начать разговор')}</Action>
     </section>
   );
 }
@@ -111,12 +111,8 @@ export function IndustryList() {
           </h2>
           <div id={'industry-' + item.id} hidden={expanded !== item.id}>
             <p>{industryCopy[item.id][language === 'ru' ? 1 : 0]}</p>
-            <NLink className="text-link" to={'/find-a-partner?industry=' + item.id}>
-              {t('Find a partner in this industry', 'Найти партнёра в этой индустрии')}
-              <Arrow />
-            </NLink>
             <NLink className="text-link" to={'/join?industry=' + item.id}>
-              {t('Offer your capabilities', 'Предложить возможности')}
+              {t('Discuss a partnership', 'Обсудить партнёрство')}
               <Arrow />
             </NLink>
           </div>
@@ -146,10 +142,10 @@ export function Industries() {
 }
 const process = [
   [
-    'The brief',
+    'The message',
     'Задача',
-    'What you need or offer. Industry, country and a specific capability.',
-    'Что нужно или что предлагаете. Индустрия, страна и конкретная возможность.',
+    'Write in your own words about your business and the partnership you have in mind.',
+    'Расскажите своими словами о бизнесе и о том, с кем хотите работать.',
   ],
   [
     'The qualification',
@@ -180,11 +176,11 @@ export function Network() {
           <div className="network-cover-copy">
             <Eyebrow>{t('Operating model', 'Как мы работаем')}</Eyebrow>
             <h1>
-              {t('From brief', 'От брифа')} <em>{t('to introduction.', 'до знакомства.')}</em>
+              {t('From message', 'От сообщения')} <em>{t('to introduction.', 'до знакомства.')}</em>
             </h1>
             <p>
               {t(
-                'We verify a concrete brief, agree what may be shared, and connect both sides when the fit is clear.',
+                'We review your message, agree what may be shared, and connect both sides when the fit is clear.',
                 'Проверяем задачу, согласуем раскрытие информации и знакомим стороны, когда видим основание для партнёрства.',
               )}
             </p>
@@ -203,7 +199,7 @@ export function Network() {
       </header>
       <section
         className="process-section wrap"
-        aria-label={t('From brief to introduction', 'От брифа до знакомства')}
+        aria-label={t('From message to introduction', 'От сообщения до знакомства')}
       >
         <ol className="network-stitch">
           {process.map(([en, ru, copy, copyRu], i) => (
@@ -257,16 +253,16 @@ export function Network() {
         </div>
         <p>
           {t(
-            'Commercial interests and the responsible payer are disclosed before proceeding. Submitting a brief creates no fee obligation, partnership entitlement or promise of a match.',
-            'Коммерческая заинтересованность и плательщик раскрываются заранее. Отправка брифа не создаёт обязательства по оплате, права на партнёрство или обещания подбора.',
+            'Commercial interests and the responsible payer are disclosed before proceeding. Submitting a message creates no fee obligation, partnership entitlement or promise of a match.',
+            'Коммерческая заинтересованность и плательщик раскрываются заранее. Отправка сообщения не создаёт обязательства по оплате, права на партнёрство или обещания подбора.',
           )}
         </p>
         <div className="commercial-public-note">
           <strong>{t('Referral protection & reporting', 'Защита авторства и отчётность')}</strong>
           <p>
             {t(
-              'Register the opportunity before an introduction. We review prior relationships and competing claims, then document who earns what, for how long, from which payer and on which reporting basis. Disputed attribution pauses affiliate releases. Recurring compensation follows statement-backed fees and the signed term; a link or submitted brief alone creates no commission right.',
-              'Зафиксируйте возможность до знакомства. Проверяются прежние отношения и конкурирующие заявки; получатели, сроки, плательщик и база отчётности фиксируются письменно. Споры приостанавливают выплаты. Регулярная комиссия опирается на подтверждённые отчёты и срок договора; ссылка или бриф сами по себе права на вознаграждение не создают.',
+              'Register the opportunity before an introduction. We review prior relationships and competing claims, then document who earns what, for how long, from which payer and on which reporting basis. Disputed attribution pauses affiliate releases. Recurring compensation follows statement-backed fees and the signed term; a link or submitted message alone creates no commission right.',
+              'Зафиксируйте возможность до знакомства. Проверяются прежние отношения и конкурирующие заявки; получатели, сроки, плательщик и база отчётности фиксируются письменно. Споры приостанавливают выплаты. Регулярная комиссия опирается на подтверждённые отчёты и срок договора; ссылка или сообщение сами по себе права на вознаграждение не создают.',
             )}
           </p>
         </div>
@@ -308,9 +304,9 @@ export function Contact() {
         </div>
       </section>
       <div className="contact-directory">
-        <section aria-labelledby="contact-briefs-title">
-          <h2 id="contact-briefs-title">{t('Partnership briefs', 'Брифы для партнёрства')}</h2>
-          <BriefTickets />
+        <section aria-labelledby="contact-message-title">
+          <h2 id="contact-message-title">{t('Private message', 'Личное сообщение')}</h2>
+          <PartnerMessage />
         </section>
         <section className="contact-community" aria-labelledby="contact-community-title">
           <h2 id="contact-community-title">{t('Community', 'Сообщество')}</h2>
@@ -336,7 +332,7 @@ export function Legal({ type }: { type: 'privacy' | 'terms' }) {
       <PageIntro
         index={
           privacy
-            ? t('Privacy · 12 Nov 2026', 'Конфиденциальность · 12 ноября 2026')
+            ? t('Privacy · 14 Dec 2026', 'Конфиденциальность · 14 декабря 2026')
             : t('Terms · 27 Oct 2026', 'Условия · 27 октября 2026')
         }
         title={
@@ -363,14 +359,14 @@ export function Legal({ type }: { type: 'privacy' | 'terms' }) {
               [
                 'Sending through Telegram',
                 'Передача через Telegram',
-                `You can review your complete brief and open a private chat with @${telegramUsername}. Opening the chat does not send the message: you press Send in Telegram. The website cannot confirm delivery or issue a database receipt for this route. Telegram handles the message under its own terms and privacy policy. Do not post business details to the public community.`,
-                `Вы можете проверить весь бриф и открыть личный чат с @${telegramUsername}. Открытие чата не отправляет сообщение: вы нажимаете «Отправить» в Telegram. Сайт не подтверждает доставку и не выдаёт серверный номер для этого способа. Telegram обрабатывает сообщение по собственным условиям и политике конфиденциальности. Не публикуйте деловые сведения в общем сообществе.`,
+                `You can review your complete message and open a private chat with @${telegramUsername}. Opening the chat does not send the message: you press Send in Telegram. The website cannot confirm delivery or issue a database receipt for this route. Telegram handles the message under its own terms and privacy policy. Do not post business details to the public community.`,
+                `Вы можете проверить всё сообщение и открыть личный чат с @${telegramUsername}. Открытие чата не отправляет сообщение: вы нажимаете «Отправить» в Telegram. Сайт не подтверждает доставку и не выдаёт серверный номер для этого способа. Telegram обрабатывает сообщение по собственным условиям и политике конфиденциальности. Не публикуйте деловые сведения в общем сообществе.`,
               ],
               [
                 'What we collect',
                 'Какие данные собираем',
-                'A submitted website brief can contain a business contact, company name, business context, industry, markets, payment methods and capabilities, operating and commercial details, and campaign or referral identifiers. We also record consent and issue a submission reference.',
-                'Отправленный через сайт бриф может содержать деловой контакт, название компании, контекст задачи, индустрию, рынки, платёжные методы и возможности, операционные и коммерческие сведения, идентификаторы кампании или рекомендации. Мы также сохраняем согласие и присваиваем номер обращения.',
+                'A submitted message can contain a business contact, company name, business context, industry, markets, payment methods and capabilities, operating and commercial details, and campaign or referral identifiers. We suggest topics and markets from your text using local rules. The server repeats this analysis on submission for internal routing. People review introductions. We record consent and issue a reference.',
+                'В сообщении с сайта могут быть указаны деловой контакт, название компании, контекст задачи, индустрию, рынки, платёжные методы и возможности, операционные и коммерческие сведения, идентификаторы кампании или рекомендации. Тему и рынок подсказывают локальные правила. После отправки сервер повторяет разбор для сортировки сообщений. Решение о знакомстве принимает человек. Мы фиксируем согласие и присваиваем номер обращения.',
               ],
               [
                 'Why we use it',
@@ -381,8 +377,8 @@ export function Legal({ type }: { type: 'privacy' | 'terms' }) {
               [
                 'Storage and access',
                 'Хранение и доступ',
-                'We use hosting and database providers to receive and store website briefs. Access to Deal Desk requires an operations credential. Your browser session may keep an unfinished draft. A confirmed website submission clears the draft containing your contact details. Language preference is stored locally.',
-                'Для приёма и хранения брифов с сайта мы используем сервисы хостинга и базы данных. Для доступа к Deal Desk нужен операционный ключ. В сессии браузера может храниться черновик. После подтверждения отправки через сайт черновик с контактами удаляется. Язык сохраняется локально.',
+                'We use hosting and database providers to receive and store website messages. Access to Deal Desk requires an operations credential. Your browser session may keep an unfinished draft. A confirmed website submission clears the draft containing your contact details. Language preference is stored locally.',
+                'Для приёма и хранения сообщений с сайта мы используем сервисы хостинга и базы данных. Для доступа к Deal Desk нужен операционный ключ. В сессии браузера может храниться черновик. После подтверждения отправки через сайт черновик с контактами удаляется. Язык сохраняется локально.',
               ],
               [
                 'Your choices',
@@ -651,10 +647,7 @@ export function Knowledge() {
                 </p>
                 <p>
                   <NLink to={market ? `/find-a-partner?country=${market.id}` : '/find-a-partner'}>
-                    {t(
-                      'Send a payment partner brief',
-                      'Отправить бриф на поиск платёжного партнёра',
-                    )}
+                    {t('Discuss a payment partner', 'Обсудить поиск платёжного партнёра')}
                   </NLink>
                 </p>
               </section>

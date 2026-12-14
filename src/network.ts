@@ -108,14 +108,14 @@ export function networkMeta(path: string, language: Language = 'en') {
             : fitReview?.description[language] ||
               {
                 '/': ru
-                  ? 'Подберите платёжного провайдера по рынку, юрлицу и счёту получателя. Сравните UPI, Pix и M-Pesa по открытой документации.'
-                  : 'Find a payment provider by market, legal entity and settlement destination. Compare published UPI, Pix and M-Pesa onboarding models.',
+                  ? 'Деловые знакомства в Азии, Латинской Америке и Африке. Расскажите одним сообщением, с кем хотите работать.'
+                  : 'Meet payment providers, merchants and local partners in Asia, Latin America and Africa. Start with a private message.',
                 '/find-a-partner': ru
-                  ? 'Подбор платёжных провайдеров в Азии, Латинской Америке и Африке. Укажите рынок и нужные методы приёма или выплат в конфиденциальном брифе.'
-                  : 'Source a local payment service provider for acceptance or payouts in Asia, Latin America and Africa. Share your market and requirements in a private brief.',
+                  ? 'Подбор платёжных провайдеров в Азии, Латинской Америке и Африке. Укажите рынок и нужные методы приёма или выплат в личном сообщении.'
+                  : 'Source a local payment service provider for acceptance or payouts in Asia, Latin America and Africa. Share your market and requirements in a private message.',
                 '/join': ru
-                  ? 'I OFFER: представьте компанию, рынки и возможности. Deal Desk проверяет предложения до передачи потенциальным партнёрам.'
-                  : 'I OFFER: introduce your company, markets and capabilities. The Deal Desk qualifies every offer before sharing it with prospective partners.',
+                  ? 'Представьте компанию, рынки и возможности. Deal Desk проверяет предложения до передачи потенциальным партнёрам.'
+                  : 'Introduce your company, markets and capabilities. The Deal Desk qualifies every offer before sharing it with prospective partners.',
                 '/network': ru
                   ? 'От задачи или предложения к проверке, согласованному знакомству и подтверждённому коммерческому результату. Понятные условия до знакомства.'
                   : 'From demand or supply to qualification, consented introductions and evidenced commercial outcomes. Commercial terms agreed before an introduction.',
@@ -129,11 +129,11 @@ export function networkMeta(path: string, language: Language = 'en') {
                   ? 'VlaDDoS Network: независимая практика B2B-партнёрств и формирования сделок. Локальная экспертиза, проверка и конфиденциальность.'
                   : 'VlaDDoS Network: an independent B2B partnership and deal origination practice built on local expertise, qualification and discretion.',
                 '/contact': ru
-                  ? 'Обсудите B2B-задачу или предложение с VlaDDoS Network. Бриф, личный Telegram, прямой email и публичное сообщество.'
-                  : 'Discuss a B2B need or offer with VlaDDoS Network. A partnership brief, private Telegram chat, business email and public community.',
+                  ? 'Обсудите B2B-задачу или предложение с VlaDDoS Network. Сообщение на сайте, личный Telegram, прямой email и публичное сообщество.'
+                  : 'Discuss a B2B need or offer with VlaDDoS Network. A private message, private Telegram chat, business email and public community.',
                 '/knowledge': ru
-                  ? 'Гайды для команд платежей: как выбрать PSP, сверить платежи и расчёты и подготовить бриф для локального партнёра.'
-                  : 'Guides for payments teams on evaluating a PSP, reconciling transactions and settlements, and preparing a brief for a local partner.',
+                  ? 'Гайды для команд платежей: как выбрать PSP, сверить платежи и расчёты и подготовить запрос для локального партнёра.'
+                  : 'Guides for payments teams on evaluating a PSP, reconciling transactions and settlements, and preparing a request for a local partner.',
                 [paymentCostPath]: ru
                   ? 'Рассчитайте эффективную комиссию по выписке, сравните стоимость двух тарифов и узнайте предельную ставку для альтернативного платёжного провайдера.'
                   : 'Calculate your effective payment processing rate from a statement. Compare a PSP quote on the same volume and find the break-even percentage.',

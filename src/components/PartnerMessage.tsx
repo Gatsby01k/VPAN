@@ -1,0 +1,402 @@
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { ArrowUpRight, Check, Copy, CornerDownRight, LockKeyhole } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { messageLimit, readMessage } from '../../shared/message.mjs';
+import {
+  countries,
+  industries,
+  label,
+  scopeFromParams,
+  providerFitReviews,
+  companyTypes,
+  capabilities,
+} from '../network';
+import { useLocale } from '../locale';
+import { saveOpportunity, validOpportunityContact } from '../opportunitySubmission';
+import { useTelegramDelivery } from '../useDelivery';
+import { telegramDraft } from '../telegram';
+import { acquisition, allowsAttribution } from './acquisition';
+import { NLink } from './NetworkLayout';
+import './partner-message.css';
+
+type Language = 'en' | 'ru' | 'pt';
+function contextLine(search: string, language: Language) {
+  const scope = scopeFromParams(new URLSearchParams(search));
+  const names = (items: typeof industries, ids: string[]) =>
+    items.filter((i) => ids.includes(i.id)).map((i) => label(i, language === 'ru' ? 'ru' : 'en'));
+  return [
+    ...names(countries, scope.countries),
+    ...scope.methods,
+    ...names(industries, [scope.industry]),
+    ...names(companyTypes, [scope.companyType]),
+    ...names(capabilities, scope.capabilities),
+  ].join(' · ');
+}
+
+export function PartnerMessage({ marketLanguage }: { marketLanguage?: Language }) {
+  const locale = useLocale();
+  const language = marketLanguage || locale.language;
+  const t = (en: string, ru: string, pt: string) => ({ en, ru, pt })[language];
+  const { search } = useLocation();
+  const manual = useTelegramDelivery();
+  const [message, setMessage] = useState('');
+  const [reply, setReply] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [fallback, setFallback] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const confirmation = useRef<HTMLDivElement>(null);
+  const retry = useRef({ payload: '', id: '' });
+  const [initial, setInitial] = useState('');
+  const context = marketLanguage
+    ? t('Mozambique', 'Мозамбик', 'Moçambique')
+    : contextLine(search, language);
+  useEffect(() => {
+    if (!context) return;
+    const line = context + '\n';
+    setInitial(line);
+    setMessage((prev) => prev || line);
+  }, [context]);
+  useEffect(() => {
+    if (receipt) confirmation.current?.focus();
+  }, [receipt]);
+  const text = message.trim();
+  const hasBody = !!text && text !== initial.trim();
+  const summary = useMemo(() => readMessage(message.slice(0, messageLimit)), [message]);
+  const suggested = useMemo(() => {
+    const hits = text.match(
+      /(?<![\p{L}\p{N}_.+-])(?:[\w.+-]+@[\w.-]+\.[a-z]{2,}|@[a-z][a-z0-9_]{4,31})(?![\p{L}\p{N}_])/giu,
+    );
+    return hits?.length === 1 && hits[0].length <= 180 ? hits[0] : '';
+  }, [text]);
+  const contact = reply ?? suggested;
+  const local = summary.countries.map((id) =>
+    label(
+      countries.find((c) => c.id === id),
+      language === 'ru' ? 'ru' : 'en',
+    ),
+  );
+  const hints = {
+    market: t(
+      'Which country should we focus on?',
+      'В какой стране ищем партнёра?',
+      'Em que país procura um parceiro?',
+    ),
+    goal: t(
+      'What would you like a partner to do?',
+      'Чем вам может помочь партнёр?',
+      'O que espera de um parceiro?',
+    ),
+    entity: t(
+      'Which legal entity would sign the agreement?',
+      'Какое юрлицо будет заключать договор?',
+      'Qual é a entidade que assinará o contrato?',
+    ),
+    '': '',
+  };
+  const question = hints[summary.intake.question];
+  const [resource, setResource] = useState('');
+  const [check, setCheck] = useState(false);
+  const handoff = text + (contact && !text.includes(contact) ? '\n' + contact : '');
+  const draft = telegramDraft(handoff);
+  const clearFeedback = () => {
+    setError('');
+    setFallback(false);
+    setCopied(false);
+  };
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (busy) return;
+    clearFeedback();
+    if (!hasBody || text.length < 8) {
+      setError(
+        t(
+          'Add a few words about the partnership.',
+          'Напишите пару слов о партнёрстве.',
+          'Descreva a parceria em poucas palavras.',
+        ),
+      );
+      input.current?.focus();
+      return;
+    }
+    if (message.length > messageLimit) {
+      setError(
+        t('Please shorten the message.', 'Сократите сообщение.', 'Encurte a mensagem.') +
+          ' ' +
+          message.length +
+          ' / ' +
+          messageLimit,
+      );
+      return;
+    }
+    if (manual) {
+      setFallback(true);
+      return;
+    }
+    if (!validOpportunityContact(contact.trim())) {
+      setError(
+        t(
+          'Enter your email or @Telegram username.',
+          'Укажите email или @имя в Telegram.',
+          'Indique um e-mail ou @utilizador do Telegram.',
+        ),
+      );
+      event.currentTarget.querySelector<HTMLInputElement>('[name=contact]')?.focus();
+      return;
+    }
+    const entry = marketLanguage
+      ? 'mozambique-brief'
+      : new URLSearchParams(search).get('entry') === 'payment-atlas'
+        ? 'payment-atlas'
+        : undefined;
+    const payload = {
+      format: 'message',
+      message: text,
+      contact: contact.trim(),
+      language,
+      consent: true,
+      site: String(new FormData(event.currentTarget).get('site') || ''),
+      attribution: allowsAttribution() ? { source: 'website', ...acquisition(), entry } : {},
+    };
+    const serialized = JSON.stringify(payload);
+    if (new TextEncoder().encode(serialized).length > 11900) {
+      setError(t('Please shorten the message.', 'Сократите сообщение.', 'Encurte a mensagem.'));
+      return;
+    }
+    setBusy(true);
+    try {
+      if (retry.current.payload !== serialized)
+        retry.current = { payload: serialized, id: crypto.randomUUID() };
+      const reference = await saveOpportunity(payload, retry.current.id);
+      const guide = providerFitReviews.find(
+        (r) => summary.countries.includes(r.country) && summary.methods.includes(r.method),
+      );
+      setCheck(summary.intake.route === 'check');
+      setResource(
+        guide?.path ||
+          (summary.countries.length === 1 && !marketLanguage
+            ? '/markets/' + summary.countries[0]
+            : ''),
+      );
+      setReceipt(reference);
+      retry.current = { payload: '', id: '' };
+      setMessage('');
+      setReply(null);
+      try {
+        sessionStorage.removeItem('vladdos-brief-v1');
+        sessionStorage.setItem(
+          'vladdos-receipt-v1',
+          JSON.stringify({ reference, path: location.pathname }),
+        );
+      } catch {
+        /* Storage may be disabled. */
+      }
+    } catch {
+      setError(
+        t(
+          'Delivery unconfirmed. Retry here or use Telegram.',
+          'Отправка не подтверждена. Повторите попытку или напишите в Telegram.',
+          'Envio não confirmado. Tente de novo ou use o Telegram.',
+        ),
+      );
+      setFallback(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (receipt)
+    return (
+      <div className="vn-letter vn-sent" tabIndex={-1} role="status" ref={confirmation}>
+        <strong>
+          <Check size={20} />
+          {t('Message received', 'Сообщение получено', 'Mensagem recebida')}
+        </strong>
+        <code>{receipt}</code>
+        <p>
+          {t(
+            'Keep this reference. We’ll review the message and contact you if there’s a relevant next step.',
+            'Сохраните номер. Мы изучим сообщение и свяжемся с вами, если сможем предложить следующий шаг.',
+            'Guarde a referência. Analisaremos a mensagem e entraremos em contacto se houver um próximo passo.',
+          )}
+        </p>
+        {check && (
+          <p>
+            {t(
+              'Before an introduction, we’ll need to check who signs the contract and who is authorised to handle funds. Please keep identity documents out of chat.',
+              'До знакомства нужно уточнить, кто подписывает договор и у кого есть полномочия работать со средствами. Документы в чат не присылайте.',
+              'Antes de uma apresentação, verificaremos quem assina o contrato e quem pode gerir os fundos. Não envie documentos pelo chat.',
+            )}
+          </p>
+        )}
+        {resource && (
+          <NLink to={resource}>
+            {resource.startsWith('/markets/')
+              ? t('Explore the local market', 'Узнать больше о рынке', 'Conhecer o mercado')
+              : t(
+                  'Check published provider terms',
+                  'Посмотреть условия провайдеров',
+                  'Consultar condições dos fornecedores',
+                )}{' '}
+            ↗
+          </NLink>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            setMessage(initial);
+            setReceipt('');
+          }}
+        >
+          {t('Write another message', 'Написать ещё', 'Escrever outra mensagem')}
+        </button>
+      </div>
+    );
+  return (
+    <form
+      className="vn-letter"
+      method="post"
+      onSubmit={submit}
+      aria-label={t('Private message', 'Личное сообщение', 'Mensagem privada')}
+    >
+      <input type="text" hidden name="site" autoComplete="off" tabIndex={-1} />
+      <textarea
+        ref={input}
+        name="message"
+        rows={4}
+        value={message}
+        readOnly={busy}
+        dir="auto"
+        aria-label={t('Your message', 'Ваше сообщение', 'A sua mensagem')}
+        placeholder={t(
+          'We’re launching in Brazil and looking for a local partner for Pix…',
+          'Выходим на рынок Бразилии и ищем местного партнёра для Pix…',
+          'Procuramos um parceiro local para pagamentos por M-Pesa…',
+        )}
+        onChange={(e) => {
+          setMessage(e.target.value);
+          clearFeedback();
+        }}
+      />
+      {hasBody && text.length >= 8 && (
+        <div className="vn-prompt" aria-live="polite">
+          {local.length > 0 && <span>{[...local, ...summary.methods].join(' · ')}</span>}
+          {question && (
+            <p>
+              <CornerDownRight size={15} aria-hidden="true" />
+              {question}
+            </p>
+          )}
+          {message.length > messageLimit - 400 && (
+            <span>
+              {message.length} / {messageLimit}
+            </span>
+          )}
+        </div>
+      )}
+      <div className="vn-reply">
+        {!manual ? (
+          <input
+            name="contact"
+            value={contact}
+            readOnly={busy}
+            maxLength={180}
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-label={t(
+              'Reply to email or Telegram',
+              'Куда ответить — email или Telegram',
+              'E-mail ou Telegram',
+            )}
+            placeholder={t(
+              'Your email or @Telegram',
+              'Ваш email или @Telegram',
+              'E-mail ou @Telegram',
+            )}
+            onChange={(e) => {
+              setReply(e.target.value);
+              clearFeedback();
+            }}
+          />
+        ) : (
+          <span>
+            <LockKeyhole size={14} /> Telegram
+          </span>
+        )}
+        <button className="vn-send" type="submit" disabled={busy}>
+          {busy
+            ? t('Sending…', 'Отправка…', 'A enviar…')
+            : manual
+              ? t('Preview', 'Проверить', 'Rever')
+              : t('Send', 'Отправить', 'Enviar')}
+          <ArrowUpRight size={19} aria-hidden="true" />
+        </button>
+      </div>
+      {error && (
+        <p className="vn-fail" role="alert">
+          {error}
+        </p>
+      )}
+      {fallback && (
+        <div className="vn-fallback" role="status">
+          <p>
+            {draft.prefilled
+              ? t(
+                  'Check the text above, then press Send in Telegram.',
+                  'Проверьте текст выше и нажмите «Отправить» в Telegram.',
+                  'Reveja o texto e prima Enviar no Telegram.',
+                )
+              : t(
+                  'Copy the message and paste it into Telegram in parts.',
+                  'Скопируйте текст и вставьте в Telegram по частям.',
+                  'Copie e cole o texto por partes no Telegram.',
+                )}
+          </p>
+          <a href={draft.href} target="_blank" rel="noreferrer">
+            {t('Open Telegram', 'Открыть Telegram', 'Abrir Telegram')} ↗
+          </a>
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(handoff);
+                setCopied(true);
+              } catch {
+                input.current?.select();
+              }
+            }}
+          >
+            <Copy size={14} />
+            {copied
+              ? t('Copied', 'Скопировано', 'Copiado')
+              : t('Copy message', 'Скопировать текст', 'Copiar texto')}
+          </button>
+        </div>
+      )}
+      <p className="vn-disclosure">
+        {manual
+          ? t(
+              'You send the message yourself in Telegram.',
+              'Сообщение вы отправляете сами в Telegram.',
+              'Envie a mensagem no Telegram.',
+            )
+          : t(
+              'By sending, you agree to the',
+              'Отправляя сообщение, вы принимаете',
+              'Ao enviar, aceita a',
+            )}{' '}
+        <NLink to="/privacy" target="_blank" rel="noreferrer">
+          {t('Privacy notice', 'Политику конфиденциальности', 'Política de privacidade')}
+        </NLink>
+        .{' '}
+        {t(
+          'Omit IDs and account details.',
+          'Без документов и реквизитов.',
+          'Omita documentos e dados bancários.',
+        )}
+      </p>
+    </form>
+  );
+}

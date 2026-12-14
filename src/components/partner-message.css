@@ -1,0 +1,213 @@
+.vn-letter {
+  --wine: #98134b;
+  --brass: #9a7751;
+  width: 100%;
+  max-width: 42rem;
+  color: #271c16;
+  font: 480 1rem/1.5 var(--counter-sans, system-ui);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.vn-letter textarea,
+.vn-letter input:not([hidden]),
+.vn-letter button {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  font: inherit;
+}
+.vn-letter textarea {
+  min-height: 7.8rem;
+  max-height: 18rem;
+  padding: 10px 4px;
+  resize: vertical;
+  line-height: 1.85rem;
+  border-top: 1px solid var(--brass);
+  background: repeating-linear-gradient(
+      transparent 0 calc(1.85rem - 1px),
+      #89653642 calc(1.85rem - 1px) 1.85rem
+    )
+    0 10px;
+  background-clip: content-box;
+}
+.vn-letter :is(textarea, input)::placeholder {
+  color: #675d51;
+  opacity: 1;
+}
+.vn-letter :is(textarea, input:not([hidden])):focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 3px;
+}
+.vn-letter .vn-reply {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 12px;
+  border-bottom: 1px solid var(--brass);
+}
+.vn-letter .vn-reply span,
+.vn-letter button,
+.vn-sent strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+}
+.vn-letter .vn-reply span {
+  margin-right: auto;
+}
+.vn-letter .vn-reply input {
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 1rem;
+}
+.vn-letter .vn-send {
+  flex: none;
+  min-height: 48px;
+  padding: 0 20px;
+  gap: 15px;
+  background: #241d19;
+  color: #fff6e6;
+  font: 640 0.92rem/1.2 var(--counter-sans, system-ui);
+  transition: background 0.2s;
+}
+.vn-letter button {
+  cursor: pointer;
+}
+.vn-letter .vn-send:hover {
+  background: var(--wine);
+}
+.vn-letter .vn-send:disabled {
+  opacity: 0.75;
+  cursor: wait;
+}
+.vn-letter .vn-disclosure {
+  font-size: 0.77rem;
+  line-height: 1.5;
+  margin: 12px 0 0;
+  color: #5e5145;
+}
+.vn-letter a,
+.vn-letter button:not(.vn-send) {
+  color: var(--wine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.vn-letter .vn-prompt,
+.vn-letter .vn-fallback,
+.vn-letter .vn-fail {
+  font-size: 0.87rem;
+  margin: 6px 0;
+  color: var(--wine);
+}
+.vn-letter .vn-prompt span {
+  display: inline-block;
+  color: #68502f;
+  font-weight: 650;
+  margin-right: 12px;
+}
+.vn-letter .vn-prompt p {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 4px 0;
+}
+.vn-letter .vn-prompt svg {
+  flex: none;
+}
+.vn-letter .vn-fallback p {
+  color: #36281e;
+  margin: 10px 0;
+}
+.vn-letter .vn-fallback a {
+  margin-right: 18px;
+}
+.vn-letter.vn-sent {
+  border-block: 1px solid var(--brass);
+  padding: 18px 0;
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.vn-sent p {
+  margin: 0;
+}
+.vn-sent code {
+  color: var(--wine);
+  font-size: 1rem;
+}
+.vn-planner summary {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: var(--counter-span);
+  margin: 0 auto;
+  padding: 22px 0;
+  font: 540 clamp(1.4rem, 3vw, 2.4rem)/1.2 var(--counter-display);
+  border-bottom: 1px solid #997f5e66;
+}
+.vn-planner summary::-webkit-details-marker {
+  display: none;
+}
+.vn-planner summary:after {
+  content: '+';
+  color: var(--wine, #98134b);
+}
+.vn-planner[open] summary:after {
+  content: '−';
+}
+.counterpart-home .world-cover-title h1 em {
+  font-size: 1.08em;
+  line-height: 1.07;
+}
+.counterpart-home .world-cover-title:lang(ru) h1 em {
+  font-size: 0.91em;
+}
+.counterpart-home .world-cover-invitation > p {
+  margin: 20px 0 18px;
+}
+.counterpart-home > .cover-tool-links {
+  margin: 1rem auto 2rem;
+  align-items: center;
+}
+@media (max-width: 740px) {
+  .counterpart-home .world-cover-title h1 span:first-child {
+    font-size: 1em;
+    display: inline;
+  }
+  .counterpart-home .world-cover-title h1 em,
+  .counterpart-home .world-cover-title:lang(ru) h1 em {
+    font-size: 1em;
+  }
+  .counterpart-home .world-cover-invitation > p {
+    margin: 12px 0 16px;
+  }
+  .vn-letter .vn-send {
+    gap: 5px;
+    padding: 0 12px;
+  }
+  .vn-letter .vn-reply {
+    gap: 7px;
+  }
+}
+@media (max-width: 420px) {
+  .vn-letter .vn-reply:has(input) {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .vn-letter .vn-reply input {
+    border-bottom: 1px solid #977a5266;
+  }
+  .vn-letter .vn-reply:has(input) .vn-send {
+    width: 100%;
+    justify-content: center;
+  }
+}

@@ -1,63 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { useLocale } from '../locale';
-import { BriefTickets, briefIntents } from '../components/BriefTickets';
+import { PartnerMessage } from '../components/PartnerMessage';
 import { NLink as Link } from '../components/NetworkLayout';
 import { PaymentRoutePlanner } from '../components/PaymentRoutePlanner';
 import { ThreadLink } from '../components/Editorial';
-import {
-  CounterSeal,
-  CoverTicketThreads,
-  Engraving,
-  HeroImpression,
-  StitchMark,
-} from '../components/CounterpartArt';
+import { CounterSeal, Engraving, HeroImpression, StitchMark } from '../components/CounterpartArt';
 import { KnowledgeTeaser } from '../components/KnowledgeTeaser';
-import { ConnectionThread } from '../components/ConnectionThread';
 import { PaymentAtlas } from '../components/PaymentAtlas';
 import { RegionImpression } from '../components/MarketImpression';
 import { countries, label, providerFitPath, providerFitReviews, regions } from '../network';
-import { scenarioLink } from '../brief';
 import { paymentRouteLink } from '../paymentRoute';
 import '../counterpart-home.css';
-
-type Side = 'need' | 'offer';
-
-const participants = [
-  [
-    'psp',
-    'offer',
-    'PSPs & aggregators',
-    'PSP и агрегаторы',
-    'Local infrastructure and relevant merchant demand.',
-    'Локальная инфраструктура и спрос мерчантов.',
-    'clasps',
-    'Infrastructure',
-    'Инфраструктура',
-  ],
-  [
-    'merchant',
-    'need',
-    'Merchants & operators',
-    'Мерчанты и операторы',
-    'Acceptance, payouts and local operating partners.',
-    'Приём, выплаты и локальные операционные партнёры.',
-    'doorway',
-    'Market access',
-    'Выход на рынок',
-  ],
-  [
-    'local-partner',
-    'offer',
-    'Local payment partners',
-    'Локальные платёжные партнёры',
-    'Local methods, operating scope and market knowledge.',
-    'Локальные методы, операционные возможности и знание рынка.',
-    'map',
-    'Local knowledge',
-    'Знание рынка',
-  ],
-] as const;
 
 const milestones = [
   [
@@ -86,64 +41,51 @@ const milestones = [
   ],
 ] as const;
 
+export function MessageCover() {
+  const { t } = useLocale();
+  return (
+    <section className="world-cover" aria-labelledby="hero-title">
+      <Engraving className="cover-engraving" />
+      <div className="world-cover-inner">
+        <div className="world-cover-title">
+          <p className="world-label">{t('Private B2B introductions', 'Деловые знакомства')}</p>
+          <h1 id="hero-title">
+            <span>{t('Who would you', 'С кем вас')}</span>{' '}
+            <em>{t('like to meet?', 'познакомить?')}</em>
+          </h1>
+        </div>
+        <div className="cover-print">
+          <HeroImpression />
+        </div>
+        <div className="world-cover-invitation">
+          <p>
+            {t(
+              'Tell us about your business and the partner you have in mind. You can paste an existing message.',
+              'Расскажите о своём бизнесе и с кем хотите работать. Можно вставить готовое сообщение.',
+            )}
+          </p>
+          <PartnerMessage />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const { t, language } = useLocale();
-  const [side, setSide] = useState<Side>('need');
-  const [intentExplicit, setIntentExplicit] = useState(false);
-  const chooseSide = (next: Side, explicit = true) => {
-    setSide(next);
-    if (explicit) setIntentExplicit(true);
-  };
-  const activePath = side === 'need' ? providerFitPath : '/join';
-  const activeLabel =
-    side === 'need'
-      ? t('Check providers', 'Проверить PSP')
-      : t('Join the network', 'Стать партнёром');
-
+  const { hash, search } = useLocation();
+  const planner = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (
+      planner.current &&
+      (['#forge', '#exchange', '#route-quote'].includes(hash) ||
+        new URLSearchParams(search).has('routeMarket'))
+    )
+      planner.current.open = true;
+  }, [hash, search]);
   return (
     <div className="counterpart-home">
-      <section className="world-cover" aria-labelledby="hero-title">
-        <Engraving className="cover-engraving" />
-        <div className="world-cover-inner">
-          <CoverTicketThreads />
-          <div className="world-cover-title">
-            <p className="world-label">{t('B2B payment network', 'Сеть платёжных партнёров')}</p>
-            <h1 id="hero-title">
-              <span>{t('Which PSP can', 'Какой PSP')}</span>{' '}
-              <span>{t('onboard your', 'подключит')}</span> <em>{t('business?', 'ваш бизнес?')}</em>
-            </h1>
-          </div>
-          <div className="cover-print">
-            <HeroImpression />
-          </div>
-          <div className="world-cover-invitation">
-            <p>
-              {t(
-                'Compare payment providers by market, company registration and where you need to receive funds.',
-                'Сравните условия подключения по стране, месту регистрации компании и счёту для зачисления средств.',
-              )}
-            </p>
-            <BriefTickets startWithProviderFit />
-            <nav
-              className="cover-tool-links"
-              aria-label={t('Payment checks', 'Проверки подключения')}
-            >
-              {providerFitReviews.map(({ country, method, path }) => (
-                <Link className="cover-route-link" key={path} to={path} animate={false}>
-                  <span>
-                    {label(
-                      countries.find(({ id }) => id === country),
-                      language,
-                    )}
-                  </span>{' '}
-                  <strong>{method}</strong>
-                  <ArrowUpRight size={14} aria-hidden="true" />
-                </Link>
-              ))}
-            </nav>
-          </div>
-        </div>
-      </section>
+      <MessageCover />
       <nav className="cover-markets" aria-label={t('Market directory', 'Каталог рынков')}>
         <div className="cover-market-inner">
           <Link to="/markets" className="cover-market-index">
@@ -163,118 +105,30 @@ export default function Home() {
         </div>
       </nav>
 
-      <div id="exchange">
+      <details ref={planner} id="exchange" className="vn-planner">
+        <summary>{t('Payment route planner', 'Планирование платежей')}</summary>
         <PaymentRoutePlanner />
-      </div>
-
-      <section className="world-connection" id="connection" aria-labelledby="object-title">
-        <div className="connection-station">
-          <div className="connection-intro">
-            <p className="world-label">{t('Partner introductions', 'Знакомство с партнёрами')}</p>
-            <h2 id="object-title">
-              {t('What brings', 'Какая у вас')} <em>{t('you here?', 'задача?')}</em>
-            </h2>
-            <p className="station-instruction">
-              {t(
-                'Drag the ring to one of the two points or choose an option below.',
-                'Перетяните кольцо к одной из двух точек или выберите вариант ниже.',
+      </details>
+      <nav
+        className="cover-tool-links wrap"
+        aria-label={t('Payment checks', 'Проверки подключения')}
+      >
+        <Link className="cover-route-link" to={providerFitPath} animate={false}>
+          {t('Check providers', 'Проверить PSP')} <ArrowUpRight size={14} aria-hidden="true" />
+        </Link>
+        {providerFitReviews.map(({ country, method, path }) => (
+          <Link className="cover-route-link" key={path} to={path} animate={false}>
+            <span>
+              {label(
+                countries.find(({ id }) => id === country),
+                language,
               )}
-            </p>
-          </div>
-          <ConnectionThread side={side} explicit={intentExplicit} onSide={chooseSide} />
-          <div className="station-controls" id="two-sides">
-            <fieldset className="station-choices">
-              <legend className="sr-only">
-                {t('Choose your intention', 'Выберите намерение')}
-              </legend>
-              {briefIntents.map(([id, code, en, ru]) => (
-                <label key={id} className="station-choice">
-                  <input
-                    type="radio"
-                    name="home-intention"
-                    value={id}
-                    checked={side === id}
-                    onChange={() => chooseSide(id)}
-                  />
-                  <i aria-hidden="true" />
-                  <span>
-                    <strong>{t(code, id === 'need' ? 'Ищу' : 'Предлагаю')}</strong>
-                    <small>{t(en, ru)}</small>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
-            <div className="station-outcome">
-              <p role="status">
-                {side === 'need'
-                  ? t(
-                      'Choose a market to get a plan for testing payments and finding a provider.',
-                      'Выберите страну и получите план проверки платежей и поиска провайдера.',
-                    )
-                  : t(
-                      'Share your company’s capabilities or commercial opportunity.',
-                      'Расскажите о возможностях компании или деловом предложении.',
-                    )}
-              </p>
-              <ThreadLink to={activePath}>{activeLabel}</ThreadLink>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="world-network" id="partners" aria-labelledby="people-title">
-        <div className="network-impression" aria-hidden="true">
-          <img
-            src="/assets/editorial/people.webp"
-            alt=""
-            width="1586"
-            height="992"
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
-        <div className="world-network-inner">
-          <div className="world-network-title">
-            <p className="world-label">{t('The network', 'Сеть')}</p>
-            <h2 id="people-title">
-              {t('Who’s on the', 'Кто на')} <em>{t('other end?', 'другом конце?')}</em>
-            </h2>
-          </div>
-          <ol className="world-network-roles">
-            {participants.map(
-              ([id, target, en, ru, description, descriptionRu, art, note, noteRu]) => (
-                <li key={id}>
-                  <Link to={scenarioLink(id, target)} className="partner-folio">
-                    <span className="partner-folio-art" aria-hidden="true">
-                      <img
-                        src={`/assets/editorial/counterpart-${art}-v1.jpg`}
-                        srcSet={`/assets/editorial/counterpart-${art}-v1-600.jpg 600w, /assets/editorial/counterpart-${art}-v1.jpg 1200w`}
-                        sizes="(max-width: 740px) 35vw, (max-width: 1440px) 29vw, 440px"
-                        alt=""
-                        width="1200"
-                        height="800"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                      <i className="folio-eyelet" />
-                      <span className="folio-art-note">{t(note, noteRu)}</span>
-                    </span>
-                    <span className="partner-folio-copy">
-                      <i className="nav-eyelet" aria-hidden="true" />
-                      <strong>{t(en, ru)}</strong>
-                      <small>{t(description, descriptionRu)}</small>
-                    </span>
-                  </Link>
-                </li>
-              ),
-            )}
-          </ol>
-          <ThreadLink to="/network" variant="utility">
-            {t('See all network roles', 'Все роли в сети')}
-          </ThreadLink>
-        </div>
-      </section>
-
+            </span>{' '}
+            <strong>{method}</strong>
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
+        ))}
+      </nav>
       <PaymentAtlas />
 
       <section className="world-procedure" id="how-it-works" aria-labelledby="process-title">

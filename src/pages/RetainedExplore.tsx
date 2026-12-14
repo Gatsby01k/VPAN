@@ -306,7 +306,7 @@ export function Country() {
                 : t('Plan payments in this market', 'Собрать маршрут для этой страны')}
             </ThreadLink>
             <ThreadLink to={`/join?country=${market.slug}`}>
-              {t('Offer local capabilities', 'Предложить возможности')}
+              {t('Discuss a partnership', 'Обсудить партнёрство')}
             </ThreadLink>
             {pilot && (
               <Link
@@ -477,7 +477,7 @@ export function Country() {
             </h2>
           </div>
           <ThreadLink to={`/join?country=${market.slug}`}>
-            {t('Offer local capabilities', 'Предложить локальные возможности')}
+            {t('Write to us', 'Написать нам')}
           </ThreadLink>
         </div>
         <div className="country-partners">

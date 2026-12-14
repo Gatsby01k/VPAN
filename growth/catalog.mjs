@@ -246,8 +246,8 @@ export const catalog = [
         'handoff',
         'Define the operating handoff',
         'Определите операционный процесс',
-        'Specify the export format, delivery mechanism, access permissions and escalation contact. Request a sample containing success, pending, failed and adjusted records. Reconcile gross amounts, fees and final settlement separately under the actual agreement. In your VlaDDoS Network merchant brief, identify the markets, payment methods and the reporting problem you are trying to solve. This helps establish a relevant introduction; it does not imply that a provider’s commercial or technical commitments are already confirmed.',
-        'Определите формат и способ получения выгрузки, права доступа и контакт для эскалации. Запросите пример с успешными, ожидающими, неуспешными и исправленными записями. Суммы платежей, комиссии и итоговые расчёты сверяйте отдельно по действительному соглашению. В брифе для VlaDDoS Network опишите страны, методы и проблему отчётности. Это помогает подготовить знакомство и не заменяет подтверждение обязательств провайдера.',
+        'Specify the export format, delivery mechanism, access permissions and escalation contact. Request a sample containing success, pending, failed and adjusted records. Reconcile gross amounts, fees and final settlement separately under the actual agreement. In your message to VlaDDoS Network, identify the markets, payment methods and the reporting problem you are trying to solve. This helps establish a relevant introduction; it does not imply that a provider’s commercial or technical commitments are already confirmed.',
+        'Определите формат и способ получения выгрузки, права доступа и контакт для эскалации. Запросите пример с успешными, ожидающими, неуспешными и исправленными записями. Суммы платежей, комиссии и итоговые расчёты сверяйте отдельно по действительному соглашению. В сообщении для VlaDDoS Network опишите страны, методы и проблему отчётности. Это помогает подготовить знакомство и не заменяет подтверждение обязательств провайдера.',
       ),
       section(
         'settlement-example',
@@ -324,8 +324,8 @@ export const catalog = [
         'tests',
         'Prepare an integration test plan',
         'Подготовьте план проверки интеграции',
-        'Ask which integration modes are available to the proposed merchant and what the production approval path involves. Test transaction creation, customer abandonment, final status retrieval, callbacks and retries in a permitted test environment. Agree how a payment is matched to an order and how unsettled or disputed entries are investigated. Include these questions in the VlaDDoS Network partner brief so a first conversation can focus on specific responsibilities and evidence rather than a generic request for India coverage.',
-        'Уточните доступные мерчанту режимы интеграции и порядок допуска в рабочую среду. В разрешённой тестовой среде проверьте создание операции, отказ клиента, конечный статус, уведомления и повторы. Согласуйте связь платежа с заказом и расследование спорных записей. Включите эти вопросы в бриф VlaDDoS Network, чтобы первый разговор касался ответственности и подтверждений.',
+        'Ask which integration modes are available to the proposed merchant and what the production approval path involves. Test transaction creation, customer abandonment, final status retrieval, callbacks and retries in a permitted test environment. Agree how a payment is matched to an order and how unsettled or disputed entries are investigated. Include these questions in your message to VlaDDoS Network so a first conversation can focus on specific responsibilities and evidence rather than a generic request for India coverage.',
+        'Уточните доступные мерчанту режимы интеграции и порядок допуска в рабочую среду. В разрешённой тестовой среде проверьте создание операции, отказ клиента, конечный статус, уведомления и повторы. Согласуйте связь платежа с заказом и расследование спорных записей. Включите эти вопросы в сообщение для VlaDDoS Network, чтобы первый разговор касался ответственности и подтверждений.',
       ),
     ],
     [

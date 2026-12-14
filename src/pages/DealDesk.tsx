@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import { LockKeyhole, LogOut, RefreshCw } from 'lucide-react';
+import { listedRequests } from '../../shared/message.mjs';
 import { useLocale } from '../locale';
 import { countries, industries, capabilities, companyTypes, label } from '../network';
 import { Eyebrow } from '../components/NetworkLayout';
@@ -74,12 +75,25 @@ export default function DealDesk() {
   const [tab, setTab] = useState('overview');
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('');
+  const [queue, setQueue] = useState('');
+  const queues: Record<string, string> = {
+    review: t('Business review', 'Разбор обращения'),
+    check: t('Check operating authority', 'Проверить полномочия'),
+    context: t('Missing context · silent', 'Мало данных · без уведомлений'),
+  };
+  const directions: Record<string, string> = {
+    mixed: t('Multiple roles', 'Несколько ролей'),
+    request: t('Request', 'Запрос'),
+    proposal: t('Proposal', 'Предложение'),
+    unknown: t('Clarify scope', 'Уточнить задачу'),
+  };
   const [source, setSource] = useState('');
   const [dueOnly, setDueOnly] = useState(false);
   const [selected, setSelected] = useState<Row | null>(null);
   const [detail, setDetail] = useState<Row | null>(null);
   const detailSection = useRef<HTMLElement>(null);
   const selectedId = selected?.id;
+  const points = selected?.profile.intake ? listedRequests(selected.profile.message) : [];
   useEffect(() => {
     if (!selectedId) return;
     const frame = requestAnimationFrame(() => {
@@ -345,7 +359,7 @@ export default function DealDesk() {
         <>
           <div className="desk-tools">
             <label>
-              {t('Search company, contact or brief', 'Поиск по компании, контакту и брифу')}
+              {t('Company, contact or message', 'Компания, контакт или сообщение')}
               <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
             </label>
             <label>
@@ -355,6 +369,17 @@ export default function DealDesk() {
                 {statusList.map((s) => (
                   <option key={s} value={s}>
                     {state(s)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t('Message queue', 'Очередь сообщений')}
+              <select value={queue} onChange={(e) => setQueue(e.target.value)}>
+                <option value="">{t('All enquiries', 'Все обращения')}</option>
+                {Object.entries(queues).map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
                   </option>
                 ))}
               </select>
@@ -419,6 +444,7 @@ export default function DealDesk() {
                   .filter(
                     (o) =>
                       (!filter || o.status === filter) &&
+                      (!queue || o.profile.intake?.route === queue) &&
                       (!source || o.attribution?.source === source) &&
                       (!dueOnly ||
                         (o.follow_up &&
@@ -441,10 +467,15 @@ export default function DealDesk() {
                       </td>
                       <td>
                         <span>
-                          {o.side === 'unclassified'
-                            ? t('Legacy · classify manually', 'Архив · нужна классификация')
-                            : 'I ' + o.side.toUpperCase()}
+                          {o.profile.intake && !o.profile.intake.classified
+                            ? directions[o.profile.intake.direction]
+                            : o.side === 'unclassified'
+                              ? t('Classify manually', 'Нужна классификация')
+                              : o.side === 'need'
+                                ? directions.request
+                                : directions.proposal}
                         </span>
+                        {o.profile.intake && <small>{queues[o.profile.intake.route]}</small>}
                         <small>
                           {label(
                             industries.find((i) => i.id === o.industry),
@@ -501,11 +532,50 @@ export default function DealDesk() {
                   {t('Close details', 'Закрыть')}
                 </button>
               </div>
-              <p className="private-note">
-                {selected.profile.message ||
-                  t('No additional message.', 'Без дополнительного сообщения.')}
-              </p>
+              {points.length > 0 && (
+                <div className="private-note">
+                  <strong>{t('Numbered points in the message', 'Пункты из сообщения')}</strong>
+                  <ol>
+                    {points.map((point, index) => (
+                      <li key={index}>{point}</li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+              {points.length ? (
+                <details key={selected.id}>
+                  <summary>{t('Read original message', 'Исходное сообщение')}</summary>
+                  <p className="private-note" style={{ whiteSpace: 'pre-wrap' }}>
+                    {selected.profile.message}
+                  </p>
+                </details>
+              ) : (
+                <p className="private-note" style={{ whiteSpace: 'pre-wrap' }}>
+                  {selected.profile.message ||
+                    t('No additional message.', 'Без дополнительного сообщения.')}
+                </p>
+              )}
               <dl className="desk-scope">
+                {selected.profile.intake && (
+                  <>
+                    <dt>{t('Initial routing', 'Первичная сортировка')}</dt>
+                    <dd>
+                      {queues[selected.profile.intake.route]} ·{' '}
+                      {directions[selected.profile.intake.direction]}
+                    </dd>
+                    <dt>{t('Detected topics · unverified', 'Темы по тексту · без проверки')}</dt>
+                    <dd>
+                      {selected.profile.intake.industries
+                        .map((id: string) =>
+                          label(
+                            industries.find((i) => i.id === id),
+                            language,
+                          ),
+                        )
+                        .join(' / ') || '—'}
+                    </dd>
+                  </>
+                )}
                 <dt>{t('Capabilities', 'Возможности')}</dt>
                 <dd>
                   {(selected.profile.capabilities || [])
@@ -1345,8 +1415,8 @@ function ScopeEditor({
               defaultValue={item.side === 'unclassified' ? '' : item.side}
             >
               <option value="">{t('Choose a side', 'Выберите сторону')}</option>
-              <option value="need">I NEED</option>
-              <option value="offer">I OFFER</option>
+              <option value="need">{t('Request', 'Запрос')}</option>
+              <option value="offer">{t('Proposal', 'Предложение')}</option>
             </select>
           </label>
           <label>

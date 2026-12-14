@@ -181,7 +181,7 @@ export function CommercialDesk({
       t('Requests for provider reviews', 'Запросы на проверку PSP'),
       report.providerFitPipeline ?? report.pixFitPipeline,
     ],
-    ['atlas', t('Briefs from the atlas', 'Брифы из атласа'), report.atlasPipeline],
+    ['atlas', t('Messages from the atlas', 'Сообщения из атласа'), report.atlasPipeline],
     [
       'fees',
       t('Requests from the fee calculator', 'Заявки из калькулятора комиссий'),
@@ -232,7 +232,7 @@ export function CommercialDesk({
                   {
                     (
                       {
-                        received: t('Briefs received', 'Брифы'),
+                        received: t('Messages received', 'Сообщения'),
                         qualified: t('Qualified', 'Проверены'),
                         introduced: t('Introduced', 'Познакомлены'),
                         signed: t('Agreements', 'Соглашения'),
@@ -319,7 +319,7 @@ export function CommercialDesk({
                           void open(row);
                         }}
                       >
-                        {t('Review brief', 'Открыть бриф')}
+                        {t('Review message', 'Открыть сообщение')}
                       </button>
                     </li>
                   );
@@ -1206,8 +1206,8 @@ export function CommercialDesk({
                           key: 'side',
                           name: 'Commercial intent',
                           options: [
-                            { id: 'need', name: 'I NEED' },
-                            { id: 'offer', name: 'I OFFER' },
+                            { id: 'need', name: t('Request', 'Запрос') },
+                            { id: 'offer', name: t('Proposal', 'Предложение') },
                           ],
                         },
                         {

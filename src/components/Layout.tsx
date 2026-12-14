@@ -74,13 +74,8 @@ function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) 
       path: paymentRouteLink(),
     },
     {
-      title: t('Find a partner', 'Найти партнёра'),
-      subtitle: t('I NEED', 'Ищу'),
-      path: '/find-a-partner',
-    },
-    {
-      title: t('Join the network', 'Стать партнёром'),
-      subtitle: t('I OFFER', 'Предлагаю'),
+      title: t('Write to us', 'Написать нам'),
+      subtitle: t('Private partnership message', 'Личное сообщение о партнёрстве'),
       path: '/join',
     },
     {
@@ -364,11 +359,7 @@ export function Header() {
               <Globe2 size={17} strokeWidth={1.55} aria-hidden="true" />
               {language.toUpperCase()}
             </Link>
-            <Link
-              className="counter-header-brief"
-              to="/contact"
-              aria-current={currentPage('/contact')}
-            >
+            <Link className="counter-header-brief" to="/join" aria-current={currentPage('/join')}>
               {t('Get in touch', 'Связаться')}
               <SignatureArrow />
             </Link>
@@ -409,7 +400,7 @@ export function Header() {
             <ArrowUpRight size={18} aria-hidden="true" />
           </Link>
           <Link to="/join" onClick={() => setMenu(false)}>
-            {t('Join the network', 'Стать партнёром')}
+            {t('Write to us', 'Написать нам')}
             <ArrowUpRight size={18} aria-hidden="true" />
           </Link>
         </div>
@@ -468,12 +459,8 @@ export function Footer() {
             </div>
             <div>
               <span className="folio">{t('CONNECT', 'СВЯЗАТЬСЯ')}</span>
-              <Link to="/find-a-partner">
-                {t('Find a partner', 'Найти партнёра')}
-                <SignatureArrow />
-              </Link>
               <Link to="/join">
-                {t('Join the network', 'Стать партнёром')}
+                {t('Write to us', 'Написать нам')}
                 <SignatureArrow />
               </Link>
               <Link to="/contact">{t('Contact', 'Контакты')}</Link>

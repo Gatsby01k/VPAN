@@ -1,12 +1,12 @@
 # VlaDDoS Network
 
-Independent international B2B partner sourcing and deal origination across Asia, Latin America and Africa. The public product serves two equal paths: **I NEED → Find a Partner** and **I OFFER → Join the Network**. Countries describe sourcing destinations, not verified network coverage.
+Independent international B2B partner sourcing and deal origination across Asia, Latin America and Africa. One private message starts the conversation. The home page, contact page, Mozambique comparison and existing partner links share one composer. Countries describe sourcing destinations, not verified network coverage.
 
-The Counterpart is the public editorial system: two business intentions, one physical thread and a clear next step. It reframes the original character artwork, signature, paper, engraved gold and fuchsia cord in new compositions. See [The Counterpart](research/COUNTERPART.md) for the design system and review notes.
+The Counterpart is the public editorial system: a single invitation to write. It reframes the original character artwork, signature, paper, engraved gold and fuchsia cord in new compositions. See [The Counterpart](research/COUNTERPART.md) for the design system and review notes.
 
 ## Run and verify
 
-The public brief uses **automatic delivery selection**. A successful `/health` response declaring durable intake enables the existing persistent API. Without that verification, visitors review the full message and send it themselves in a private Telegram chat with `@V1aDDoS`. A manual handoff never creates a database receipt. Long drafts have a complete-text copy fallback.
+The public message uses **automatic delivery selection**. A successful `/health` response declaring durable intake enables the existing persistent API. Without that verification, visitors review the full message and send it themselves in a private Telegram chat with `@V1aDDoS`. A manual handoff never creates a database receipt. Long drafts have a complete-text copy fallback.
 
 `VITE_BRIEF_DELIVERY=auto` is the default. Explicit `telegram` and `desk` modes remain available. The Telegram route requires neither a bot token nor a backend; it does not enable the private Deal Desk, analytics or growth worker. The three reviewed initial field notes now also have bilingual static pages and a public catalogue fallback; new dynamic publications still require the persistent service.
 
@@ -57,7 +57,7 @@ Acquisition stores source-backed company research, manual contact permission, dr
 - `src/components/PaymentRoutePlanner.tsx`: a self-serve payment route plan backed by market research, with a prefilled RFP and an optional quote for paid sourcing.
 - `src/pages/ProviderFit.tsx`: checks provider onboarding by market, method, entity and settlement. Published comparisons for UPI, Pix and M-Pesa use source-linked evidence. Review requests go to the sourcing queue for any catalogue market.
 - `src/pages/NetworkPages.tsx`: network, industries, contact, legal and field-note content.
-- `src/pages/ConnectionEngine.tsx`: one two-step private brief (scope → context/contact), role-specific guidance and progressive operational details. Company, message and operating context are optional.
+- `src/pages/ConnectionEngine.tsx`: both legacy URLs open the same message composer. See [message intake research and rollout](research/MESSAGE_INTAKE_RU.md).
 - `operations/desk.mjs`: validation, additive migration, CRM, qualifications, matching candidates, introductions, agreements, revenue records and notification outbox.
 - `operations/commercial.mjs`: signed schedules, sourcing deliveries, affiliates, claims, allocations, payout/recovery evidence, acquisition and founder reports referencing the existing desk records.
 - `operations/research.mjs`: a bounded, requested official-source page reader with public-address validation, DNS pinning, redirect rejection and social-platform exclusions.
@@ -71,13 +71,13 @@ Routes: `/`, `/network`, `/industries`, `/markets`, `/markets/:country`, `/find-
 
 ## Intake and privacy
 
-`POST /api/opportunities` validates against the shared taxonomy, stores an opportunity and its notification in one SQLite transaction, then returns a reference. A repeated request ID with the same normalized payload returns the same reference; changed details under that ID return 409. Client retry IDs survive retries. A browser receipt contains only the reference and entry route; the contact-bearing draft is cleared after success. No available offer or matching result is fabricated.
+`POST /api/opportunities` handles both structured tools and free text. With `format: "message"`, the server derives tentative tags from the text, disregards supplied tags and stores one unverified record. Only review and operating-authority queues produce notifications. Context-poor messages stay in the private desk for batch review. The opportunity and any notification commit together before the API issues a reference. A repeated request ID with the same normalized payload returns the same reference; changed details under that ID return 409. The composer reuses a request ID for the same payload during an in-page retry. A browser receipt contains only the reference and entry route; the contact-bearing draft is cleared after success. No available offer or matching result is fabricated.
 
 The contact can be a business email or valid Telegram handle. Capabilities remain self-declared and unverified at receipt. A referral code records a claimed source; it does not establish entitlement to remuneration. No credentials, financial accounts or identity documents should be submitted through this form.
 
 Database, WAL and shared-memory files are set to owner-only permissions. Admin API responses are no-store and require a Bearer operations key. The key stays in browser memory, not local/session storage. `/admin` is noindex. Public APIs and editorial bootstrap never expose applicant records. The Foundation access model is one authorised operator; individual identities and role permissions are required before expanding the operations team.
 
-The form reports success only after a valid durable API response. On an unavailable service it retains the brief and offers a reviewable email or copy action. That email requires the visitor to send it; it is never shown as a saved enquiry.
+The form reports success only after a valid durable API response. On an unavailable service it retains the text and offers a private Telegram handoff or copy action. The visitor sends that message manually.
 
 ## Deal Desk
 
@@ -160,7 +160,7 @@ The read-only release check cannot establish production readiness on its own. A 
 
 ## UI/UX evolution (5 November 2026)
 
-The interface now has a stable floating header, direct need/offer entry points, keyboard-operated search with ranked results, an expanded footer, clearer market filters and a quieter brief workspace. The brief has distinct role icons, scope completion, section shortcuts and an expandable mobile summary. The original illustrations, animated connection thread and two-language routes remain in use.
+The November design introduced the floating header, keyboard-operated search, expanded footer and market filters. The December update replaced its intake controls with a private message.
 
 `src/evolution.css` defines the current surface, border, control-radius and motion tokens and is imported after the retained styles. Extend the appropriate section there for new controls instead of introducing a page-specific visual system. Keep transactional behavior in the existing components and service.
 

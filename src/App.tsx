@@ -51,15 +51,22 @@ function Pages({ routePages }: { routePages: RoutePages }) {
               : /^\/knowledge\/[^/]+$/.test(pagePath)
                 ? 'article'
                 : pagePath === '/join' || pagePath === '/find-a-partner'
-                  ? 'brief'
+                  ? 'message'
                   : knownPage
                     ? pagePath.slice(1) || 'home'
                     : '404'
         }
         className={
-          ['/', '/contact', '/markets', '/about', paymentCostPath, ...providerFitPaths].includes(
-            pagePath,
-          ) || countryPage
+          [
+            '/',
+            '/join',
+            '/find-a-partner',
+            '/contact',
+            '/markets',
+            '/about',
+            paymentCostPath,
+            ...providerFitPaths,
+          ].includes(pagePath) || countryPage
             ? ''
             : 'network-product'
         }
@@ -79,11 +86,8 @@ function Pages({ routePages }: { routePages: RoutePages }) {
             <Route path="/markets/:slug" element={<Country />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
-            <Route
-              path="/find-a-partner"
-              element={<ConnectionEngine key={'need' + location.pathname} />}
-            />
-            <Route path="/join" element={<ConnectionEngine key={'offer' + location.pathname} />} />
+            <Route path="/find-a-partner" element={<ConnectionEngine key={location.pathname} />} />
+            <Route path="/join" element={<ConnectionEngine key={location.pathname} />} />
             <Route path="/privacy" element={<Legal type="privacy" />} />
             <Route path="/terms" element={<Legal type="terms" />} />
             <Route path="/knowledge" element={<Knowledge />} />

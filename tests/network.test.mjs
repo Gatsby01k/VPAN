@@ -561,19 +561,17 @@ test('public editorial pages prerender provider checks, route planner and partne
   const html = await (await fetch(f.base + '/')).text();
   assert.match(html, /assets\/editorial\/hero.webp/);
   assert.match(html, /<h1 id="hero-title">/);
-  assert.match(html, /Which PSP can/);
-  assert.match(html, /data-intent="need" href="\/payment-provider-fit"/);
+  assert.match(html, /Who would you/);
+  assert.match(html, /class="vn-letter"/);
+  assert.match(html, /href="\/payment-provider-fit"/);
   assert.match(html, /href="\/payment-provider-fit\/india-upi"/);
   assert.match(html, /href="\/payment-provider-fit\/kenya-mpesa"/);
-  assert.match(html, /assets\/editorial\/connection.webp/);
-  assert.match(html, /assets\/editorial\/people.webp/);
+  assert.match(html, /class="vn-planner"/);
   assert.match(html, /id="forge"/);
   assert.match(html, /href="\/#forge"/);
   assert.match(html, /Example route/);
   assert.match(html, /Trace the funds to the account/);
-  assert.match(html, /type="radio" name="home-intention" checked="" value="need"/);
-  assert.match(html, /type="radio" name="home-intention" value="offer"/);
-  assert.match(html, /\/find-a-partner/);
+  assert.doesNotMatch(html, /home-intention|data-intent=|I NEED|I OFFER/);
   assert.match(html, /\/join/);
   assert.doesNotMatch(html, /Private Affiliate Network|PAN \//);
   const footer = html.match(/<footer class="counter-footer[\s\S]*?<\/footer>/)?.[0] ?? '';
@@ -591,7 +589,7 @@ test('public editorial pages prerender provider checks, route planner and partne
   assert.match(contact, /assets\/editorial\/contact.webp/);
 });
 
-test('the cover and tool menu expose both partner paths, the atlas and the planner without scripts', async (t) => {
+test('one composer replaces the old entry paths and keeps the payment tools discoverable', async (t) => {
   const { base } = await fixture(t);
   for (const lang of ['en', 'ru']) {
     const suffix = lang === 'ru' ? '?lang=ru' : '';
@@ -601,14 +599,23 @@ test('the cover and tool menu expose both partner paths, the atlas and the plann
     assert.ok(tools.includes(`href="/${suffix}#atlas"`));
     assert.ok(tools.includes(`href="/${suffix}#forge"`));
     assert.match(cover, /<img[^>]*src="\/assets\/editorial\/hero\.webp"/);
-    assert.ok(cover.includes(`data-intent="need" href="/payment-provider-fit${suffix}"`));
-    assert.ok(cover.includes(`data-intent="offer" href="/join${suffix}"`));
+    assert.match(cover, /<textarea[^>]*name="message"/);
+    assert.doesNotMatch(cover, /data-intent|thread-ticket|<select/);
+    assert.ok(tools.includes(`href="/payment-provider-fit${suffix}"`));
+    for (const url of ['/join', '/find-a-partner', '/contact', '/markets/mozambique']) {
+      const content = await (await fetch(base + url + suffix)).text();
+      assert.equal((content.match(/<textarea[^>]*name="message"/g) || []).length, 1);
+      assert.doesNotMatch(
+        content,
+        /I NEED|I OFFER|Брифы для|intent-selector|home-intention|class="mz-form"/,
+      );
+    }
     for (const path of [
       '/payment-provider-fit/india-upi',
       '/pix-provider-fit',
       '/payment-provider-fit/kenya-mpesa',
     ]) {
-      assert.ok(cover.includes(`href="${path}${suffix}"`));
+      assert.ok(html.includes(`href="${path}${suffix}"`));
     }
   }
 });
@@ -785,4 +792,113 @@ test('a shortlist quote reaches the sourcing queue without advancing its qualifi
   assert.equal(edited.data.profile.requestedService, 'sourcing-quote');
   assert.equal((await f.request(url, 'PATCH', { status: 'closed' })).status, 200);
   assert.deepEqual((await report(f)).sourcingLeads, []);
+});
+
+test('one mixed message stays intact, has one receipt and needs explicit scope before verification', async (t) => {
+  const f = await fixture(t);
+  const payload = {
+    format: 'message',
+    requestId: crypto.randomUUID(),
+    consent: true,
+    contact: '@example_rep',
+    message:
+      'Local master agent in Mexico City with a Berlin pilot. Looking for iGaming advertisers, local payment partners and OTC liquidity. ' +
+      'Additional context. '.repeat(98).trim(),
+    side: 'offer',
+    countries: ['kenya'],
+    verification: 'verified',
+    share_consent: true,
+    intake: { route: 'review' },
+    requestedService: 'sourcing-quote',
+  };
+  const response = await send(f, payload);
+  assert.equal(response.status, 201);
+  assert.deepEqual((await send(f, payload)).data, response.data);
+  assert.equal((await send(f, { ...payload, message: 'Something different' })).status, 409);
+  const desk = await report(f);
+  assert.equal(desk.opportunities.length, 1);
+  assert.equal(desk.notifications.pending, 1);
+  const o = desk.opportunities[0];
+  assert.equal(o.profile.message, payload.message);
+  assert.deepEqual(o.profile.countries, ['mexico']);
+  assert.deepEqual(o.profile.intake.industries, ['igaming', 'exchange', 'payments']);
+  assert.equal(o.profile.intake.direction, 'mixed');
+  assert.equal(o.profile.intake.question, 'entity');
+  assert.equal(o.profile.intake.route, 'check');
+  assert.equal(o.profile.requestedService, undefined);
+  assert.equal(o.side, 'unclassified');
+  assert.equal(o.verification, 'unverified');
+  assert.equal(o.share_consent, 0);
+  assert.equal((await qualify(f, o.id)).status, 422);
+  assert.equal(
+    (
+      await f.request('/api/admin/desk/opportunities/' + o.id, 'PATCH', {
+        profile: {
+          side: 'need',
+          industry: 'payments',
+          countries: ['mexico'],
+          capabilities: ['psp'],
+        },
+      })
+    ).status,
+    200,
+  );
+  const updated = (await report(f)).opportunities[0];
+  assert.equal(updated.profile.message, payload.message);
+  assert.equal(updated.profile.intake.classified, true);
+  assert.equal(updated.verification, 'unverified');
+});
+
+test('missing context is kept without interrupting the owner, complete messages still notify', async (t) => {
+  const f = await fixture(t);
+  const message = (text, more = {}) =>
+    send(f, {
+      format: 'message',
+      contact: 'person@example.com',
+      consent: true,
+      requestId: crypto.randomUUID(),
+      message: text,
+      ...more,
+    });
+  for (const data of [
+    { consent: false },
+    { contact: 'broken' },
+    { site: 'spam' },
+    { message: '  ' },
+    { message: 'x'.repeat(4501) },
+  ])
+    assert.equal((await message('We need a PSP in Ghana', data)).status, 422);
+  await message('Would like to connect.');
+  const desk = await report(f);
+  assert.equal(desk.opportunities[0].profile.intake.route, 'context');
+  assert.equal(desk.notifications.pending, 0);
+  await message('Нужен PSP для выплат в Бразилии через Pix', {
+    language: 'ru',
+    attribution: { entry: 'payment-atlas' },
+  });
+  await message('We provide payouts in Kenya via M-Pesa');
+  const active = await report(f);
+  assert.equal(active.notifications.pending, 2);
+  const need = active.opportunities.find((o) => o.side === 'need');
+  assert.deepEqual(need.profile.countries, ['brazil']);
+  assert.deepEqual(need.profile.methods, ['Pix']);
+  assert.equal(need.attribution.entry, 'payment-atlas');
+  const offer = active.opportunities.find((o) => o.side === 'offer');
+  assert.deepEqual(offer.profile.countries, ['kenya']);
+  assert.deepEqual(offer.profile.methods, ['M-Pesa']);
+});
+
+test('message hints distinguish neighbouring words, simultaneous methods and numbered requests', async () => {
+  const { readMessage, listedRequests } = await import('../shared/message.mjs');
+  assert.deepEqual(readMessage('Ищем партнёра в Индонезии. @mexico_ops').countries, ['indonesia']);
+  assert.deepEqual(readMessage('Looking for UPI and Pix').countries, ['india', 'brazil']);
+  assert.equal(readMessage('We need M-Pesa').intake.question, 'market');
+  assert.equal(readMessage('We provide payouts and need a PSP in Ghana').side, 'unclassified');
+  assert.deepEqual(
+    listedRequests(
+      'Goals\n1. Local distribution\n   in the city\n\n2. Payment partners\n3. Market research\n\nRegards',
+    ),
+    ['Local distribution in the city', 'Payment partners', 'Market research'],
+  );
+  assert.deepEqual(listedRequests('26 players and 2.5 purchases per month.'), []);
 });
