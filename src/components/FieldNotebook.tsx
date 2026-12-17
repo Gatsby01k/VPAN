@@ -1,3 +1,5 @@
+import { ThreadPoint } from '../edition/PageThread';
+
 export function FieldNotebook({ cover = false }: { cover?: boolean }) {
   return (
     <div className="field-notebook" aria-hidden="true">
@@ -15,6 +17,9 @@ export function FieldNotebook({ cover = false }: { cover?: boolean }) {
         loading={cover ? 'eager' : 'lazy'}
         decoding="async"
       />
+      <ThreadPoint kind="pass" className="thread-at-notes-a" />
+      <ThreadPoint kind="pass" className="thread-at-notes-b" />
+      <ThreadPoint kind="end" />
     </div>
   );
 }

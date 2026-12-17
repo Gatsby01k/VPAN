@@ -1,5 +1,14 @@
 import { paintChip } from './hero-chip';
-import { bearing, blink, chipHome, createHeroMotion, plate, rotationDelta } from './hero-motion';
+import {
+  bearing,
+  blink,
+  chipHome,
+  createHeroMotion,
+  pearl,
+  plate,
+  rotationDelta,
+} from './hero-motion';
+import { pickMarket, type WheelPick } from '../edition/wheel-pick';
 import { paintPortrait } from './hero-portrait';
 import { paintWheel } from './hero-wheel';
 import { clamp, type Point } from './thread-physics';
@@ -48,7 +57,11 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement) {
   if (!portrait || !wheel || !chip) return;
   flip.style.left = (chipHome.x / plate.width) * 100 + '%';
   flip.style.top = (chipHome.y / plate.height) * 100 + '%';
-  layer.append(portrait.canvas, wheel.canvas, chip.canvas);
+  // Where the pearl comes to rest after a reader's spin, the market it picked is shown.
+  const tag = document.createElement('span');
+  tag.className = 'hero-pick';
+  tag.setAttribute('aria-hidden', 'true');
+  layer.append(portrait.canvas, wheel.canvas, chip.canvas, tag);
   const state = createHeroMotion();
   const events = new AbortController();
   const passive = { signal: events.signal, passive: true };
@@ -69,6 +82,28 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement) {
   let resize = true;
   let dirty = true;
   let first = true;
+  let pick: WheelPick | null = null;
+  let pickedAt = 0;
+  let lastPick = '';
+  let tagTimer = 0;
+  const launch = () => {
+    pick = pickMarket(lastPick);
+    lastPick = pick.id;
+    pickedAt = performance.now();
+    tag.removeAttribute('data-on');
+  };
+  const land = (picked: WheelPick) => {
+    const at = pearl(state.ball.value, state.rolling.value);
+    tag.style.left = (at.x / plate.width) * 100 + '%';
+    tag.style.top = (at.y / plate.height) * 100 + '%';
+    tag.textContent = document.documentElement.lang.startsWith('ru')
+      ? picked.label.ru
+      : picked.label.en;
+    tag.setAttribute('data-on', '');
+    window.clearTimeout(tagTimer);
+    tagTimer = window.setTimeout(() => tag.removeAttribute('data-on'), 4600);
+    window.dispatchEvent(new CustomEvent('vn:wheel-landed', { detail: picked }));
+  };
 
   const visible = () => exposed && !document.hidden && !events.signal.aborted;
   const wake = () => {
@@ -128,6 +163,15 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement) {
     const turning =
       state.rotor.velocity !== 0 || state.ball.velocity !== 0 || state.rolling.velocity !== 0;
     const moving = state.advance(dt, drag !== null);
+    if (
+      pick &&
+      now - pickedAt > 900 &&
+      Math.abs(state.ball.velocity) < 0.3 &&
+      Math.abs(state.rotor.velocity) < 0.3
+    ) {
+      land(pick);
+      pick = null;
+    }
     const age = (now - blinkStart) / 1000;
     paintPortrait(portrait.clear(), image, state, blink(age));
     if (redraw || turning || moving) paintWheel(wheel.clear(), image, state);
@@ -136,7 +180,7 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement) {
       blinkStart = -1000;
       scheduleBlink(3800 + Math.random() * 2800);
     }
-    if (moving || blinkStart >= 0) wake();
+    if (moving || blinkStart >= 0 || pick) wake();
     else last = 0;
   };
 
@@ -229,6 +273,7 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement) {
       if (dragged) {
         const decay = Math.exp(-(event.timeStamp - drag.time) / 80);
         state.twist(drag.speed * decay * 0.2);
+        if (Math.abs(drag.speed * decay) > 3) launch();
         wake();
       }
       drag = null;
@@ -247,6 +292,20 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement) {
     (event) => {
       if (dragged && event.detail) return;
       state.spin();
+      launch();
+      scheduleBlink(180);
+      wake();
+    },
+    passive,
+  );
+  // The invitation's "spin the wheel" asks for the same spin while the wheel is in view.
+  window.addEventListener(
+    'vn:wheel-spin',
+    (event) => {
+      if (!visible()) return;
+      (event as CustomEvent<{ handled: boolean }>).detail.handled = true;
+      state.spin();
+      launch();
       scheduleBlink(180);
       wake();
     },
@@ -254,6 +313,8 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement) {
   );
   return () => {
     events.abort();
+    window.clearTimeout(tagTimer);
+    tag.remove();
     size.disconnect();
     viewport.disconnect();
     syncVisibility();

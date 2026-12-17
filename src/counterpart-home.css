@@ -83,7 +83,7 @@
 }
 /* Crop the 1586 × 992 plate to x=74…1242 and y=0…944, centred on x=658.
    Keep the masked bitmap outside SVG so WebKit scales both layers together. */
-.hero-impression > :is(img, svg, .hero-motion) {
+.hero-impression > :is(img, svg, .hero-motion, .hero-anchors) {
   --plate-center: calc(100% * 658 / 1586);
   display: block;
   position: absolute;
@@ -649,4 +649,80 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* The roulette picks a market: the invitation asks, and the pearl's resting place answers. */
+.world-cover-invitation .cover-spin {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.32em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--counter-mark);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: #ff006d73;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.24em;
+  cursor: pointer;
+}
+.cover-spin svg {
+  width: 1.05em;
+  height: 1.05em;
+  align-self: center;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cover-spin .cover-spin-ball {
+  fill: var(--counter-thread);
+  stroke: none;
+}
+.cover-spin:hover svg,
+.cover-spin:focus-visible svg {
+  transform: rotate(200deg);
+}
+.cover-spin:active svg {
+  transform: rotate(560deg);
+}
+.cover-spin:focus-visible {
+  outline: 2px solid var(--counter-thread);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.hero-pick {
+  position: absolute;
+  z-index: 2;
+  padding: 7px 14px 8px;
+  border: 1px solid #d7ad69;
+  border-radius: 999px;
+  background: #1c1410f0;
+  color: #fbeccd;
+  font: 650 clamp(0.74rem, 0.86vw, 0.9rem) / 1 var(--counter-sans);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px #1c14104d;
+  opacity: 0;
+  transform: translate(-50%, calc(-100% - 22px)) scale(0.86);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.3s,
+    transform 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+  pointer-events: none;
+}
+.hero-pick::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1.5px;
+  height: 18px;
+  background: linear-gradient(#d7ad69, #d7ad6900);
+}
+.hero-pick[data-on] {
+  opacity: 1;
+  transform: translate(-50%, calc(-100% - 22px));
 }

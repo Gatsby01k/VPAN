@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useLocale } from '../locale';
+import { ThreadPoint } from '../edition/PageThread';
 
 const engravingAngles = Array.from({ length: 24 }, (_, index) => index * 7.5);
 
@@ -143,6 +144,9 @@ export function HeroImpression() {
             'Подбросить фишку и раскрутить рулетку',
           )}
         />
+      </div>
+      <div className="hero-anchors">
+        <ThreadPoint kind="origin" />
       </div>
       <svg viewBox="0 0 1586 992" fill="none" focusable="false" aria-hidden="true">
         <circle className="hero-thread-eye" cx="1014" cy="154" r="2" />

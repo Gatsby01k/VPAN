@@ -212,40 +212,13 @@
   }
 }
 
-/* The brief bar: openings while the page is empty, then what the words already cover. */
+/* Once there is a message, the brief bar shows what the words already cover. */
 .vn-letter .vn-brief {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 8px;
-  min-height: 46px;
-  padding: 8px 0 4px;
-}
-.vn-brief-label {
-  margin-right: 4px;
-  color: var(--counter-gold);
-  font: 700 0.64rem/1 var(--counter-sans);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.vn-letter .vn-brief button {
-  min-height: 32px;
-  padding: 0 13px;
-  border: 1px solid #a46b2466;
-  border-radius: 999px;
-  background: #fff8eb99;
-  color: var(--counter-ink);
-  font: 650 0.8rem/1 var(--counter-sans);
-  cursor: pointer;
-  transition:
-    background 0.25s,
-    border-color 0.25s,
-    color 0.25s;
-}
-.vn-letter .vn-brief button:is(:hover, :focus-visible) {
-  background: var(--counter-ink);
-  border-color: var(--counter-ink);
-  color: var(--counter-ivory);
+  padding: 10px 0 4px;
 }
 .vn-brief ul {
   display: flex;
