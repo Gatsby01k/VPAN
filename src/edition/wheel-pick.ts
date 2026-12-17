@@ -1,7 +1,9 @@
 import { countries } from '../network';
+import { housePocket } from '../components/wheel-pockets';
 
-/* The cover's roulette picks a market for the reader: one of the markets the network covers,
-   with its first local payment method, phrased like the message field's own example. */
+/* The cover's roulette picks a market for the reader: the pocket the pearl lands in names one of
+   the markets the network covers, written with its first local payment method the way the message
+   field's own example is. */
 
 // Russian takes the genitive ("рынок Бразилии"); Portuguese needs its preposition and article.
 const genitive: Record<string, string> = {
@@ -45,9 +47,28 @@ export type WheelPick = {
   sentence: { en: string; ru: string; pt: string };
 };
 
+// The house pocket names no market: the reader asks where to begin instead.
+const housePick: WheelPick = {
+  id: 'house',
+  label: { en: 'V · We’ll suggest one', ru: 'V · Рынок подскажем' },
+  sentence: {
+    en: 'We’re choosing our next market and would like advice on where to start.',
+    ru: 'Выбираем следующий рынок и хотим совета, с какого начать.',
+    pt: 'Estamos escolhendo o próximo mercado e queremos um conselho sobre por onde começar.',
+  },
+};
+
+export function pickForPocket(code: string): WheelPick {
+  const country = code === housePocket ? null : countries.find((market) => market.code === code);
+  return country ? marketPick(country) : housePick;
+}
+
 export function pickMarket(previous?: string): WheelPick {
   const pool = countries.filter((country) => country.id !== previous);
-  const country = pool[Math.floor(Math.random() * pool.length)];
+  return marketPick(pool[Math.floor(Math.random() * pool.length)]);
+}
+
+function marketPick(country: (typeof countries)[number]): WheelPick {
   const method = country.methods[0];
   const bank = method === 'Bank transfers';
   return {

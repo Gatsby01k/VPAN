@@ -8,7 +8,8 @@ import {
   plate,
   rotationDelta,
 } from './hero-motion';
-import { pickMarket, type WheelPick } from '../edition/wheel-pick';
+import { pickForPocket, type WheelPick } from '../edition/wheel-pick';
+import { pocketCodes, pocketOffset } from './wheel-pockets';
 import { paintPortrait } from './hero-portrait';
 import { paintWheel } from './hero-wheel';
 import { clamp, type Point } from './thread-physics';
@@ -82,26 +83,38 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement) {
   let resize = true;
   let dirty = true;
   let first = true;
-  let pick: WheelPick | null = null;
+  let pending = false;
   let pickedAt = 0;
-  let lastPick = '';
+  let shown = false;
   let tagTimer = 0;
-  const launch = () => {
-    pick = pickMarket(lastPick);
-    lastPick = pick.id;
-    pickedAt = performance.now();
+  const hideTag = () => {
+    window.clearTimeout(tagTimer);
     tag.removeAttribute('data-on');
+    shown = false;
+    state.unmark();
   };
-  const land = (picked: WheelPick) => {
+  const launch = () => {
+    hideTag();
+    pending = true;
+    pickedAt = performance.now();
+  };
+  // The tag rides on the pearl, which turns with the rotor while it sits in its pocket.
+  const follow = () => {
     const at = pearl(state.ball.value, state.rolling.value);
     tag.style.left = (at.x / plate.width) * 100 + '%';
     tag.style.top = (at.y / plate.height) * 100 + '%';
+  };
+  const land = (picked: WheelPick) => {
     tag.textContent = document.documentElement.lang.startsWith('ru')
       ? picked.label.ru
       : picked.label.en;
+    follow();
     tag.setAttribute('data-on', '');
-    window.clearTimeout(tagTimer);
-    tagTimer = window.setTimeout(() => tag.removeAttribute('data-on'), 4600);
+    shown = true;
+    tagTimer = window.setTimeout(() => {
+      hideTag();
+      wake();
+    }, 4600);
     window.dispatchEvent(new CustomEvent('vn:wheel-landed', { detail: picked }));
   };
 
@@ -164,14 +177,19 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement) {
       state.rotor.velocity !== 0 || state.ball.velocity !== 0 || state.rolling.velocity !== 0;
     const moving = state.advance(dt, drag !== null);
     if (
-      pick &&
+      pending &&
       now - pickedAt > 900 &&
       Math.abs(state.ball.velocity) < 0.3 &&
       Math.abs(state.rotor.velocity) < 0.3
     ) {
-      land(pick);
-      pick = null;
+      pending = false;
+      const pocket = state.pocketAt(pocketCodes.length, pocketOffset);
+      state.mark(pocket, pocketCodes.length, pocketOffset);
+      land(pickForPocket(pocketCodes[pocket]));
     }
+    // A toss or a drag lets the pearl out of its pocket; its tag goes with it.
+    if (shown && !state.showing) hideTag();
+    else if (shown) follow();
     const age = (now - blinkStart) / 1000;
     paintPortrait(portrait.clear(), image, state, blink(age));
     if (redraw || turning || moving) paintWheel(wheel.clear(), image, state);
@@ -180,7 +198,7 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement) {
       blinkStart = -1000;
       scheduleBlink(3800 + Math.random() * 2800);
     }
-    if (moving || blinkStart >= 0 || pick) wake();
+    if (moving || blinkStart >= 0 || pending) wake();
     else last = 0;
   };
 

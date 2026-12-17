@@ -104,8 +104,8 @@ export function Markets() {
                 'Валюты и способы оплаты в Азии, Латинской Америке и Африке.',
               )}
             </p>
-            <ThreadLink to="/#atlas" variant="utility">
-              {t('Open the payment atlas', 'Открыть платёжный атлас')}
+            <ThreadLink to="/#future" variant="utility">
+              {t('See where payments are heading', 'Куда движутся платежи')}
             </ThreadLink>
           </div>
         </div>
@@ -324,10 +324,8 @@ export function Country() {
           <CountryImpression code={market.code} />
           <figcaption>
             <strong>{market.code}</strong>
-            <Link
-              to={`/?${new URLSearchParams({ atlas: market.region, market: market.code })}#atlas`}
-            >
-              {t('On the atlas', 'На карте')} <SignatureArrow direction="forward" />
+            <Link to={paymentRouteLink(market.id)}>
+              {t('Plan a route', 'Спланировать маршрут')} <SignatureArrow direction="forward" />
             </Link>
           </figcaption>
         </figure>
