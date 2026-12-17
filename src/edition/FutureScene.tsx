@@ -91,14 +91,13 @@ const names: Record<Hand, [string, string]> = {
   bridge: ['Nexus · stablecoin', 'Nexus · стейблкоин'],
 };
 
-// The first picture, before any script runs: the card route, as the server prints it.
+// The first picture, before any script paints the cloth: the card route, as the server prints it.
 const wide = frames.wide;
 const first = weave(presenceOf(0), eras[0].slack, wide);
 const firstPath = pathOf(first.points);
-const ring = (x: number, scale: number) =>
-  `translate(${x.toFixed(1)} ${wide.line}) scale(${scale})`;
 const percent = (value: number, of: number) => `${((value / of) * 100).toFixed(3)}%`;
 const dwell = [4600, 3600, 3000];
+const numerals = ['I', 'II', 'III', 'IV'];
 
 export function FutureScene() {
   const { t, language } = useLocale();
@@ -211,66 +210,33 @@ export function FutureScene() {
 
       <div className="future-stage" aria-hidden="true">
         <svg
-          className="future-route"
+          className="future-print"
           viewBox={`0 0 ${wide.width} ${wide.height}`}
           focusable="false"
         >
-          <defs>
-            <linearGradient id="fr-brass" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#fff0c2" />
-              <stop offset="0.38" stopColor="#d79a35" />
-              <stop offset="0.68" stopColor="#7c4812" />
-              <stop offset="1" stopColor="#f0c76e" />
-            </linearGradient>
-            <radialGradient id="fr-gold" cx="0.36" cy="0.3" r="0.8">
-              <stop offset="0" stopColor="#fff8dc" />
-              <stop offset="0.42" stopColor="#f3c45e" />
-              <stop offset="1" stopColor="#94590e" />
-            </radialGradient>
-          </defs>
-          {(['player', 'operator'] as const).map((at) => (
-            <g
-              key={at}
-              data-end="back"
-              data-at={at}
-              transform={ring(at === 'player' ? wide.start : wide.end, 1)}
-            >
-              <circle className="fr-ring-edge" r="15" />
-              <circle className="fr-ring fr-ring-wide" r="15" />
-            </g>
+          <path className="fp-cord" d={firstPath} />
+          {hands.map((hand, i) =>
+            presenceOf(0)[i] ? (
+              <circle
+                key={hand}
+                className="fp-eyelet"
+                cx={first.along[i]}
+                cy={wide.line}
+                r={wide.eyelet * 0.78}
+              />
+            ) : null,
+          )}
+          {[wide.player, wide.operator].map((x) => (
+            <circle
+              key={x}
+              className="fp-medallion"
+              cx={x}
+              cy={wide.line}
+              r={wide.medallion * 0.9}
+            />
           ))}
-          {hands.map((hand, i) => (
-            <g key={hand} data-back="" transform={ring(first.along[i], presenceOf(0)[i])}>
-              <circle data-halo="" className="fr-halo" r="24" />
-              <circle className="fr-ring-edge" r="10" />
-              <circle className="fr-ring" r="10" />
-            </g>
-          ))}
-          <path data-cord="" className="fr-shade" d={firstPath} />
-          <path data-cord="" className="fr-cord" d={firstPath} />
-          <path data-cord="" className="fr-sheen" d={firstPath} />
-          {hands.map((hand, i) => (
-            <g key={hand} data-front="" transform={ring(first.along[i], presenceOf(0)[i])}>
-              <path className="fr-ring-edge" d="M0 -10A10 10 0 0 0 0 10" />
-              <path className="fr-ring" d="M0 -10A10 10 0 0 0 0 10" />
-            </g>
-          ))}
-          {(['player', 'operator'] as const).map((at) => (
-            <g
-              key={at}
-              data-end="front"
-              data-at={at}
-              transform={ring(at === 'player' ? wide.start : wide.end, 1)}
-            >
-              <path className="fr-ring-edge" d="M0 -15A15 15 0 0 0 0 15" />
-              <path className="fr-ring fr-ring-wide" d="M0 -15A15 15 0 0 0 0 15" />
-            </g>
-          ))}
-          <g className="fr-coin">
-            <circle r="9" fill="url(#fr-gold)" />
-            <circle className="fr-coin-rim" r="5.8" />
-          </g>
         </svg>
+        <canvas className="future-canvas" />
         {hands.map((hand, i) => (
           <span
             key={hand}
@@ -291,7 +257,7 @@ export function FutureScene() {
             className="future-end"
             data-end-label={at}
             style={{
-              left: percent(at === 'player' ? wide.start : wide.end, wide.width),
+              left: percent(at === 'player' ? wide.player : wide.operator, wide.width),
               top: percent(wide.line, wide.height),
             }}
           >
@@ -323,7 +289,10 @@ export function FutureScene() {
             tabIndex={era === i ? 0 : -1}
             onClick={() => choose(i)}
           >
-            {t(...chapter.tab)}
+            <span className="future-token" aria-hidden="true">
+              {numerals[i]}
+            </span>
+            <span className="future-tab-name">{t(...chapter.tab)}</span>
           </button>
         ))}
         <span className="future-mark" aria-hidden="true">
