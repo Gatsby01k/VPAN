@@ -97,6 +97,81 @@ export function PartnerMessage({ marketLanguage }: { marketLanguage?: Language }
     '': '',
   };
   const question = hints[summary.intake.question];
+  const starters = [
+    {
+      id: 'need',
+      label: t('I need a partner', 'Ищу партнёра', 'Procuro um parceiro'),
+      text: t(
+        'We’re a merchant expanding to ',
+        'Мы — мерчант и выходим на рынок ',
+        'Somos um comerciante a expandir para ',
+      ),
+    },
+    {
+      id: 'offer',
+      label: t('I run a PSP', 'У нас PSP', 'Temos um PSP'),
+      text: t(
+        'We are a PSP and can offer collections and payouts in ',
+        'Мы PSP и предлагаем приём платежей и выплаты в ',
+        'Somos um PSP e oferecemos cobranças e pagamentos em ',
+      ),
+    },
+    {
+      id: 'introduce',
+      label: t('I introduce clients', 'Привожу клиентов', 'Apresento clientes'),
+      text: t(
+        'I introduce merchants who need local payment partners in ',
+        'Привожу мерчантов, которым нужны локальные платёжные партнёры в ',
+        'Apresento comerciantes que precisam de parceiros de pagamento em ',
+      ),
+    },
+  ];
+  // What the brief already answers. Read from the words only: hints, never a qualification.
+  const goals = summary.capabilities
+    .filter((id) => id !== 'local-methods')
+    .map((id) =>
+      label(
+        capabilities.find((c) => c.id === id),
+        language === 'ru' ? 'ru' : 'en',
+      ),
+    );
+  const replyReady = validOpportunityContact(contact.trim());
+  const cues = [
+    {
+      id: 'market',
+      on: local.length > 0,
+      name: t('Market', 'Рынок', 'Mercado'),
+      value: local.join(', '),
+    },
+    {
+      id: 'method',
+      on: summary.methods.length > 0,
+      name: t('Method', 'Метод', 'Método'),
+      value: summary.methods.join(', '),
+    },
+    {
+      id: 'goal',
+      on: goals.length > 0,
+      name: t('Goal', 'Задача', 'Objetivo'),
+      value: goals.slice(0, 2).join(', '),
+    },
+    {
+      id: 'reply',
+      on: replyReady,
+      name: t('Reply to', 'Контакт', 'Contacto'),
+      value: t('Reply set', 'Контакт есть', 'Contacto indicado'),
+    },
+  ];
+  const covered = cues.filter((cue) => cue.on).length;
+  const start = (opening: string) => {
+    const next = initial + opening;
+    setMessage(next);
+    clearFeedback();
+    requestAnimationFrame(() => {
+      input.current?.focus();
+      input.current?.setSelectionRange(next.length, next.length);
+    });
+  };
   const [resource, setResource] = useState('');
   const [check, setCheck] = useState(false);
   const handoff = text + (contact && !text.includes(contact) ? '\n' + contact : '');
@@ -279,9 +354,52 @@ export function PartnerMessage({ marketLanguage }: { marketLanguage?: Language }
           clearFeedback();
         }}
       />
-      {hasBody && text.length >= 8 && (
+      <div className="vn-brief" data-state={hasBody ? 'reading' : 'empty'}>
+        {!hasBody ? (
+          <>
+            <span className="vn-brief-label">{t('Start as', 'Начать как', 'Começar como')}</span>
+            {starters.map((starter) => (
+              <button
+                type="button"
+                key={starter.id}
+                disabled={busy}
+                onClick={() => start(starter.text)}
+              >
+                {starter.label}
+              </button>
+            ))}
+          </>
+        ) : (
+          <>
+            <ul
+              aria-label={t(
+                'What your message covers',
+                'Что уже есть в сообщении',
+                'O que a mensagem cobre',
+              )}
+            >
+              {cues.map((cue) => (
+                <li key={cue.id} data-on={cue.on || undefined}>
+                  {cue.on ? cue.value : cue.name}
+                  <span className="sr-only">
+                    {cue.on
+                      ? ''
+                      : ' — ' + t('not mentioned yet', 'пока не указано', 'ainda não indicado')}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <span className="vn-brief-meter" aria-hidden="true">
+              {cues.map((cue) => (
+                <i key={cue.id} data-on={cue.on || undefined} />
+              ))}
+              <b>{covered}/4</b>
+            </span>
+          </>
+        )}
+      </div>
+      {hasBody && text.length >= 8 && (question || message.length > messageLimit - 400) && (
         <div className="vn-prompt" aria-live="polite">
-          {local.length > 0 && <span>{[...local, ...summary.methods].join(' · ')}</span>}
           {question && (
             <p>
               <CornerDownRight size={15} aria-hidden="true" />
