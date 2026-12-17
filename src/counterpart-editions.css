@@ -40,11 +40,6 @@
   color: #dcc4a8;
   line-height: 1.55;
 }
-.network-cover-copy .thread-link {
-  --protocol-accent: #ffa8ca;
-  --protocol-rule: #a98b6b;
-  color: #ffe3cb;
-}
 .network-cover-art {
   position: relative;
   isolation: isolate;
@@ -559,19 +554,6 @@
 }
 #main[data-public-page='article'] .counter-page-intro h1 {
   font-size: clamp(2.45rem, 5vw, 5.4rem);
-}
-
-#main[data-public-page='brief'] .engine-title h1 {
-  font-size: clamp(2.7rem, 5.8vw, 5.6rem);
-}
-#main[data-public-page='brief'] .live-brief {
-  background: #e8d6b54d;
-}
-#main[data-public-page='brief'] .engine-fields [data-invalid='true'] {
-  scroll-margin-top: 12px;
-}
-#main[data-public-page='brief'] .brief-mobile-summary summary {
-  min-height: 44px;
 }
 
 @media (max-width: 750px) {
