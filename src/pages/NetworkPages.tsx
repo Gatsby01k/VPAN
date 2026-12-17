@@ -10,6 +10,7 @@ import { countries, industries, label, paymentCostPath } from '../network';
 import { NLink, Action, Arrow, Eyebrow } from '../components/NetworkLayout';
 import { useGrowth } from '../growth';
 import { ThreadLink } from '../components/Editorial';
+import { SnappedThread } from '../edition/Snapped';
 import { telegramUsername, telegramUrl } from '../telegram';
 import { ParticipantEconomics } from '../components/CommercialOffer';
 import { paymentRfpPath } from '../paymentRfp';
@@ -449,6 +450,7 @@ export function NotFound() {
           {t('Field notes', 'Материалы')}
         </ThreadLink>
       </nav>
+      <SnappedThread />
     </>
   );
 }

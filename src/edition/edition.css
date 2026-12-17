@@ -1552,6 +1552,97 @@ html[data-motion='on'] li[data-reveal]:not([data-revealed]) .ed-tariff-leader {
   }
 }
 
+/* ── 404: the snapped thread ───────────────────────────────────────────── */
+.ed-404 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--counter-span);
+  margin: 0 auto;
+  padding-bottom: clamp(48px, 7vw, 110px);
+  color: var(--counter-ink);
+  font: 500 clamp(8.5rem, 25vw, 23rem)/0.8 var(--counter-display);
+  letter-spacing: -0.06em;
+  user-select: none;
+}
+.ed-404 svg {
+  flex: none;
+  width: 1.02em;
+  height: 0.78em;
+  margin-inline: -0.04em;
+  overflow: visible;
+}
+.ed-404-ring {
+  fill: none;
+  stroke-width: 22;
+}
+.ed-404-engrave {
+  fill: none;
+  stroke: #a46b24;
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+  opacity: 0.7;
+}
+.ed-404-rivet {
+  fill: #6d4519;
+}
+.ed-404-cord {
+  fill: none;
+  stroke: var(--counter-thread);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.ed-404-twist {
+  fill: none;
+  stroke: #ffb3d1;
+  stroke-width: 1.4;
+  stroke-dasharray: 5 9;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+.ed-404-fray {
+  fill: none;
+  stroke: var(--counter-mark);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.ed-404-end-a {
+  transform-origin: -10px 250px;
+}
+.ed-404-end-b {
+  transform-origin: 410px 60px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ed-404-cord {
+    stroke-dasharray: 1;
+    animation: ed-404-draw 1.5s var(--ed-ease) 0.2s backwards;
+  }
+  .ed-404-end-b .ed-404-cord {
+    animation-delay: 0.45s;
+  }
+  .ed-404-end-a {
+    animation: ed-404-reach 4.6s var(--ed-ease-io) 1.6s infinite;
+  }
+  .ed-404-end-b {
+    animation: ed-404-reach-b 5.2s var(--ed-ease-io) 1.9s infinite;
+  }
+}
+@keyframes ed-404-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes ed-404-reach {
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+@keyframes ed-404-reach-b {
+  50% {
+    transform: rotate(1.3deg);
+  }
+}
+
 /* ── Responsive ──────────────────────────────────────────────────────────── */
 @media (max-width: 1180px) {
   .ed-instrument {
