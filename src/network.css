@@ -7,7 +7,7 @@
   --gold: #a46b24;
   --line: #c9bcaa;
   --serif: 'Bodoni Moda', 'Cormorant', Georgia, serif;
-  --sans: 'Inter Variable', Arial, sans-serif;
+  --sans: 'Manrope Variable', Arial, sans-serif;
   font-family: var(--sans);
   color: var(--ink);
   background: var(--paper);
@@ -247,7 +247,7 @@
 .network-product .page-section {
   padding-bottom: 90px;
 }
-.network-product .desk-tools  {
+.network-product .desk-tools {
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: 30px;
@@ -892,7 +892,7 @@
   .network-product .page-section {
     padding-bottom: 60px;
   }
-  .network-product .desk-tools  {
+  .network-product .desk-tools {
     grid-template-columns: 1fr;
     gap: 25px;
   }

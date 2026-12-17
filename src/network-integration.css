@@ -19,7 +19,7 @@
 .network-product .action > svg {
   color: var(--pink);
 }
-.network-product .desk-login .action  {
+.network-product .desk-login .action {
   background: var(--ink);
   color: var(--paper);
   border: 0;

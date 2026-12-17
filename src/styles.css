@@ -76,7 +76,7 @@
     --pink: #f52688;
     --paper: #ece9e0;
     --paper-ink: #232321;
-    --body: 'Inter Variable', sans-serif;
+    --body: 'Manrope Variable', sans-serif;
     --display: 'Manrope Variable', sans-serif;
   }
   html {
@@ -894,7 +894,7 @@
     }
     .process-section,
     .country-details-grid,
-    .about-principles-grid  {
+    .about-principles-grid {
       gap: 45px;
     }
   }
@@ -989,7 +989,7 @@
     }
     .process-section,
     .country-details-grid,
-    .about-principles-grid  {
+    .about-principles-grid {
       grid-template-columns: 1fr;
       gap: 40px;
     }

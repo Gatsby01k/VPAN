@@ -6,12 +6,12 @@
   color: var(--counter-ivory);
   background: var(--counter-ink);
 }
-.counterpart-home h2  {
+.counterpart-home h2 {
   font: 520 clamp(2.55rem, 4.7vw, 5rem)/0.98 var(--counter-display);
   letter-spacing: -0.053em;
   margin: 0;
 }
-.counterpart-home h2 em  {
+.counterpart-home h2 em {
   font-weight: 480;
   color: var(--counter-mark);
 }
