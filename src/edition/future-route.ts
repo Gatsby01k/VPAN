@@ -27,17 +27,55 @@ export const eras: { hands: readonly Hand[]; slack: number }[] = [
 export type Frame = {
   width: number;
   height: number;
+  /** Where the cord leaves the player's medallion and enters the operator's, along the route. */
   start: number;
   end: number;
+  /** The medallions' centres, along the route. */
+  player: number;
+  operator: number;
+  /** The route's resting line across the stage, and how far a slack cord hangs from it. */
   line: number;
   sag: number;
   tall: boolean;
+  medallion: number;
+  eyelet: number;
+  rope: number;
+  chip: number;
 };
 
 // A wide stage runs left to right and sags downwards; a tall (phone) one runs down and sags left.
+// Sizes are in the stage's own units; the cord's ends hide under the two medallions.
 export const frames: Record<'wide' | 'tall', Frame> = {
-  wide: { width: 1200, height: 236, start: 64, end: 1136, line: 106, sag: 0.46, tall: false },
-  tall: { width: 360, height: 540, start: 34, end: 506, line: 118, sag: -0.4, tall: true },
+  wide: {
+    width: 1200,
+    height: 310,
+    start: 160,
+    end: 1040,
+    player: 104,
+    operator: 1096,
+    line: 150,
+    sag: 0.36,
+    tall: false,
+    medallion: 80,
+    eyelet: 34,
+    rope: 22,
+    chip: 17,
+  },
+  tall: {
+    width: 360,
+    height: 660,
+    start: 110,
+    end: 550,
+    player: 70,
+    operator: 590,
+    line: 116,
+    sag: -0.33,
+    tall: true,
+    medallion: 56,
+    eyelet: 25,
+    rope: 15,
+    chip: 12.5,
+  },
 };
 
 export const presenceOf = (era: number) =>
@@ -72,12 +110,13 @@ export function weave(presence: readonly number[], slack: number, frame: Frame) 
   for (let k = 1; k < stops.length; k++) {
     const from = stops[k - 1];
     const gap = stops[k] - from;
-    // Slack thread hangs between two eyelets; the longer the span, the deeper it hangs.
+    // Slack cord hangs between two eyelets; the longer the span, the deeper it hangs. It leaves
+    // each eyelet level and rounds out at the bottom, so the braid never folds on itself.
     const dip = frame.sag * slack * gap;
-    const steps = Math.ceil(gap / 9);
+    const steps = Math.ceil(gap / 4);
     for (let s = 1; s <= steps; s++) {
       const t = s / steps;
-      put(from + gap * t, frame.line + 4 * dip * t * (1 - t));
+      put(from + gap * t, frame.line + dip * (4 * t * (1 - t)) ** 1.5);
     }
     if (k <= presence.length) marks.push(length);
   }
@@ -107,5 +146,27 @@ export function pointAt(route: Route, distance: number) {
   return {
     x: points[2 * low] + (points[2 * high] - points[2 * low]) * t,
     y: points[2 * low + 1] + (points[2 * high + 1] - points[2 * low + 1]) * t,
+  };
+}
+
+/** The point and direction a given length along the thread. */
+export function poseAt(route: Route, distance: number) {
+  const { points, lengths } = route;
+  const last = lengths.length - 1;
+  const at = Math.min(Math.max(distance, 0), lengths[last]);
+  let low = 0;
+  let high = last;
+  while (high - low > 1) {
+    const middle = (low + high) >> 1;
+    if (lengths[middle] < at) low = middle;
+    else high = middle;
+  }
+  const dx = points[2 * high] - points[2 * low];
+  const dy = points[2 * high + 1] - points[2 * low + 1];
+  const t = (at - lengths[low]) / (lengths[high] - lengths[low] || 1);
+  return {
+    x: points[2 * low] + dx * t,
+    y: points[2 * low + 1] + dy * t,
+    angle: Math.atan2(dy, dx),
   };
 }

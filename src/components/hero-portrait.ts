@@ -83,7 +83,7 @@ const right = {
   lashes: [0.61, 0.75, 0.86],
 };
 
-function eye(p: Pen, spec: typeof left, motion: HeroMotion, closed: number) {
+function eye(p: Pen, spec: typeof left, look: Look, closed: number) {
   const [x0, y0, x3, y3] = spec.corners;
   const [a, b, c, d] = spec.lower;
   const mix = (index: number, end: number) => spec.upper[index] * (1 - closed) + end * closed;
@@ -105,8 +105,8 @@ function eye(p: Pen, spec: typeof left, motion: HeroMotion, closed: number) {
     p.clip(opening);
     p.fillStyle = '#fffefa';
     p.fill(opening);
-    const x = spec.x + motion.eyes.x.value * 7;
-    const y = spec.y + motion.eyes.y.value * 5;
+    const x = spec.x + look.eyeX * 7;
+    const y = spec.y + look.eyeY * 5;
     const iris = p.createRadialGradient(x - 4, y - 5, 2, x, y, 15);
     iris.addColorStop(0, '#211a16');
     iris.addColorStop(0.57, '#060508');
@@ -137,9 +137,18 @@ function eye(p: Pen, spec: typeof left, motion: HeroMotion, closed: number) {
   }
 }
 
-export function paintPortrait(p: Pen, image: HTMLImageElement, motion: HeroMotion, closed: number) {
-  const x = motion.head.x.value;
-  const y = motion.head.y.value;
+/** Where the boy looks: head and eye offsets run from -1 to 1, lids from open (0) to shut (1). */
+export type Look = {
+  headX: number;
+  headY: number;
+  eyeX: number;
+  eyeY: number;
+  closed: number;
+  wink: number;
+};
+
+export function paintFace(p: Pen, image: HTMLImageElement, look: Look) {
+  const { headX: x, headY: y, closed } = look;
   // Shadow on the printed fabric and the neck beneath the moving jaw.
   p.fillStyle = '#0b0609';
   p.fill(head);
@@ -152,8 +161,19 @@ export function paintPortrait(p: Pen, image: HTMLImageElement, motion: HeroMotio
   p.clip(head);
   p.drawImage(image, 0, 0, plate.width, plate.height);
   p.lineCap = 'round';
-  eye(p, left, motion, closed);
-  eye(p, right, motion, Math.max(closed, motion.wink));
+  eye(p, left, look, closed);
+  eye(p, right, look, Math.max(closed, look.wink));
   p.restore();
+}
+
+export function paintPortrait(p: Pen, image: HTMLImageElement, motion: HeroMotion, closed: number) {
+  paintFace(p, image, {
+    headX: motion.head.x.value,
+    headY: motion.head.y.value,
+    eyeX: motion.eyes.x.value,
+    eyeY: motion.eyes.y.value,
+    closed,
+    wink: motion.wink,
+  });
   pullThread(p, image, motion);
 }

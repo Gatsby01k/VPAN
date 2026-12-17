@@ -121,6 +121,14 @@ export function paintChip(p: Pen, chip: HeroMotion['chip']) {
   p.translate(x, y);
   p.rotate(rotation);
   p.scale(scale, scale);
+  paintToken(p, tilt, shine);
+  p.restore();
+}
+
+export const tokenRadius = radius;
+
+/** The chip alone, centred on the origin: tilt turns it about its horizontal axis. */
+export function paintToken(p: Pen, tilt: number, shine: number) {
   const cosine = Math.cos(tilt);
   const offset = 11 * Math.sin(tilt) * Math.sign(cosine);
   rim(p, radius * Math.abs(cosine), offset);
@@ -128,5 +136,4 @@ export function paintChip(p: Pen, chip: HeroMotion['chip']) {
   p.scale(1, Math.abs(cosine));
   face(p, cosine < 0);
   flare(p, 32 - 53 * shine, -39, shine * 0.78);
-  p.restore();
 }
