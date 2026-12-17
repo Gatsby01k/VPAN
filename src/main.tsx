@@ -18,6 +18,7 @@ import './counterpart-finishing.css';
 import './contact-edition.css';
 import './pages/payment-fee.css';
 import './pages/provider-fit.css';
+import './edition/edition.css';
 import { emptyGrowth, type GrowthData } from './growth';
 import { documentLanguage, useLocale } from './locale';
 import { paymentCostPath, providerFitPaths } from './network';

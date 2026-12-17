@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { Folio } from '../edition/Typeset';
 import { useLocation, useNavigate } from 'react-router-dom';
 import marketContext from '../../shared/market-context.json';
 import { countries, paymentMethodLabel, regions } from '../network';
@@ -307,9 +308,18 @@ export function PaymentAtlas() {
   );
 
   return (
-    <section className="payment-atlas counter-dark" id="atlas" aria-labelledby="atlas-title">
+    <section
+      className="payment-atlas counter-dark"
+      id="atlas"
+      aria-labelledby="atlas-title"
+      data-index-label="Atlas|Атлас"
+      data-index-n="03"
+    >
       <div className="atlas-sheet">
         <header className="atlas-heading">
+          <Folio n="03" light>
+            {t('Payment atlas', 'Атлас платежей')}
+          </Folio>
           <h2 id="atlas-title">
             {t('Payment', 'Платёжный')} <em>{t('atlas.', 'атлас.')}</em>
           </h2>

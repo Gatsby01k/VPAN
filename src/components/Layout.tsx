@@ -21,6 +21,9 @@ import { useGrowth } from '../growth';
 import { recordPage } from './acquisition';
 import { PageTurnArt } from './PageTurnArt';
 import { completePageNavigation, startPageTurn } from './pageTurn';
+import { InstrumentGlyph, type Glyph } from '../edition/Glyphs';
+import { Folio } from '../edition/Typeset';
+import { startEditionMotion } from '../edition/motion';
 
 function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { language, t } = useLocale();
@@ -297,6 +300,16 @@ export function Header() {
     [paymentCostPath, t('Fee calculator', 'Калькулятор комиссий')],
     [paymentRfpPath, t('Compare PSP quotes', 'Сравнить предложения PSP')],
   ];
+  const toolNotes: [Glyph, string][] = [
+    ['clasp', t('Who can sign with your company', 'Кто заключит договор с вашей компанией')],
+    [
+      'compass',
+      t('Market, methods and checks in one plan', 'Рынок, методы и проверки в одном плане'),
+    ],
+    ['globe', t('Every local method on one map', 'Все локальные методы на одной карте')],
+    ['scale', t('Your effective rate and break-even', 'Эффективная и предельная ставка')],
+    ['ledger', t('One request, replies side by side', 'Один запрос, ответы рядом')],
+  ];
   return (
     <>
       <a
@@ -320,17 +333,22 @@ export function Header() {
                 {t('Tools', 'Инструменты')}
                 <ChevronDown size={14} aria-hidden="true" />
               </summary>
-              <div>
-                {utilities.map(([path, label]) => (
+              <div className="ed-tools-panel">
+                <p className="ed-tools-title" aria-hidden="true">
+                  {t('Instruments', 'Инструменты')} <em>{t('free to use', 'бесплатно')}</em>
+                </p>
+                {utilities.map(([path, label], index) => (
                   <Link
                     key={path}
                     to={path}
+                    animate={!path.startsWith('/#')}
                     onClick={() => {
                       if (toolsMenu.current) toolsMenu.current.open = false;
                     }}
                   >
-                    {label}
-                    <ArrowUpRight size={16} aria-hidden="true" />
+                    <InstrumentGlyph name={toolNotes[index][0]} />
+                    <strong>{label}</strong>
+                    <small>{toolNotes[index][1]}</small>
                   </Link>
                 ))}
               </div>
@@ -359,7 +377,12 @@ export function Header() {
               <Globe2 size={17} strokeWidth={1.55} aria-hidden="true" />
               {language.toUpperCase()}
             </Link>
-            <Link className="counter-header-brief" to="/join" aria-current={currentPage('/join')}>
+            <Link
+              className="counter-header-brief"
+              to="/join"
+              aria-current={currentPage('/join')}
+              data-magnetic=""
+            >
               {t('Get in touch', 'Связаться')}
               <SignatureArrow />
             </Link>
@@ -432,10 +455,63 @@ export function Header() {
   );
 }
 
+const deskClocks = [
+  ['Asia/Kolkata', 'Mumbai', 'Мумбаи'],
+  ['America/Sao_Paulo', 'São Paulo', 'Сан-Паулу'],
+  ['Africa/Nairobi', 'Nairobi', 'Найроби'],
+] as const;
+
+/* Local time in each sourcing region. Rendered after hydration, so SSR stays stable. */
+function DeskClocks() {
+  const { t, language } = useLocale();
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    setNow(new Date());
+    const timer = window.setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <ul
+      className="ed-clocks"
+      aria-label={t('Local time in our regions', 'Местное время в регионах')}
+    >
+      {deskClocks.map(([zone, en, ru]) => (
+        <li key={zone}>
+          <span>{t(en, ru)}</span>
+          <time>
+            {now
+              ? new Intl.DateTimeFormat(language === 'ru' ? 'ru-RU' : 'en-GB', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  timeZone: zone,
+                }).format(now)
+              : '––:––'}
+          </time>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function Footer() {
   const { t } = useLocale();
   return (
     <footer className="counter-footer counter-dark">
+      <div className="ed-footer-cta">
+        <Folio n="∞" light>
+          {t('Write to us', 'Напишите нам')}
+        </Folio>
+        <p className="ed-footer-ask">
+          {t('Who would you', 'С кем вас')} <em>{t('like to meet?', 'познакомить?')}</em>
+        </p>
+        <div className="ed-footer-actions">
+          <Link className="ed-button ed-button-light" to="/join" data-magnetic="">
+            <span>{t('Write a private message', 'Написать сообщение')}</span>
+            <SignatureArrow />
+          </Link>
+          <a href="mailto:hello@vladdos.com">hello@vladdos.com</a>
+        </div>
+      </div>
       <div className="counter-footer-inner">
         <div className="counter-footer-main">
           <div className="counter-footer-statement">
@@ -444,10 +520,7 @@ export function Footer() {
               {t('Good business starts', 'Хороший бизнес начинается')}
               <em>{t('with the right people.', 'с нужных людей.')}</em>
             </p>
-            <a href="mailto:hello@vladdos.com">
-              hello@vladdos.com
-              <SignatureArrow />
-            </a>
+            <DeskClocks />
           </div>
           <nav aria-label={t('Footer navigation', 'Навигация в подвале')}>
             <div>
@@ -468,6 +541,7 @@ export function Footer() {
             </div>
           </nav>
         </div>
+        <div className="ed-signature" aria-hidden="true" />
         <EditorialRule />
         <div className="counter-footer-baseline">
           <span>© {new Date().getUTCFullYear()} VlaDDoS Network</span>
@@ -556,6 +630,7 @@ export function RouteEffects() {
   const language = documentLanguage(location.pathname, location.search);
   const { data } = useGrowth();
   const previousScrollLocation = useRef<typeof location | null>(null);
+  useEffect(() => startEditionMotion(), []);
   useEffect(() => {
     updatePageHead(pageSeo(location.pathname, language, data));
   }, [location.pathname, language, data]);
@@ -594,14 +669,15 @@ export function RouteEffects() {
         ? 'atlas'
         : location.hash.slice(1) || (atlasLocation ? 'atlas' : '');
       const anchor = anchorId ? document.getElementById(anchorId) : null;
-      if (anchorId)
-        anchor?.scrollIntoView({
+      if (anchor)
+        anchor.scrollIntoView({
           behavior:
             changedPage || window.matchMedia('(prefers-reduced-motion: reduce)').matches
               ? 'instant'
               : 'smooth',
         });
-      else window.scrollTo({ top: 0, behavior: 'instant' });
+      // A fragment that names no element (a shared calculation) opens a new page at its top.
+      else if (!anchorId || changedPage) window.scrollTo({ top: 0, behavior: 'instant' });
       if (changedPage) completePageNavigation(previous.pathname, location.pathname);
     };
     if (previous?.pathname !== location.pathname && document.documentElement.dataset.pageTurn) {
