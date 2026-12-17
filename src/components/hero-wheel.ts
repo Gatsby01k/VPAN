@@ -1,5 +1,6 @@
-import { pearl, plate, project, turn, type HeroMotion } from './hero-motion';
+import { pearl, plane, plate, project, turn, type HeroMotion } from './hero-motion';
 import { clamp } from './thread-physics';
+import { pocketCodes, pocketOffset } from './wheel-pockets';
 
 type Pen = CanvasRenderingContext2D;
 const ink = '#160c09';
@@ -57,6 +58,26 @@ export function flare(p: Pen, x: number, y: number, strength: number) {
   p.restore();
 }
 
+// Market codes are engraved in the rotor's own plane, tops towards the rim as on a real wheel.
+function engrave(p: Pen, startAngle: number, step: number) {
+  p.save();
+  p.translate(903, 717);
+  p.transform(plane[0], plane[1], plane[2], plane[3], 0, 0);
+  p.textAlign = 'center';
+  p.textBaseline = 'middle';
+  p.font = "600 31px 'Bodoni Moda', Georgia, serif";
+  pocketCodes.forEach((code, i) => {
+    p.save();
+    p.rotate(startAngle + (i + 0.5) * step);
+    p.translate(262, 0);
+    p.rotate(Math.PI / 2);
+    p.fillStyle = i === 0 ? '#3b1d04' : i % 2 ? '#3a0418e6' : '#efc16fe6';
+    p.fillText(code, 0, 0);
+    p.restore();
+  });
+  p.restore();
+}
+
 function pockets(p: Pen, motion: HeroMotion, light: number, flash: number) {
   const phase = motion.rotor.value;
   p.fillStyle = gradient(p, 713, 903, 979, 538, ['#060304', '#171515', '#0a0706', '#32231b']);
@@ -64,8 +85,9 @@ function pockets(p: Pen, motion: HeroMotion, light: number, flash: number) {
   p.save();
   p.clip(lip);
   p.fillStyle = gradient(p, 720, 530, 1080, 921, ['#ff0068', '#dd0053', '#fb0066', '#e60058']);
-  const step = turn / 24;
-  const startAngle = phase + 0.2;
+  // One pocket for each market the network covers, and the house pocket in brass.
+  const step = turn / pocketCodes.length;
+  const startAngle = phase + pocketOffset;
   const sector = (path: Path2D, i: number) => {
     const start = startAngle + i * step;
     const a = project(start, 352);
@@ -76,9 +98,26 @@ function pockets(p: Pen, motion: HeroMotion, light: number, flash: number) {
     path.closePath();
   };
   const sectors = new Path2D();
-  for (let i = 0; i < 24; i += 2) sector(sectors, i);
+  for (let i = 1; i < pocketCodes.length; i += 2) sector(sectors, i);
   p.fill(sectors);
   stroke(p, sectors, '#ffc361b3', 1.3);
+  const house = new Path2D();
+  sector(house, 0);
+  p.fillStyle = gradient(p, 740, 583, 1028, 844, ['#7d4a0d', '#d6a24a', '#5f3507', '#c99540']);
+  p.fill(house);
+  stroke(p, house, '#ffe6a3', 1.3);
+  const glow = motion.glow.value;
+  if (motion.marked >= 0 && glow > 0.01) {
+    const picked = new Path2D();
+    sector(picked, motion.marked);
+    p.save();
+    p.globalAlpha = glow;
+    p.fillStyle = '#ffe6a6';
+    p.fill(picked);
+    stroke(p, picked, '#fffbea', 4);
+    p.restore();
+  }
+  engrave(p, startAngle, step);
   if (flash > 0) {
     const landing = new Path2D();
     sector(landing, Math.floor((motion.ball.value - startAngle) / step));
@@ -97,9 +136,10 @@ function pockets(p: Pen, motion: HeroMotion, light: number, flash: number) {
   p.fill(basin);
   p.save();
   p.clip(basin);
+  const facet = turn / 24;
   for (let i = 0; i < 24; i++) {
-    const a = project(phase + step * i, 240);
-    const b = project(phase + step * (i + 1), 240);
+    const a = project(phase + facet * i, 240);
+    const b = project(phase + facet * (i + 1), 240);
     p.beginPath();
     p.moveTo(899, 710);
     p.lineTo(899 + a.x, 710 + a.y);

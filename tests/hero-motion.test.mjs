@@ -9,6 +9,8 @@ import {
   rotationDelta,
   turn,
 } from '../src/components/hero-motion.ts';
+import { housePocket, pocketCodes, pocketOffset } from '../src/components/wheel-pockets.ts';
+import taxonomy from '../shared/taxonomy.json' with { type: 'json' };
 
 function step(scene, seconds, hz = 60) {
   let moving;
@@ -92,11 +94,62 @@ test('gripping the foreshortened rim tracks both ways across the angle seam and 
 
 test('rapid taps produce one bounded spin and the wrist settles without a permanent animation loop', () => {
   const scene = createHeroMotion();
-  for (let i = 0; i < 20; i++) scene.spin();
+  const random = Math.random;
+  Math.random = () => 0.5;
+  try {
+    for (let i = 0; i < 20; i++) scene.spin();
+  } finally {
+    Math.random = random;
+  }
   assert.equal(step(scene, 3), false);
   assert.equal(scene.rotor.value, Math.PI);
-  assert.equal(scene.ball.value, 0.31 - turn);
+  // One reader's spin: a full turn plus a random part of another, never a second spin.
+  assert.equal(scene.ball.value, 0.31 - 1.5 * turn);
   assert.equal(scene.hand.velocity, 0);
+});
+
+test('the wheel has a pocket for every market and the house, and a spin can land in any of them', () => {
+  const codes = taxonomy.countries.map((country) => country.code);
+  assert.deepEqual([...pocketCodes].sort(), [housePocket, ...codes].sort());
+  const random = Math.random;
+  const seen = new Set();
+  try {
+    for (let i = 0; i < 64; i++) {
+      Math.random = () => (i + 0.5) / 64;
+      const scene = createHeroMotion();
+      scene.spin();
+      step(scene, 3);
+      seen.add(scene.pocketAt(pocketCodes.length, pocketOffset));
+    }
+  } finally {
+    Math.random = random;
+  }
+  assert.equal(seen.size, pocketCodes.length);
+});
+
+test('a marked pearl sits in the centre of its pocket, rides the rotor and leaves without a jump', () => {
+  const scene = createHeroMotion();
+  const count = pocketCodes.length;
+  const width = turn / count;
+  scene.spin();
+  step(scene, 3);
+  const pocket = scene.pocketAt(count, pocketOffset);
+  scene.mark(pocket, count, pocketOffset);
+  assert.equal(step(scene, 3), false);
+  const inside = scene.ball.value - scene.rotor.value - pocketOffset - pocket * width;
+  assert.ok(Math.abs((((inside % turn) + turn) % turn) - width / 2) < 1e-6);
+  assert.equal(scene.glow.value, 1);
+  // Scrolling turns the rotor; the pearl stays in the same pocket.
+  scene.look(null, 0.4);
+  step(scene, 3);
+  assert.equal(scene.pocketAt(count, pocketOffset), pocket);
+  const resting = scene.ball.value;
+  scene.unmark();
+  step(scene, 1 / 60);
+  assert.ok(Math.abs(scene.ball.value - resting) < 0.01);
+  assert.equal(step(scene, 3), false);
+  assert.equal(scene.glow.value, 0);
+  assert.equal(scene.showing, false);
 });
 
 test('the chip lifts on hover, shows its reverse at the apex and returns to the paper', () => {

@@ -10,6 +10,8 @@ const finish = reveal + 0.56;
 const tilt = 0.671;
 const cos = Math.cos(tilt),
   sin = Math.sin(tilt);
+// The rotor's plane as a canvas transform: wheel units in, plate units out.
+export const plane = [cos, sin, -sin * 0.446, cos * 0.446] as const;
 
 // Local axes of the brass wheel. Its minor axis is foreshortened, while
 // height above the track projects towards the upper right of the picture.
@@ -87,6 +89,21 @@ export function createHeroMotion() {
   let beadOffset = 0;
   let pointer: Point | null = null;
   let scroll = 0;
+  let steering = 0;
+  // While a pick is shown the pearl sits in its pocket and turns with the rotor.
+  const glow = axis();
+  let marked = -1;
+  let showing = false;
+  let lock: number | null = null;
+  const release = () => {
+    if (lock === null) return;
+    beadOffset = ball.value - 0.31 + 10.8 * scroll + 1.8 * steering;
+    lock = null;
+  };
+  const unmark = () => {
+    showing = false;
+    release();
+  };
 
   return {
     eyes,
@@ -95,6 +112,28 @@ export function createHeroMotion() {
     rotor,
     ball,
     rolling,
+    glow,
+    get marked() {
+      return marked;
+    },
+    get showing() {
+      return showing;
+    },
+    /** The pocket under the pearl, counting from the rotor's first pocket. */
+    pocketAt(count: number, offset: number) {
+      const step = turn / count;
+      const index = Math.floor((ball.value - rotor.value - offset) / step);
+      return ((index % count) + count) % count;
+    },
+    mark(index: number, count: number, offset: number) {
+      const step = turn / count;
+      const centre = offset + (index + 0.5) * step;
+      const relative = ball.value - rotor.value;
+      lock = centre + turn * Math.round((relative - centre) / turn);
+      marked = index;
+      showing = true;
+    },
+    unmark,
     get chip() {
       return chip;
     },
@@ -113,12 +152,15 @@ export function createHeroMotion() {
       scroll = clamp(progress);
     },
     spin(initial = false) {
+      unmark();
       // Don't queue an unbounded spin when a user repeatedly taps.
       if (Math.abs(beadOffset - 10.8 * scroll - ball.value) > 3.5) return;
       axleOffset += initial ? Math.PI / 2 : Math.PI;
-      beadOffset -= turn;
+      // A reader's spin travels an extra, random distance, so any pocket can come up.
+      beadOffset -= turn + (initial ? 0 : Math.random() * turn);
     },
     twist(delta: number) {
+      unmark();
       axleOffset += delta;
       beadOffset -= delta * 0.72;
     },
@@ -149,6 +191,7 @@ export function createHeroMotion() {
       const pan = pointer ? clamp((pointer.x - 805) / 760, -1, 1) : 0;
       const lift = pointer ? clamp((pointer.y - 440) / 510, -1, 1) : 0;
       const steer = 1.07 * pan + 0.37 * lift;
+      steering = steer;
       // Eyes lead the neck. The pearl takes longer to settle than the axle.
       follow(eyes.x, x, 27);
       follow(eyes.y, y, 27);
@@ -156,17 +199,24 @@ export function createHeroMotion() {
       follow(head.y, aim ? y : Math.min(1, scroll * 3), 11);
       function spinFor(seconds: number) {
         follow(rotor, axleOffset + 6.8 * scroll + steer, held ? 26 : 9, seconds);
-        follow(ball, 0.31 + beadOffset - 10.8 * scroll - 1.8 * steer, 6.8, seconds);
+        follow(
+          ball,
+          lock === null ? 0.31 + beadOffset - 10.8 * scroll - 1.8 * steer : rotor.value + lock,
+          lock === null ? 6.8 : 9,
+          seconds,
+        );
       }
       // Split the frame at impact so the launch is independent of refresh rate.
       // A hand already gripping the wheel takes priority over the toss.
       if (previous < flight && tossTime >= flight && !held) {
         spinFor(flight - previous);
+        unmark();
         axleOffset += turn + 0.44;
         beadOffset -= 2 * turn + 0.91;
         spinFor(tossTime - flight);
       } else spinFor(dt);
       follow(rolling, clamp(Math.abs(ball.velocity) / 3.6), 10);
+      follow(glow, showing ? 1 : 0, 6);
       follow(hand, clamp(Math.abs(rotor.velocity) * 0.22 + 0.19 * lift + 0.25 * scroll), 13);
       return moving;
     },

@@ -7,11 +7,11 @@ import { NLink as Link } from '../components/NetworkLayout';
 import { PaymentRoutePlanner } from '../components/PaymentRoutePlanner';
 import { Engraving, HeroImpression } from '../components/CounterpartArt';
 import { KnowledgeTeaser } from '../components/KnowledgeTeaser';
-import { PaymentAtlas } from '../components/PaymentAtlas';
 import { RegionImpression } from '../components/MarketImpression';
 import { countries, label, providerFitPath, providerFitReviews, regions } from '../network';
 import { paymentRouteLink } from '../paymentRoute';
 import { PageThread, ThreadPoint } from '../edition/PageThread';
+import { FutureScene } from '../edition/FutureScene';
 import { StitchScene } from '../edition/StitchScene';
 import { requestSpin } from '../edition/wheel-pick';
 import '../counterpart-home.css';
@@ -126,7 +126,7 @@ export default function Home() {
 
       <div className="thread-under">
         <ThreadPoint kind="dive" />
-        <PaymentAtlas />
+        <FutureScene />
       </div>
 
       <StitchScene />

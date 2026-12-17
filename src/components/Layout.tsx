@@ -53,9 +53,9 @@ function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) 
       path: paymentCostPath,
     },
     {
-      title: t('Payment atlas', 'Атлас платежей'),
-      subtitle: t('Explore methods on the map', 'Способы оплаты на карте'),
-      path: '/#atlas',
+      title: t('Payments 2030', 'Платежи 2030'),
+      subtitle: t('How the money route gets shorter', 'Как сокращается путь денег'),
+      path: '/#future',
     },
     {
       title: t('Payment provider RFP template', 'Шаблон RFP для платёжного провайдера'),
@@ -295,7 +295,7 @@ export function Header() {
   const utilities = [
     [providerFitPath, t('Check providers', 'Проверить PSP')],
     [paymentRouteLink(), t('Plan a route', 'Спланировать платежи')],
-    ['/#atlas', t('Payment atlas', 'Атлас платежей')],
+    ['/#future', t('Payments 2030', 'Платежи 2030')],
     [paymentCostPath, t('Fee calculator', 'Калькулятор комиссий')],
     [paymentRfpPath, t('Compare PSP quotes', 'Сравнить предложения PSP')],
   ];
@@ -305,7 +305,7 @@ export function Header() {
       'compass',
       t('Market, methods and checks in one plan', 'Рынок, методы и проверки в одном плане'),
     ],
-    ['globe', t('Every local method on one map', 'Все локальные методы на одной карте')],
+    ['globe', t('Cards, local rails, AI agents', 'Карты, местные системы, ИИ-агенты')],
     ['scale', t('Your effective rate and break-even', 'Эффективная и предельная ставка')],
     ['ledger', t('One request, replies side by side', 'Один запрос, ответы рядом')],
   ];
@@ -597,25 +597,17 @@ export function RouteEffects() {
       providerFitPaths.includes(location.pathname)
     )
       return;
-    const atlasLocation =
-      location.pathname === '/' && new URLSearchParams(location.search).has('atlas');
-    const atlasChange = atlasLocation && location.hash === '#atlas' && navigationType === 'REPLACE';
     if (
       previous &&
       previous.pathname === location.pathname &&
-      (atlasChange || (previous.hash === location.hash && previous.search !== location.search))
+      previous.hash === location.hash &&
+      previous.search !== location.search
     )
       return;
     const scroll = () => {
       const changedPage = previous && previous.pathname !== location.pathname;
       if (changedPage) document.getElementById('main')?.focus({ preventScroll: true });
-      const atlasReturn =
-        location.pathname === '/' &&
-        navigationType === 'POP' &&
-        previous?.state?.fromAtlas === true;
-      const anchorId = atlasReturn
-        ? 'atlas'
-        : location.hash.slice(1) || (atlasLocation ? 'atlas' : '');
+      const anchorId = location.hash.slice(1);
       const anchor = anchorId ? document.getElementById(anchorId) : null;
       if (anchor)
         anchor.scrollIntoView({
