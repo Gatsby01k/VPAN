@@ -3,6 +3,7 @@ import { useGrowth } from '../growth';
 import { useLocale } from '../locale';
 import { FieldNotebook } from './FieldNotebook';
 import { paymentRfpPath } from '../paymentRfp';
+import { Folio } from '../edition/Typeset';
 
 export function KnowledgeTeaser({ market = '' }: { market?: string }) {
   const { data } = useGrowth();
@@ -17,10 +18,20 @@ export function KnowledgeTeaser({ market = '' }: { market?: string }) {
   ).slice(0, 3);
   const rfpLink = market ? `${paymentRfpPath}?country=${market}` : paymentRfpPath;
   return (
-    <section className="field-shelf" aria-labelledby="field-shelf-title">
+    <section
+      className="field-shelf"
+      id={market ? undefined : 'field-notes'}
+      aria-labelledby="field-shelf-title"
+      data-index-label={market ? undefined : 'Field notes|Материалы'}
+      data-index-n={market ? undefined : '08'}
+    >
       <FieldNotebook />
       <div className="field-shelf-copy">
-        <p className="world-label">{t('Field notes', 'Полевые заметки')}</p>
+        {market ? (
+          <p className="world-label">{t('Field notes', 'Полевые заметки')}</p>
+        ) : (
+          <Folio n="08">{t('Field notes', 'Полевые заметки')}</Folio>
+        )}
         <h2 id="field-shelf-title">
           {t('Before the first', 'До первого')} <em>{t('conversation.', 'разговора.')}</em>
         </h2>

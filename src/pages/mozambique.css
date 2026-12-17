@@ -24,8 +24,7 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.mz-providers,
-.mz-fields {
+.mz-providers {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
   gap: 12px;
@@ -41,10 +40,7 @@
   padding: 14px;
   border: 1px solid var(--counter-rule);
 }
-.mz-providers dl,
-.mz-form,
-.mz-telegram,
-.mz-fields label {
+.mz-providers dl {
   display: grid;
   gap: 10px;
 }
@@ -60,38 +56,6 @@
 }
 .mz-questions li + li {
   margin-top: 8px;
-}
-.mz-form[hidden] {
-  display: none;
-}
-.mz-form .action,
-.mz-telegram :is(.action, button) {
-  justify-self: start;
-}
-.mz-fields :is(select, input),
-.mz-telegram textarea {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  padding-block: 6px;
-  color: var(--counter-ink);
-  font: inherit;
-}
-.mz-fields input,
-.mz-telegram textarea {
-  padding-inline: 12px;
-  border: 1px solid var(--control-line);
-  border-radius: var(--control-radius);
-  background: var(--surface);
-}
-.mz-form fieldset label {
-  display: inline-block;
-  padding: 8px 18px 8px 0;
-}
-.mz-consent {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
 }
 .mz-local-header {
   display: flex;

@@ -438,8 +438,7 @@ a:is(:hover, :focus-visible, [aria-current='page']) > .nav-eyelet {
 #main[data-public-page] :is(.page-standfirst, .section-description, .country-intro) {
   color: var(--counter-dim);
 }
-#main[data-public-page] :is(.counter-page-intro, .page-heading, .connection-engine) > .eyebrow,
-#main[data-public-page] .engine-title .eyebrow {
+#main[data-public-page] :is(.counter-page-intro, .page-heading, .connection-engine) > .eyebrow {
   color: #785018;
 }
 
@@ -915,134 +914,6 @@ a:is(:hover, :focus-visible, [aria-current='page']) > .nav-eyelet {
   padding-bottom: 10px;
   margin-bottom: 20px;
 }
-
-.brief-entry {
-  grid-template-rows: auto 1fr;
-  align-items: start;
-}
-.brief-entry-title {
-  grid-column: 1 / -1;
-  margin-bottom: 22px;
-}
-.brief-entry-title .folio {
-  display: block;
-  margin-top: 16px;
-}
-.brief-entry-title h2 {
-  font: 540 clamp(2rem, 4.3vw, 4.4rem)/1.03 var(--counter-display);
-  letter-spacing: -0.055em;
-}
-.brief-entry-title p {
-  margin-top: 5px;
-  color: var(--counter-dim);
-}
-.brief-entry-form {
-  grid-column: 1 / 7;
-}
-.brief-entry-next {
-  grid-column: 8 / -1;
-}
-.brief-entry-next p {
-  color: var(--counter-dim);
-  max-width: 26rem;
-  margin-bottom: 10px;
-}
-.brief-entry-intent {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--counter-rule);
-}
-.brief-entry-intent button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 49px;
-  padding: 6px 10px;
-  border-left: 1px solid var(--counter-rule);
-  font: 750 0.86rem/1.2 var(--counter-meta);
-}
-.brief-entry-intent button:last-child {
-  border-right: 1px solid var(--counter-rule);
-}
-.brief-entry-intent button[aria-pressed='true'] {
-  color: var(--counter-mark);
-  background: #a000450c;
-}
-.brief-entry-form label {
-  display: grid;
-  gap: 6px;
-  margin-top: 12px;
-  font-size: 0.86rem;
-  font-weight: 730;
-}
-.brief-entry-form select {
-  min-width: 0;
-  min-height: 48px;
-  border: 1px solid var(--counter-rule);
-  border-radius: 0;
-  padding-inline: 10px;
-  background: #fff8eb;
-  color: var(--counter-ink);
-  font-size: 16px;
-}
-
-#main[data-public-page='brief'] .connection-engine {
-  padding-top: 0;
-}
-#main[data-public-page='brief'] .engine-title h1 {
-  margin: 8px 0 12px;
-  color: var(--counter-ink);
-  font: 530 clamp(3rem, 7.1vw, 7.35rem)/0.94 var(--counter-display);
-  letter-spacing: -0.058em;
-}
-#main[data-public-page='brief'] .engine-title h1 em {
-  color: var(--counter-mark);
-}
-#main[data-public-page='brief'] .engine-title p {
-  color: var(--counter-dim);
-}
-#main[data-public-page='brief'] .engine-progress {
-  align-items: center;
-  gap: 4px;
-  border-bottom: 1px solid var(--counter-rule);
-}
-#main[data-public-page='brief'] .engine-progress button {
-  min-height: 48px;
-  border-radius: 0;
-  padding: 8px clamp(5px, 1.3vw, 20px);
-  color: var(--counter-dim);
-}
-#main[data-public-page='brief'] .engine-progress button[aria-current='step'] {
-  background: #a000450c;
-  box-shadow: inset 0 -2px var(--counter-mark);
-  color: var(--counter-mark);
-}
-#main[data-public-page='brief'] .intent-selector {
-  margin-bottom: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-}
-#main[data-public-page='brief'] .intent-selector button {
-  border: 1px solid var(--counter-rule);
-  border-bottom: 0;
-  border-radius: 0;
-}
-#main[data-public-page='brief'] .intent-selector button[aria-pressed='true'] {
-  background: #a000450c;
-  box-shadow: none;
-}
-#main[data-public-page='brief'] .intent-selector button[aria-pressed='true'] > span {
-  color: var(--counter-mark);
-}
-#main[data-public-page='brief'] .loom-section {
-  border-color: var(--counter-rule);
-}
-#main[data-public-page='brief'] .loom-label > span {
-  border-radius: 0;
-  transform: rotate(-4deg);
-}
 #main[data-public-page='brief']
   :is(
     .engine-role-option,
@@ -1069,49 +940,6 @@ a:is(:hover, :focus-visible, [aria-current='page']) > .nav-eyelet {
   ) {
   border-color: var(--counter-mark);
 }
-#main[data-public-page='brief'] .choice-set button {
-  min-height: 44px;
-}
-#main[data-public-page='brief'] .live-brief {
-  border-radius: 0;
-  border: 0;
-  border-top: 2px solid var(--counter-gold);
-  background: #fff8eb96;
-  box-shadow: none;
-}
-#main[data-public-page='brief'] .brief-mobile-summary {
-  border-radius: 0;
-  box-shadow: none;
-  border: 1px solid var(--counter-rule);
-}
-#main[data-public-page='brief'] .engine-submit {
-  position: relative;
-  min-width: 0;
-}
-#main[data-public-page='brief'] .engine-submit[data-pending='true'] .submit-action {
-  padding-inline-end: 99px;
-  opacity: 1;
-}
-#main[data-public-page='brief'] .engine-submit .thread-progress {
-  --protocol-accent: #ff82b2;
-  --protocol-paper: var(--counter-ink);
-  position: absolute;
-  inset: 50% 17px auto auto;
-  margin: 0;
-  width: 64px;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-#main[data-public-page='brief'] .submit-action {
-  border: 0;
-  border-radius: 0;
-  background: var(--counter-ink);
-  color: var(--counter-ivory);
-}
-#main[data-public-page='brief'] .submit-action:hover {
-  background: #272018;
-  color: var(--counter-ivory);
-}
 #main[data-public-page='brief'] .receipt {
   background: #fff8eb;
   border: 1px solid var(--counter-rule);
@@ -1124,11 +952,7 @@ a:is(:hover, :focus-visible, [aria-current='page']) > .nav-eyelet {
   margin-inline: 0;
   color: #785018;
 }
-#main[data-public-page='brief'] .receipt-reference {
-  border-radius: 0;
-}
-#main[data-public-page='brief'] .receipt h1,
-#main[data-public-page='brief'] .telegram-review h1 {
+#main[data-public-page='brief'] .receipt h1 {
   font-family: var(--counter-display);
 }
 #main[data-public-page='brief'] .form-error {
@@ -1288,13 +1112,6 @@ a:is(:hover, :focus-visible, [aria-current='page']) > .nav-eyelet {
   }
   #main[data-public-page='markets'] .region-picker button > span:not(.folio) {
     font-size: 0.71rem;
-  }
-  .brief-entry-form,
-  .brief-entry-next {
-    grid-column: 1 / -1;
-  }
-  .brief-entry-next {
-    margin-top: 17px;
   }
   #main[data-public-page='knowledge'] .field-notes > a {
     grid-template-columns: 1.4rem minmax(0, 1fr) 21px;

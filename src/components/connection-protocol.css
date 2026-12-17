@@ -13,7 +13,7 @@
   --counter-column: clamp(12px, 1.65vw, 28px);
   --counter-display: 'Bodoni Moda', 'Cormorant', Georgia, serif;
   --counter-sans: 'Manrope Variable', Arial, sans-serif;
-  --counter-meta: 'Inter Variable', Arial, sans-serif;
+  --counter-meta: 'Manrope Variable', Arial, sans-serif;
   --counter-tension: cubic-bezier(0.22, 1, 0.36, 1);
   --counter-response: 180ms;
   --counter-stitch: 340ms;

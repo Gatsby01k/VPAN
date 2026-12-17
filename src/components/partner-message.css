@@ -211,3 +211,112 @@
     justify-content: center;
   }
 }
+
+/* The brief bar: openings while the page is empty, then what the words already cover. */
+.vn-letter .vn-brief {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-height: 46px;
+  padding: 8px 0 4px;
+}
+.vn-brief-label {
+  margin-right: 4px;
+  color: var(--counter-gold);
+  font: 700 0.64rem/1 var(--counter-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.vn-letter .vn-brief button {
+  min-height: 32px;
+  padding: 0 13px;
+  border: 1px solid #a46b2466;
+  border-radius: 999px;
+  background: #fff8eb99;
+  color: var(--counter-ink);
+  font: 650 0.8rem/1 var(--counter-sans);
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    border-color 0.25s,
+    color 0.25s;
+}
+.vn-letter .vn-brief button:is(:hover, :focus-visible) {
+  background: var(--counter-ink);
+  border-color: var(--counter-ink);
+  color: var(--counter-ivory);
+}
+.vn-brief ul {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vn-brief li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 0 11px;
+  border: 1px dashed #a46b2499;
+  border-radius: 999px;
+  color: #6f5a43;
+  font: 600 0.78rem/1 var(--counter-sans);
+  transition:
+    border-color 0.3s,
+    background 0.3s,
+    color 0.3s;
+}
+.vn-brief li::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+.vn-brief li[data-on] {
+  border-style: solid;
+  border-color: #a0004566;
+  background: #fff8eb;
+  color: var(--counter-ink);
+}
+.vn-brief li[data-on]::before {
+  background: var(--counter-thread);
+  border-color: var(--counter-thread);
+}
+.vn-brief-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+}
+.vn-brief-meter i {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: #a46b2440;
+  transition: background 0.3s;
+}
+.vn-brief-meter i[data-on] {
+  background: var(--counter-thread);
+}
+.vn-brief-meter b {
+  margin-left: 6px;
+  color: #6f5a43;
+  font: 650 0.72rem/1 var(--counter-sans);
+  font-variant-numeric: tabular-nums;
+}
+@media (forced-colors: active) {
+  .vn-brief li[data-on]::before,
+  .vn-brief-meter i[data-on] {
+    background: CanvasText;
+  }
+}

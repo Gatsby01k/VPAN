@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { useLocale } from '../locale';
@@ -10,8 +10,19 @@ import { CounterSeal, Engraving, HeroImpression, StitchMark } from '../component
 import { KnowledgeTeaser } from '../components/KnowledgeTeaser';
 import { PaymentAtlas } from '../components/PaymentAtlas';
 import { RegionImpression } from '../components/MarketImpression';
+import { InstrumentGlyph } from '../edition/Glyphs';
 import { countries, label, providerFitPath, providerFitReviews, regions } from '../network';
 import { paymentRouteLink } from '../paymentRoute';
+import {
+  EditionIndex,
+  Folio,
+  HouseRules,
+  Instruments,
+  Lines,
+  MethodTicker,
+  Tariff,
+  WaysIn,
+} from '../edition/HomeSections';
 import '../counterpart-home.css';
 
 const milestones = [
@@ -84,8 +95,9 @@ export default function Home() {
       planner.current.open = true;
   }, [hash, search]);
   return (
-    <div className="counterpart-home">
+    <div className="counterpart-home edition-home">
       <MessageCover />
+      <MethodTicker />
       <nav className="cover-markets" aria-label={t('Market directory', 'Каталог рынков')}>
         <div className="cover-market-inner">
           <Link to="/markets" className="cover-market-index">
@@ -105,36 +117,60 @@ export default function Home() {
         </div>
       </nav>
 
-      <details ref={planner} id="exchange" className="vn-planner">
-        <summary>{t('Payment route planner', 'Планирование платежей')}</summary>
-        <PaymentRoutePlanner />
-      </details>
-      <nav
-        className="cover-tool-links wrap"
-        aria-label={t('Payment checks', 'Проверки подключения')}
-      >
-        <Link className="cover-route-link" to={providerFitPath} animate={false}>
-          {t('Check providers', 'Проверить PSP')} <ArrowUpRight size={14} aria-hidden="true" />
-        </Link>
-        {providerFitReviews.map(({ country, method, path }) => (
-          <Link className="cover-route-link" key={path} to={path} animate={false}>
-            <span>
-              {label(
-                countries.find(({ id }) => id === country),
-                language,
-              )}
-            </span>{' '}
-            <strong>{method}</strong>
-            <ArrowUpRight size={14} aria-hidden="true" />
-          </Link>
-        ))}
-      </nav>
+      <WaysIn />
       <PaymentAtlas />
 
-      <section className="world-procedure" id="how-it-works" aria-labelledby="process-title">
-        <div className="procedure-title">
-          <p className="world-label">{t('The procedure', 'Процедура')}</p>
-          <h2 id="process-title">{t('Before we introduce.', 'До знакомства.')}</h2>
+      <Instruments planner={planner}>
+        <details ref={planner} id="exchange" className="vn-planner">
+          <summary>
+            <span className="ed-drawer-glyph" aria-hidden="true">
+              <InstrumentGlyph name="compass" />
+            </span>
+            <span className="ed-drawer-text">
+              <strong>{t('Payment route planner', 'Планирование платежей')}</strong>
+              <small>
+                {t(
+                  'Pick a market and a flow: methods, checks and provider questions come back as one plan.',
+                  'Выберите рынок и поток: методы, проверки и вопросы к провайдерам соберутся в один план.',
+                )}
+              </small>
+            </span>
+          </summary>
+          <PaymentRoutePlanner />
+        </details>
+        <nav className="cover-tool-links" aria-label={t('Payment checks', 'Проверки подключения')}>
+          <Link className="cover-route-link" to={providerFitPath} animate={false}>
+            {t('Check providers', 'Проверить PSP')} <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
+          {providerFitReviews.map(({ country, method, path }) => (
+            <Link className="cover-route-link" key={path} to={path} animate={false}>
+              <span>
+                {label(
+                  countries.find(({ id }) => id === country),
+                  language,
+                )}
+              </span>{' '}
+              <strong>{method}</strong>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+          ))}
+        </nav>
+      </Instruments>
+
+      <Tariff />
+
+      <section
+        className="world-procedure"
+        id="how-it-works"
+        aria-labelledby="process-title"
+        data-index-label="Procedure|Процедура"
+        data-index-n="06"
+      >
+        <div className="procedure-title" data-reveal="">
+          <Folio n="06">{t('The procedure', 'Процедура')}</Folio>
+          <h2 id="process-title">
+            <Lines>{t('Before we introduce.', 'До знакомства.')}</Lines>
+          </h2>
           <ThreadLink to="/network#commercial-model" variant="utility">
             {t('Read the commercial terms', 'Как устроена оплата')}
           </ThreadLink>
@@ -142,7 +178,7 @@ export default function Home() {
         </div>
         <ol className="procedure-stitches">
           {milestones.map(([en, ru, description, descriptionRu], i) => (
-            <li key={en}>
+            <li key={en} data-reveal="" style={{ '--i': i } as CSSProperties}>
               <span aria-hidden="true">
                 <StitchMark stage={i} />
               </span>
@@ -153,7 +189,9 @@ export default function Home() {
         </ol>
       </section>
 
+      <HouseRules />
       <KnowledgeTeaser />
+      <EditionIndex />
     </div>
   );
 }

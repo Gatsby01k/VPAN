@@ -2,11 +2,6 @@
 .network-product {
   padding-top: 95px;
 }
-.network-product .page-intro h1 em,
-.network-product .invitation h2 em,
-.network-product .engine-title h1 em {
-  color: var(--ink);
-}
 .network-product .action {
   background: none;
   color: var(--ink);
@@ -24,85 +19,24 @@
 .network-product .action > svg {
   color: var(--pink);
 }
-.network-product .submit-action,
 .network-product .desk-login .action {
   background: var(--ink);
   color: var(--paper);
   border: 0;
   padding: 16px 22px;
 }
-.network-product .live-brief {
-  transform: none;
-  background: transparent;
-  box-shadow: none;
-  border-color: var(--line);
-}
-.network-product .live-brief h2 em {
-  color: var(--ink);
-}
-.network-product .intent-selector > button {
-  background: none;
-  color: var(--ink);
-}
-.network-product .intent-selector > button[aria-pressed='true'] {
-  background: none;
-  color: var(--ink);
-  box-shadow: inset 0 -2px 0 var(--pink);
-  border-color: var(--line);
-}
-.network-product .intent-selector > button[aria-pressed='true'] > span {
-  color: var(--pink);
-}
-.network-product .choice-set button[aria-pressed='true'] {
-  background: #ff006d0b;
-  border-color: var(--pink);
-  color: var(--ink);
-  box-shadow: none;
-}
-.network-product .choice-set button[aria-pressed='true']:before {
-  color: var(--pink);
-}
-.network-product .connection-engine {
-  padding-top: 60px;
-}
-.network-product .engine-title {
-  margin-bottom: 40px;
-}
-.network-product .loom-section:before,
-.network-product .loom-section:after {
-  display: none;
-}
-.network-product .live-brief:before,
-.network-product .brief-pin {
-  display: none;
-}
 .network-product .receipt {
   background: none;
   border-color: var(--line);
-}
-.network-product .about-art {
-  margin-inline: 0;
 }
 @media (max-width: 800px) {
   .network-product {
     padding-top: 90px;
   }
-  .network-product .connection-engine {
-    padding-top: 35px;
-  }
 }
 @media (max-width: 600px) {
   .network-product {
     padding-top: 76px;
-  }
-  .network-product .connection-engine {
-    padding-top: 30px;
-  }
-  .network-product .engine-title h1 {
-    font-size: 49px;
-  }
-  .network-product .page-intro {
-    padding-top: 45px;
   }
 }
 .retained-country-actions {
@@ -110,83 +44,8 @@
   flex-wrap: wrap;
   gap: 16px 28px;
 }
-/* Shared entry and brief controls follow the paper, ink and thread system. */
-.engine-progress {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin: 0 0 30px;
-  border-bottom: 1px solid var(--line);
-}
-.engine-progress button {
-  min-height: 48px;
-  border: 0;
-  background: none;
-  padding: 10px 0;
-  color: var(--muted);
-  font:
-    12px/1.5 'Courier New',
-    monospace;
-  text-align: left;
-}
-.engine-progress button[aria-current='step'] {
-  color: var(--ink);
-  box-shadow: 0 2px var(--pink);
-}
-.scenario-hint {
-  margin: 20px 0 0;
-  font-size: 15px;
-  line-height: 1.7;
-  max-width: 560px;
-}
-.scope-confirmation {
-  padding: 24px 0;
-  border-block: 1px solid var(--line);
-}
-.scope-confirmation p {
-  font-size: 17px;
-  line-height: 1.6;
-  margin: 14px 0;
-}
-.selected-markets {
-  margin-top: 18px;
-  font-size: 13px;
-  line-height: 2;
-}
-.selected-markets button {
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: none;
-  color: var(--ink);
-  margin-left: 12px;
-  min-height: 44px;
-}
 #engine-contact-step {
   scroll-margin-top: 110px;
-}
-.brief-copy {
-  font:
-    13px/1.7 'Courier New',
-    monospace;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.connection-engine .submit-action {
-  margin-top: 24px;
-}
-.connection-engine :is(input, textarea, select) {
-  scroll-margin-top: 120px;
-}
-@media (max-width: 600px) {
-  .engine-progress {
-    gap: 12px;
-  }
-  .engine-progress button {
-    font-size: 11px;
-  }
-  .engine-form .live-brief {
-    display: none;
-  }
 }
 .country-source {
   display: flex;
