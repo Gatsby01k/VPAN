@@ -166,4 +166,64 @@
       stroke-dashoffset: 1;
     }
   }
+
+  .page-turn-lace {
+    position: absolute;
+    top: 0;
+    left: calc(50% - 15px);
+    width: 30px;
+    height: 100%;
+    overflow: visible;
+    mask-image: linear-gradient(
+      #000 calc(47% - var(--clasp-size) * 0.5),
+      transparent calc(47% - var(--clasp-size) * 0.42),
+      transparent calc(47% + var(--clasp-size) * 0.42),
+      #000 calc(47% + var(--clasp-size) * 0.5)
+    );
+  }
+
+  .page-turn-lace path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .page-turn-lace-shade {
+    stroke: #6c1741;
+    stroke-width: 5.6;
+  }
+
+  .page-turn-lace-cord {
+    stroke: #f04b91;
+    stroke-width: 3.6;
+  }
+
+  :root[data-page-turn] .page-turn-lace path {
+    animation: page-turn-lace 210ms cubic-bezier(0.3, 0, 0.2, 1) 40ms both;
+  }
+
+  :root[data-page-turn='opening'] .page-turn-lace path {
+    animation: page-turn-unlace 130ms ease-in both;
+  }
+
+  @keyframes page-turn-lace {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes page-turn-unlace {
+    from {
+      stroke-dashoffset: 0;
+    }
+    to {
+      stroke-dashoffset: -1;
+    }
+  }
 }

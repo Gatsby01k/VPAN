@@ -1,56 +1,31 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { useLocale } from '../locale';
 import { PartnerMessage } from '../components/PartnerMessage';
 import { NLink as Link } from '../components/NetworkLayout';
 import { PaymentRoutePlanner } from '../components/PaymentRoutePlanner';
-import { ThreadLink } from '../components/Editorial';
-import { CounterSeal, Engraving, HeroImpression, StitchMark } from '../components/CounterpartArt';
+import { Engraving, HeroImpression } from '../components/CounterpartArt';
 import { KnowledgeTeaser } from '../components/KnowledgeTeaser';
 import { PaymentAtlas } from '../components/PaymentAtlas';
 import { RegionImpression } from '../components/MarketImpression';
-import { InstrumentGlyph } from '../edition/Glyphs';
 import { countries, label, providerFitPath, providerFitReviews, regions } from '../network';
 import { paymentRouteLink } from '../paymentRoute';
-import {
-  EditionIndex,
-  Folio,
-  HouseRules,
-  Instruments,
-  Lines,
-  MethodTicker,
-  Tariff,
-  WaysIn,
-} from '../edition/HomeSections';
+import { PageThread, ThreadPoint } from '../edition/PageThread';
+import { StitchScene } from '../edition/StitchScene';
+import { requestSpin } from '../edition/wheel-pick';
 import '../counterpart-home.css';
 
-const milestones = [
-  [
-    'Qualification',
-    'Квалификация',
-    'We clarify the company, the market, the need and the capabilities on offer.',
-    'Уточняем компанию, рынок, задачу и предлагаемые возможности.',
-  ],
-  [
-    'Permission & terms',
-    'Разрешение и условия',
-    'We agree what can be shared, who is responsible and how the work is paid.',
-    'Согласуем, что можно раскрыть, кто за что отвечает и как оплачивается работа.',
-  ],
-  [
-    'Introduction',
-    'Знакомство',
-    'When there is a credible fit and permission on both sides, we connect the people involved.',
-    'При обоснованном соответствии и согласии обеих сторон знакомим участников.',
-  ],
-  [
-    'Follow-through',
-    'Развитие сделки',
-    'We follow the discussion and track agreed milestones and outcomes.',
-    'Следим за обсуждением, согласованными этапами и результатами.',
-  ],
-] as const;
+function RouletteMark() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="10" />
+      <circle cx="12" cy="12" r="5.2" />
+      <path d="M12 2v4.8M12 17.2V22M2 12h4.8M17.2 12H22M4.9 4.9l3.4 3.4m7.4 7.4 3.4 3.4m0-14.2-3.4 3.4m-7.4 7.4-3.4 3.4" />
+      <circle cx="17.6" cy="8.1" r="1.6" className="cover-spin-ball" />
+    </svg>
+  );
+}
 
 export function MessageCover() {
   const { t } = useLocale();
@@ -71,9 +46,15 @@ export function MessageCover() {
         <div className="world-cover-invitation">
           <p>
             {t(
-              'Tell us about your business and the partner you have in mind. You can paste an existing message.',
-              'Расскажите о своём бизнесе и с кем хотите работать. Можно вставить готовое сообщение.',
-            )}
+              'Tell us about your business and the partner you have in mind.',
+              'Расскажите о своём бизнесе и с кем хотите работать.',
+            )}{' '}
+            {t('Or ', 'Или ')}
+            <button type="button" className="cover-spin" onClick={requestSpin}>
+              <RouletteMark />
+              {t('spin the wheel', 'крутаните рулетку')}
+            </button>
+            {t(' for a market.', ' — она выберет рынок.')}
           </p>
           <PartnerMessage />
         </div>
@@ -95,10 +76,10 @@ export default function Home() {
       planner.current.open = true;
   }, [hash, search]);
   return (
-    <div className="counterpart-home edition-home">
+    <div className="counterpart-home thread-home">
       <MessageCover />
-      <MethodTicker />
       <nav className="cover-markets" aria-label={t('Market directory', 'Каталог рынков')}>
+        <ThreadPoint kind="dive" />
         <div className="cover-market-inner">
           <Link to="/markets" className="cover-market-index">
             {t('Market directory', 'Каталог рынков')}
@@ -115,83 +96,42 @@ export default function Home() {
             <ArrowUpRight size={19} aria-hidden="true" />
           </Link>
         </div>
+        <ThreadPoint kind="rise" />
       </nav>
 
-      <WaysIn />
-      <PaymentAtlas />
-
-      <Instruments planner={planner}>
-        <details ref={planner} id="exchange" className="vn-planner">
-          <summary>
-            <span className="ed-drawer-glyph" aria-hidden="true">
-              <InstrumentGlyph name="compass" />
-            </span>
-            <span className="ed-drawer-text">
-              <strong>{t('Payment route planner', 'Планирование платежей')}</strong>
-              <small>
-                {t(
-                  'Pick a market and a flow: methods, checks and provider questions come back as one plan.',
-                  'Выберите рынок и поток: методы, проверки и вопросы к провайдерам соберутся в один план.',
-                )}
-              </small>
-            </span>
-          </summary>
-          <PaymentRoutePlanner />
-        </details>
-        <nav className="cover-tool-links" aria-label={t('Payment checks', 'Проверки подключения')}>
-          <Link className="cover-route-link" to={providerFitPath} animate={false}>
-            {t('Check providers', 'Проверить PSP')} <ArrowUpRight size={14} aria-hidden="true" />
-          </Link>
-          {providerFitReviews.map(({ country, method, path }) => (
-            <Link className="cover-route-link" key={path} to={path} animate={false}>
-              <span>
-                {label(
-                  countries.find(({ id }) => id === country),
-                  language,
-                )}
-              </span>{' '}
-              <strong>{method}</strong>
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </Link>
-          ))}
-        </nav>
-      </Instruments>
-
-      <Tariff />
-
-      <section
-        className="world-procedure"
-        id="how-it-works"
-        aria-labelledby="process-title"
-        data-index-label="Procedure|Процедура"
-        data-index-n="06"
+      <details ref={planner} id="exchange" className="vn-planner">
+        <summary>{t('Payment route planner', 'Планирование платежей')}</summary>
+        <PaymentRoutePlanner />
+      </details>
+      <nav
+        className="cover-tool-links wrap"
+        aria-label={t('Payment checks', 'Проверки подключения')}
       >
-        <div className="procedure-title" data-reveal="">
-          <Folio n="06">{t('The procedure', 'Процедура')}</Folio>
-          <h2 id="process-title">
-            <Lines>{t('Before we introduce.', 'До знакомства.')}</Lines>
-          </h2>
-          <ThreadLink to="/network#commercial-model" variant="utility">
-            {t('Read the commercial terms', 'Как устроена оплата')}
-          </ThreadLink>
-          <CounterSeal className="procedure-seal" />
-        </div>
-        <ol className="procedure-stitches">
-          {milestones.map(([en, ru, description, descriptionRu], i) => (
-            <li key={en} data-reveal="" style={{ '--i': i } as CSSProperties}>
-              <span aria-hidden="true">
-                <StitchMark stage={i} />
-              </span>
-              <h3>{t(en, ru)}</h3>
-              <p>{t(description, descriptionRu)}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <Link className="cover-route-link" to={providerFitPath} animate={false}>
+          {t('Check providers', 'Проверить PSP')} <ArrowUpRight size={14} aria-hidden="true" />
+        </Link>
+        {providerFitReviews.map(({ country, method, path }) => (
+          <Link className="cover-route-link" key={path} to={path} animate={false}>
+            <span>
+              {label(
+                countries.find(({ id }) => id === country),
+                language,
+              )}
+            </span>{' '}
+            <strong>{method}</strong>
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
+        ))}
+      </nav>
 
-      <HouseRules />
+      <div className="thread-under">
+        <ThreadPoint kind="dive" />
+        <PaymentAtlas />
+      </div>
+
+      <StitchScene />
       <KnowledgeTeaser />
-      <EditionIndex />
+      <PageThread />
     </div>
   );
 }

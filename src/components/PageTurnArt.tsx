@@ -4,6 +4,13 @@ import './page-turn.css';
 
 const leaf = 'M5 35C22 22 55 4 83 8c25 3 49 14 49 32s-24 29-49 32C55 76 22 58 5 45c-4-3-4-7 0-10Z';
 
+// Cross-lacing over the seam while the leaves are shut; pulled out as they open.
+const laceRun = (from: number) => {
+  let d = `M${from} 0`;
+  for (let i = 1; i <= 16; i++) d += `L${i % 2 ? 40 - from : from} ${i * 62.5}`;
+  return d;
+};
+
 export function PageTurnArt() {
   const stamp = useId();
 
@@ -80,6 +87,14 @@ export function PageTurnArt() {
           </div>
         );
       })}
+      <svg className="page-turn-lace" viewBox="0 0 40 1000" preserveAspectRatio="none">
+        {[4, 36].map((from) => (
+          <g key={from}>
+            <path className="page-turn-lace-shade" d={laceRun(from)} pathLength="1" />
+            <path className="page-turn-lace-cord" d={laceRun(from)} pathLength="1" />
+          </g>
+        ))}
+      </svg>
     </div>
   );
 }

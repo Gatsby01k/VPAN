@@ -98,65 +98,6 @@ function magnets(signal: AbortSignal) {
   addEventListener('blur', release, { signal });
 }
 
-/* A brass eyelet trails the pointer; it widens over anything actionable. The system cursor
-   stays visible, so precision and accessibility settings are untouched. */
-function eyelet(signal: AbortSignal) {
-  const ring = document.createElement('div');
-  ring.className = 'ed-cursor';
-  ring.setAttribute('aria-hidden', 'true');
-  ring.innerHTML = '<i></i><b></b>';
-  document.body.append(ring);
-  signal.addEventListener('abort', () => ring.remove());
-  const label = ring.querySelector('b')!;
-  let x = -100;
-  let y = -100;
-  let tx = -100;
-  let ty = -100;
-  let frame = 0;
-  let visible = false;
-  const step = () => {
-    x += (tx - x) * 0.22;
-    y += (ty - y) * 0.22;
-    ring.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    frame = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(step) : 0;
-  };
-  document.addEventListener(
-    'pointermove',
-    (event) => {
-      if (event.pointerType !== 'mouse') return;
-      tx = event.clientX;
-      ty = event.clientY;
-      if (!visible) {
-        visible = true;
-        x = tx;
-        y = ty;
-        ring.dataset.visible = '';
-      }
-      const target = event.target as Element | null;
-      const field = target?.closest?.('input, textarea, select, [contenteditable]');
-      const action = target?.closest?.<HTMLElement>(
-        'a, button, summary, label, [role="button"], [data-cursor]',
-      );
-      ring.dataset.state = field ? 'field' : action ? 'action' : '';
-      const text = action?.dataset.cursor || '';
-      if (label.textContent !== text) label.textContent = text;
-      ring.toggleAttribute('data-labelled', !!text);
-      frame ||= requestAnimationFrame(step);
-    },
-    { passive: true, signal },
-  );
-  document.addEventListener('pointerdown', () => ring.setAttribute('data-pressed', ''), { signal });
-  document.addEventListener('pointerup', () => ring.removeAttribute('data-pressed'), { signal });
-  document.documentElement.addEventListener(
-    'pointerleave',
-    () => {
-      visible = false;
-      delete ring.dataset.visible;
-    },
-    { signal },
-  );
-}
-
 /** Start the motion layer once per page load. Returns a disposer. */
 export function startEditionMotion() {
   const root = document.documentElement;
@@ -181,7 +122,6 @@ export function startEditionMotion() {
     root.dataset.motion = 'on';
     if (matchMedia(finePointer).matches) {
       magnets(events.signal);
-      eyelet(events.signal);
     }
   }
   observeReveals();

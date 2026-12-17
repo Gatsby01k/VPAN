@@ -22,7 +22,6 @@ import { recordPage } from './acquisition';
 import { PageTurnArt } from './PageTurnArt';
 import { completePageNavigation, startPageTurn } from './pageTurn';
 import { InstrumentGlyph, type Glyph } from '../edition/Glyphs';
-import { Folio } from '../edition/Typeset';
 import { startEditionMotion } from '../edition/motion';
 
 function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -455,63 +454,10 @@ export function Header() {
   );
 }
 
-const deskClocks = [
-  ['Asia/Kolkata', 'Mumbai', 'Мумбаи'],
-  ['America/Sao_Paulo', 'São Paulo', 'Сан-Паулу'],
-  ['Africa/Nairobi', 'Nairobi', 'Найроби'],
-] as const;
-
-/* Local time in each sourcing region. Rendered after hydration, so SSR stays stable. */
-function DeskClocks() {
-  const { t, language } = useLocale();
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => {
-    setNow(new Date());
-    const timer = window.setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(timer);
-  }, []);
-  return (
-    <ul
-      className="ed-clocks"
-      aria-label={t('Local time in our regions', 'Местное время в регионах')}
-    >
-      {deskClocks.map(([zone, en, ru]) => (
-        <li key={zone}>
-          <span>{t(en, ru)}</span>
-          <time>
-            {now
-              ? new Intl.DateTimeFormat(language === 'ru' ? 'ru-RU' : 'en-GB', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  timeZone: zone,
-                }).format(now)
-              : '––:––'}
-          </time>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export function Footer() {
   const { t } = useLocale();
   return (
     <footer className="counter-footer counter-dark">
-      <div className="ed-footer-cta">
-        <Folio n="∞" light>
-          {t('Write to us', 'Напишите нам')}
-        </Folio>
-        <p className="ed-footer-ask">
-          {t('Who would you', 'С кем вас')} <em>{t('like to meet?', 'познакомить?')}</em>
-        </p>
-        <div className="ed-footer-actions">
-          <Link className="ed-button ed-button-light" to="/join" data-magnetic="">
-            <span>{t('Write a private message', 'Написать сообщение')}</span>
-            <SignatureArrow />
-          </Link>
-          <a href="mailto:hello@vladdos.com">hello@vladdos.com</a>
-        </div>
-      </div>
       <div className="counter-footer-inner">
         <div className="counter-footer-main">
           <div className="counter-footer-statement">
@@ -520,7 +466,10 @@ export function Footer() {
               {t('Good business starts', 'Хороший бизнес начинается')}
               <em>{t('with the right people.', 'с нужных людей.')}</em>
             </p>
-            <DeskClocks />
+            <a href="mailto:hello@vladdos.com">
+              hello@vladdos.com
+              <SignatureArrow />
+            </a>
           </div>
           <nav aria-label={t('Footer navigation', 'Навигация в подвале')}>
             <div>
@@ -541,7 +490,6 @@ export function Footer() {
             </div>
           </nav>
         </div>
-        <div className="ed-signature" aria-hidden="true" />
         <EditorialRule />
         <div className="counter-footer-baseline">
           <span>© {new Date().getUTCFullYear()} VlaDDoS Network</span>
