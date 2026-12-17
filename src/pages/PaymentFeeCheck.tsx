@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { NLink } from '../components/NetworkLayout';
 import { RouteQuoteRequest } from '../components/RouteQuoteRequest';
 import { useLocale } from '../locale';
@@ -6,6 +7,7 @@ import { countries } from '../network';
 import { comparePaymentCost, paymentCostBaseline } from '../paymentCost';
 import { paymentRfpPath } from '../paymentRfp';
 import { paymentRouteLink } from '../paymentRoute';
+import { Folio } from '../edition/Typeset';
 
 const currencies = [
   ...new Set(['USD', 'EUR', 'GBP', ...countries.map((market) => market.currency)]),
@@ -13,6 +15,24 @@ const currencies = [
 const emptyQuote = { rate: '', perPayment: '', billedPayments: '', monthly: '' };
 const exampleQuote = { rate: '2.8', perPayment: '1', billedPayments: '800', monthly: '100' };
 type View = 'statement' | 'quote' | 'example';
+
+/* A calculation can travel as a link. Its figures sit in the fragment, which browsers never
+   send to a server, so no access log or analytics tool ever sees a merchant's volumes. */
+const sharedAmount = /^[\d .,'\u00a0\u202f]{1,36}$/;
+function readSharedCalculation(hash: string) {
+  const params = new URLSearchParams(hash.replace(/^#/, ''));
+  const take = (key: string) => {
+    const value = params.get(key)?.trim() ?? '';
+    return sharedAmount.test(value) ? value : '';
+  };
+  const code = params.get('currency')?.trim().toUpperCase() ?? '';
+  return {
+    currency: currencies.includes(code) ? code : '',
+    volume: take('volume'),
+    fees: take('fees'),
+    rate: take('rate'),
+  };
+}
 type Baseline = NonNullable<ReturnType<typeof paymentCostBaseline>>;
 type Comparison = ReturnType<typeof comparePaymentCost>;
 type Formatter = (amount: number) => string;
@@ -119,6 +139,8 @@ export function PaymentFeeCheck() {
   const [view, setView] = useState<View>('statement');
   const [showFixedFees, setShowFixedFees] = useState(false);
   const [request, setRequest] = useState<'idle' | 'open' | 'collapsed'>('idle');
+  const [shared, setShared] = useState<'idle' | 'copied' | 'address'>('idle');
+  const { hash } = useLocation();
   const editorHeading = useRef<HTMLHeadingElement>(null);
   const requestPanel = useRef<HTMLDivElement>(null);
   const requestOpen = request === 'open';
@@ -190,6 +212,34 @@ export function PaymentFeeCheck() {
       ),
     ].join('\n');
 
+  // Read a shared calculation after hydration, so the prerendered page stays identical.
+  useEffect(() => {
+    const link = readSharedCalculation(hash);
+    if (!link.volume || !link.fees) return;
+    if (link.currency) setCurrency(link.currency);
+    setVolume(link.volume);
+    setFees(link.fees);
+    if (link.rate) {
+      setQuote({ ...emptyQuote, rate: link.rate });
+      setView('quote');
+    }
+  }, [hash]);
+  useEffect(() => setShared('idle'), [volume, fees, currency, quote.rate]);
+
+  const shareCalculation = async () => {
+    const params = new URLSearchParams({ currency, volume: volume.trim(), fees: fees.trim() });
+    if (quote.rate.trim()) params.set('rate', quote.rate.trim());
+    const link =
+      window.location.origin + window.location.pathname + window.location.search + '#' + params;
+    try {
+      await navigator.clipboard.writeText(link);
+      setShared('copied');
+    } catch {
+      window.history.replaceState(window.history.state, '', '#' + params);
+      setShared('address');
+    }
+  };
+
   const showView = (next: View) => {
     setView(next);
     requestAnimationFrame(() => {
@@ -210,6 +260,7 @@ export function PaymentFeeCheck() {
     <article className="fee-page">
       <div className="wrap fee-inner">
         <header className="fee-heading">
+          <Folio n="I">{t('Instrument · Fee check', 'Инструмент · Проверка комиссий')}</Folio>
           <h1>
             {t('Check your', 'Проверьте')} <em>{t('PSP fees.', 'комиссии PSP.')}</em>
           </h1>
@@ -439,6 +490,23 @@ export function PaymentFeeCheck() {
                   {t('Download my calculation', 'Скачать мой расчёт')}
                 </a>
               )}
+              {baseline && view !== 'example' && (
+                <button type="button" className="fee-save fee-share" onClick={shareCalculation}>
+                  {shared === 'copied'
+                    ? t('Link copied', 'Ссылка скопирована')
+                    : shared === 'address'
+                      ? t('Link is in the address bar', 'Ссылка — в адресной строке')
+                      : t('Copy a private link', 'Скопировать ссылку на расчёт')}
+                </button>
+              )}
+              <p className="fee-share-note" role="status">
+                {shared !== 'idle'
+                  ? t(
+                      'The figures stay in the link itself and are never sent to our server.',
+                      'Цифры хранятся только в самой ссылке и не отправляются на наш сервер.',
+                    )
+                  : ''}
+              </p>
             </div>
           </section>
         </div>
