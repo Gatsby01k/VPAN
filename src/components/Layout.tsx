@@ -23,6 +23,7 @@ import { PageTurnArt } from './PageTurnArt';
 import { completePageNavigation, startPageTurn } from './pageTurn';
 import { InstrumentGlyph, type Glyph } from '../edition/Glyphs';
 import { startEditionMotion } from '../edition/motion';
+import { savedThreads, threadPath, threadsChanged } from '../threads';
 
 function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { language, t } = useLocale();
@@ -252,6 +253,18 @@ export function Header() {
   const [menu, setMenu] = useState(false);
   const [command, setCommand] = useState(false);
   const toolsMenu = useRef<HTMLDetailsElement>(null);
+  // A request sent from this browser keeps its thread one click away.
+  const [thread, setThread] = useState('');
+  useEffect(() => {
+    const sync = () => setThread(savedThreads()[0]?.key || '');
+    sync();
+    window.addEventListener(threadsChanged, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(threadsChanged, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
   const currentPage = (path: string) =>
     location.pathname === path || location.pathname.startsWith(`${path}/`) ? 'page' : undefined;
   useEffect(() => {
@@ -362,6 +375,16 @@ export function Header() {
             >
               <NavigationGlyph search />
             </button>
+            {thread && (
+              <Link
+                className="counter-thread"
+                to={threadPath(thread)}
+                aria-current={currentPage('/thread')}
+              >
+                <i aria-hidden="true" />
+                {t('Your thread', 'Ваша нить')}
+              </Link>
+            )}
             <Link
               className="counter-language"
               to={{
@@ -425,6 +448,12 @@ export function Header() {
             {t('Write to us', 'Написать нам')}
             <ArrowUpRight size={18} aria-hidden="true" />
           </Link>
+          {thread && (
+            <Link to={threadPath(thread)} onClick={() => setMenu(false)}>
+              {t('Your thread', 'Ваша нить')}
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </Link>
+          )}
         </div>
         <nav
           className="mobile-menu-links"

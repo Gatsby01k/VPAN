@@ -1,0 +1,510 @@
+/* The brass tag a sent request hangs on, and "Your thread": the page that tag opens. */
+.thread-tag {
+  position: relative;
+  width: min(100%, 400px);
+  aspect-ratio: 420 / 284;
+  touch-action: pan-y;
+}
+.thread-tag canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.35s var(--ed-ease);
+}
+.thread-tag[data-drawn] canvas {
+  opacity: 1;
+}
+/* Where the page's own thread holds the tag, its point sits on the tag's hole and joins the
+   thread once the tag is ready to be painted. Kept in step with thread-tag.ts. */
+.thread-tag[data-hung] {
+  aspect-ratio: 420 / 236;
+}
+.thread-tag > .thread-at {
+  display: none;
+  top: calc(100% * 78 / 236);
+  left: 50%;
+}
+.thread-tag[data-tied] > .thread-at {
+  display: block;
+}
+
+/* In the receipt the tag hangs from the letter's own brass rule. */
+.vn-letter.vn-sent[data-tagged] {
+  padding-top: 0;
+}
+/* The receipt takes focus only to be announced; the tag marks the place for the eye. */
+.vn-letter.vn-sent[data-tagged]:focus-visible {
+  outline: none;
+}
+.vn-sent .thread-tag {
+  width: min(100%, 372px);
+  margin-bottom: -22px;
+}
+/* The room above a hung tag is where the cord turns in from the seam. */
+.vn-sent .thread-tag[data-hung] {
+  margin-top: 40px;
+  margin-bottom: -6px;
+}
+/* Beside the cover's picture the receipt stays about as tall as the form it replaces, so the
+   cover does not move: the tag hangs at the seam and the text keeps to its right. */
+@media (min-width: 1280px) {
+  .vn-letter.vn-sent[data-tagged]:has(> .thread-tag[data-hung]) {
+    --tag-stage: clamp(256px, 20.15vw, 290px);
+    --tag-over: clamp(35px, 2.78vw, 40px);
+    position: relative;
+    gap: 10px;
+    padding: 18px 0 18px calc(var(--tag-stage) - var(--tag-over) + 18px);
+  }
+  .vn-sent .thread-tag[data-hung] {
+    position: absolute;
+    top: 0;
+    left: calc(0px - var(--tag-over));
+    width: var(--tag-stage);
+    margin: 48px 0 0;
+  }
+}
+/* A narrower column has no room for the tag beside the text, and above it the cover would
+   grow under the picture: there the receipt keeps to its text. */
+@media (min-width: 741px) and (max-width: 1279px) {
+  .vn-letter.vn-sent[data-tagged]:has(> .thread-tag[data-hung]) {
+    padding-top: 18px;
+  }
+  .vn-sent .thread-tag[data-hung] {
+    display: none;
+  }
+}
+.vn-letter .vn-thread-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 15px;
+  min-height: 48px;
+  padding: 0 20px;
+  background: #241d19;
+  color: #fff6e6;
+  font: 640 0.92rem/1.2 var(--counter-sans, system-ui);
+  text-decoration: none;
+  transition: background 0.2s;
+}
+.vn-letter .vn-thread-open:is(:hover, :focus-visible) {
+  background: var(--wine);
+}
+.route-quote-outcome .thread-tag {
+  width: min(100%, 340px);
+  margin-bottom: -18px;
+}
+
+.thread-view {
+  --thread-cream: #f4e8d4;
+  --thread-muted: #cdbb9d;
+  --thread-gold: #e3b866;
+  --thread-pink: #ff3d8b;
+  --thread-top: clamp(44px, 5.4vw, 88px);
+}
+.thread-cloth {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* The site's header is fixed over the top of the cloth. */
+  padding-block: calc(var(--counter-header-height, 78px) + var(--thread-top))
+    clamp(52px, 6.4vw, 100px);
+  color: var(--thread-cream);
+  background: radial-gradient(92% 62% at 50% 47%, #2c211b 0%, #1b1411 52%, #0f0b0a 100%);
+}
+.thread-cloth::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  width: min(66vw, 1020px);
+  aspect-ratio: 760 / 270;
+  background: url('/assets/editorial/future-brush.webp') no-repeat 0 0 / 100% 100%;
+  transform: scale(-1, -1);
+  opacity: 0.9;
+  pointer-events: none;
+}
+.thread-head,
+.thread-stations,
+.thread-columns,
+.thread-others,
+.thread-more {
+  width: var(--counter-span);
+  margin-inline: auto;
+}
+.thread-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(31vw, 420px);
+  align-items: start;
+  gap: clamp(24px, 4vw, 76px);
+}
+.thread-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 0 0 clamp(14px, 1.6vw, 22px);
+  color: var(--thread-gold);
+  font: 700 clamp(0.78rem, 0.86vw, 0.88rem) / 1.3 var(--counter-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.thread-kicker i {
+  width: 30px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+.thread-kicker code {
+  color: var(--thread-cream);
+  font: inherit;
+  letter-spacing: 0.1em;
+}
+.thread-head h1 {
+  margin: 0;
+  color: var(--thread-cream);
+  font: 520 clamp(2.8rem, 6vw, 6.5rem) / 0.94 var(--counter-display);
+  letter-spacing: -0.052em;
+  text-wrap: balance;
+}
+.thread-head h1:lang(ru) {
+  letter-spacing: -0.035em;
+}
+.thread-head h1 em {
+  color: var(--thread-pink);
+  font-weight: 480;
+}
+.thread-lead {
+  max-width: 35em;
+  margin: clamp(18px, 2vw, 30px) 0 0;
+  color: #eadcc5;
+  font: 480 clamp(1.04rem, 1.32vw, 1.28rem) / 1.52 var(--counter-sans);
+  text-wrap: pretty;
+}
+/* The tag's cord comes down from under the site's header. */
+.thread-head .thread-tag {
+  justify-self: end;
+  width: 100%;
+  margin-top: calc(var(--thread-top) * -1);
+}
+.thread-button,
+.thread-quiet {
+  border: 0;
+  cursor: pointer;
+  font: 640 0.92rem/1.2 var(--counter-sans);
+}
+.thread-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  margin-top: clamp(20px, 2.2vw, 32px);
+  padding: 0 22px;
+  background: #241d19;
+  color: #fff6e6;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.thread-cloth .thread-button {
+  background: var(--counter-thread);
+  color: #fff;
+}
+.thread-cloth .thread-button:is(:hover, :focus-visible) {
+  background: var(--thread-cream);
+  color: #1b1411;
+}
+.thread-paper .thread-button:is(:hover, :focus-visible) {
+  background: var(--counter-mark);
+}
+.thread-quiet {
+  display: inline-block;
+  padding: 10px 0;
+  background: none;
+  color: inherit;
+  font-weight: 560;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+  opacity: 0.78;
+}
+.thread-quiet:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+.thread-words .thread-quiet {
+  display: block;
+  margin-top: 10px;
+}
+:is(.thread-button, .thread-quiet, .thread-others a, .thread-more a):focus-visible {
+  outline: 2px solid var(--counter-thread);
+  outline-offset: 3px;
+}
+
+.thread-stations {
+  display: grid;
+  margin-top: clamp(30px, 3.6vw, 60px);
+}
+.thread-stations ol {
+  order: -1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.thread-stations li {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  gap: 5px;
+  padding-inline: 8px;
+  color: var(--thread-muted);
+  text-align: center;
+  opacity: 0.58;
+  transition:
+    opacity 0.5s var(--ed-ease),
+    color 0.5s var(--ed-ease);
+}
+.thread-stations li[data-reached] {
+  color: var(--thread-cream);
+  opacity: 1;
+}
+.thread-numeral {
+  color: var(--thread-gold);
+  font: italic 500 clamp(1rem, 1.25vw, 1.3rem) / 1 var(--counter-display);
+}
+.thread-stations strong {
+  font: 650 clamp(0.86rem, 1.06vw, 1.08rem) / 1.2 var(--counter-sans);
+  text-wrap: balance;
+}
+.thread-stations li[aria-current] strong {
+  color: #ffe0a0;
+}
+.thread-stations small {
+  max-width: 15em;
+  min-height: 2.7em;
+  color: var(--thread-muted);
+  font: 500 clamp(0.74rem, 0.86vw, 0.86rem) / 1.35 var(--counter-sans);
+  text-wrap: balance;
+}
+.thread-stations li[data-reached] small {
+  color: var(--thread-gold);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.thread-line {
+  position: relative;
+  aspect-ratio: 1200 / 250;
+  margin-top: clamp(10px, 1.4vw, 22px);
+}
+.thread-line canvas {
+  position: absolute;
+  top: calc(var(--pad, 0px) * -1);
+  left: calc(var(--pad, 0px) * -1);
+  width: calc(100% + var(--pad, 0px) * 2);
+  height: calc(100% + var(--pad, 0px) * 2);
+  opacity: 0;
+  transition: opacity 0.5s var(--ed-ease);
+}
+.thread-line[data-drawn] canvas {
+  opacity: 1;
+}
+/* Without a thread the cloth shows the way alone, and its stations read a little brighter. */
+.thread-view:not([data-state='ready']) .thread-stations li {
+  opacity: 0.8;
+}
+
+.thread-paper {
+  padding-block: clamp(48px, 6vw, 96px) clamp(56px, 7vw, 110px);
+  background: var(--counter-paper) url('/assets/editorial/paper.webp') repeat;
+  color: #271c16;
+}
+.thread-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 3.6vw, 64px);
+}
+.thread-block {
+  border-top: 1px solid var(--counter-brass);
+  padding-top: clamp(16px, 1.6vw, 24px);
+}
+.thread-paper h2 {
+  margin: 0 0 clamp(12px, 1.3vw, 18px);
+  font: 540 clamp(1.55rem, 2.15vw, 2.2rem) / 1.06 var(--counter-display);
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.thread-block p {
+  max-width: 34em;
+  margin: 0 0 12px;
+  font: 480 1rem/1.55 var(--counter-sans);
+  text-wrap: pretty;
+}
+.thread-block .thread-fine {
+  color: var(--counter-dim);
+  font-size: 0.88rem;
+}
+.thread-block .thread-ask {
+  color: var(--counter-mark);
+  font: italic 520 clamp(1.3rem, 1.75vw, 1.7rem) / 1.22 var(--counter-display);
+}
+.thread-cues {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.thread-cues li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--counter-rule);
+}
+.thread-cues span {
+  flex: none;
+  color: var(--counter-dim);
+  font: 700 0.74rem/1.4 var(--counter-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.thread-cues b {
+  color: #8d7a66;
+  font: 520 0.96rem/1.4 var(--counter-sans);
+  text-align: right;
+}
+.thread-cues li[data-on] b {
+  color: #271c16;
+  font-weight: 660;
+}
+.thread-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+}
+.thread-actions .thread-button {
+  margin-top: 8px;
+}
+.thread-others {
+  margin-top: clamp(36px, 4.4vw, 68px);
+}
+.thread-others ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.thread-others a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 16px;
+  border: 1px solid var(--counter-brass);
+  color: inherit;
+  font: 600 0.9rem/1.3 var(--counter-sans);
+  text-decoration: none;
+  transition: background 0.2s;
+}
+.thread-others a:is(:hover, :focus-visible) {
+  background: #fff8eb;
+}
+.thread-others code {
+  font: inherit;
+  letter-spacing: 0.06em;
+}
+.thread-others span {
+  color: var(--counter-dim);
+  font-weight: 500;
+}
+.thread-more {
+  margin-block: clamp(30px, 3.6vw, 54px) 0;
+}
+.thread-more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: inherit;
+  font: 540 clamp(1.4rem, 2.3vw, 2.3rem) / 1.1 var(--counter-display);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.thread-more a:is(:hover, :focus-visible) {
+  color: var(--counter-mark);
+}
+
+/* The way back to a request sent from this browser, in the site's header. */
+.counter-header-tools .counter-thread {
+  gap: 8px;
+  padding-inline: 12px;
+  font: 700 0.76rem/1 var(--counter-meta);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.counter-thread i {
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--counter-brass);
+  border-radius: 50%;
+  background: var(--counter-thread);
+}
+@media (max-width: 1180px) {
+  .counter-header-tools .counter-thread {
+    display: none;
+  }
+}
+
+@media (max-width: 1020px) {
+  .thread-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .thread-head {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .thread-head .thread-tag {
+    grid-row: 1;
+    justify-self: center;
+    width: min(100%, 340px);
+    margin-bottom: -6px;
+  }
+  .thread-stations {
+    grid-template-columns: 96px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  .thread-stations ol {
+    order: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 132px;
+  }
+  .thread-stations li {
+    align-content: center;
+    justify-items: start;
+    padding-inline: 0;
+    text-align: left;
+  }
+  .thread-stations small {
+    min-height: 0;
+  }
+  .thread-line {
+    width: 96px;
+    height: 660px;
+    margin: 0;
+    aspect-ratio: auto;
+  }
+  .thread-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (forced-colors: active) {
+  .thread-tag,
+  .thread-line {
+    display: none;
+  }
+}

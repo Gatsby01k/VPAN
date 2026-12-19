@@ -19,6 +19,7 @@ import './contact-edition.css';
 import './pages/payment-fee.css';
 import './pages/provider-fit.css';
 import './edition/edition.css';
+import './edition/thread.css';
 import { emptyGrowth, type GrowthData } from './growth';
 import { documentLanguage, useLocale } from './locale';
 import { paymentCostPath, providerFitPaths } from './network';
@@ -33,11 +34,13 @@ const pageLoaders = {
     import('./pages/PaymentRfp').then(({ PaymentRfp }) => ({ default: PaymentRfp })),
   ProviderFit: () =>
     import('./pages/ProviderFit').then(({ ProviderFit }) => ({ default: ProviderFit })),
+  Thread: () => import('./pages/Thread'),
 };
 const splitRoutes: Record<string, keyof RoutePages | undefined> = {
   '/find-a-partner': 'ConnectionEngine',
   '/join': 'ConnectionEngine',
   '/admin': 'DealDesk',
+  '/thread': 'Thread',
   [paymentCostPath]: 'PaymentFeeCheck',
   [paymentRfpPath]: 'PaymentRfp',
   ...Object.fromEntries(providerFitPaths.map((path) => [path, 'ProviderFit'] as const)),
@@ -71,6 +74,7 @@ const deferredPages: RoutePages = {
   PaymentFeeCheck: lazyPage('PaymentFeeCheck'),
   PaymentRfp: lazyPage('PaymentRfp'),
   ProviderFit: lazyPage('ProviderFit'),
+  Thread: lazyPage('Thread'),
 };
 
 const root = document.getElementById('root')!;

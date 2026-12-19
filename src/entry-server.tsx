@@ -7,9 +7,17 @@ import DealDesk from './pages/DealDesk';
 import { PaymentFeeCheck } from './pages/PaymentFeeCheck';
 import { PaymentRfp } from './pages/PaymentRfp';
 import { ProviderFit } from './pages/ProviderFit';
+import Thread from './pages/Thread';
 
 // The synchronous renderer needs the page components available before it renders.
-const routePages = { ConnectionEngine, DealDesk, PaymentFeeCheck, PaymentRfp, ProviderFit };
+const routePages = {
+  ConnectionEngine,
+  DealDesk,
+  PaymentFeeCheck,
+  PaymentRfp,
+  ProviderFit,
+  Thread,
+};
 
 export function renderPage(url: string, initialGrowth?: GrowthData) {
   return renderToString(

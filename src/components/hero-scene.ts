@@ -46,7 +46,9 @@ function surface(x: number, y: number, w: number, h: number) {
   };
 }
 
-export function mountHero(root: HTMLDivElement, image: HTMLImageElement) {
+/** With `still` the scene is a picture: the wheel's market codes, its pearl and the chip are
+ *  painted once at rest, and nothing listens or moves. That is the cover under reduced motion. */
+export function mountHero(root: HTMLDivElement, image: HTMLImageElement, still = false) {
   const layer = root.querySelector<HTMLElement>('.hero-motion');
   const control = layer?.querySelector<HTMLButtonElement>('.hero-spin');
   const flip = layer?.querySelector<HTMLButtonElement>('.hero-chip');
@@ -56,6 +58,25 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement) {
   const wheel = surface(570, 416, 674, 576);
   const chip = surface(810, 136, 306, 438);
   if (!portrait || !wheel || !chip) return;
+  if (still) {
+    const rest = createHeroMotion();
+    layer.append(wheel.canvas, chip.canvas);
+    const sizes = new ResizeObserver(() => {
+      const rect = image.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) return;
+      const scale = clamp(((devicePixelRatio + 0.5) * rect.width) / plate.width, 0.75, 1.5);
+      wheel.resize(scale);
+      chip.resize(scale);
+      paintWheel(wheel.clear(), image, rest);
+      paintChip(chip.clear(), rest.chip);
+    });
+    sizes.observe(image);
+    return () => {
+      sizes.disconnect();
+      wheel.canvas.remove();
+      chip.canvas.remove();
+    };
+  }
   flip.style.left = (chipHome.x / plate.width) * 100 + '%';
   flip.style.top = (chipHome.y / plate.height) * 100 + '%';
   // Where the pearl comes to rest after a reader's spin, the market it picked is shown.

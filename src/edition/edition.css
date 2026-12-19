@@ -133,6 +133,34 @@ html[data-scroll-dir='down'] .counter-header:not(:focus-within):not(:has(details
   width: 40px;
   height: 40px;
 }
+/* The engraved glyphs: a dotted ring, a brass outline and a short run of the cord. */
+.ed-glyph {
+  flex: none;
+  overflow: visible;
+}
+.ed-glyph-ring {
+  stroke: #a46b2466;
+  stroke-width: 0.8;
+  stroke-dasharray: 1.2 2.6;
+}
+.ed-glyph-brass {
+  stroke: var(--counter-gold);
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ed-glyph-cord {
+  stroke: var(--counter-thread);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0.55;
+  transition: stroke-dashoffset 0.9s var(--ed-ease);
+}
+.ed-glyph-dot {
+  fill: var(--counter-thread);
+}
 .ed-tools-panel a strong {
   font: 700 0.93rem/1.25 var(--counter-sans);
   color: var(--counter-ink);
@@ -396,6 +424,13 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
   --thread-lead: 0.46;
   --thread-bow: 0;
 }
+/* Beside the text the cord leans towards the seam and never crosses it, however tall the
+   cover grows. On a phone it runs off the edge of the screen instead. */
+@media (min-width: 741px) {
+  .hero-anchors > [data-thread='origin'] {
+    --thread-hold: 1;
+  }
+}
 .cover-markets,
 .thread-under {
   position: relative;
@@ -408,9 +443,14 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
 .cover-markets > [data-thread='dive'] {
   --thread-bow: 0px;
 }
-:is(.cover-markets, .thread-under, .stitch-scene) > [data-thread='rise'] {
+:is(.cover-markets, .vn-planner, .thread-under, .stitch-scene) > [data-thread='rise'] {
   bottom: 0;
   left: var(--thread-x);
+}
+/* An open planner is a plate too: the cord stays under it and comes up at its foot. */
+.vn-planner:not([open]) > [data-thread='rise'],
+.cover-markets:has(+ .vn-planner[open]) > [data-thread='rise'] {
+  display: none;
 }
 .field-notebook > .thread-at-notes-a {
   left: calc(100% + clamp(22px, 3vw, 44px));

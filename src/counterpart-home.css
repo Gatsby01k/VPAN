@@ -342,6 +342,12 @@
   }
 }
 @media (max-width: 1100px) {
+  /* Here the cover's eyelet sits close to the seam, so the cord needs a wider margin to run
+     down beside the form without touching its first letters. */
+  .world-cover-title,
+  .world-cover-invitation {
+    margin-left: 40px;
+  }
   .cover-route-link + .cover-route-link::before {
     margin-inline: 6px;
   }
@@ -459,6 +465,17 @@
   color: var(--counter-dim);
 }
 
+@media (min-width: 741px) and (max-width: 820px) {
+  /* A tall cover zooms the plate until the chip reaches the seam: ease the plate back and
+     widen the form's margin, so the cord has room to run between them. */
+  .hero-impression > :is(img, svg, .hero-motion, .hero-anchors) {
+    left: calc(50% - 12px);
+  }
+  .world-cover-title,
+  .world-cover-invitation {
+    margin-left: 46px;
+  }
+}
 @media (max-width: 740px) {
   .world-cover-inner {
     grid-template-columns: minmax(0, 1fr);
@@ -640,7 +657,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-motion {
+  /* The wheel's codes and the chip stay in the picture, painted once; nothing can be spun. */
+  .hero-motion:has(canvas) button {
     display: none;
   }
   .counterpart-home *,

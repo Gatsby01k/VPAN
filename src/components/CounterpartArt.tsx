@@ -103,10 +103,10 @@ export function HeroImpression() {
       const current = ++request;
       dispose?.();
       dispose = undefined;
-      if (reduce.matches) return;
       try {
+        // Under reduced motion the scene is painted once and stays still.
         const [scene] = await Promise.all([import('./hero-scene'), image.decode()]);
-        if (current === request) dispose = scene.mountHero(root, image);
+        if (current === request) dispose = scene.mountHero(root, image, reduce.matches);
       } catch {
         // The original responsive plate remains usable if the enhancement fails.
       }
