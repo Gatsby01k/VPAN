@@ -10,6 +10,8 @@ import { renderHead } from './growth/seo.mjs';
 import { staticContent } from './growth/static.mjs';
 import mozambique from './shared/mozambique.json' with { type: 'json' };
 import { createDesk } from './operations/desk.mjs';
+import { createAccounts } from './operations/accounts.mjs';
+import { createMailer } from './operations/mailer.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.resolve(HERE, 'dist');
@@ -174,6 +176,8 @@ export function createApp({
   growthOptions = {},
   deskOptions = {},
   gatewayToken = process.env.INTAKE_GATEWAY_TOKEN || '',
+  accountSecret = process.env.ACCOUNT_SECRET || '',
+  accountOptions = {},
   database,
   managed = false,
   additionalOrigins = [],
@@ -212,6 +216,17 @@ export function createApp({
     aiModel: process.env.AI_GATEWAY_MODEL || '',
     ...deskOptions,
   });
+  // Sign-in codes go out by email only where a provider is configured; a development server
+  // prints them to its console instead.
+  const accounts = createAccounts(db, {
+    initialize,
+    thread: desk.thread,
+    commercial: desk.commercial,
+    secret: accountSecret || adminToken,
+    publicSiteUrl: publicSiteUrl || 'https://www.vladdos.com',
+    mail: createMailer({ console: !managed && process.env.NODE_ENV !== 'production' }),
+    ...accountOptions,
+  });
   const attempts = new Map();
   const eventAttempts = new Map();
   function durableLimit(kind, address, maximum, windowMs = 3600000) {
@@ -235,9 +250,19 @@ export function createApp({
     }
     if (row.count > maximum) throw fail('Too many requests. Please try again later.', 429);
   }
+  // An hourly allowance per address: in memory on a long-running server, durable when managed.
+  function throttle(kind, address, maximum) {
+    durableLimit(kind, address, maximum);
+    const key = kind + ':' + address;
+    let rate = attempts.get(key);
+    if (!rate || rate.until < Date.now()) rate = { count: 0, until: Date.now() + 3600000 };
+    attempts.set(key, rate);
+    if (rate.count >= maximum) throw fail('Too many requests. Please try again later.', 429);
+    rate.count++;
+  }
   let renderer;
   // Rendered by the app, absent from the sitemap and never indexed.
-  const privatePages = new Set(['/admin', '/thread']);
+  const privatePages = new Set(['/admin', '/thread', '/workspace']);
   async function publicPage(req, res, url) {
     const pathname = url.pathname.replace(/\/+$/, '') || '/';
     let data;
@@ -401,6 +426,46 @@ export function createApp({
         return reply(res, 429, { error: 'Too many requests. Please try again later.' });
       rate.count++;
       return reply(res, 200, desk.thread(String(req.headers['x-thread-key'] || '')));
+    }
+    // The workspace: sign-in by a code from an email, the threads an account holds and its
+    // partner code. The session travels in a header, never in a cookie or the address.
+    if (pathname === '/api/account' || pathname.startsWith('/api/account/')) {
+      if (
+        !['GET', 'HEAD'].includes(req.method) &&
+        allowedOrigin &&
+        req.headers.origin &&
+        !acceptedOrigins.has(req.headers.origin)
+      )
+        return reply(res, 403, { error: 'This request origin is not allowed.' });
+      const session = String(req.headers['x-account-session'] || '');
+      const route = pathname.slice('/api/account'.length);
+      try {
+        if (route === '' && req.method === 'GET')
+          return reply(res, 200, accounts.workspace(session));
+        if (req.method !== 'POST') return reply(res, 405, { error: 'Method not allowed.' });
+        if (route === '/code') {
+          throttle('account-code', address(), 20);
+          return reply(res, 200, await accounts.sendCode(await jsonBody(req)));
+        }
+        if (route === '/session') {
+          throttle('account-session', address(), 60);
+          return reply(res, 201, accounts.signIn(await jsonBody(req)));
+        }
+        if (route === '/threads')
+          return reply(res, 200, accounts.link(session, await jsonBody(req)));
+        if (route === '/partner')
+          return reply(res, 201, accounts.partner(session, await jsonBody(req)));
+        if (route === '/sign-out') return reply(res, 200, accounts.signOut(session));
+        return reply(res, 404, { error: 'Not found' });
+      } catch (error) {
+        if (!error.status || (error.status >= 500 && !error.code)) throw error;
+        return reply(res, error.status, {
+          error: error.message,
+          ...(error.code ? { code: error.code } : {}),
+          ...(error.left !== undefined ? { left: error.left } : {}),
+          ...(error.wait !== undefined ? { wait: error.wait } : {}),
+        });
+      }
     }
     if (pathname === '/api/opportunities' || pathname.startsWith('/api/admin/desk')) {
       if (

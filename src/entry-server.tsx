@@ -8,6 +8,7 @@ import { PaymentFeeCheck } from './pages/PaymentFeeCheck';
 import { PaymentRfp } from './pages/PaymentRfp';
 import { ProviderFit } from './pages/ProviderFit';
 import Thread from './pages/Thread';
+import Workspace from './pages/Workspace';
 
 // The synchronous renderer needs the page components available before it renders.
 const routePages = {
@@ -17,6 +18,7 @@ const routePages = {
   PaymentRfp,
   ProviderFit,
   Thread,
+  Workspace,
 };
 
 export function renderPage(url: string, initialGrowth?: GrowthData) {
