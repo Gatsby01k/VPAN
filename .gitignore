@@ -8,3 +8,5 @@ node_modules/
 dist/
 dist-server/
 .vercel/
+art/inbox/*
+!art/inbox/.gitkeep

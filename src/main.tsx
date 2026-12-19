@@ -20,6 +20,7 @@ import './pages/payment-fee.css';
 import './pages/provider-fit.css';
 import './edition/edition.css';
 import './edition/thread.css';
+import './edition/workspace.css';
 import { emptyGrowth, type GrowthData } from './growth';
 import { documentLanguage, useLocale } from './locale';
 import { paymentCostPath, providerFitPaths } from './network';
@@ -35,12 +36,14 @@ const pageLoaders = {
   ProviderFit: () =>
     import('./pages/ProviderFit').then(({ ProviderFit }) => ({ default: ProviderFit })),
   Thread: () => import('./pages/Thread'),
+  Workspace: () => import('./pages/Workspace'),
 };
 const splitRoutes: Record<string, keyof RoutePages | undefined> = {
   '/find-a-partner': 'ConnectionEngine',
   '/join': 'ConnectionEngine',
   '/admin': 'DealDesk',
   '/thread': 'Thread',
+  '/workspace': 'Workspace',
   [paymentCostPath]: 'PaymentFeeCheck',
   [paymentRfpPath]: 'PaymentRfp',
   ...Object.fromEntries(providerFitPaths.map((path) => [path, 'ProviderFit'] as const)),
@@ -75,6 +78,7 @@ const deferredPages: RoutePages = {
   PaymentRfp: lazyPage('PaymentRfp'),
   ProviderFit: lazyPage('ProviderFit'),
   Thread: lazyPage('Thread'),
+  Workspace: lazyPage('Workspace'),
 };
 
 const root = document.getElementById('root')!;

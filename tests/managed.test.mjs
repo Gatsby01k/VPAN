@@ -126,3 +126,117 @@ test('libSQL compatibility preserves transaction rollback and immutable commerci
     db.close();
   }
 });
+
+test('the workspace signs in and keeps its threads through the managed service', async (t) => {
+  const names = ['ADMIN_TOKEN', 'RESEND_API_KEY', 'ACCOUNT_MAIL_FROM', 'ACCOUNT_SECRET'];
+  const previous = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+  Object.assign(process.env, {
+    ADMIN_TOKEN: 'managed-fixture-private-operations-key',
+    RESEND_API_KEY: 're_managed_fixture',
+    ACCOUNT_MAIL_FROM: 'VlaDDoS Network <codes@example.test>',
+    ACCOUNT_SECRET: 'managed-fixture-workspace-sealing-secret',
+  });
+  // The mail provider is answered here: nothing leaves the machine.
+  const letters = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    if (String(url) !== 'https://api.resend.com/emails') return realFetch(url, options);
+    letters.push(JSON.parse(options.body));
+    return new Response('{}', { status: 200 });
+  };
+  const background = [];
+  const dir = fs.mkdtempSync(path.join(tmpdir(), 'vpan-managed-workspace-'));
+  const service = createManagedService({
+    connect: () => new Database(path.join(dir, 'test.sqlite')),
+    keepAlive: (job) => background.push(job),
+  });
+  const server = http.createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://localhost');
+    if (req.method === 'POST') {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      // Vercel leaves an empty body, such as a sign-out's, undefined.
+      if (chunks.length) req.body = JSON.parse(Buffer.concat(chunks).toString());
+    }
+    try {
+      await service(req, res, url.pathname, url.searchParams);
+    } catch (error) {
+      if (!res.headersSent) {
+        res.writeHead(500);
+        res.end(error.message);
+      }
+    }
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(async () => {
+    await new Promise((resolve) => server.close(resolve));
+    await Promise.all(background);
+    await service.close();
+    globalThis.fetch = realFetch;
+    fs.rmSync(dir, { recursive: true, force: true });
+    for (const name of names)
+      if (previous[name] === undefined) delete process.env[name];
+      else process.env[name] = previous[name];
+  });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const call = async (route, { method = 'GET', body, session } = {}) => {
+    const response = await fetch(base + route, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://www.vladdos.com',
+        ...(session ? { 'X-Account-Session': session } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    return { status: response.status, data: await response.json().catch(() => ({})) };
+  };
+
+  const threadKey = crypto.randomBytes(32).toString('base64url');
+  const sent = await call('/api/opportunities', {
+    method: 'POST',
+    body: {
+      requestId: crypto.randomUUID(),
+      format: 'message',
+      message: 'We are launching in Kenya and need a PSP for M-Pesa collections.',
+      contact: 'managed-sender@example.test',
+      language: 'en',
+      consent: true,
+      threadKey,
+    },
+  });
+  assert.equal(sent.status, 201, JSON.stringify(sent.data));
+
+  // Every step below is a separate invocation with its own connection, as on Vercel.
+  const email = 'managed-owner@example.test';
+  const asked = await call('/api/account/code', { method: 'POST', body: { email } });
+  assert.equal(asked.status, 200, JSON.stringify(asked.data));
+  assert.equal(letters.length, 1);
+  assert.deepEqual(letters[0].to, [email]);
+  const code = /(\d{6})/.exec(letters[0].subject)[1];
+  const signed = await call('/api/account/session', { method: 'POST', body: { email, code } });
+  assert.equal(signed.status, 201, JSON.stringify(signed.data));
+  const session = signed.data.session;
+
+  const linked = await call('/api/account/threads', {
+    method: 'POST',
+    session,
+    body: { keys: [threadKey] },
+  });
+  assert.equal(linked.status, 200, JSON.stringify(linked.data));
+  assert.equal(linked.data.linked, 1);
+  const space = await call('/api/account', { session });
+  assert.equal(space.status, 200);
+  assert.deepEqual(
+    space.data.threads.map((item) => [item.key, item.view.reference]),
+    [[threadKey, sent.data.reference]],
+  );
+
+  // A used code is spent, and signing out ends the session.
+  assert.equal(
+    (await call('/api/account/session', { method: 'POST', body: { email, code } })).status,
+    410,
+  );
+  assert.equal((await call('/api/account/sign-out', { method: 'POST', session })).status, 200);
+  assert.equal((await call('/api/account', { session })).status, 401);
+});

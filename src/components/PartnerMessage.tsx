@@ -386,6 +386,15 @@ export function PartnerMessage({
             <ArrowUpRight size={19} aria-hidden="true" />
           </NLink>
         )}
+        {thread.key && !marketLanguage && (
+          <NLink className="vn-workspace-open" to="/workspace">
+            {t(
+              'Your workspace is ready: every request in one place',
+              'Кабинет готов: все ваши заявки в одном месте',
+              'O seu espaço está pronto: todos os pedidos num só lugar',
+            )}
+          </NLink>
+        )}
         {check && (
           <p>
             {t(
