@@ -18,11 +18,14 @@ export default async function service(req, res) {
   const routed = new URL(req.url, 'https://local.invalid');
   const routeValues = routed.searchParams.getAll('_route');
   const route = routeValues[0] || '';
+  // The workspace's own routes: sign-in, the account and its partner code.
+  const workspace = /^\/api\/account(?:\/(?:code|session|threads|partner|sign-out))?$/.test(route);
   if (
     routeValues.length !== 1 ||
-    !/^\/(?:api\/(?:opportunities|thread|apply|content|events|operations-tick|admin\/[a-z0-9\/-]+)|health|feed\.xml|sitemap\.xml|knowledge(?:\/[a-z0-9-]{1,100})?)$/.test(
-      route,
-    )
+    (!workspace &&
+      !/^\/(?:api\/(?:opportunities|thread|apply|content|events|operations-tick|admin\/[a-z0-9\/-]+)|health|feed\.xml|sitemap\.xml|knowledge(?:\/[a-z0-9-]{1,100})?)$/.test(
+        route,
+      ))
   )
     return fail(404, 'Not found.');
   if (!['GET', 'HEAD', 'POST', 'PATCH'].includes(req.method))
@@ -117,6 +120,8 @@ export default async function service(req, res) {
     'user-agent',
     // The key a sender's own status page presents; it is never placed in a URL.
     'x-thread-key',
+    // The workspace session, presented the same way.
+    'x-account-session',
   ])
     if (typeof req.headers[name] === 'string') headers[name] = req.headers[name];
   // Vercel overwrites this header. The backend accepts it only after gateway authentication.

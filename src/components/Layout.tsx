@@ -23,7 +23,7 @@ import { PageTurnArt } from './PageTurnArt';
 import { completePageNavigation, startPageTurn } from './pageTurn';
 import { InstrumentGlyph, type Glyph } from '../edition/Glyphs';
 import { startEditionMotion } from '../edition/motion';
-import { savedThreads, threadPath, threadsChanged } from '../threads';
+import { savedThreads, threadsChanged } from '../threads';
 
 function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { language, t } = useLocale();
@@ -386,16 +386,15 @@ export function Header() {
             >
               <NavigationGlyph search />
             </button>
-            {thread && (
-              <Link
-                className="counter-thread"
-                to={threadPath(thread)}
-                aria-current={currentPage('/thread')}
-              >
-                <i aria-hidden="true" />
-                {t('Your thread', 'Ваша нить')}
-              </Link>
-            )}
+            <Link
+              className="counter-thread"
+              to="/workspace"
+              aria-current={currentPage('/workspace')}
+              data-live={thread ? '' : undefined}
+            >
+              <i aria-hidden="true" />
+              {t('Workspace', 'Кабинет')}
+            </Link>
             <Link
               className="counter-language"
               to={{
@@ -476,12 +475,10 @@ export function Header() {
             {t('Write to us', 'Написать нам')}
             <ArrowUpRight size={18} aria-hidden="true" />
           </Link>
-          {thread && (
-            <Link to={threadPath(thread)} onClick={() => setMenu(false)}>
-              {t('Your thread', 'Ваша нить')}
-              <ArrowUpRight size={18} aria-hidden="true" />
-            </Link>
-          )}
+          <Link to="/workspace" onClick={() => setMenu(false)}>
+            {t('Workspace', 'Кабинет')}
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </Link>
         </div>
         <nav
           className="mobile-menu-links"

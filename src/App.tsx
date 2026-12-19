@@ -17,6 +17,7 @@ export type RoutePages = {
   PaymentRfp: ComponentType;
   ProviderFit: ComponentType;
   Thread: ComponentType;
+  Workspace: ComponentType;
 };
 
 function LegacyRoute({ offer = false }: { offer?: boolean }) {
@@ -24,8 +25,15 @@ function LegacyRoute({ offer = false }: { offer?: boolean }) {
   return <Navigate replace to={(offer ? '/join' : '/find-a-partner') + location.search} />;
 }
 function Pages({ routePages }: { routePages: RoutePages }) {
-  const { ConnectionEngine, DealDesk, PaymentFeeCheck, PaymentRfp, ProviderFit, Thread } =
-    routePages;
+  const {
+    ConnectionEngine,
+    DealDesk,
+    PaymentFeeCheck,
+    PaymentRfp,
+    ProviderFit,
+    Thread,
+    Workspace,
+  } = routePages;
   const location = useLocation();
   const { t } = useLocale();
   const pagePath = location.pathname.replace(/\/+$/, '') || '/';
@@ -50,15 +58,17 @@ function Pages({ routePages }: { routePages: RoutePages }) {
             ? undefined
             : pagePath === '/thread'
               ? 'thread'
-              : countryPage
-                ? 'country'
-                : /^\/knowledge\/[^/]+$/.test(pagePath)
-                  ? 'article'
-                  : pagePath === '/join' || pagePath === '/find-a-partner'
-                    ? 'message'
-                    : knownPage
-                      ? pagePath.slice(1) || 'home'
-                      : '404'
+              : pagePath === '/workspace'
+                ? 'workspace'
+                : countryPage
+                  ? 'country'
+                  : /^\/knowledge\/[^/]+$/.test(pagePath)
+                    ? 'article'
+                    : pagePath === '/join' || pagePath === '/find-a-partner'
+                      ? 'message'
+                      : knownPage
+                        ? pagePath.slice(1) || 'home'
+                        : '404'
         }
         className={
           [
@@ -69,6 +79,7 @@ function Pages({ routePages }: { routePages: RoutePages }) {
             '/markets',
             '/about',
             '/thread',
+            '/workspace',
             paymentCostPath,
             ...providerFitPaths,
           ].includes(pagePath) || countryPage
@@ -104,6 +115,7 @@ function Pages({ routePages }: { routePages: RoutePages }) {
             ))}
             <Route path="/admin" element={<DealDesk />} />
             <Route path="/thread" element={<Thread />} />
+            <Route path="/workspace" element={<Workspace />} />
             <Route path="/affiliates" element={<LegacyRoute offer />} />
             <Route path="/teams" element={<LegacyRoute offer />} />
             <Route path="/payment-partners" element={<LegacyRoute offer />} />

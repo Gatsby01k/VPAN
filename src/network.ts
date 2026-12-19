@@ -78,6 +78,7 @@ export function networkMeta(path: string, language: Language = 'en') {
     ],
     '/admin': ['Deal Desk', 'Deal Desk'],
     '/thread': ['Your thread', 'Ваша нить'],
+    '/workspace': ['Workspace', 'Кабинет'],
   };
   const fitReview = providerFitReviews.find((review) => review.path === path);
   const country = countries.find((c) => path === '/markets/' + c.id);
