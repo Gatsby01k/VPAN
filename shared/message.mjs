@@ -69,8 +69,18 @@ export function readMessage(message) {
     .normalize('NFC')
     .replace(/\S*@\S+|https?:\/\/\S+/giu, ' ')
     .replace(/\s+/gu, ' ');
-  const countries = detect(markets, text);
+  // A fee in BRL, KES or INR can relate to a referral in a different market.
+  const geography = text.replace(
+    /(?:gross VlaDDoS fee of [A-Z]{3}|комиссии VlaDDoS [0-9., ]+ [A-Z]{3} до распределения)/giu,
+    ' ',
+  );
+  const countries = detect(markets, geography);
   const found = detect(methods, text);
+  if (
+    !found.includes('Bank transfers') &&
+    /банковск(?:ий|ие|их) перевод(?:ы|ов)?(?![\p{L}])/iu.test(text)
+  )
+    found.push('Bank transfers');
   if (!countries.length)
     for (const method of found) {
       const places = taxonomy.countries.filter((c) => c.methods.includes(method));

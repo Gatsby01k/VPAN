@@ -440,17 +440,26 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
   left: var(--thread-x);
   --thread-bow: -34px;
 }
+.thread-home > .thread-under > [data-thread='dive'] {
+  --thread-bow: 0px;
+}
+@media (min-width: 741px) and (max-width: 960px) {
+  .thread-home .cover-markets > [data-thread='rise'],
+  .thread-home > .thread-under > [data-thread='dive'] {
+    --thread-x: calc(100% - 20px);
+  }
+}
+@media (min-width: 961px) {
+  .thread-home {
+    --thread-x: min(52%, 50% + 32px);
+  }
+}
 .cover-markets > [data-thread='dive'] {
   --thread-bow: 0px;
 }
-:is(.cover-markets, .vn-planner, .thread-under, .stitch-scene) > [data-thread='rise'] {
+:is(.cover-markets, .thread-under, .stitch-scene) > [data-thread='rise'] {
   bottom: 0;
   left: var(--thread-x);
-}
-/* An open planner is a plate too: the cord stays under it and comes up at its foot. */
-.vn-planner:not([open]) > [data-thread='rise'],
-.cover-markets:has(+ .vn-planner[open]) > [data-thread='rise'] {
-  display: none;
 }
 .field-notebook > .thread-at-notes-a {
   left: calc(100% + clamp(22px, 3vw, 44px));

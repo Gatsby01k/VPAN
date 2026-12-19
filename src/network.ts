@@ -109,8 +109,8 @@ export function networkMeta(path: string, language: Language = 'en') {
             : fitReview?.description[language] ||
               {
                 '/': ru
-                  ? 'Деловые знакомства в Азии, Латинской Америке и Африке. Расскажите одним сообщением, с кем хотите работать.'
-                  : 'Meet payment providers, merchants and local partners in Asia, Latin America and Africa. Start with a private message.',
+                  ? 'Найдите платёжного партнёра в Азии, Латинской Америке и Африке. Сравните требования PSP, рассчитайте комиссию и запросите знакомство.'
+                  : 'Find payment partners in Asia, Latin America and Africa. Compare PSP onboarding requirements, model affiliate commissions and request a private introduction.',
                 '/find-a-partner': ru
                   ? 'Подбор платёжных провайдеров в Азии, Латинской Америке и Африке. Укажите рынок и нужные методы приёма или выплат в личном сообщении.'
                   : 'Source a local payment service provider for acceptance or payouts in Asia, Latin America and Africa. Share your market and requirements in a private message.',

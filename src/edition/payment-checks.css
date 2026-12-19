@@ -1,0 +1,155 @@
+.payment-checks {
+  display: grid;
+  grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr);
+  gap: clamp(75px, 10vw, 160px);
+  align-items: center;
+  width: var(--counter-span);
+  margin: auto;
+  padding: clamp(42px, 4.7vw, 78px) 0;
+}
+.payment-checks .world-label {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 20px;
+}
+.payment-checks .world-label::before {
+  width: 40px;
+  height: 4px;
+  margin: 0;
+  border-width: 1px 0;
+  border-radius: 0;
+}
+.counterpart-home .payment-checks h2 {
+  font-size: clamp(2.42rem, 3.85vw, 4.2rem);
+}
+.checks-lead {
+  margin: 17px 0 22px;
+  color: #493628;
+  font-size: clamp(0.93rem, 1.1vw, 1.08rem);
+  max-width: 55ch;
+}
+.payment-checks fieldset {
+  display: flex;
+}
+.payment-checks legend {
+  margin-bottom: 10px;
+  font-weight: 680;
+  font-size: 0.93rem;
+}
+.payment-checks label {
+  display: flex;
+  max-width: 65%;
+  position: relative;
+  cursor: pointer;
+}
+.payment-checks label input {
+  position: absolute;
+  opacity: 0;
+}
+.payment-checks label span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  border: 1px solid #9b7147a6;
+  padding: 8px clamp(15px, 1.75vw, 26px);
+  font-size: clamp(0.84rem, 1.06vw, 1rem);
+  font-weight: 680;
+  line-height: 1.25;
+  text-align: center;
+}
+.payment-checks input:checked + span {
+  background: #251b15;
+  color: #fff2de;
+  border-color: #251b15;
+}
+.payment-checks input:focus-visible + span {
+  outline: 2px solid var(--counter-mark);
+  outline-offset: 3px;
+}
+.checks-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  margin-top: 14px;
+}
+.checks-links a {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: clamp(0.82rem, 0.98vw, 0.96rem);
+  font-weight: 660;
+  color: var(--counter-mark);
+  min-height: 44px;
+}
+.checks-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.checks-list a {
+  display: grid;
+  grid-template-columns: 24% 1fr auto;
+  align-items: center;
+  gap: clamp(8px, 1.1vw, 18px);
+  border-block-start: 1px solid #90603b77;
+  padding: 6px 6px 6px 0;
+}
+.checks-list a:last-child {
+  border-bottom: 1px solid #90603b77;
+}
+.checks-list .country-impression {
+  height: auto;
+  transition: transform 0.5s var(--ed-ease);
+}
+.checks-list strong {
+  font: 540 clamp(1.65rem, 2.35vw, 2.6rem)/1.3 var(--counter-display);
+  letter-spacing: -0.04em;
+}
+.checks-list em,
+.checks-list a > svg:last-child {
+  color: var(--counter-mark);
+}
+.checks-list span {
+  display: block;
+  margin: 4px 0;
+  font-size: clamp(0.85rem, 1vw, 0.96rem);
+  color: #564437;
+}
+.checks-list a:is(:hover, :focus-visible) .country-impression {
+  transform: scale(1.065) rotate(-6deg);
+}
+.checks-list a:is(:hover, :focus-visible) strong {
+  color: var(--counter-mark);
+}
+@media (max-width: 960px) {
+  .payment-checks {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 610px;
+    gap: 18px;
+  }
+}
+@media (max-width: 540px) {
+  .payment-checks label {
+    flex: auto;
+  }
+  .payment-checks label span {
+    width: 100%;
+    padding: 7px 10px;
+  }
+  .checks-links {
+    gap: 0 12px;
+    margin-top: 9px;
+  }
+  .checks-list strong {
+    font-size: clamp(1.34rem, 6vw, 1.68rem);
+  }
+  .checks-list span {
+    font-size: 0.81rem;
+  }
+}
+@media (forced-colors: active) {
+  .payment-checks input:checked + span {
+    outline: 2px solid Highlight;
+  }
+}

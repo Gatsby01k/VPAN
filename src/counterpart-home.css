@@ -223,39 +223,6 @@
   font-weight: 490;
   text-wrap: pretty;
 }
-.cover-tool-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0;
-  margin-top: clamp(10px, 1.2vw, 20px);
-}
-.cover-route-link {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  min-height: 42px;
-  font-size: clamp(0.8rem, 1vw, 0.96rem);
-  font-weight: 600;
-  color: var(--counter-dim);
-}
-.cover-route-link + .cover-route-link::before {
-  content: '';
-  width: 1px;
-  height: 1.15em;
-  background: var(--counter-rule);
-  margin-inline: clamp(9px, 1.25vw, 24px);
-}
-.cover-route-link strong {
-  color: var(--counter-mark);
-  font-weight: 750;
-}
-.cover-route-link svg {
-  color: var(--counter-mark);
-}
-.cover-route-link:is(:hover, :focus-visible) strong {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 .cover-markets {
   --protocol-accent: #ff9dc3;
   position: relative;
@@ -348,9 +315,6 @@
   .world-cover-invitation {
     margin-left: 40px;
   }
-  .cover-route-link + .cover-route-link::before {
-    margin-inline: 6px;
-  }
   .cover-market-inner {
     grid-template-columns: 0.81fr 0.9fr 1.35fr 0.9fr auto;
   }
@@ -395,13 +359,6 @@
   }
   .world-cover-title h1 {
     font-size: 5.58vw;
-  }
-  .cover-route-link {
-    gap: 3px;
-    font-size: 0.79rem;
-  }
-  .cover-route-link svg {
-    display: none;
   }
   .cover-market-inner .cover-market-index svg {
     display: none;
@@ -564,20 +521,6 @@
     max-width: 44ch;
     font-size: clamp(0.92rem, 3.9vw, 1.06rem);
   }
-  .cover-tool-links {
-    justify-content: space-between;
-    margin-top: 8px;
-  }
-  .cover-route-link {
-    font-size: clamp(0.76rem, 3.35vw, 1rem);
-    gap: 5px;
-  }
-  .cover-route-link svg {
-    display: block;
-  }
-  .cover-route-link + .cover-route-link::before {
-    display: none;
-  }
   .cover-engraving {
     width: 69%;
     right: -34%;
@@ -646,9 +589,6 @@
   }
 }
 @media (max-width: 365px) {
-  .cover-route-link svg {
-    display: none;
-  }
   .cover-market-inner .cover-market-index {
     font-size: 0.61rem;
   }
@@ -670,21 +610,57 @@
 }
 
 /* The roulette picks a market: the invitation asks, and the pearl's resting place answers. */
-.world-cover-invitation .cover-spin {
+.cover-print .cover-spin {
+  pointer-events: auto;
+  position: absolute;
+  bottom: clamp(22px, 2.9vw, 55px);
+  left: calc(var(--counter-gutter) + 1px);
+  z-index: 3;
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.32em;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--counter-mark);
-  font: inherit;
-  font-weight: 650;
-  text-decoration: underline;
-  text-decoration-color: #ff006d73;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.24em;
+  align-items: center;
+  gap: 12px;
+  max-width: 85%;
+  padding: 11px 20px 11px 14px;
+  background: #1a100cf5;
+  border: 1px solid #f3c587;
+  color: #ffefda;
   cursor: pointer;
+  font: 660 clamp(0.82rem, 1vw, 1.07rem)/1.4 var(--counter-sans);
+  border-radius: 32px;
+  box-shadow:
+    0 3px 22px #1a100e70,
+    inset 0 0 0 3px #1a100e,
+    inset 0 0 0 4px #dcaf6a52;
+  transition: color 0.25s;
+}
+.cover-print .cover-spin:hover {
+  color: #ffd088;
+}
+.cover-print .cover-spin svg {
+  width: 26px;
+  height: 26px;
+  color: #f3bf7b;
+}
+.cover-print .cover-spin:focus-visible {
+  outline-color: white;
+}
+@media (min-width: 741px) and (max-width: 960px) {
+  .cover-print .cover-spin {
+    left: calc(var(--counter-gutter) + 9%);
+  }
+}
+@media (max-width: 740px) {
+  .cover-print .cover-spin {
+    left: var(--counter-gutter);
+    padding: 9px 15px 9px 11px;
+    gap: 7px;
+    bottom: 8%;
+    font-size: 0.8rem;
+  }
+  .cover-print .cover-spin svg {
+    width: 23px;
+    height: 23px;
+  }
 }
 .cover-spin svg {
   width: 1.05em;

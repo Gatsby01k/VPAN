@@ -33,6 +33,11 @@ function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) 
   const resultsId = useId();
   const items = [
     {
+      title: t('Deal simulator', 'Расчёт сделки'),
+      subtitle: t('Affiliate commissions and payout holds', 'Комиссии аффилиатов и условия выплат'),
+      path: '/#deal',
+    },
+    {
       title: t('Check provider eligibility', 'Проверить подключение к PSP'),
       subtitle: t('Company and settlement requirements', 'Требования к юрлицу и зачислению'),
       path: providerFitPath,
@@ -266,7 +271,13 @@ export function Header() {
     };
   }, []);
   const currentPage = (path: string) =>
-    location.pathname === path || location.pathname.startsWith(`${path}/`) ? 'page' : undefined;
+    path.startsWith('/#')
+      ? location.pathname === '/' && location.hash === path.slice(1)
+        ? 'location'
+        : undefined
+      : location.pathname === path || location.pathname.startsWith(`${path}/`)
+        ? 'page'
+        : undefined;
   useEffect(() => {
     setMenu(false);
     if (toolsMenu.current) toolsMenu.current.open = false;
@@ -301,8 +312,8 @@ export function Header() {
   const links = [
     ['/network', t('Network', 'Сеть')],
     ['/markets', t('Markets', 'Рынки')],
-    ['/industries', t('Industries', 'Отрасли')],
-    ['/knowledge', t('Field notes', 'Материалы')],
+    ['/#deal', t('Deal simulator', 'Расчёт сделки')],
+    ['/#checks', t('PSP checks', 'Проверка PSP')],
     ['/about', t('About', 'О нас')],
   ];
   const utilities = [
@@ -403,6 +414,23 @@ export function Header() {
               className="counter-header-brief"
               to="/join"
               aria-current={currentPage('/join')}
+              onClick={(event) => {
+                if (
+                  event.button !== 0 ||
+                  event.altKey ||
+                  event.ctrlKey ||
+                  event.metaKey ||
+                  event.shiftKey
+                )
+                  return;
+                const field = document.querySelector<HTMLTextAreaElement>(
+                  '.vn-letter textarea[name="message"]',
+                );
+                if (!field) return;
+                event.preventDefault();
+                field.focus({ preventScroll: true });
+                field.scrollIntoView({ block: 'center', behavior: 'instant' });
+              }}
               data-magnetic=""
             >
               {t('Get in touch', 'Связаться')}
@@ -459,7 +487,12 @@ export function Header() {
           className="mobile-menu-links"
           aria-label={t('Mobile navigation', 'Мобильная навигация')}
         >
-          {[...links, ['/contact', t('Contact', 'Контакты')]].map(([path, label]) => (
+          {[
+            ...links,
+            ['/industries', t('Industries', 'Отрасли')],
+            ['/knowledge', t('Field notes', 'Материалы')],
+            ['/contact', t('Contact', 'Контакты')],
+          ].map(([path, label]) => (
             <div key={path}>
               <Link to={path} aria-current={currentPage(path)} onClick={() => setMenu(false)}>
                 <i className="nav-eyelet" aria-hidden="true" />
@@ -504,6 +537,7 @@ export function Footer() {
             <div>
               <span className="folio">{t('EXPLORE', 'ИЗУЧИТЬ')}</span>
               <Link to="/network">{t('The network', 'Как работает сеть')}</Link>
+              <Link to="/#deal">{t('Deal simulator', 'Расчёт сделки')}</Link>
               <Link to="/industries">{t('Industries', 'Индустрии')}</Link>
               <Link to="/markets">{t('Markets', 'Рынки')}</Link>
               <Link to="/about">{t('About us', 'О нас')}</Link>

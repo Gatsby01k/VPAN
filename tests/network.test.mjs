@@ -596,6 +596,12 @@ test('one composer replaces the old entry paths and keeps the payment tools disc
     const html = await (await fetch(base + '/' + suffix)).text();
     const tools = html.match(/<details class="counter-tools">[\s\S]*?<\/details>/)?.[0] ?? '';
     const cover = html.match(/<section class="world-cover"[\s\S]*?<\/section>/)?.[0] ?? '';
+    assert.match(html, /id="deal"/);
+    assert.match(html, /id="checks"/);
+    assert.match(html, /class="vn-examples"/);
+    assert.ok(html.includes(`href="/${suffix}#deal"`));
+    assert.ok(html.includes(`href="/${suffix}#checks"`));
+    assert.ok(html.includes(`download="vladdos-example-${lang}.txt"`));
     assert.ok(tools.includes(`href="/${suffix}#future"`));
     assert.ok(tools.includes(`href="/${suffix}#forge"`));
     assert.match(cover, /<img[^>]*src="\/assets\/editorial\/hero\.webp"/);
