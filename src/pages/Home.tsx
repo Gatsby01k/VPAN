@@ -1,19 +1,21 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type Ref } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { useLocale } from '../locale';
-import { PartnerMessage } from '../components/PartnerMessage';
+import { PartnerMessage, type DraftHandle } from '../components/PartnerMessage';
 import { NLink as Link } from '../components/NetworkLayout';
 import { PaymentRoutePlanner } from '../components/PaymentRoutePlanner';
 import { Engraving, HeroImpression } from '../components/CounterpartArt';
 import { KnowledgeTeaser } from '../components/KnowledgeTeaser';
 import { RegionImpression } from '../components/MarketImpression';
-import { countries, label, providerFitPath, providerFitReviews, regions } from '../network';
+import { regions } from '../network';
 import { paymentRouteLink } from '../paymentRoute';
 import { PageThread, ThreadPoint } from '../edition/PageThread';
 import { FutureScene } from '../edition/FutureScene';
 import { StitchScene } from '../edition/StitchScene';
-import { requestSpin } from '../edition/wheel-pick';
+import { PaymentChecks } from '../edition/PaymentChecks';
+import { DealSimulator } from '../edition/DealSimulator';
+import { requestSpin, type WheelPick } from '../edition/wheel-pick';
 import '../counterpart-home.css';
 
 function RouletteMark() {
@@ -27,14 +29,22 @@ function RouletteMark() {
   );
 }
 
-export function MessageCover() {
-  const { t } = useLocale();
+export function MessageCover({ draftRef }: { draftRef?: Ref<DraftHandle> }) {
+  const { t, language } = useLocale();
+  const [picked, setPicked] = useState<WheelPick>();
+  useEffect(() => {
+    const landed = (event: Event) => setPicked((event as CustomEvent<WheelPick>).detail);
+    window.addEventListener('vn:wheel-landed', landed);
+    return () => window.removeEventListener('vn:wheel-landed', landed);
+  }, []);
   return (
     <section className="world-cover" aria-labelledby="hero-title">
       <Engraving className="cover-engraving" />
       <div className="world-cover-inner">
         <div className="world-cover-title">
-          <p className="world-label">{t('Private B2B introductions', 'Деловые знакомства')}</p>
+          <p className="world-label">
+            {t('Private B2B introductions', 'Партнёрства в сфере платежей')}
+          </p>
           <h1 id="hero-title">
             <span>{t('Who would you', 'С кем вас')}</span>{' '}
             <em>{t('like to meet?', 'познакомить?')}</em>
@@ -42,21 +52,26 @@ export function MessageCover() {
         </div>
         <div className="cover-print">
           <HeroImpression />
+          <button
+            type="button"
+            className="cover-spin"
+            onClick={requestSpin}
+            aria-label={t('Spin for a market', 'Выбрать случайный рынок')}
+          >
+            <RouletteMark />
+            <span aria-live="polite">
+              {picked?.label[language] ?? t('Spin for a market', 'Выбрать рынок')}
+            </span>
+          </button>
         </div>
         <div className="world-cover-invitation">
           <p>
             {t(
-              'Tell us about your business and the partner you have in mind.',
-              'Расскажите о своём бизнесе и с кем хотите работать.',
-            )}{' '}
-            {t('Or ', 'Или ')}
-            <button type="button" className="cover-spin" onClick={requestSpin}>
-              <RouletteMark />
-              {t('spin the wheel', 'крутаните рулетку')}
-            </button>
-            {t(' for a market.', ' — она выберет рынок.')}
+              'We connect merchants, payment providers and affiliates across Asia, Latin America and Africa. Both sides approve each introduction.',
+              'Помогаем мерчантам, PSP и аффилиатам найти партнёров в Азии, Латинской Америке и Африке. Знакомим с согласия обеих сторон.',
+            )}
           </p>
-          <PartnerMessage />
+          <PartnerMessage cover draftRef={draftRef} />
         </div>
       </div>
     </section>
@@ -64,8 +79,9 @@ export function MessageCover() {
 }
 
 export default function Home() {
-  const { t, language } = useLocale();
+  const { t } = useLocale();
   const { hash, search } = useLocation();
+  const draftRef = useRef<DraftHandle>(null);
   const planner = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     if (
@@ -77,7 +93,7 @@ export default function Home() {
   }, [hash, search]);
   return (
     <div className="counterpart-home thread-home">
-      <MessageCover />
+      <MessageCover draftRef={draftRef} />
       <nav className="cover-markets" aria-label={t('Market directory', 'Каталог рынков')}>
         <ThreadPoint kind="dive" />
         <div className="cover-market-inner">
@@ -99,34 +115,14 @@ export default function Home() {
         <ThreadPoint kind="rise" />
       </nav>
 
-      <details ref={planner} id="exchange" className="vn-planner">
-        <summary>{t('Payment route planner', 'Планирование платежей')}</summary>
-        <PaymentRoutePlanner />
-        <ThreadPoint kind="rise" />
-      </details>
-      <nav
-        className="cover-tool-links wrap"
-        aria-label={t('Payment checks', 'Проверки подключения')}
-      >
-        <Link className="cover-route-link" to={providerFitPath} animate={false}>
-          {t('Check providers', 'Проверить PSP')} <ArrowUpRight size={14} aria-hidden="true" />
-        </Link>
-        {providerFitReviews.map(({ country, method, path }) => (
-          <Link className="cover-route-link" key={path} to={path} animate={false}>
-            <span>
-              {label(
-                countries.find(({ id }) => id === country),
-                language,
-              )}
-            </span>{' '}
-            <strong>{method}</strong>
-            <ArrowUpRight size={14} aria-hidden="true" />
-          </Link>
-        ))}
-      </nav>
-
+      <DealSimulator addDraft={(line) => draftRef.current?.add(line) ?? false} />
+      <PaymentChecks />
       <div className="thread-under">
         <ThreadPoint kind="dive" />
+        <details ref={planner} id="exchange" className="vn-planner">
+          <summary>{t('Payment route planner', 'Планирование платежей')}</summary>
+          <PaymentRoutePlanner />
+        </details>
         <FutureScene />
       </div>
 

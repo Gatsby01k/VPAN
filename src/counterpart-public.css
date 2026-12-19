@@ -105,10 +105,11 @@ a:is(:hover, :focus-visible, [aria-current='page']) > .nav-eyelet {
 }
 .counter-tools summary:is(:hover, :focus-visible),
 .counter-tools[open] summary,
-.counter-nav a:is([aria-current='page'], :hover, :focus-visible) {
+.counter-nav a:is([aria-current='page'], [aria-current='location'], :hover, :focus-visible) {
   color: var(--counter-mark);
 }
-.counter-nav > a:is([aria-current='page'], :hover, :focus-visible)::before {
+.counter-nav
+  > a:is([aria-current='page'], [aria-current='location'], :hover, :focus-visible)::before {
   transform: scaleX(1);
 }
 .counter-tools {

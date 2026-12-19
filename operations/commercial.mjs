@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { feeShare, canReleaseShare } from '../shared/commission.mjs';
 import taxonomy from '../shared/taxonomy.json' with { type: 'json' };
 import { limitedText } from '../growth/connectors.mjs';
 import { readCompanySource } from './research.mjs';
@@ -18,7 +19,6 @@ const evidence = (v) => {
   if (result.length < 10) throw fail('Record supporting evidence (at least 10 characters).');
   return result;
 };
-const share = (minor, bps) => Number((BigInt(minor) * BigInt(bps)) / 10000n);
 const atomic = (db, fn) => {
   db.exec('BEGIN IMMEDIATE');
   try {
@@ -371,7 +371,7 @@ export function createCommercial(
       )
       .all()
       .map((row) => {
-        const earned = share(row.gross_minor, row.share_bps),
+        const earned = feeShare(row.gross_minor, row.share_bps),
           remaining = earned - row.paid_minor;
         const due =
           row.collected_on && row.payout_days !== null
@@ -384,14 +384,14 @@ export function createCommercial(
           due_on: due,
           earned_minor: earned,
           remaining_minor: remaining,
-          payable_minor:
-            row.revenue_status === 'received' &&
-            row.claim_status === 'accepted' &&
-            row.activated_on &&
-            due &&
-            due <= today()
-              ? remaining
-              : 0,
+          payable_minor: canReleaseShare({
+            collected: row.revenue_status === 'received',
+            accepted: row.claim_status === 'accepted',
+            activated: Boolean(row.activated_on),
+            holdElapsed: Boolean(due && due <= today()),
+          })
+            ? remaining
+            : 0,
         };
       });
   }

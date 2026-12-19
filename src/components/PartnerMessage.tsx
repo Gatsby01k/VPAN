@@ -1,5 +1,22 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { ArrowUpRight, Check, Copy, CornerDownRight, LockKeyhole } from 'lucide-react';
+import {
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type Ref,
+} from 'react';
+import {
+  ArrowUpRight,
+  Check,
+  Copy,
+  CornerDownRight,
+  LockKeyhole,
+  Store,
+  Landmark,
+  Handshake,
+} from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { messageLimit, readMessage } from '../../shared/message.mjs';
 import {
@@ -8,9 +25,11 @@ import {
   label,
   scopeFromParams,
   providerFitReviews,
+  paymentMethodLabel,
   companyTypes,
   capabilities,
 } from '../network';
+import { exampleFor, type Role } from '../examples';
 import type { WheelPick } from '../edition/wheel-pick';
 import { useLocale } from '../locale';
 import { saveOpportunity, validOpportunityContact } from '../opportunitySubmission';
@@ -36,7 +55,16 @@ function contextLine(search: string, language: Language) {
   ].join(' · ');
 }
 
-export function PartnerMessage({ marketLanguage }: { marketLanguage?: Language }) {
+export type DraftHandle = { add: (text: string) => boolean };
+export function PartnerMessage({
+  marketLanguage,
+  cover = false,
+  draftRef,
+}: {
+  marketLanguage?: Language;
+  cover?: boolean;
+  draftRef?: Ref<DraftHandle>;
+}) {
   const locale = useLocale();
   const language = marketLanguage || locale.language;
   const t = (en: string, ru: string, pt: string) => ({ en, ru, pt })[language];
@@ -125,7 +153,7 @@ export function PartnerMessage({ marketLanguage }: { marketLanguage?: Language }
       id: 'method',
       on: summary.methods.length > 0,
       name: t('Method', 'Метод', 'Método'),
-      value: summary.methods.join(', '),
+      value: summary.methods.map((m) => paymentMethodLabel(m, locale.language)).join(', '),
     },
     {
       id: 'goal',
@@ -141,20 +169,34 @@ export function PartnerMessage({ marketLanguage }: { marketLanguage?: Language }
     },
   ];
   const covered = cues.filter((cue) => cue.on).length;
-  // The cover's roulette lands on a market. An empty message, or one the wheel wrote, takes it
-  // as its opening line; words the reader typed are never replaced.
-  const wheel = useRef('');
+  // Only untouched examples can be swapped by another example or by the wheel.
+  const [example, setExample] = useState<{ body: string; role?: Role; market?: string }>({
+    body: '',
+  });
+  const editableExample = !hasBody || message === example.body;
+  const lastTerms = useRef('');
+  const canSuggest = cover && language !== 'pt' && !initial && editableExample;
+  const choose = (role: Role) => {
+    if (!canSuggest || busy) return;
+    const body = example.role === role ? '' : exampleFor(role, language, example.market);
+    setExample({ body, role: body ? role : undefined, market: example.market });
+    setMessage(body);
+    clearFeedback();
+  };
   useEffect(() => {
+    if (!cover || busy || receipt || !editableExample) return;
     const landed = (event: Event) => {
-      const sentence = (event as CustomEvent<WheelPick>).detail?.sentence?.[language];
-      const body = message.trim();
-      if (
-        !sentence ||
-        (body && body !== initial.trim() && body !== (initial + wheel.current).trim())
-      )
-        return;
-      wheel.current = sentence;
-      setMessage(initial + sentence);
+      const pick = (event as CustomEvent<WheelPick>).detail;
+      if (!pick?.sentence?.[language]) return;
+      const role = pick.id === 'house' ? undefined : example.role;
+      const body =
+        initial +
+        (role && language !== 'pt' ? exampleFor(role, language, pick.id) : pick.sentence[language]);
+      setExample({ body, market: pick.id, role });
+      setMessage(body);
+      setError('');
+      setFallback(false);
+      setCopied(false);
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
         input.current?.animate(
           [{ backgroundColor: 'rgb(255 0 109 / 0.12)' }, { backgroundColor: 'rgb(255 0 109 / 0)' }],
@@ -163,7 +205,7 @@ export function PartnerMessage({ marketLanguage }: { marketLanguage?: Language }
     };
     window.addEventListener('vn:wheel-landed', landed);
     return () => window.removeEventListener('vn:wheel-landed', landed);
-  }, [initial, language, message]);
+  }, [initial, language, example.role, editableExample, busy, cover, receipt]);
   const [resource, setResource] = useState('');
   const [check, setCheck] = useState(false);
   const handoff = text + (contact && !text.includes(contact) ? '\n' + contact : '');
@@ -173,6 +215,33 @@ export function PartnerMessage({ marketLanguage }: { marketLanguage?: Language }
     setFallback(false);
     setCopied(false);
   };
+  useImperativeHandle(draftRef, () => ({
+    add: (line) => {
+      if (busy) return false;
+      // Update our previous calculation in place only while the user has left it intact.
+      const old = lastTerms.current;
+      const next = text.includes(line)
+        ? message
+        : old && text.endsWith(old)
+          ? text.slice(0, -old.length) + line
+          : [text, line].filter(Boolean).join('\n\n');
+      if (next.length > messageLimit) return false;
+      clearFeedback();
+      setExample({ body: '' });
+      lastTerms.current = line;
+      setMessage(next);
+      setReceipt('');
+      requestAnimationFrame(() => {
+        const field = input.current;
+        if (!field) return;
+        field.focus({ preventScroll: true });
+        field.setSelectionRange(next.length, next.length);
+        field.scrollTop = field.scrollHeight;
+        field.scrollIntoView({ block: 'center', behavior: 'instant' });
+      });
+      return true;
+    },
+  }));
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -256,7 +325,9 @@ export function PartnerMessage({ marketLanguage }: { marketLanguage?: Language }
       formHeight.current = form.offsetHeight;
       setReceipt(reference);
       retry.current = { payload: '', id: '', key: '' };
+      lastTerms.current = '';
       setMessage('');
+      setExample({ body: '' });
       setReply(null);
       try {
         sessionStorage.removeItem('vladdos-brief-v1');
@@ -355,21 +426,73 @@ export function PartnerMessage({ marketLanguage }: { marketLanguage?: Language }
       aria-label={t('Private message', 'Личное сообщение', 'Mensagem privada')}
     >
       <input type="text" hidden name="site" autoComplete="off" tabIndex={-1} />
+      {canSuggest && (
+        <div
+          className="vn-examples"
+          role="group"
+          aria-label={locale.t('Start with an example', 'Начать с примера')}
+        >
+          <span>{locale.t('Examples', 'Примеры')}</span>
+          {(
+            [
+              ['merchant', Store, locale.t('Merchant', 'Мерчант')],
+              ['provider', Landmark, 'PSP'],
+              ['affiliate', Handshake, locale.t('Affiliate', 'Аффилиат')],
+            ] as const
+          ).map(([role, Icon, name]) => (
+            <button
+              type="button"
+              key={role}
+              aria-pressed={example.role === role}
+              disabled={busy}
+              onClick={() => choose(role)}
+            >
+              <Icon size={16} aria-hidden="true" />
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+      {!canSuggest && cover && (
+        <div className="vn-writing">
+          <span>
+            <LockKeyhole size={15} aria-hidden="true" />
+            {locale.t('Private draft', 'Личный черновик')}
+          </span>
+          <NLink
+            to="/#deal"
+            animate={false}
+            target={draftRef ? undefined : '_blank'}
+            rel="noreferrer"
+          >
+            {locale.t('Deal simulator', 'Расчёт сделки')} <ArrowUpRight size={15} />
+          </NLink>
+        </div>
+      )}
       <textarea
         ref={input}
         name="message"
-        rows={4}
+        rows={cover ? 3 : 4}
         value={message}
         readOnly={busy}
         dir="auto"
         aria-label={t('Your message', 'Ваше сообщение', 'A sua mensagem')}
-        placeholder={t(
-          'We’re launching in Brazil and looking for a local partner for Pix…',
-          'Выходим на рынок Бразилии и ищем местного партнёра для Pix…',
-          'Procuramos um parceiro local para pagamentos por M-Pesa…',
-        )}
+        placeholder={
+          cover
+            ? locale.t(
+                'Describe the partner you need and the market you have in mind…',
+                'В какой стране и с кем вы хотите работать? Расскажите о задаче…',
+              )
+            : t(
+                'We’re launching in Brazil and looking for a local partner for Pix…',
+                'Выходим на рынок Бразилии и ищем местного партнёра для Pix…',
+                'Procuramos um parceiro local para pagamentos por M-Pesa…',
+              )
+        }
         onChange={(e) => {
           setMessage(e.target.value);
+          lastTerms.current = '';
+          if (example.body) setExample({ body: '' });
           clearFeedback();
         }}
       />
@@ -384,7 +507,12 @@ export function PartnerMessage({ marketLanguage }: { marketLanguage?: Language }
           >
             {cues.map((cue) => (
               <li key={cue.id} data-on={cue.on || undefined}>
-                {cue.on ? cue.value : cue.name}
+                {cue.on && (!cover || cue.id === 'market' || cue.id === 'method')
+                  ? cue.value
+                  : cue.name}
+                {cover && cue.on && (cue.id === 'goal' || cue.id === 'reply') && (
+                  <span className="sr-only"> {cue.value}</span>
+                )}
                 <span className="sr-only">
                   {cue.on
                     ? ''
@@ -431,11 +559,7 @@ export function PartnerMessage({ marketLanguage }: { marketLanguage?: Language }
               'Куда ответить — email или Telegram',
               'E-mail ou Telegram',
             )}
-            placeholder={t(
-              'Your email or @Telegram',
-              'Ваш email или @Telegram',
-              'E-mail ou @Telegram',
-            )}
+            placeholder={t('Email or @Telegram', 'Email или @Telegram', 'E-mail ou @Telegram')}
             onChange={(e) => {
               setReply(e.target.value);
               clearFeedback();
@@ -451,7 +575,9 @@ export function PartnerMessage({ marketLanguage }: { marketLanguage?: Language }
             ? t('Sending…', 'Отправка…', 'A enviar…')
             : manual
               ? t('Preview', 'Проверить', 'Rever')
-              : t('Send', 'Отправить', 'Enviar')}
+              : cover
+                ? locale.t('Send privately', 'Отправить')
+                : t('Send', 'Отправить', 'Enviar')}
           <ArrowUpRight size={19} aria-hidden="true" />
         </button>
       </div>

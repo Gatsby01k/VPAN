@@ -4,6 +4,12 @@ Independent international B2B partner sourcing and deal origination across Asia,
 
 The Counterpart is the public editorial system: a single invitation to write. It reframes the original character artwork, signature, paper, engraved gold and fuchsia cord in new compositions. See [The Counterpart](research/COUNTERPART.md) for the design system and review notes.
 
+## Interactive walkthrough
+
+The cover offers editable examples for merchants, providers and affiliates. The [deal simulator](https://www.vladdos.com/#deal) models one unpaid fee statement using the same share rounding and release conditions as the private desk. All four conditions apply to both partners in the example. Values stay in memory until explicitly printed, downloaded or added to a draft. Currency selection changes the unit without converting the amount. The [provider comparison](https://www.vladdos.com/#checks) reuses the detailed reviews and carries the company setup into the selected market.
+
+See the [90-second demo and product research in Russian](research/PARTNER_DEMO_RU.md).
+
 ## Run and verify
 
 The public message uses **automatic delivery selection**. A successful `/health` response declaring durable intake enables the existing persistent API. Without that verification, visitors review the full message and send it themselves in a private Telegram chat with `@V1aDDoS`. A manual handoff never creates a database receipt. Long drafts have a complete-text copy fallback.
@@ -148,7 +154,7 @@ Read [the strategy and market sources](research/NETWORK_STRATEGY_2026-10-27_RU.m
 See [the audit and release plan](research/NETWORK_REFINEMENT_2026-10-28_RU.md) and [evidence](research/verification-2026-10-28/).
 
 ```bash
-npm test                 # production build, typecheck, 48 tests with disposable databases
+npm test                 # production build, typecheck, tests with disposable databases
 npm run format:check
 npm run qa:serve         # loopback-only disposable SQLite + local notification receiver
 npm run release:check -- https://candidate-host

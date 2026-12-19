@@ -122,9 +122,9 @@
         },
         "sources": [
           {
-            "url": "https://paystack.com/docs/v2/ke/payments/channels",
-            "en": "Kenya payment channels",
-            "ru": "Кенийские способы оплаты"
+            "url": "https://paystack.com/docs/v2/ke/payments/channels/mpesa",
+            "en": "M-Pesa integration in Kenya",
+            "ru": "Интеграция M-Pesa в Кении"
           },
           {
             "url": "https://support.paystack.com/en/articles/2123906",
