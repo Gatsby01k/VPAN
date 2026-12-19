@@ -14,6 +14,8 @@ import {
 import type { WheelPick } from '../edition/wheel-pick';
 import { useLocale } from '../locale';
 import { saveOpportunity, validOpportunityContact } from '../opportunitySubmission';
+import { ThreadTag, tagDay } from '../edition/ThreadTag';
+import { newThreadKey, rememberThread, threadPath } from '../threads';
 import { useTelegramDelivery } from '../useDelivery';
 import { telegramDraft } from '../telegram';
 import { acquisition, allowsAttribution } from './acquisition';
@@ -43,13 +45,17 @@ export function PartnerMessage({ marketLanguage }: { marketLanguage?: Language }
   const [message, setMessage] = useState('');
   const [reply, setReply] = useState<string | null>(null);
   const [receipt, setReceipt] = useState('');
+  // The key to this request's own page, once the server has tied it.
+  const [thread, setThread] = useState({ key: '', day: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [fallback, setFallback] = useState(false);
   const [copied, setCopied] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
   const confirmation = useRef<HTMLDivElement>(null);
-  const retry = useRef({ payload: '', id: '' });
+  // The receipt is never shorter than the form it replaces, so the page does not jump.
+  const formHeight = useRef(0);
+  const retry = useRef({ payload: '', id: '', key: '' });
   const [initial, setInitial] = useState('');
   const context = marketLanguage
     ? t('Mozambique', 'Мозамбик', 'Moçambique')
@@ -169,6 +175,7 @@ export function PartnerMessage({ marketLanguage }: { marketLanguage?: Language }
   };
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
     if (busy) return;
     clearFeedback();
     if (!hasBody || text.length < 8) {
@@ -222,15 +229,20 @@ export function PartnerMessage({ marketLanguage }: { marketLanguage?: Language }
       attribution: allowsAttribution() ? { source: 'website', ...acquisition(), entry } : {},
     };
     const serialized = JSON.stringify(payload);
-    if (new TextEncoder().encode(serialized).length > 11900) {
+    if (new TextEncoder().encode(serialized).length > 11800) {
       setError(t('Please shorten the message.', 'Сократите сообщение.', 'Encurte a mensagem.'));
       return;
     }
     setBusy(true);
     try {
       if (retry.current.payload !== serialized)
-        retry.current = { payload: serialized, id: crypto.randomUUID() };
-      const reference = await saveOpportunity(payload, retry.current.id);
+        retry.current = { payload: serialized, id: crypto.randomUUID(), key: newThreadKey() };
+      const { key } = retry.current;
+      const saved = await saveOpportunity(payload, retry.current.id, key);
+      const reference = saved.reference;
+      const at = new Date().toISOString();
+      if (saved.thread) rememberThread({ reference, key, at });
+      setThread(saved.thread ? { key, day: tagDay(at, language) } : { key: '', day: '' });
       const guide = providerFitReviews.find(
         (r) => summary.countries.includes(r.country) && summary.methods.includes(r.method),
       );
@@ -241,8 +253,9 @@ export function PartnerMessage({ marketLanguage }: { marketLanguage?: Language }
             ? '/markets/' + summary.countries[0]
             : ''),
       );
+      formHeight.current = form.offsetHeight;
       setReceipt(reference);
-      retry.current = { payload: '', id: '' };
+      retry.current = { payload: '', id: '', key: '' };
       setMessage('');
       setReply(null);
       try {
@@ -269,19 +282,39 @@ export function PartnerMessage({ marketLanguage }: { marketLanguage?: Language }
   };
   if (receipt)
     return (
-      <div className="vn-letter vn-sent" tabIndex={-1} role="status" ref={confirmation}>
+      <div
+        className="vn-letter vn-sent"
+        data-tagged={thread.key ? '' : undefined}
+        style={formHeight.current ? { minHeight: formHeight.current } : undefined}
+        tabIndex={-1}
+        role="status"
+        ref={confirmation}
+      >
+        {thread.key && <ThreadTag reference={receipt} caption={thread.day} />}
         <strong>
           <Check size={20} />
           {t('Message received', 'Сообщение получено', 'Mensagem recebida')}
         </strong>
         <code>{receipt}</code>
         <p>
-          {t(
-            'Keep this reference. We’ll review the message and contact you if there’s a relevant next step.',
-            'Сохраните номер. Мы изучим сообщение и свяжемся с вами, если сможем предложить следующий шаг.',
-            'Guarde a referência. Analisaremos a mensagem e entraremos em contacto se houver um próximo passo.',
-          )}
+          {thread.key
+            ? t(
+                'Your thread is tied. Follow your request on its page, no password needed. We’ll write to you if there’s a next step.',
+                'Нить привязана. Следите за заявкой на её странице, без пароля. Мы напишем, если будет следующий шаг.',
+                'O seu fio está atado. Acompanhe o pedido na página dele, sem palavra-passe. Escreveremos se houver um próximo passo.',
+              )
+            : t(
+                'Keep this reference. We’ll review the message and contact you if there’s a relevant next step.',
+                'Сохраните номер. Мы изучим сообщение и свяжемся с вами, если сможем предложить следующий шаг.',
+                'Guarde a referência. Analisaremos a mensagem e entraremos em contacto se houver um próximo passo.',
+              )}
         </p>
+        {thread.key && (
+          <NLink className="vn-thread-open" to={threadPath(thread.key)}>
+            {t('Open your thread', 'Открыть вашу нить', 'Abrir o seu fio')}
+            <ArrowUpRight size={19} aria-hidden="true" />
+          </NLink>
+        )}
         {check && (
           <p>
             {t(

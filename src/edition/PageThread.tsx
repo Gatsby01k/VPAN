@@ -3,9 +3,24 @@ import { useEffect, useRef } from 'react';
 export type ThreadKind = 'origin' | 'pass' | 'dive' | 'rise' | 'end';
 
 /** A point the page thread passes through. Its position is set in CSS for each breakpoint;
-    a point that is not displayed is skipped. */
-export function ThreadPoint({ kind, className = '' }: { kind: ThreadKind; className?: string }) {
-  return <i className={('thread-at ' + className).trim()} data-thread={kind} aria-hidden="true" />;
+    a point that is not displayed is skipped. A `bare` point brings its own grommet. */
+export function ThreadPoint({
+  kind,
+  className = '',
+  bare = false,
+}: {
+  kind: ThreadKind;
+  className?: string;
+  bare?: boolean;
+}) {
+  return (
+    <i
+      className={('thread-at ' + className).trim()}
+      data-thread={kind}
+      data-thread-eyelet={bare ? 'none' : undefined}
+      aria-hidden="true"
+    />
+  );
 }
 
 /** The fuchsia cord leaves the cover through its brass eyelet and leads the reader down the

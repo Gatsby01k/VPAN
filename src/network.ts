@@ -77,6 +77,7 @@ export function networkMeta(path: string, language: Language = 'en') {
       'Шаблон RFP и таблица оценки PSP',
     ],
     '/admin': ['Deal Desk', 'Deal Desk'],
+    '/thread': ['Your thread', 'Ваша нить'],
   };
   const fitReview = providerFitReviews.find((review) => review.path === path);
   const country = countries.find((c) => path === '/markets/' + c.id);

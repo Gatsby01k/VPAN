@@ -102,6 +102,7 @@ export default function Home() {
       <details ref={planner} id="exchange" className="vn-planner">
         <summary>{t('Payment route planner', 'Планирование платежей')}</summary>
         <PaymentRoutePlanner />
+        <ThreadPoint kind="rise" />
       </details>
       <nav
         className="cover-tool-links wrap"

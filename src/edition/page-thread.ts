@@ -3,6 +3,9 @@
    dark plate through a pair of brass eyelets and ends in the field notebook's binding.
 
    - A needle sews the cord in as the reader scrolls; under a plate the needle is hidden.
+   - A point may arrive late: the tag a sent request hangs on brings a grommet of its own.
+     The cord keeps to the way it already ran, is unpicked to the tag's level and sewn into
+     the grommet; `vn:thread-tied` says the needle has arrived.
    - Each visible span is a damped string: a passing pointer plucks it.
    - Reduced motion draws the whole cord at once, with no needle and no physics. */
 
@@ -14,6 +17,12 @@ type Anchor = {
   bow: number;
   lead: number;
   dir: [number, number] | null;
+  /** The point brings its own grommet, so none is drawn for it here. */
+  bare: boolean;
+  /** For such a point: the clear room its holder leaves above it, margin included. */
+  room: number;
+  /** The cord leaving this point leans towards the next one, never past it. */
+  hold: boolean;
 };
 type Run = {
   visible: boolean;
@@ -31,6 +40,8 @@ type Run = {
   box: [number, number, number, number];
   drawn: number;
   live: boolean;
+  /** The run ends in a grommet that joined the page late. */
+  late: boolean;
 };
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -60,6 +71,8 @@ function readAnchors(home: HTMLElement) {
     const read = (name: string) => parseFloat(style.getPropertyValue(name));
     const dx = read('--thread-dx'),
       dy = read('--thread-dy');
+    const bare = element.dataset.threadEyelet === 'none';
+    const holder = bare ? element.parentElement : null;
     anchors.push({
       x: box.left + box.width / 2 - frame.left,
       y: box.top + box.height / 2 - frame.top,
@@ -67,6 +80,14 @@ function readAnchors(home: HTMLElement) {
       bow: read('--thread-bow') || 0,
       lead: read('--thread-lead') || 0.42,
       dir: Number.isFinite(dx) && Number.isFinite(dy) ? unit(dx, dy) : null,
+      bare,
+      hold: read('--thread-hold') > 0,
+      room: holder
+        ? box.top +
+          box.height / 2 -
+          holder.getBoundingClientRect().top +
+          (parseFloat(getComputedStyle(holder).marginTop) || 0)
+        : 0,
     });
   }
   return anchors;
@@ -99,8 +120,9 @@ function sampleSpan(list: Anchor[]) {
     const [nx, ny] = unit(-(q.y - p.y), q.x - p.x);
     const reach = distance * p.lead,
       bow = q.bow;
-    const c1x = p.x + ax * reach + nx * bow,
-      c1y = p.y + ay * reach + ny * bow;
+    let c1x = p.x + ax * reach + nx * bow;
+    if (p.hold && (c1x - q.x) * (q.x - p.x) > 0) c1x = q.x;
+    const c1y = p.y + ay * reach + ny * bow;
     const c2x = q.x - bx * reach + nx * bow,
       c2y = q.y - by * reach + ny * bow;
     const rough =
@@ -122,7 +144,100 @@ function sampleSpan(list: Anchor[]) {
   return points;
 }
 
-function makeRun(points: number[], visible: boolean, start: number): Run {
+// A grommet that joins the page late leaves the cord on the way it already ran, clear of the
+// text beside it. From the top of the room its holder keeps above it, the cord turns in.
+function turnIn(span: Anchor[], anchors: Anchor[], index: number) {
+  const grommet = span[span.length - 1];
+  const usual = span.slice(0, -1);
+  for (let i = index + 1; i < anchors.length; i++) {
+    const next = anchors[i];
+    if (next.kind === 'origin' || next.kind === 'rise') break;
+    usual.push(next);
+    if (next.kind !== 'pass') break;
+  }
+  const direct = () => sampleSpan(span);
+  if (usual.length < 2 || usual[usual.length - 1].kind === 'pass' || grommet.room < 12)
+    return direct();
+  const way = sampleSpan(usual);
+  const level = grommet.y - grommet.room;
+  let k = 1;
+  while (2 * k < way.length && way[2 * k + 1] < level) k++;
+  if (way[1] >= level || 2 * k >= way.length) return direct();
+  const x0 = way[2 * k - 2],
+    y0 = way[2 * k - 1],
+    x1 = way[2 * k],
+    y1 = way[2 * k + 1];
+  const px = x0 + ((x1 - x0) * (level - y0)) / (y1 - y0 || 1);
+  const points = way.slice(0, 2 * k);
+  points.push(px, level);
+  const [ax, ay] = unit(x1 - x0, y1 - y0);
+  const dx = grommet.x - px,
+    distance = Math.hypot(dx, grommet.room);
+  const [bx, by] = grommet.dir ?? (Math.abs(dx) < 24 ? [0, 1] : unit(Math.sign(dx) * 0.76, 0.64));
+  const c1x = px + ax * grommet.room * 0.57,
+    c1y = level + ay * grommet.room * 0.57;
+  const c2x = grommet.x - bx * distance * 0.46,
+    c2y = grommet.y - by * distance * 0.46;
+  const count = Math.max(2, Math.ceil((distance * 1.1) / STEP));
+  for (let i = 1; i <= count; i++) {
+    const t = i / count,
+      u = 1 - t;
+    points.push(
+      u * u * u * px + 3 * u * u * t * c1x + 3 * u * t * t * c2x + t * t * t * grommet.x,
+      u * u * u * level + 3 * u * u * t * c1y + 3 * u * t * t * c2y + t * t * t * grommet.y,
+    );
+  }
+  return points;
+}
+
+// The cord through a set of points: its visible spans, and the hidden ways between them.
+function plot(anchors: Anchor[]) {
+  const runs: Run[] = [];
+  const eyelets: number[] = [];
+  let length = 0,
+    span: Anchor[] | null = null,
+    exit: Anchor | null = null;
+  for (let index = 0; index < anchors.length; index++) {
+    const anchor = anchors[index];
+    if (anchor.kind === 'origin' || anchor.kind === 'rise') {
+      if (exit && anchor.kind === 'rise') {
+        const hidden = makeRun([exit.x, exit.y, anchor.x, anchor.y], false, length);
+        runs.push(hidden);
+        length += hidden.length;
+      }
+      if (anchor.kind === 'rise' || !runs.length) span = [anchor];
+      exit = null;
+      if (anchor.kind !== 'origin') eyelets.push(anchor.x, anchor.y);
+    } else if (span) {
+      span.push(anchor);
+      if (anchor.kind === 'dive' || anchor.kind === 'end') {
+        const points = anchor.bare ? turnIn(span, anchors, index) : sampleSpan(span);
+        const run = makeRun(points, true, length, anchor.bare);
+        runs.push(run);
+        length += run.length;
+        span = null;
+        if (anchor.kind !== 'dive') break;
+        exit = anchor;
+        if (!anchor.bare) eyelets.push(anchor.x, anchor.y);
+      }
+    } else if (anchor.kind === 'dive' && !anchor.bare) {
+      // The cord went under the page before this eyelet; the brass stays where it is set.
+      eyelets.push(anchor.x, anchor.y);
+    }
+  }
+  return { runs, eyelets, total: length };
+}
+
+// How much of the cord two ways have in common, measured from their start.
+function shared(a: Run | undefined, b: Run | undefined) {
+  if (!a || !b) return 0;
+  const n = Math.min(a.n, b.n);
+  let k = 0;
+  while (k < n && Math.abs(a.bx[k] - b.bx[k]) < 0.5 && Math.abs(a.by[k] - b.by[k]) < 0.5) k++;
+  return k ? a.cum[k - 1] : 0;
+}
+
+function makeRun(points: number[], visible: boolean, start: number, late = false): Run {
   const n = points.length / 2;
   const bx = new Float32Array(n),
     by = new Float32Array(n),
@@ -156,6 +271,7 @@ function makeRun(points: number[], visible: boolean, start: number): Run {
     box: [minX - REACH, minY - REACH, maxX + REACH, maxY + REACH],
     drawn: -1,
     live: false,
+    late,
   };
 }
 
@@ -232,14 +348,21 @@ export function mountPageThread(home: HTMLElement, layer: HTMLElement) {
   let tip = 0,
     target = 0,
     shown = false,
-    laidOut = false;
+    laidOut = false,
+    hasty = false;
+  // While a new way is being made: the length the cord is unpicked to before it is laid.
+  let turning: number | null = null;
+  // A late grommet the needle has not reached yet: where it is on the cord, and its hole.
+  let lateAt = 0,
+    lateHole: SVGCircleElement | null = null,
+    awaited = false;
   let frame = 0,
     last = 0,
     lastScroll = scrollY;
   let pointer: { x: number; y: number; t: number } | null = null;
   const still = () => reduce.matches;
 
-  function layout() {
+  function layout(anchors = readAnchors(home)) {
     const frameBox = home.getBoundingClientRect();
     top = frameBox.top + scrollY;
     left = frameBox.left + scrollX;
@@ -249,36 +372,11 @@ export function mountPageThread(home: HTMLElement, layer: HTMLElement) {
     svg.setAttribute('height', String(height));
     svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
     for (const group of [below, shade, cord, sheen, above]) group.replaceChildren();
-    const anchors = readAnchors(home);
-    runs = [];
-    let length = 0,
-      span: Anchor[] | null = null,
-      exit: Anchor | null = null;
-    for (const anchor of anchors) {
-      if (anchor.kind === 'origin' || anchor.kind === 'rise') {
-        if (exit && anchor.kind === 'rise') {
-          const hidden = makeRun([exit.x, exit.y, anchor.x, anchor.y], false, length);
-          runs.push(hidden);
-          length += hidden.length;
-        }
-        if (anchor.kind === 'rise' || !runs.length) span = [anchor];
-        exit = null;
-        if (anchor.kind !== 'origin') eyelet(below, anchor.x, anchor.y);
-      } else if (span) {
-        span.push(anchor);
-        if (anchor.kind === 'dive' || anchor.kind === 'end') {
-          const run = makeRun(sampleSpan(span), true, length);
-          runs.push(run);
-          length += run.length;
-          span = null;
-          if (anchor.kind === 'dive') {
-            exit = anchor;
-            eyelet(below, anchor.x, anchor.y);
-          } else break;
-        }
-      }
-    }
-    total = length;
+    const plan = plot(anchors);
+    runs = plan.runs;
+    total = plan.total;
+    for (let i = 0; i < plan.eyelets.length; i += 2)
+      eyelet(below, plan.eyelets[i], plan.eyelets[i + 1]);
     floor = runs.find((run) => run.visible)?.length ?? 0;
     // Scroll depth to cord length, monotonic in depth.
     const count = runs.reduce((sum, run) => sum + run.n, 0);
@@ -293,6 +391,7 @@ export function mountPageThread(home: HTMLElement, layer: HTMLElement) {
         ls[i] = run.start + run.cum[k];
       }
     }
+    lateHole = null;
     for (const run of runs) {
       if (!run.visible) continue;
       const d = trace(run);
@@ -303,12 +402,25 @@ export function mountPageThread(home: HTMLElement, layer: HTMLElement) {
         if (k === run.n - 1 && runs.indexOf(run) === runs.length - 1) break;
         const hole = node('circle', { cx: run.bx[k], cy: run.by[k], r: 4.4 }, above);
         hole.setAttribute('class', 'pt-hole');
+        if (k && run.late) {
+          lateHole = hole;
+          lateAt = run.start + run.length;
+        }
       }
     }
     target = aim();
     if (still()) tip = total;
     else if (!laidOut) tip = 0;
     else tip = Math.min(tip, total);
+    if (turning !== null) {
+      // The new way is laid from where the old one was unpicked to.
+      tip = Math.min(tip, turning);
+      turning = null;
+      hasty = true;
+    }
+    // The grommet's hole and its tag wait for the needle.
+    awaited = !!lateHole && tip < lateAt - 8;
+    if (lateHole && awaited) lateHole.style.opacity = '0';
     laidOut = true;
     for (const run of runs) run.drawn = -1;
     paint();
@@ -345,7 +457,7 @@ export function mountPageThread(home: HTMLElement, layer: HTMLElement) {
       const offset = String(run.length + SLACK - drawn);
       for (const path of run.paths) path.style.strokeDashoffset = offset;
     }
-    if (at && !still()) {
+    if (at && !still() && turning === null) {
       needle.setAttribute(
         'transform',
         `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) rotate(${((at.angle * 180) / Math.PI).toFixed(1)}) translate(-2.6 0)`,
@@ -390,12 +502,22 @@ export function mountPageThread(home: HTMLElement, layer: HTMLElement) {
     const seconds = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
     let busy = false;
-    if (Math.abs(target - tip) > 0.4) {
+    if (Math.abs(target - tip) > (turning === null ? 0.4 : 3)) {
       // Ease towards the scroll position; the opening stitch is slower and lands softly.
-      const rate = tip < floor ? 2.4 : 6.5;
+      const rate = turning !== null ? 10 : tip >= floor ? 6.5 : hasty ? 5.6 : 2.4;
       tip += (target - tip) * (1 - Math.exp(-seconds * rate));
+      if (tip >= floor - 1) hasty = false;
+      busy = true;
+    } else if (turning !== null) {
+      // Unpicked to where the ways part: lay the new one and sew on.
+      layout();
       busy = true;
     } else tip = target;
+    if (awaited && tip >= lateAt - 8) {
+      awaited = false;
+      if (lateHole) lateHole.style.opacity = '';
+      window.dispatchEvent(new Event('vn:thread-tied'));
+    }
     for (const run of runs) {
       if (!run.live) continue;
       settle(run, seconds);
@@ -437,14 +559,50 @@ export function mountPageThread(home: HTMLElement, layer: HTMLElement) {
   let pending = 0;
   const relayout = () => {
     cancelAnimationFrame(pending);
-    pending = requestAnimationFrame(layout);
+    pending = requestAnimationFrame(() => layout());
   };
   const resize = new ResizeObserver(relayout);
   resize.observe(home);
+  home.setAttribute('data-page-thread', '');
+  // A point joined or left the page (thread-tag.ts sends this). The cord keeps what its old
+  // and new ways have in common; the rest is unpicked, and the needle sews the new way.
+  window.addEventListener(
+    'vn:thread-points',
+    () => {
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(() => {
+        const anchors = readAnchors(home);
+        const first = () => runs.find((run) => run.visible);
+        if (still() || !laidOut) return layout(anchors);
+        turning = null;
+        if (anchors.some((anchor) => anchor.bare) && !first()?.late) {
+          // A newcomer. With the page as it now stands the cord is laid the way it ran,
+          // then drawn back to where the new way leaves it.
+          layout(anchors.filter((anchor) => !anchor.bare));
+          turning = Math.min(
+            tip,
+            shared(
+              first(),
+              plot(anchors).runs.find((run) => run.visible),
+            ),
+          );
+          target = turning;
+        } else {
+          const before = first();
+          layout(anchors);
+          tip = Math.min(tip, shared(before, first()));
+          hasty = true;
+        }
+        paint();
+        wake();
+      });
+    },
+    { signal: events.signal },
+  );
   window.addEventListener(
     'scroll',
     () => {
-      target = aim();
+      if (turning === null) target = aim();
       // The visible spans sway a little with the page.
       const delta = scrollY - lastScroll;
       lastScroll = scrollY;
@@ -480,6 +638,7 @@ export function mountPageThread(home: HTMLElement, layer: HTMLElement) {
     resize.disconnect();
     cancelAnimationFrame(frame);
     cancelAnimationFrame(pending);
+    home.removeAttribute('data-page-thread');
     svg.remove();
   };
 }

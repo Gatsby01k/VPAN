@@ -2,6 +2,8 @@ import { useRef, useState, type FormEvent } from 'react';
 import { useLocale } from '../locale';
 import { countries, label, regions } from '../network';
 import { saveOpportunity, validOpportunityContact } from '../opportunitySubmission';
+import { ThreadTag, tagDay } from '../edition/ThreadTag';
+import { newThreadKey, rememberThread, threadPath } from '../threads';
 import { routeCapabilities, type PaymentRoute } from '../paymentRoute';
 import { telegramDraft } from '../telegram';
 import { useTelegramDelivery } from '../useDelivery';
@@ -56,7 +58,7 @@ const businesses = [
 type Outcome =
   | { status: 'idle' | 'invalid' | 'sending' }
   | { status: 'unavailable' | 'draft'; text: string }
-  | { status: 'received'; reference: string; scope: string };
+  | { status: 'received'; reference: string; scope: string; thread: string; day: string };
 
 type QuoteRequestProps =
   | {
@@ -75,7 +77,7 @@ export function RouteQuoteRequest(props: QuoteRequestProps) {
   const needsIncorporation = fitReview && props.route?.registration === 'foreign';
   const [outcome, setOutcome] = useState<Outcome>({ status: 'idle' });
   const pending = useRef(false);
-  const lastRequest = useRef<{ signature: string; id: string } | null>(null);
+  const lastRequest = useRef<{ signature: string; id: string; key: string } | null>(null);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -154,12 +156,21 @@ export function RouteQuoteRequest(props: QuoteRequestProps) {
     };
     const signature = JSON.stringify(payload);
     if (lastRequest.current?.signature !== signature)
-      lastRequest.current = { signature, id: crypto.randomUUID() };
+      lastRequest.current = { signature, id: crypto.randomUUID(), key: newThreadKey() };
     pending.current = true;
     setOutcome({ status: 'sending' });
     try {
-      const reference = await saveOpportunity(payload, lastRequest.current.id);
-      setOutcome({ status: 'received', reference, scope });
+      const { key } = lastRequest.current;
+      const saved = await saveOpportunity(payload, lastRequest.current.id, key);
+      const at = new Date().toISOString();
+      if (saved.thread) rememberThread({ reference: saved.reference, key, at });
+      setOutcome({
+        status: 'received',
+        reference: saved.reference,
+        scope,
+        thread: saved.thread ? key : '',
+        day: tagDay(at, language),
+      });
     } catch {
       setOutcome({ status: 'unavailable', text });
     } finally {
@@ -171,11 +182,19 @@ export function RouteQuoteRequest(props: QuoteRequestProps) {
   if (outcome.status === 'received') {
     return (
       <div className="route-quote-outcome" role="status">
+        {outcome.thread && <ThreadTag reference={outcome.reference} caption={outcome.day} />}
         <p>
           {t('Quote request received for review', 'Запрос стоимости принят на рассмотрение')} ·{' '}
           <strong>{outcome.reference}</strong>
         </p>
         <p>{outcome.scope}</p>
+        {outcome.thread && (
+          <p>
+            <NLink className="text-link" to={threadPath(outcome.thread)}>
+              {t('Open your thread', 'Открыть вашу нить')} ↗
+            </NLink>
+          </p>
+        )}
       </div>
     );
   }

@@ -11,7 +11,7 @@ const template = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 fs.writeFileSync(path.join(root, 'shell.html'), template);
 const origin = siteOrigin(process.env.PUBLIC_SITE_URL || 'https://www.vladdos.com');
 const editorialRoutes = staticGuides.map((guide) => '/knowledge/' + guide.slug);
-for (const route of [...staticRoutes, ...editorialRoutes, '/admin', '/404']) {
+for (const route of [...staticRoutes, ...editorialRoutes, '/admin', '/thread', '/404']) {
   const bootstrap = staticContent(
     route.startsWith('/knowledge/') ? route.slice('/knowledge/'.length) : '',
     origin,
@@ -40,8 +40,8 @@ fs.copyFileSync(path.join(root, '__pages/en/404/index.html'), path.join(root, '4
 fs.copyFileSync(path.join(root, '__pages/en/404/index.html'), path.join(root, '404.html'));
 fs.writeFileSync(
   path.join(root, 'robots.txt'),
-  'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /shell.html\nDisallow: /__pages/\nSitemap: ' +
+  'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /thread\nDisallow: /api/\nDisallow: /shell.html\nDisallow: /__pages/\nSitemap: ' +
     origin +
     '/sitemap.xml\n',
 );
-console.log(`Prerendered ${staticRoutes.length + editorialRoutes.length + 2} routes in EN and RU.`);
+console.log(`Prerendered ${staticRoutes.length + editorialRoutes.length + 3} routes in EN and RU.`);

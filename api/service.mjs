@@ -20,7 +20,7 @@ export default async function service(req, res) {
   const route = routeValues[0] || '';
   if (
     routeValues.length !== 1 ||
-    !/^\/(?:api\/(?:opportunities|apply|content|events|operations-tick|admin\/[a-z0-9\/-]+)|health|feed\.xml|sitemap\.xml|knowledge(?:\/[a-z0-9-]{1,100})?)$/.test(
+    !/^\/(?:api\/(?:opportunities|thread|apply|content|events|operations-tick|admin\/[a-z0-9\/-]+)|health|feed\.xml|sitemap\.xml|knowledge(?:\/[a-z0-9-]{1,100})?)$/.test(
       route,
     )
   )
@@ -108,7 +108,16 @@ export default async function service(req, res) {
     Accept: req.headers.accept || 'application/json',
     'x-intake-gateway-key': token,
   };
-  for (const name of ['authorization', 'origin', 'content-type', 'dnt', 'sec-gpc', 'user-agent'])
+  for (const name of [
+    'authorization',
+    'origin',
+    'content-type',
+    'dnt',
+    'sec-gpc',
+    'user-agent',
+    // The key a sender's own status page presents; it is never placed in a URL.
+    'x-thread-key',
+  ])
     if (typeof req.headers[name] === 'string') headers[name] = req.headers[name];
   // Vercel overwrites this header. The backend accepts it only after gateway authentication.
   if (typeof req.headers['x-vercel-forwarded-for'] === 'string')

@@ -236,6 +236,8 @@ export function createApp({
     if (row.count > maximum) throw fail('Too many requests. Please try again later.', 429);
   }
   let renderer;
+  // Rendered by the app, absent from the sitemap and never indexed.
+  const privatePages = new Set(['/admin', '/thread']);
   async function publicPage(req, res, url) {
     const pathname = url.pathname.replace(/\/+$/, '') || '/';
     let data;
@@ -251,7 +253,7 @@ export function createApp({
     const locale = url.searchParams.get('lang');
     const language =
       locale === 'pt' && pathname === mozambique.path ? 'pt' : locale === 'ru' ? 'ru' : 'en';
-    if (!staticRoutes.includes(pathname) && !article && pathname !== '/admin')
+    if (!staticRoutes.includes(pathname) && !article && !privatePages.has(pathname))
       return serveFile(req, res, url.pathname, language);
     if (pathname !== url.pathname && pathname !== '/admin') {
       res.writeHead(308, { Location: pathname + url.search });
@@ -346,7 +348,7 @@ export function createApp({
       return res.end(
         req.method === 'HEAD'
           ? undefined
-          : 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /shell.html\n' +
+          : 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /thread\nDisallow: /api/\nDisallow: /shell.html\n' +
               (growth.origin ? 'Sitemap: ' + growth.origin + '/sitemap.xml\n' : ''),
       );
     }
@@ -378,6 +380,28 @@ export function createApp({
     if (pathname === '/__pages' || pathname.startsWith('/__pages/'))
       return reply(res, 404, { error: 'Not found' });
     if (pathname === '/shell.html') return reply(res, 404, { error: 'Not found' });
+    const address = () => {
+      const forwarded = req.headers['x-forwarded-for'];
+      return (
+        ((trustProxy || gatewayVerified) && typeof forwarded === 'string'
+          ? forwarded.split(',')[0].trim()
+          : '') ||
+        req.socket.remoteAddress ||
+        'unknown'
+      );
+    };
+    // A requester's own thread. The key travels in a header, never in the address.
+    if (pathname === '/api/thread') {
+      if (req.method !== 'GET') return reply(res, 405, { error: 'Method not allowed.' });
+      const key = 'thread:' + address();
+      let rate = attempts.get(key);
+      if (!rate || rate.until < Date.now()) rate = { count: 0, until: Date.now() + 3600000 };
+      attempts.set(key, rate);
+      if (rate.count >= 240)
+        return reply(res, 429, { error: 'Too many requests. Please try again later.' });
+      rate.count++;
+      return reply(res, 200, desk.thread(String(req.headers['x-thread-key'] || '')));
+    }
     if (pathname === '/api/opportunities' || pathname.startsWith('/api/admin/desk')) {
       if (
         !['GET', 'HEAD'].includes(req.method) &&
@@ -466,13 +490,7 @@ export function createApp({
         return reply(res, 405, { error: 'Method not allowed.' });
       }
       if (req.method !== 'POST') return reply(res, 405, { error: 'Method not allowed.' });
-      const forwarded = req.headers['x-forwarded-for'];
-      const addr =
-        ((trustProxy || gatewayVerified) && typeof forwarded === 'string'
-          ? forwarded.split(',')[0].trim()
-          : '') ||
-        req.socket.remoteAddress ||
-        'unknown';
+      const addr = address();
       const key = 'network:' + addr;
       let rate = attempts.get(key);
       if (!rate || rate.until < Date.now()) rate = { count: 0, until: Date.now() + 3600000 };
@@ -488,6 +506,7 @@ export function createApp({
       return reply(res, result.replay ? 200 : 201, {
         reference: result.reference,
         status: 'received',
+        ...(result.thread ? { thread: true } : {}),
       });
     }
     if (pathname.startsWith('/api/')) {

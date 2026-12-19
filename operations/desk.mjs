@@ -23,6 +23,16 @@ const states = new Set([
   'unsuitable',
 ]);
 const verificationStates = new Set(['unverified', 'in-review', 'verified', 'rejected']);
+// A requester opens their own thread with a key their browser made: 32 random bytes in
+// base64url. Only its digest is stored, so a database reader cannot open anyone's thread.
+const threadKeyPattern = /^[A-Za-z0-9_-]{43}$/;
+const threadStations = ['tied', 'read', 'confirmed', 'introduced', 'sealed'];
+const stationOfStatus = { review: 2, qualified: 3, discussion: 4, agreed: 5 };
+const stationOfIntroduction = { introduced: 4, discussion: 4, agreed: 5, won: 5 };
+const tags = (value) =>
+  Array.isArray(value)
+    ? value.filter((item) => typeof item === 'string' && item.length <= 60).slice(0, 15)
+    : [];
 const sourcingRequests = new Set(['sourcing-quote', 'psp-fit-review']);
 const digest = (value) => crypto.createHash('sha256').update(value).digest('hex');
 const now = () => new Date().toISOString();
@@ -200,6 +210,7 @@ export function migrateDesk(db) {
       CREATE TABLE IF NOT EXISTS revenue_entries (id TEXT PRIMARY KEY, agreement_id TEXT NOT NULL REFERENCES agreements(id), period TEXT NOT NULL, amount_minor INTEGER NOT NULL, currency TEXT NOT NULL, status TEXT NOT NULL, evidence TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(agreement_id,period,evidence));
       CREATE TABLE IF NOT EXISTS notification_outbox (id TEXT PRIMARY KEY, opportunity_id TEXT NOT NULL UNIQUE REFERENCES opportunities(id), reference TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, next_at TEXT NOT NULL, lease_until TEXT NOT NULL DEFAULT '', delivered_at TEXT NOT NULL DEFAULT '', last_error TEXT NOT NULL DEFAULT '');
       CREATE TABLE IF NOT EXISTS telegram_alerts (id INTEGER PRIMARY KEY CHECK(id=1), token_digest TEXT NOT NULL, chat_id TEXT NOT NULL DEFAULT '', pairing_digest TEXT NOT NULL DEFAULT '', pairing_expires INTEGER NOT NULL DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS thread_access (opportunity_id TEXT PRIMARY KEY REFERENCES opportunities(id), key_digest TEXT UNIQUE NOT NULL, created_at TEXT NOT NULL);
     `);
     if (
       !db
@@ -367,6 +378,20 @@ export function createDesk(
     )
       throw error('Invalid request ID.', 400);
     if (str(body.site)) throw error('Unable to accept this request.', 422);
+    if (
+      body.threadKey !== undefined &&
+      (typeof body.threadKey !== 'string' || !threadKeyPattern.test(body.threadKey))
+    )
+      throw error('Invalid thread key.', 400);
+    const keyDigest = body.threadKey ? digest(body.threadKey) : '';
+    // True only when this very key opens this very request, so a retry never leaks a thread.
+    const opens = (reference) =>
+      !!keyDigest &&
+      !!db
+        .prepare(
+          'SELECT 1 FROM thread_access a JOIN opportunities o ON o.id=a.opportunity_id WHERE o.reference=? AND a.key_digest=?',
+        )
+        .get(reference, keyDigest);
     const profile = body.format === 'message' ? messageProfile(body) : validateOpportunity(body);
     // A retry must survive a change to the classification rules.
     const hash = digest(
@@ -388,7 +413,7 @@ export function createDesk(
     if (saved) {
       if (saved.payload_hash !== hash)
         throw error('This request ID belongs to different details.', 409);
-      return { reference: saved.reference, replay: true };
+      return { reference: saved.reference, replay: true, thread: opens(saved.reference) };
     }
     const result = transaction(db, () => {
       const concurrent = db
@@ -397,8 +422,14 @@ export function createDesk(
       if (concurrent) {
         if (concurrent.payload_hash !== hash)
           throw error('This request ID belongs to different details.', 409);
-        return { reference: concurrent.reference, replay: true };
+        return {
+          reference: concurrent.reference,
+          replay: true,
+          thread: opens(concurrent.reference),
+        };
       }
+      if (keyDigest && db.prepare('SELECT 1 FROM thread_access WHERE key_digest=?').get(keyDigest))
+        throw error('This thread key is already in use.', 409);
       const at = now(),
         id = crypto.randomUUID(),
         reference =
@@ -431,14 +462,84 @@ export function createDesk(
           : 'Opportunity received. Capabilities are self-declared and unverified.',
       );
       commercial.capture(id, attribution.ref);
+      if (keyDigest)
+        db.prepare(
+          'INSERT INTO thread_access(opportunity_id,key_digest,created_at) VALUES(?,?,?)',
+        ).run(id, keyDigest, at);
       if (profile.intake?.route !== 'context')
         db.prepare(
           'INSERT INTO notification_outbox(id,opportunity_id,reference,next_at) VALUES(?,?,?,?)',
         ).run(crypto.randomUUID(), id, reference, at);
-      return { reference, replay: false };
+      return { reference, replay: false, thread: !!keyDigest };
     });
     if (background) queueMicrotask(() => void flush());
     return result;
+  }
+  // What a requester may see of their own request: its reference, how far it has moved and the
+  // tags read from their own words. Notes, evidence, owners and counterparties stay on the desk.
+  function thread(key) {
+    const row =
+      typeof key === 'string' && threadKeyPattern.test(key)
+        ? db
+            .prepare(
+              'SELECT o.* FROM thread_access a JOIN opportunities o ON o.id=a.opportunity_id WHERE a.key_digest=?',
+            )
+            .get(digest(key))
+        : undefined;
+    if (!row) throw error('Thread not found.', 404);
+    const item = record(row);
+    // When each station was first reached, read from the desk's own history.
+    const reached = [item.created_at, '', '', '', ''];
+    const mark = (station, at) => {
+      for (let i = 1; i < station; i++) reached[i] ||= at;
+    };
+    for (const entry of db
+      .prepare(
+        "SELECT at,kind,detail FROM desk_events WHERE opportunity_id=? AND kind IN ('qualification','introduction-status') ORDER BY id",
+      )
+      .all(item.id)) {
+      if (entry.kind === 'qualification') {
+        const after = asJson(entry.detail).after || {};
+        mark(
+          Math.max(
+            stationOfStatus[after.status] || 1,
+            ['in-review', 'verified'].includes(after.verification) ? 2 : 1,
+          ),
+          entry.at,
+        );
+      } else mark(stationOfIntroduction[/→ (\w+) — /.exec(entry.detail)?.[1]] || 1, entry.at);
+    }
+    const closed = ['closed', 'unsuitable'].includes(item.status);
+    // An open thread stands where the request stands now; a closed one keeps how far it got.
+    const station = closed
+      ? reached.findLastIndex(Boolean) + 1
+      : Math.max(
+          stationOfStatus[item.status] || 1,
+          ['in-review', 'verified'].includes(item.verification) ? 2 : 1,
+          ...db
+            .prepare('SELECT status FROM introductions WHERE demand_id=? OR supply_id=?')
+            .all(item.id, item.id)
+            .map((introduction) => stationOfIntroduction[introduction.status] || 1),
+        );
+    const intake = item.profile.intake;
+    return {
+      reference: item.reference,
+      state: closed ? 'closed' : 'open',
+      station,
+      stations: threadStations.map((id, i) => ({
+        id,
+        at: i < station ? reached[i] || item.updated_at : null,
+      })),
+      receivedAt: item.created_at,
+      closedAt: closed ? item.updated_at : null,
+      brief: {
+        countries: tags(item.profile.countries),
+        methods: tags(item.profile.methods),
+        capabilities: tags(item.profile.capabilities),
+      },
+      // The one detail the brief still lacks, until the desk has confirmed its scope.
+      ask: intake && !intake.classified && !closed ? str(intake.question, 20) : '',
+    };
   }
   function candidates(id) {
     const item = get(id);
@@ -979,6 +1080,7 @@ export function createDesk(
         .prepare('SELECT 1 FROM opportunities WHERE request_key=?')
         .get(typeof key === 'string' ? key : ''),
     submit,
+    thread,
     patch,
     candidates,
     introduce,

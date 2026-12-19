@@ -143,7 +143,11 @@
   color: var(--wine);
   font-size: 1rem;
 }
-.vn-planner summary {
+/* Only the planner's own heading: the tool inside has disclosures of its own. */
+.vn-planner {
+  position: relative;
+}
+.vn-planner > summary {
   cursor: pointer;
   display: flex;
   justify-content: space-between;
@@ -154,14 +158,14 @@
   font: 540 clamp(1.4rem, 3vw, 2.4rem)/1.2 var(--counter-display);
   border-bottom: 1px solid #997f5e66;
 }
-.vn-planner summary::-webkit-details-marker {
+.vn-planner > summary::-webkit-details-marker {
   display: none;
 }
-.vn-planner summary:after {
+.vn-planner > summary:after {
   content: '+';
   color: var(--wine, #98134b);
 }
-.vn-planner[open] summary:after {
+.vn-planner[open] > summary:after {
   content: '−';
 }
 .counterpart-home .world-cover-title h1 em {
