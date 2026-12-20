@@ -33,6 +33,8 @@ const entityOf = (models: { local: boolean; foreign: boolean }): Pair =>
       : models.local
         ? { en: 'Local entity only', ru: 'Только местное юрлицо' }
         : { en: 'Entity to confirm', ru: 'Юрлицо уточнить' };
+// A card holds one line per provider: the first sentence of a longer note; the market page has the rest.
+const firstSentence = (text: string) => text.replace(/^(.+?[.!?])\s.*$/s, '$1');
 const settlementOf = (models: { local: string | null; foreign: string | null }): Pair =>
   models.foreign === 'abroad'
     ? { en: 'settles abroad', ru: 'зачисление за рубеж' }
@@ -59,7 +61,10 @@ function cardFor(id: string): Card | null {
       reviewed: mozambique.reviewed,
       lines: mozambique.providers.map((provider) => ({
         name: provider.name,
-        entity: { en: provider.collections.en, ru: provider.collections.ru },
+        entity: {
+          en: firstSentence(provider.collections.en),
+          ru: firstSentence(provider.collections.ru),
+        },
         settlement: { en: '', ru: '' },
       })),
       path: mozambique.path,

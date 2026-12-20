@@ -35,11 +35,21 @@ export function pageSeo(
   const ptUrl = path === mozambique.path ? english + '?lang=pt' : undefined;
   const canonical = portuguese ? ptUrl! : language === 'ru' ? russian : english;
   const locale = portuguese ? 'pt_MZ' : language === 'ru' ? 'ru_RU' : 'en_US';
+  // Link previews crop to 1.91 : 1, so the cover ships as a card of that shape with the signature.
+  const notebook = Boolean(article || rfp || path === '/knowledge');
   const image =
     origin +
-    (article || rfp || path === '/knowledge'
-      ? '/assets/editorial/field-notebook-960.webp'
-      : '/assets/editorial/hero.webp');
+    (notebook ? '/assets/editorial/field-notebook-960.webp' : '/assets/editorial/share-card.jpg');
+  const imageSize = notebook ? [960, 640] : [1200, 630];
+  const imageAlt = notebook
+    ? label({ en: 'An open field notebook', ru: 'Открытый полевой блокнот' }, baseLanguage)
+    : label(
+        {
+          en: 'VlaDDoS Network: a boy holds a pink cord that leads to a gold roulette wheel',
+          ru: 'VlaDDoS Network: мальчик держит розовый шнур, ведущий к золотой рулетке',
+        },
+        baseLanguage,
+      );
   const organization = { '@id': origin + '/#organization' };
   const website = { '@id': origin + '/#website' };
   const webpage = { '@id': canonical + '#page' };
@@ -125,6 +135,8 @@ export function pageSeo(
         'x-default': english,
       },
       image,
+      imageSize,
+      imageAlt,
       locale,
       structuredData: { '@context': 'https://schema.org', '@graph': graph },
     },

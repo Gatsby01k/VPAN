@@ -1,5 +1,5 @@
 /* Engraved line glyphs drawn on a 48 px plate: brass outline, fuchsia cord accent. */
-export type Glyph = 'clasp' | 'ledger' | 'compass' | 'globe' | 'scale';
+export type Glyph = 'clasp' | 'ledger' | 'compass' | 'globe' | 'scale' | 'dial';
 
 const plates: Record<Glyph, { brass: string; cord?: string; dots?: [number, number][] }> = {
   clasp: {
@@ -26,6 +26,11 @@ const plates: Record<Glyph, { brass: string; cord?: string; dots?: [number, numb
       'M24 8v30m-10 2h20M12 14h24M12 14 6 28h12Zm24 0-6 14h12ZM6 28a6 4 0 0 0 12 0m12 0a6 4 0 0 0 12 0',
     cord: 'M24 8c-3-4 3-6 0-2',
     dots: [[24, 12]],
+  },
+  dial: {
+    brass: 'M8 32a16 16 0 0 1 32 0M12 32h4m16 0h4M24 16v4m-11 1 3 3m19-3-3 3M10 38h28',
+    cord: 'm24 32 7-10',
+    dots: [[24, 32]],
   },
 };
 

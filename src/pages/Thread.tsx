@@ -276,14 +276,14 @@ export default function Thread() {
             {view.status === 'offline' && (
               <button
                 type="button"
-                className="thread-button"
+                className="btn thread-button"
                 onClick={() => setAttempt((count) => count + 1)}
               >
                 {t('Try again', 'Повторить')}
               </button>
             )}
             {(view.status === 'empty' || view.status === 'missing' || closed) && (
-              <NLink className="thread-button" to="/join">
+              <NLink className="btn thread-button" to="/join">
                 {t('Write a message', 'Написать сообщение')}
                 <SignatureArrow />
               </NLink>
@@ -312,6 +312,15 @@ export default function Thread() {
                   data-reached={reached || undefined}
                   aria-current={here ? 'step' : undefined}
                 >
+                  <img
+                    className="thread-station-art"
+                    src={`/assets/workspace/station-${i + 1}.webp`}
+                    alt=""
+                    width={360}
+                    height={360}
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <span className="thread-numeral">{numerals[i]}</span>
                   <strong>{pick(stations[id].name)}</strong>
                   <small>
@@ -377,7 +386,7 @@ export default function Thread() {
               <div className="thread-actions">
                 <button
                   type="button"
-                  className="thread-button"
+                  className="btn thread-button"
                   onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(

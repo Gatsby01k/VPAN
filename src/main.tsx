@@ -5,6 +5,7 @@ import App, { type RoutePages } from './App';
 import './commercial.css';
 import './pages/payment-rfp.css';
 import './fonts.css';
+import './system.css';
 import './styles.css';
 import './editorial.css';
 import './audit.css';
@@ -23,8 +24,7 @@ import './edition/thread.css';
 import './edition/workspace.css';
 import { emptyGrowth, type GrowthData } from './growth';
 import { documentLanguage, useLocale } from './locale';
-import { paymentCostPath, providerFitPaths } from './network';
-import { paymentRfpPath } from './paymentRfp';
+import { splitPage } from './pageChunks';
 
 const pageLoaders = {
   ConnectionEngine: () => import('./pages/ConnectionEngine'),
@@ -37,16 +37,7 @@ const pageLoaders = {
     import('./pages/ProviderFit').then(({ ProviderFit }) => ({ default: ProviderFit })),
   Thread: () => import('./pages/Thread'),
   Workspace: () => import('./pages/Workspace'),
-};
-const splitRoutes: Record<string, keyof RoutePages | undefined> = {
-  '/find-a-partner': 'ConnectionEngine',
-  '/join': 'ConnectionEngine',
-  '/admin': 'DealDesk',
-  '/thread': 'Thread',
-  '/workspace': 'Workspace',
-  [paymentCostPath]: 'PaymentFeeCheck',
-  [paymentRfpPath]: 'PaymentRfp',
-  ...Object.fromEntries(providerFitPaths.map((path) => [path, 'ProviderFit'] as const)),
+  Tools: () => import('./pages/Tools'),
 };
 const loadError = {
   en: 'Reload the page to retry loading the controls.',
@@ -79,6 +70,7 @@ const deferredPages: RoutePages = {
   ProviderFit: lazyPage('ProviderFit'),
   Thread: lazyPage('Thread'),
   Workspace: lazyPage('Workspace'),
+  Tools: lazyPage('Tools'),
 };
 
 const root = document.getElementById('root')!;
@@ -104,7 +96,7 @@ function mount(routePages: RoutePages) {
   else createRoot(root).render(app);
 }
 
-const initialPage = splitRoutes[window.location.pathname.toLowerCase().replace(/\/+$/, '')];
+const initialPage = splitPage(window.location.pathname);
 if (initialPage) {
   // Keep the existing HTML visible while the initial route loads its client code.
   void pageLoaders[initialPage]().then(

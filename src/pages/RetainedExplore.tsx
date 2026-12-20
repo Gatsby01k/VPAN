@@ -104,7 +104,7 @@ export function Markets() {
                 'Валюты и способы оплаты в Азии, Латинской Америке и Африке.',
               )}
             </p>
-            <ThreadLink to="/#future" variant="utility">
+            <ThreadLink to="/tools#future" variant="utility">
               {t('See where payments are heading', 'Куда движутся платежи')}
             </ThreadLink>
           </div>
@@ -142,7 +142,7 @@ export function Markets() {
         <div className="market-toolbar">
           <div className="market-filter-heading">
             <button
-              className="region-reset"
+              className="chip region-reset"
               onClick={() => updateFilter('region', '')}
               aria-pressed={!region}
             >

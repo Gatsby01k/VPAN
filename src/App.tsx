@@ -18,6 +18,7 @@ export type RoutePages = {
   ProviderFit: ComponentType;
   Thread: ComponentType;
   Workspace: ComponentType;
+  Tools: ComponentType;
 };
 
 function LegacyRoute({ offer = false }: { offer?: boolean }) {
@@ -33,6 +34,7 @@ function Pages({ routePages }: { routePages: RoutePages }) {
     ProviderFit,
     Thread,
     Workspace,
+    Tools,
   } = routePages;
   const location = useLocation();
   const { t } = useLocale();
@@ -80,6 +82,7 @@ function Pages({ routePages }: { routePages: RoutePages }) {
             '/about',
             '/thread',
             '/workspace',
+            '/tools',
             paymentCostPath,
             ...providerFitPaths,
           ].includes(pagePath) || countryPage
@@ -116,6 +119,7 @@ function Pages({ routePages }: { routePages: RoutePages }) {
             <Route path="/admin" element={<DealDesk />} />
             <Route path="/thread" element={<Thread />} />
             <Route path="/workspace" element={<Workspace />} />
+            <Route path="/tools" element={<Tools />} />
             <Route path="/affiliates" element={<LegacyRoute offer />} />
             <Route path="/teams" element={<LegacyRoute offer />} />
             <Route path="/payment-partners" element={<LegacyRoute offer />} />

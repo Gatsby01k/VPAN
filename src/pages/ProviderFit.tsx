@@ -133,7 +133,7 @@ export function ProviderFit() {
               aria-label={t('Published checks', 'Готовые сравнения')}
             >
               {providerFitReviews.map(({ country, method, path }) => (
-                <NLink key={path} to={path} animate={false}>
+                <NLink key={path} className="chip" to={path} animate={false}>
                   {label(
                     countries.find(({ id }) => id === country),
                     language,
@@ -453,7 +453,7 @@ function ProviderReview({
         <div className="fit-actions">
           <button
             type="button"
-            className="route-primary"
+            className="btn route-primary"
             onClick={openRequest}
             aria-expanded={requestOpen}
             aria-controls="fit-request"

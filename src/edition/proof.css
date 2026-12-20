@@ -1,0 +1,368 @@
+/* ── Provider checks: three tags strung on the page's thread ─────────────────
+   Beside the heading on a wide screen the tags hang in a column whose eyelets sit exactly on the
+   thread's line, so the cord that leaves the laced cards drops through all three and on to the
+   tools. On a narrower screen the cord goes under the section and rises again below it. */
+.proof {
+  --eye: 28px; /* the eyelet's centre, measured from the tag's left edge */
+  --edge: calc((100% - var(--counter-span)) / 2);
+  position: relative;
+  border-top: 1px solid #c4a06d59;
+  padding-block: clamp(64px, 8vw, 128px);
+}
+.proof-head,
+.proof-tags,
+.proof-total {
+  width: var(--counter-span);
+  margin-inline: auto;
+}
+.proof-kicker {
+  margin: 0 0 clamp(12px, 1.4vw, 20px);
+  color: var(--counter-mark);
+  font: 650 var(--fs-body) / 1.3 var(--counter-sans);
+}
+.proof-head h2 {
+  margin: 0;
+  font: 520 var(--fs-title) / 0.94 var(--counter-display);
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.proof-head h2 em {
+  display: block;
+  color: var(--counter-mark);
+  font-weight: 480;
+}
+.proof-head h2:lang(ru) {
+  letter-spacing: -0.04em;
+}
+.proof-lead {
+  max-width: 27em;
+  margin: clamp(16px, 1.8vw, 26px) 0 0;
+  color: #564437;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* The tags. The outline and the paper's depth are drawn by the filter, so they follow the cut
+   corners of the stub. */
+.proof-tags {
+  display: grid;
+  gap: clamp(16px, 1.8vw, 26px);
+  margin-block: clamp(36px, 4vw, 56px) 0;
+  padding: 0;
+  list-style: none;
+}
+.proof-tag {
+  position: relative;
+  container-type: inline-size;
+  filter: drop-shadow(0 0 0.6px #8a6237) drop-shadow(3px 4px 0 #dcc5a0)
+    drop-shadow(10px 16px 18px #43251121);
+  transform-origin: var(--eye) 50%;
+}
+.proof-card {
+  --cut: 22px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  grid-template-areas:
+    'where where'
+    'count fits'
+    'foot foot';
+  column-gap: clamp(20px, 2.4vw, 36px);
+  padding: clamp(18px, 1.8vw, 26px) clamp(20px, 2.2vw, 32px) clamp(10px, 1vw, 14px)
+    calc(var(--eye) * 2 + 18px);
+  background: #fbf1df url('/assets/editorial/paper.webp');
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut)
+  );
+}
+/* The stub: the brass eyelet the thread runs through, and the perforation it would tear along. */
+.proof-card::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 11px);
+  left: calc(var(--eye) - 11px);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    #241811 0 42%,
+    #5c3a17 47%,
+    #f6d99a 58%,
+    #c48c43 76%,
+    #6b4118 100%
+  );
+  box-shadow: 1px 1px 0 #fff8eb;
+}
+.proof-card::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: calc(var(--eye) * 2);
+  border-left: 1.5px dashed #a8804f8c;
+}
+.proof-where {
+  grid-area: where;
+  margin: 0 0 clamp(10px, 1vw, 14px);
+  color: var(--counter-mark);
+  font: 700 var(--fs-small) / 1.2 var(--counter-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* The font shorthand resets the root's lining figures, so every count states them again: in
+   Cormorant's old-style figures a 1 reads as I and a 0 as o. */
+.proof-count {
+  grid-area: count;
+  margin: 0;
+  color: #6b563f;
+  font: italic 500 var(--fs-heading) / 1 var(--counter-display);
+  font-variant-numeric: lining-nums;
+}
+.proof-count strong {
+  margin-right: 0.1em;
+  color: var(--counter-ink);
+  font: 520 var(--fs-title) / 0.8 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.04em;
+}
+.proof-count span {
+  display: block;
+  max-width: 22ch;
+  margin-top: 12px;
+  color: #564437;
+  font: 600 var(--fs-small) / 1.45 var(--counter-sans);
+}
+.proof-fits {
+  grid-area: fits;
+  align-self: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #90603b55;
+  font-size: var(--fs-small);
+}
+.proof-fits li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid #90603b33;
+}
+.proof-fits li > span:first-child {
+  color: var(--counter-ink);
+  font-weight: 700;
+}
+.proof-fits li > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #564437;
+  font-weight: 600;
+}
+/* A filled thread-pink dot for a published model, an open brass ring for one to confirm, a
+   struck ring where the provider wants a local company. The words carry the meaning. */
+.proof-fits li > span:last-child::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid #a8804f;
+  border-radius: 50%;
+}
+.proof-fits [data-fit='documented'] > span:last-child {
+  color: var(--counter-mark);
+}
+.proof-fits [data-fit='documented'] > span:last-child::before {
+  border-color: var(--counter-thread);
+  background: var(--counter-thread);
+}
+.proof-fits [data-fit='local-entity-required'] > span:last-child::before {
+  border-color: #3b2c21;
+  background: linear-gradient(135deg, transparent 43%, #3b2c21 43% 57%, transparent 57%);
+}
+.proof-foot {
+  grid-area: foot;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 20px;
+  margin-top: 12px;
+}
+.proof-foot p {
+  margin: 0;
+  color: #6b563f;
+  font: 600 var(--fs-small) / 1.4 var(--counter-sans);
+}
+.proof-foot time {
+  white-space: nowrap;
+}
+.proof-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--counter-ink);
+  font: 700 var(--fs-small) / 1 var(--counter-sans);
+  text-decoration: underline 1px var(--counter-thread);
+  text-underline-offset: 0.3em;
+}
+.proof-foot a:is(:hover, :focus-visible) {
+  color: var(--counter-mark);
+}
+@container (max-width: 560px) {
+  .proof-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'where' 'count' 'fits' 'foot';
+  }
+  .proof-count span {
+    max-width: none;
+    margin-top: 8px;
+  }
+  .proof-fits {
+    margin-top: 14px;
+  }
+  .proof-fits li {
+    padding-block: 7px;
+  }
+  .proof-foot {
+    margin-top: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .proof-tag {
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  /* Touched, a tag swings a little on its eyelet; the cord through it stays where it is. */
+  .proof-tag:is(:hover, :focus-within) {
+    transform: rotate(-0.7deg);
+  }
+}
+
+/* What all the tools stand on: the primary sources and the day they were last checked. */
+.proof-total {
+  display: grid;
+  gap: 8px;
+  max-width: 27em;
+  margin-block: clamp(28px, 3vw, 44px) 0;
+  padding-top: clamp(14px, 1.4vw, 20px);
+  border-top: 1px solid #90603b55;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: #564437;
+}
+.proof-total a {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 520 var(--fs-heading) / 1 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.02em;
+  color: var(--counter-ink);
+  text-decoration: underline 1px var(--counter-thread);
+  text-underline-offset: 0.2em;
+}
+.proof-total a:is(:hover, :focus-visible) {
+  color: var(--counter-mark);
+}
+
+/* The thread's points: through each eyelet beside the heading, otherwise out from under the
+   section's foot. */
+.proof-tag > .thread-at {
+  display: none;
+  top: 50%;
+  left: var(--eye);
+  --thread-dx: 0;
+  --thread-dy: 1;
+}
+.proof > .proof-rise {
+  bottom: 0;
+  left: var(--thread-x);
+}
+@media (max-width: 960px) {
+  .proof {
+    --eye: 22px;
+  }
+}
+/* On a phone the three tags are a deck to swipe, so the proof costs one screen, not two. The
+   next tag shows at the edge to say there is more. */
+@media (max-width: 740px) {
+  .proof {
+    --eye: 17px;
+  }
+  .proof-tags {
+    grid-auto-flow: column;
+    grid-auto-columns: 91%;
+    width: 100%;
+    padding: 4px var(--counter-gutter) 22px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--counter-gutter);
+    scrollbar-width: none;
+  }
+  .proof-tags::-webkit-scrollbar {
+    display: none;
+  }
+  .proof-tag {
+    scroll-snap-align: start;
+  }
+  .proof-card {
+    height: 100%;
+    box-sizing: border-box;
+    padding-right: 16px;
+  }
+  .proof-fits li {
+    column-gap: 10px;
+  }
+}
+@media (min-width: 961px) {
+  .proof {
+    display: grid;
+    grid-template-columns:
+      var(--edge) minmax(0, 1fr) clamp(28px, 4vw, 72px)
+      calc(100% - var(--thread-x) + var(--eye) - var(--edge)) var(--edge);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+  .proof-head,
+  .proof-total {
+    grid-column: 2;
+    width: auto;
+    margin-inline: 0;
+  }
+  .proof-total {
+    grid-row: 2;
+    align-self: end;
+  }
+  .proof-tags {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+    width: auto;
+    margin: 0;
+  }
+  .proof-tag > .thread-at {
+    display: block;
+  }
+  .proof > .proof-rise {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .proof-tag {
+    filter: none;
+  }
+  .proof-card {
+    clip-path: none;
+    border: 1px solid CanvasText;
+  }
+}

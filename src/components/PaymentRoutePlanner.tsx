@@ -146,6 +146,7 @@ export function PaymentRoutePlanner() {
                 {examples.map((example) => (
                   <button
                     type="button"
+                    className="chip"
                     key={example.countryId}
                     aria-pressed={
                       route.countryId === example.countryId && route.method === example.method
@@ -270,7 +271,7 @@ export function PaymentRoutePlanner() {
             <div className="route-result-actions">
               {preview ? (
                 <button
-                  className="route-primary"
+                  className="btn route-primary"
                   type="button"
                   onClick={() => setRoute(examples[0])}
                 >
@@ -280,7 +281,7 @@ export function PaymentRoutePlanner() {
               ) : (
                 <>
                   <a
-                    className="route-primary"
+                    className="btn route-primary"
                     href={`data:text/plain;charset=utf-8,${encodeURIComponent(worksheet)}`}
                     download={`vladdos-route-${destination.id}-${language}.txt`}
                   >
@@ -326,7 +327,7 @@ export function PaymentRoutePlanner() {
             </NLink>
           ) : (
             <button
-              className="route-primary"
+              className="btn route-primary"
               type="button"
               aria-expanded={quoteOpen}
               aria-controls="route-quote"

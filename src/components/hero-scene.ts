@@ -11,7 +11,7 @@ import {
 import { pickForPocket, type WheelPick } from '../edition/wheel-pick';
 import { pocketCodes, pocketOffset } from './wheel-pockets';
 import { paintPortrait } from './hero-portrait';
-import { paintWheel } from './hero-wheel';
+import { engraving, paintWheel } from './hero-wheel';
 import { clamp, type Point } from './thread-physics';
 
 // Rasterize just the moving details. The static print is always underneath.
@@ -46,6 +46,9 @@ function surface(x: number, y: number, w: number, h: number) {
   };
 }
 
+// The face the wheel's codes are engraved in, once it has arrived.
+const engraved = () => document.fonts.load(engraving(), pocketCodes.join(''));
+
 /** With `still` the scene is a picture: the wheel's market codes, its pearl and the chip are
  *  painted once at rest, and nothing listens or moves. That is the cover under reduced motion. */
 export function mountHero(root: HTMLDivElement, image: HTMLImageElement, still = false) {
@@ -61,7 +64,7 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement, still =
   if (still) {
     const rest = createHeroMotion();
     layer.append(wheel.canvas, chip.canvas);
-    const sizes = new ResizeObserver(() => {
+    const paint = () => {
       const rect = image.getBoundingClientRect();
       if (rect.width < 1 || rect.height < 1) return;
       const scale = clamp(((devicePixelRatio + 0.5) * rect.width) / plate.width, 0.75, 1.5);
@@ -69,8 +72,11 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement, still =
       chip.resize(scale);
       paintWheel(wheel.clear(), image, rest);
       paintChip(chip.clear(), rest.chip);
-    });
+    };
+    const sizes = new ResizeObserver(paint);
     sizes.observe(image);
+    // Painted once, the codes would keep a fallback face that was standing in for the real one.
+    engraved().then(paint, () => {});
     return () => {
       sizes.disconnect();
       wheel.canvas.remove();
@@ -147,6 +153,7 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement, still =
     dirty = true;
     wake();
   };
+  engraved().then(update, () => {});
   const scheduleBlink = (delay: number) => {
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {

@@ -121,7 +121,7 @@
   gap: 0.9em;
   text-decoration: none;
   color: inherit;
-  font: 750 0.9rem/1.25 var(--counter-sans);
+  font: 750 var(--fs-small)/1.25 var(--counter-sans);
 }
 .connection-link[data-variant='editorial'] {
   position: relative;
@@ -146,7 +146,7 @@
   transform: translateY(1px);
 }
 .connection-link[data-variant='utility'] {
-  font-size: 0.81rem;
+  font-size: var(--fs-small);
 }
 
 .intent-stitch {

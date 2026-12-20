@@ -59,6 +59,81 @@ const byLastMove = (threads: WorkspaceThread[]) =>
       lastMove(b).localeCompare(lastMove(a)) || b.view.receivedAt.localeCompare(a.view.receivedAt),
   );
 
+/* The cover in two planes: the cloth and paper behind, the boy and his cord in front. As the page
+   scrolls, the camera pushes in on the brass eyelet the cord runs through, the boy faster than the
+   wall, so the cord never leaves its eyelet. Under reduced motion it is a still picture. */
+const plate = { width: 1586, height: 992, eyelet: [776, 268] as const };
+const layerSet = (name: string) =>
+  `/assets/workspace/${name}-800.webp 800w, /assets/workspace/${name}.webp ${plate.width}w`;
+
+function CoverDepth() {
+  const art = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = art.current;
+    const image = box?.querySelector('img');
+    if (!box || !image) return;
+    const place = () => {
+      // Where the eyelet lands once the plate is cropped to the box, as object-fit: cover does.
+      const { width, height } = box.getBoundingClientRect();
+      const [x, y] = getComputedStyle(image)
+        .objectPosition.split(' ')
+        .map((value) => (value.endsWith('%') ? parseFloat(value) / 100 : 0.5));
+      const scale = Math.max(width / plate.width, height / plate.height);
+      const left = (width - plate.width * scale) * x + plate.eyelet[0] * scale;
+      const top = (height - plate.height * scale) * y + plate.eyelet[1] * scale;
+      box.style.setProperty('--eyelet', `${left.toFixed(1)}px ${top.toFixed(1)}px`);
+    };
+    let frame = 0;
+    const push = () => {
+      frame = 0;
+      const progress = Math.min(1, Math.max(0, window.scrollY / Math.max(1, box.offsetHeight)));
+      box.style.setProperty('--push', progress.toFixed(4));
+    };
+    const scrolled = () => {
+      if (!frame) frame = requestAnimationFrame(push);
+    };
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const observer = window.ResizeObserver ? new ResizeObserver(place) : null;
+    observer?.observe(box);
+    place();
+    if (!reduce.matches) {
+      push();
+      window.addEventListener('scroll', scrolled, { passive: true });
+    }
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('scroll', scrolled);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return (
+    <div className="ws-cover-art" aria-hidden="true" ref={art}>
+      <img
+        className="ws-cover-plate"
+        src="/assets/workspace/contact-plate.webp"
+        srcSet={layerSet('contact-plate')}
+        sizes="100vw"
+        alt=""
+        width={plate.width}
+        height={plate.height}
+        decoding="async"
+        fetchPriority="high"
+      />
+      <img
+        className="ws-cover-boy"
+        src="/assets/workspace/contact-boy.webp"
+        srcSet={layerSet('contact-boy')}
+        sizes="100vw"
+        alt=""
+        width={plate.width}
+        height={plate.height}
+        decoding="async"
+        fetchPriority="high"
+      />
+    </div>
+  );
+}
+
 export default function Workspace() {
   const { language, t } = useLocale();
   const pick = (pair: Pair) => pair[language === 'ru' ? 1 : 0];
@@ -159,16 +234,7 @@ export default function Workspace() {
   return (
     <div className="ws" data-signed-in={signedIn || undefined} data-loading={loading || undefined}>
       <section className="ws-cover" aria-labelledby="ws-title">
-        <div className="ws-cover-art" aria-hidden="true">
-          <img
-            src="/assets/editorial/contact.webp"
-            alt=""
-            width={1586}
-            height={992}
-            decoding="async"
-            fetchPriority="high"
-          />
-        </div>
+        <CoverDepth />
         <div className="ws-cover-page">
           <p className="ws-dateline">
             <span>VlaDDoS Network</span>
@@ -229,7 +295,7 @@ export default function Workspace() {
                   'Здесь будут ваши заявки: на какой станции каждая и что подготовить. Всё начинается с одного сообщения.',
                 )}
               </p>
-              <NLink className="ws-button" to="/join">
+              <NLink className="btn ws-button" to="/join">
                 {t('Write a message', 'Написать сообщение')}
                 <SignatureArrow />
               </NLink>
@@ -302,11 +368,66 @@ export default function Workspace() {
           </ol>
         </section>
       )}
+      {/* Before the first request the threads section shows the way a thread goes: the hands
+          that tie its tag, then the five stations it passes. */}
+      {count === 0 && !loading && (
+        <section className="ws-threads ws-first" aria-labelledby="ws-first-title">
+          <div className="ws-first-grid">
+            <p className="ws-folio">
+              <i>01</i>
+              {t('Threads', 'Нити')}
+            </p>
+            <div className="ws-first-words">
+              <h2 id="ws-first-title">
+                {t('How a thread ', 'Как идёт ')}
+                <em>{t('moves', 'нить')}</em>
+              </h2>
+              <p>
+                {t(
+                  'Every request gets a brass tag with its number and a thread of five stations. This is the way it goes. Your first one starts with a message.',
+                  'Каждая заявка получает бирку с номером и нить из пяти станций. Вот как она идёт. Ваша первая начнётся с сообщения.',
+                )}
+              </p>
+            </div>
+            <img
+              className="ws-first-art"
+              src="/assets/workspace/tie.webp"
+              alt=""
+              width={520}
+              height={520}
+              loading="lazy"
+              decoding="async"
+            />
+            <div className="ws-first-way">
+              <ol className="ws-first-stations" aria-label={t('Stations', 'Станции')}>
+                {order.map((id, i) => (
+                  <li key={id}>
+                    <img
+                      src={`/assets/workspace/station-${i + 1}.webp`}
+                      alt=""
+                      width={360}
+                      height={360}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <i aria-hidden="true">{numerals[i]}</i>
+                    <span>{pick(stationName[id])}</span>
+                  </li>
+                ))}
+              </ol>
+              <NLink className="btn ws-button" to="/join">
+                {t('Tie the first thread', 'Привязать первую нить')}
+                <SignatureArrow />
+              </NLink>
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="ws-deck" aria-labelledby="ws-deck-title">
         <header className="ws-section-head">
           <p className="ws-folio">
-            <i>{count > 0 ? '02' : '01'}</i>
+            <i>02</i>
             {t('The deck', 'Колода')}
           </p>
           <h2 id="ws-deck-title">
@@ -329,7 +450,7 @@ export default function Workspace() {
       </section>
 
       <PartnerDesk
-        number={count > 0 ? '03' : '02'}
+        number="03"
         session={session}
         partner={partner}
         onPartner={(next) => setState((shown) => ({ ...shown, partner: next }))}
@@ -379,7 +500,15 @@ function ThreadEntry({
       data-closed={closed || undefined}
     >
       <p className="ws-thread-numeral" aria-hidden="true">
-        {numerals[station - 1]}
+        <img
+          src={`/assets/workspace/station-${station}.webp`}
+          alt=""
+          width={360}
+          height={360}
+          loading="lazy"
+          decoding="async"
+        />
+        <span>{numerals[station - 1]}</span>
       </p>
       <div className="ws-thread-words">
         <h3>
@@ -542,7 +671,7 @@ function AccessSlip({ note, onSignedIn }: { note: string; onSignedIn: () => void
               aria-invalid={!!error || undefined}
               aria-describedby={error ? id + 'error' : id + 'fine'}
             />
-            <button type="submit" className="ws-button" disabled={busy || !address.trim()}>
+            <button type="submit" className="btn ws-button" disabled={busy || !address.trim()}>
               {busy ? t('Sending…', 'Отправляем…') : t('Send me a code', 'Прислать код')}
             </button>
           </div>
@@ -587,7 +716,7 @@ function AccessSlip({ note, onSignedIn }: { note: string; onSignedIn: () => void
             </span>
           </div>
           <div className="ws-slip-row">
-            <button type="submit" className="ws-button" disabled={busy || code.length !== 6}>
+            <button type="submit" className="btn ws-button" disabled={busy || code.length !== 6}>
               {busy ? t('Checking…', 'Проверяем…') : t('Sign in', 'Войти')}
             </button>
             <button
@@ -711,48 +840,67 @@ function PartnerDesk({
             )}
           </li>
         </ol>
-        <NLink className="ws-partner-sim" to="/#deal">
+        <NLink className="ws-partner-sim" to="/tools#deal">
           {t('Model a share in the deal simulator', 'Посчитать долю в симуляторе сделки')}
           <ArrowUpRight size={17} aria-hidden="true" />
         </NLink>
       </div>
       <div className="ws-partner-wall">
-        <div className="ws-sticker" data-empty={!partner || undefined}>
-          <p className="ws-sticker-kicker">{t('Your link', 'Ваша ссылка')}</p>
-          <p className="ws-sticker-link">
-            {partner ? (
-              <>
-                vladdos.com/?ref=<b>{partner.code}</b>
-              </>
-            ) : (
-              shown
-            )}
-          </p>
-          {partner && (
-            <button
-              type="button"
-              className="ws-button"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(partner.link);
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 2400);
-                } catch {
-                  setCopied(false);
-                }
-              }}
-            >
-              {copied ? (
-                <Check size={16} aria-hidden="true" />
+        {/* The boy slaps a blank sticker on the wall; the link is printed on it as real text,
+            and while a code is being typed it shows there letter by letter. */}
+        <div className="ws-wall">
+          <img
+            className="ws-wall-art"
+            src="/assets/workspace/partner-wall.webp"
+            srcSet="/assets/workspace/partner-wall-720.webp 720w, /assets/workspace/partner-wall.webp 1200w"
+            sizes="(max-width: 1100px) 92vw, 44vw"
+            alt=""
+            width={1200}
+            height={800}
+            loading="lazy"
+            decoding="async"
+          />
+          <div
+            className="ws-sticker"
+            data-empty={(!partner && !code) || undefined}
+            data-draft={(!partner && !!code) || undefined}
+          >
+            <p className="ws-sticker-kicker">{t('Your link', 'Ваша ссылка')}</p>
+            <p className="ws-sticker-link">
+              {partner || code ? (
+                <>
+                  vladdos.com/?ref=<b>{partner ? partner.code : code}</b>
+                </>
               ) : (
-                <Copy size={16} aria-hidden="true" />
+                shown
               )}
-              {copied
-                ? t('Link copied', 'Ссылка скопирована')
-                : t('Copy the link', 'Скопировать ссылку')}
-            </button>
-          )}
+            </p>
+          </div>
         </div>
+        {partner && (
+          <button
+            type="button"
+            className="btn ws-button ws-sticker-copy"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(partner.link);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2400);
+              } catch {
+                setCopied(false);
+              }
+            }}
+          >
+            {copied ? (
+              <Check size={16} aria-hidden="true" />
+            ) : (
+              <Copy size={16} aria-hidden="true" />
+            )}
+            {copied
+              ? t('Link copied', 'Ссылка скопирована')
+              : t('Copy the link', 'Скопировать ссылку')}
+          </button>
+        )}
         {partner ? (
           <div className="ws-partner-ledger">
             <dl className="ws-stats">
@@ -827,7 +975,7 @@ function PartnerDesk({
             />
             <button
               type="submit"
-              className="ws-button"
+              className="btn ws-button"
               disabled={busy || !name.trim() || code.length < 3}
             >
               {busy ? t('Saving…', 'Сохраняем…') : t('Get my link', 'Получить ссылку')}

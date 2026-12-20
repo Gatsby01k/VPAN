@@ -1,0 +1,98 @@
+/* One type scale for the whole site. Every size in the stylesheets is one of these five:
+   display (page and cover headlines), title (section headings), heading (cards, steps,
+   leads), body (reading text, fields, buttons) and small (labels and notes, never below
+   14px). Each step scales smoothly between phone and desktop. */
+:root {
+  --fs-small: 0.875rem;
+  --fs-body: clamp(1.0625rem, 1rem + 0.15vw, 1.125rem);
+  --fs-heading: clamp(1.5rem, 1rem + 1.6vw, 2.5rem);
+  --fs-title: clamp(2.25rem, 0.9rem + 4.6vw, 5.25rem);
+  --fs-display: clamp(2.75rem, 1rem + 8vw, 8.5rem);
+}
+/* Russian display type is Cormorant, whose figures are old-style by default. Years, prices and
+   counts read in lining figures, as in the Latin face. Set once at the root and inherited, so a
+   tabular setting further down still applies. The font shorthand resets it, so a rule that sets
+   the display face on figures with the shorthand states lining-nums again after it. */
+html:lang(ru) {
+  font-variant-numeric: lining-nums;
+}
+body {
+  font-size: var(--fs-body);
+}
+
+/* One button in two weights, and one chip for choosing. The page rules only place them; how
+   they look is decided here. A dark surface turns them over with three variables. */
+.btn,
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid;
+  border-radius: 0;
+  font-family: var(--counter-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.btn {
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border-color: var(--counter-mark);
+  background: var(--counter-mark);
+  color: var(--counter-ivory);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+.btn-quiet {
+  border-color: currentColor;
+  background: transparent;
+  color: var(--btn-quiet, var(--counter-ink));
+}
+.btn:is(:hover, :focus-visible):not(:disabled) {
+  border-color: var(--btn-hover, var(--counter-ink));
+  background: var(--btn-hover, var(--counter-ink));
+  color: var(--btn-hover-text, var(--counter-ivory));
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border-color: #92623573;
+  background: transparent;
+  color: var(--counter-ink);
+  font-size: var(--fs-small);
+  font-weight: 650;
+  line-height: 1.25;
+}
+.chip:hover {
+  border-color: var(--counter-mark);
+}
+.chip:is([aria-pressed='true'], [aria-current='page']) {
+  border-color: var(--counter-ink);
+  background: var(--counter-ink);
+  color: var(--counter-ivory);
+}
+.chip:is([aria-pressed='true'], [aria-current='page']) :is(span, svg) {
+  color: inherit;
+}
+:is(.btn, .chip):disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+:is(.btn, .chip):focus-visible {
+  outline: 2px solid var(--counter-thread);
+  outline-offset: 3px;
+}
+:is(.future-scene, .route-result, .fee-result, .thread-cloth) {
+  --btn-hover: var(--counter-ivory);
+  --btn-hover-text: var(--counter-ink);
+  --btn-quiet: var(--counter-ivory);
+}

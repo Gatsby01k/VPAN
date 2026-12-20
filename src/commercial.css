@@ -99,7 +99,7 @@
 .commercial-finances dd {
   margin: 0;
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .commercial-task-list {
   list-style: none;

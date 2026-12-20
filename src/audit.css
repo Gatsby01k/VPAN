@@ -31,7 +31,7 @@ button:disabled {
   color: #5b5145;
 }
 .folio {
-  font-size: 12px;
+  font-size: var(--fs-small);
   letter-spacing: 0.08em;
 }
 .region-picker {
@@ -62,14 +62,14 @@ button:disabled {
   background: #fff8;
 }
 .region-picker strong {
-  font: 500 clamp(29px, 3vw, 45px)/1.1 var(--serif);
+  font: 500 var(--fs-heading)/1.1 var(--serif);
   letter-spacing: -0.04em;
   max-width: 100%;
   overflow-wrap: normal;
 }
 .region-picker > button > span:last-of-type {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--fs-small);
 }
 .region-picker > button > svg {
   color: var(--pink);
@@ -83,15 +83,6 @@ button:disabled {
 .market-toolbar {
   gap: 25px;
 }
-.region-reset {
-  min-height: 44px;
-  font-size: 14px;
-  padding: 6px 0;
-  border-bottom: 2px solid transparent;
-}
-.region-reset[aria-pressed='true'] {
-  border-bottom-color: var(--pink);
-}
 .country-search {
   display: flex;
   align-items: center;
@@ -103,14 +94,14 @@ button:disabled {
 .country-search input {
   min-width: 0;
   padding: 12px 4px;
-  font-size: 15px;
+  font-size: var(--fs-body);
   width: 100%;
 }
 .country-search .icon-button {
   padding: 8px;
 }
 .country-result-count {
-  font-size: 14px;
+  font-size: var(--fs-small);
   color: var(--muted);
   margin-block: 24px 35px;
   display: flex;
@@ -133,46 +124,46 @@ button:disabled {
   margin-bottom: 24px;
 }
 .country-group-heading h2 {
-  font-size: clamp(35px, 3.8vw, 57px);
+  font-size: var(--fs-heading);
   line-height: 1.15;
   margin-top: 8px;
 }
 .country-group-heading > span {
-  font-size: 14px;
+  font-size: var(--fs-small);
   color: var(--muted);
   flex-shrink: 0;
   padding-bottom: 7px;
 }
 .country-fact > span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--fs-small);
 }
 .country-fact > strong {
   color: var(--ink);
 }
 .country-fact p,
 .country-partners p {
-  font-size: 14px;
+  font-size: var(--fs-small);
   line-height: 1.65;
 }
 .country-partners a > span {
-  font-size: 12px;
+  font-size: var(--fs-small);
   color: var(--muted);
 }
 .chips > span {
   color: #554a39;
-  font-size: 12px;
+  font-size: var(--fs-small);
 }
 .market-disclaimer {
-  font-size: 13px;
+  font-size: var(--fs-small);
   line-height: 1.7;
 }
 .breadcrumbs {
   flex-wrap: wrap;
-  font-size: 13px;
+  font-size: var(--fs-small);
 }
 .country-hero .display {
-  font-size: clamp(54px, 6vw, 94px);
+  font-size: var(--fs-title);
   line-height: 1.06;
 }
 .country-hero .display .accent {
@@ -182,7 +173,7 @@ button:disabled {
 .country-intro,
 .section-description,
 .about-statement-note p {
-  font-size: 16px;
+  font-size: var(--fs-body);
 }
 .action {
   min-height: 44px;
@@ -199,10 +190,10 @@ select[aria-invalid='true'] {
   border-color: #a51b43;
 }
 .command-results strong {
-  font-size: 15px;
+  font-size: var(--fs-body);
 }
 .command-results small {
-  font-size: 12px;
+  font-size: var(--fs-small);
 }
 @media (max-width: 900px) {
   .region-picker {
@@ -213,10 +204,10 @@ select[aria-invalid='true'] {
     min-height: 185px;
   }
   .region-picker strong {
-    font-size: 30px;
+    font-size: var(--fs-heading);
   }
   .region-picker .folio {
-    font-size: 10px;
+    font-size: var(--fs-small);
   }
   .region-picker > button > svg {
     top: 15px;
@@ -225,10 +216,10 @@ select[aria-invalid='true'] {
     height: 18px;
   }
   .country-result-count {
-    font-size: 13px;
+    font-size: var(--fs-small);
   }
   .country-hero .display {
-    font-size: clamp(52px, 8vw, 76px);
+    font-size: var(--fs-title);
   }
 }
 @media (max-width: 540px) {
@@ -243,10 +234,10 @@ select[aria-invalid='true'] {
     gap: 8px;
   }
   .region-picker strong {
-    font-size: 34px;
+    font-size: var(--fs-heading);
   }
   .region-picker .folio {
-    font-size: 11px;
+    font-size: var(--fs-small);
   }
   .region-picker > button > svg {
     top: 27px;
@@ -255,7 +246,7 @@ select[aria-invalid='true'] {
     height: 22px;
   }
   .region-picker > button > span:last-of-type {
-    font-size: 13px;
+    font-size: var(--fs-small);
   }
   .market-toolbar {
     flex-direction: column;
@@ -269,12 +260,12 @@ select[aria-invalid='true'] {
     width: 100%;
   }
   .country-search input {
-    font-size: 16px;
+    font-size: var(--fs-body);
   }
   .country-group-heading h2 {
-    font-size: 35px;
+    font-size: var(--fs-heading);
   }
   .country-group-heading > span {
-    font-size: 12px;
+    font-size: var(--fs-small);
   }
 }

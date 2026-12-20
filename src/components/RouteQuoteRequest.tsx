@@ -217,7 +217,7 @@ export function RouteQuoteRequest(props: QuoteRequestProps) {
           />
           <div className="route-quote-actions">
             <a
-              className="route-primary"
+              className="btn route-primary"
               href={telegramDraft(outcome.text).href}
               target="_blank"
               rel="noreferrer"
@@ -319,7 +319,7 @@ export function RouteQuoteRequest(props: QuoteRequestProps) {
               )}
             </span>
           </label>
-          <button className="route-primary" type="submit">
+          <button className="btn route-primary" type="submit">
             {busy
               ? t('Submitting…', 'Отправляем…')
               : manualDelivery

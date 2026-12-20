@@ -26,7 +26,7 @@
 .market-index-cover h1 {
   max-width: 13ch;
   margin: 8px 0 15px;
-  font: 530 clamp(2.7rem, 5.35vw, 5.4rem) / 0.96 var(--counter-display);
+  font: 530 var(--fs-display) / 0.96 var(--counter-display);
   letter-spacing: -0.051em;
 }
 .network-cover h1 em {
@@ -36,7 +36,7 @@
 }
 .network-cover-copy p {
   max-width: 36ch;
-  font-size: clamp(0.91rem, 1.45vw, 1.1rem);
+  font-size: var(--fs-body);
   color: #dcc4a8;
   line-height: 1.55;
 }
@@ -94,10 +94,10 @@
   border: 1px solid #98556d;
   border-radius: 50%;
   color: #7e2348;
-  font: 700 10px/1 var(--counter-meta);
+  font: 700 var(--fs-small)/1 var(--counter-meta);
 }
 #main[data-public-page='network'] .process-row h2 {
-  font-size: clamp(1.5rem, 2.75vw, 2.75rem);
+  font-size: var(--fs-heading);
 }
 #main[data-public-page='network'] .commercial-public-note {
   border: 0;
@@ -110,13 +110,13 @@
 #main[data-public-page='knowledge'] .counter-page-intro h1,
 #main[data-public-page='privacy'] .counter-page-intro h1,
 #main[data-public-page='terms'] .counter-page-intro h1 {
-  font-size: clamp(2.7rem, 5.25vw, 5.4rem);
+  font-size: var(--fs-display);
 }
 #main[data-public-page='industries'] .industry-row button {
   grid-template-columns: clamp(34px, 5vw, 58px) minmax(0, 1fr) auto;
 }
 #main[data-public-page='industries'] .industry-row button strong {
-  font-size: clamp(1.5rem, 3.25vw, 3.18rem);
+  font-size: var(--fs-heading);
 }
 .industry-row button .sector-mark {
   width: clamp(30px, 4vw, 48px);
@@ -171,14 +171,14 @@
 }
 .market-index-cover .eyebrow {
   color: #735128;
-  font: 680 0.7rem/1.45 var(--counter-meta);
+  font: 680 var(--fs-small)/1.45 var(--counter-meta);
   letter-spacing: 0.14em;
 }
 .market-index-note p {
   max-width: 49ch;
   color: var(--counter-dim);
   margin-bottom: 8px;
-  font-size: clamp(0.96rem, 1.3vw, 1.12rem);
+  font-size: var(--fs-body);
 }
 .market-index-print {
   position: relative;
@@ -268,7 +268,7 @@
 }
 #main[data-public-page='markets'] .region-picker .market-region-label strong {
   margin: 0;
-  font-size: clamp(1.33rem, 2.2vw, 2.25rem);
+  font-size: var(--fs-heading);
 }
 #main[data-public-page='markets']
   .region-picker
@@ -278,7 +278,7 @@
   color: var(--counter-mark);
 }
 .market-region-label > span {
-  font-size: 0.76rem;
+  font-size: var(--fs-small);
   color: var(--counter-dim);
 }
 #main[data-public-page='markets'] .market-toolbar {
@@ -303,28 +303,15 @@
   padding-block: 10px;
   height: 46px;
   color: var(--counter-ink);
-  font-size: 1rem;
+  font-size: var(--fs-body);
 }
 #main[data-public-page='markets'] .country-search input::placeholder {
   color: var(--counter-dim);
 }
-#main[data-public-page='markets'] .region-reset {
-  min-height: 44px;
-  border-radius: 4px;
-  font-size: 0.87rem;
-  font-weight: 640;
-  padding-inline: 20px;
-  border: 1px solid var(--counter-rule);
-}
-#main[data-public-page='markets'] .region-reset[aria-pressed='true'] {
-  border-color: var(--counter-ink);
-  background: var(--counter-ink);
-  color: var(--counter-ivory);
-}
 .market-filter-heading .country-result-count {
   margin: 0;
   color: var(--counter-dim);
-  font: 550 clamp(0.75rem, 1vw, 0.875rem)/1.4 var(--counter-sans);
+  font: 550 var(--fs-small)/1.4 var(--counter-sans);
 }
 #main[data-public-page='markets'] .market-active-filters {
   margin: 16px 0 0;
@@ -343,7 +330,7 @@
   flex: none;
 }
 #main[data-public-page='markets'] .country-group-heading h2 {
-  font-size: clamp(1.8rem, 3.55vw, 3.38rem);
+  font-size: var(--fs-heading);
 }
 #main[data-public-page='markets'] .country-group {
   margin-top: clamp(22px, 3.4vw, 44px);
@@ -367,14 +354,14 @@
 }
 #main[data-public-page='markets'] .empty-state h2 {
   margin: 0;
-  font: 520 clamp(2rem, 3.6vw, 3.4rem)/1.05 var(--counter-display);
+  font: 520 var(--fs-heading)/1.05 var(--counter-display);
   letter-spacing: -0.04em;
 }
 #main[data-public-page='markets'] .empty-state p {
   max-width: 38ch;
   margin: 0;
   color: var(--counter-dim);
-  font-size: 0.94rem;
+  font-size: var(--fs-body);
   line-height: 1.6;
 }
 #main[data-public-page='markets'] .empty-state .connection-link {
@@ -383,7 +370,7 @@
 }
 
 #main[data-public-page='country'] .country-hero h1 {
-  font-size: clamp(2.9rem, 6vw, 6.25rem);
+  font-size: var(--fs-display);
   overflow-wrap: anywhere;
 }
 .country-impression {
@@ -425,7 +412,7 @@
   gap: 4px;
   min-height: 44px;
   color: var(--counter-mark);
-  font-size: 0.73rem;
+  font-size: var(--fs-small);
 }
 .country-plate:has(figcaption a:is(:hover, :focus-visible)) .country-impression-trace {
   opacity: 1;
@@ -454,7 +441,7 @@
 }
 .about-geography h3 {
   margin: 0;
-  font: 540 clamp(1.45rem, 2.5vw, 2.45rem)/1.15 var(--counter-display);
+  font: 540 var(--fs-heading)/1.15 var(--counter-display);
 }
 .about-geography h3 a,
 .about-geography li a {
@@ -483,7 +470,7 @@
 .about-geography li span {
   min-width: 25px;
   color: #785018;
-  font: 720 10px/1.1 var(--counter-meta);
+  font: 720 var(--fs-small)/1.1 var(--counter-meta);
 }
 .about-geography li a:hover {
   color: var(--counter-mark);
@@ -494,7 +481,7 @@
   padding-block: clamp(15px, 2vw, 27px);
 }
 #main[data-public-page='knowledge'] .field-notes a h2 {
-  font-size: clamp(1.45rem, 2.7vw, 2.63rem);
+  font-size: var(--fs-heading);
 }
 .field-note-layout {
   display: grid;
@@ -512,7 +499,7 @@
 }
 .field-note-index strong {
   color: var(--counter-mark);
-  font: 750 0.68rem/1.35 var(--counter-meta);
+  font: 750 var(--fs-small)/1.35 var(--counter-meta);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -528,7 +515,7 @@
   position: relative;
   min-height: 44px;
   padding-block: 7px;
-  font-size: 0.83rem;
+  font-size: var(--fs-small);
 }
 .field-note-index a:is(:hover, [aria-current='location']) {
   color: var(--counter-mark);
@@ -553,7 +540,7 @@
   grid-column: 2;
 }
 #main[data-public-page='article'] .counter-page-intro h1 {
-  font-size: clamp(2.45rem, 5vw, 5.4rem);
+  font-size: var(--fs-display);
 }
 
 @media (max-width: 750px) {
@@ -580,7 +567,7 @@
     gap: 2px;
   }
   .market-region-label > span {
-    font-size: 0.68rem;
+    font-size: var(--fs-small);
   }
   .about-geography {
     gap: 18px;
@@ -599,13 +586,13 @@
 @media (max-width: 500px) {
   .network-cover h1,
   .market-index-cover h1 {
-    font-size: clamp(2.35rem, 9.65vw, 3.5rem);
+    font-size: var(--fs-display);
   }
   #main[data-public-page='network'] .process-row {
     gap: 5px 12px;
   }
   #main[data-public-page='markets'] .region-picker .market-region-label strong {
-    font-size: clamp(1.01rem, 4.4vw, 1.3rem);
+    font-size: var(--fs-heading);
   }
   .about-geography {
     grid-template-columns: minmax(0, 1fr);
@@ -673,7 +660,7 @@
 }
 .field-library-intro h1 {
   margin: 0;
-  font: 530 clamp(4.1rem, 7.7vw, 8.5rem)/0.88 var(--counter-display);
+  font: 530 var(--fs-display)/0.88 var(--counter-display);
   letter-spacing: -0.06em;
 }
 .field-library-intro h1 em {
@@ -686,7 +673,7 @@
   max-width: 40ch;
   margin-top: clamp(20px, 2.4vw, 36px);
   color: var(--counter-dim);
-  font: 525 clamp(1rem, 1.25vw, 1.22rem)/1.6 var(--counter-sans);
+  font: 525 var(--fs-body)/1.6 var(--counter-sans);
 }
 .field-library-cover .field-notebook {
   transform: rotate(1.1deg);
@@ -700,7 +687,7 @@
 }
 .field-shelf h2 {
   margin: 0;
-  font: 520 clamp(2.4rem, 4.2vw, 4.4rem)/1.02 var(--counter-display);
+  font: 520 var(--fs-title)/1.02 var(--counter-display);
   letter-spacing: -0.048em;
 }
 .field-shelf h2 em {
@@ -721,7 +708,7 @@
   padding: 13px 4px 13px 0;
   border-bottom: 1px solid var(--counter-rule);
   color: var(--counter-ink);
-  font: 560 clamp(1.24rem, 1.65vw, 1.65rem)/1.18 var(--counter-display);
+  font: 560 var(--fs-heading)/1.18 var(--counter-display);
 }
 .field-shelf-index a::before {
   content: '';
@@ -735,7 +722,7 @@
   align-items: center;
   min-height: 44px;
   color: var(--counter-mark);
-  font: 720 0.9rem/1.4 var(--counter-sans);
+  font: 720 var(--fs-small)/1.4 var(--counter-sans);
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
@@ -747,11 +734,11 @@
 }
 .network-product .field-notes a p,
 .network-product .field-note-body :is(li, p) {
-  font-size: 1rem;
+  font-size: var(--fs-body);
   line-height: 1.65;
 }
 .network-product .field-notes a :is(time, .field-note-kind) {
-  font-size: 0.8125rem;
+  font-size: var(--fs-small);
 }
 .network-product .field-checklist {
   position: relative;
@@ -792,7 +779,7 @@
   min-height: 44px;
   padding-block: 12px;
   color: var(--counter-ink);
-  font: 540 1rem/1.45 var(--counter-sans);
+  font: 540 var(--fs-body)/1.45 var(--counter-sans);
   cursor: pointer;
 }
 .network-product .field-checklist input {
@@ -811,7 +798,7 @@
     gap: 24px;
   }
   .field-library-intro h1 {
-    font-size: clamp(3rem, 11.5vw, 5rem);
+    font-size: var(--fs-display);
     line-height: 1;
   }
   .field-library-intro h1 em {
@@ -845,7 +832,7 @@
   }
   .field-shelf-copy h2 {
     grid-area: 2 / 1;
-    font-size: clamp(1.92rem, 6.8vw, 2.9rem);
+    font-size: var(--fs-title);
   }
   .field-shelf-index,
   .field-library-link {

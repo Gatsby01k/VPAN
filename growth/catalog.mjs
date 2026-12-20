@@ -452,6 +452,7 @@ export const staticRoutes = [
   '/privacy',
   '/terms',
   '/knowledge',
+  '/tools',
   '/payment-fee-calculator',
   '/payment-provider-rfp',
   providerFit.path,

@@ -183,7 +183,7 @@ export function FutureScene() {
   };
   const toComposer = () => {
     const field = document.querySelector<HTMLTextAreaElement>(
-      '.world-cover textarea[name="message"]',
+      ':is(.world-cover, .tools-write) textarea[name="message"]',
     );
     if (!field) return;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -340,7 +340,7 @@ export function FutureScene() {
             'Every shorter route still starts with a local partner.',
             'Любой короткий маршрут начинается с местного партнёра.',
           )}{' '}
-          <button type="button" className="future-cta" onClick={toComposer}>
+          <button type="button" className="btn future-cta" onClick={toComposer}>
             {t('Find the partner', 'Найти партнёра')} <span aria-hidden="true">→</span>
           </button>
         </p>

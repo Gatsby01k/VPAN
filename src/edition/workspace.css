@@ -9,9 +9,9 @@
   --ws-gold: #e3b866;
   --ws-pink: #ff3d8b;
   --ws-cloth: radial-gradient(92% 62% at 50% 47%, #2c211b 0%, #1b1411 52%, #0f0b0a 100%);
-  --ws-title: clamp(2.6rem, 5.2vw, 5.4rem);
-  --ws-read: clamp(1.04rem, 1.12vw, 1.16rem);
-  --ws-small: 0.86rem;
+  --ws-title: var(--fs-title);
+  --ws-read: var(--fs-body);
+  --ws-small: var(--fs-small);
   /* The thread line painter reads the thread page's palette. */
   --thread-cream: var(--ws-cream);
   --thread-muted: var(--ws-muted);
@@ -46,29 +46,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  min-height: 52px;
-  padding: 0 24px;
-  border: 0;
-  background: var(--ws-ink);
-  color: #fff6e6;
-  font: 680 0.95rem/1.1 var(--counter-sans);
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background var(--counter-response),
-    color var(--counter-response),
-    transform var(--counter-response) var(--counter-tension);
-}
-.ws-button:is(:hover, :focus-visible):not(:disabled) {
-  background: var(--counter-mark);
-}
-.ws-button:active:not(:disabled) {
-  transform: translateY(1px);
-}
-.ws-button:disabled {
-  cursor: default;
-  opacity: 0.45;
 }
 .ws-quiet {
   padding: 8px 0;
@@ -108,17 +85,37 @@
   mask-image: linear-gradient(to bottom, #000 80%, transparent);
 }
 .ws-cover-art img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  animation: ws-settle 1.8s var(--counter-tension) both;
-  transform-origin: 32% 40%;
+  transform-origin: var(--eyelet, 48.9% 27%);
 }
-@keyframes ws-settle {
+/* Two planes on one eyelet: the wall settles a little, the boy more, and on scroll the boy comes
+   closer faster than the wall behind him. */
+.ws-cover-plate {
+  transform: scale(calc(1 + var(--push, 0) * 0.03));
+  animation: ws-wall-in 1.9s var(--counter-tension) both;
+}
+.ws-cover-boy {
+  transform: scale(calc(1 + var(--push, 0) * 0.09));
+  animation: ws-boy-in 1.9s var(--counter-tension) both;
+}
+@keyframes ws-wall-in {
   from {
-    opacity: 0.4;
-    transform: scale(1.07) translate3d(-1%, 0.6%, 0);
+    opacity: 0.5;
+    scale: 1.035;
+  }
+}
+@keyframes ws-boy-in {
+  from {
+    opacity: 0;
+    scale: 1.12;
+  }
+  35% {
+    opacity: 1;
   }
 }
 .ws-cover-page {
@@ -193,15 +190,15 @@
 }
 .ws-coverlines i {
   color: var(--counter-thread);
-  font: italic 600 1.7rem/1 var(--counter-display);
+  font: italic 600 var(--fs-heading)/1 var(--counter-display);
 }
 .ws-coverlines span {
-  font: 600 clamp(1.2rem, 1.6vw, 1.55rem) / 1.12 var(--counter-display);
+  font: 600 var(--fs-heading) / 1.12 var(--counter-display);
 }
 .ws-coverlines code,
 .ws-thread-meta code {
   font:
-    600 0.8rem/1 ui-monospace,
+    600 var(--fs-small)/1 ui-monospace,
     'SFMono-Regular',
     Menlo,
     monospace;
@@ -232,7 +229,7 @@
   backdrop-filter: blur(2px);
 }
 .ws-slip-title {
-  font: 600 clamp(1.45rem, 1.9vw, 1.9rem) / 1 var(--counter-display);
+  font: 600 var(--fs-heading) / 1 var(--counter-display);
 }
 .ws-slip-note,
 .ws-slip-fine,
@@ -271,7 +268,7 @@
   border-radius: 0;
   background: #fffaf1;
   color: var(--ws-ink);
-  font: 550 1rem/1.2 var(--counter-sans);
+  font: 550 var(--fs-body)/1.2 var(--counter-sans);
 }
 .ws input:not([type='checkbox']):focus {
   border-color: var(--ws-ink);
@@ -322,7 +319,7 @@
   border: 1px solid #b59a78;
   border-bottom-width: 3px;
   background: #fffaf1;
-  font: 600 clamp(1.9rem, 2.8vw, 2.6rem) / 1 var(--counter-display);
+  font: 600 var(--fs-heading) / 1 var(--counter-display);
   font-variant-numeric: lining-nums;
   transition:
     border-color var(--counter-response),
@@ -363,10 +360,11 @@
 }
 .ws-folio i {
   color: var(--counter-thread);
-  font: italic 500 clamp(3rem, 5vw, 5.2rem) / 0.8 var(--counter-display);
+  font: italic 500 var(--fs-title) / 0.8 var(--counter-display);
   font-variant-numeric: lining-nums;
 }
 .ws-section-head h2,
+.ws-first-words h2,
 .ws-partner h2 {
   font: 520 var(--ws-title) / 0.96 var(--counter-display);
   letter-spacing: -0.02em;
@@ -426,12 +424,33 @@
 }
 .ws-thread-numeral {
   grid-area: numeral;
+  position: relative;
+  align-self: start;
+  width: min(100%, 230px);
   color: var(--ws-gold);
-  font: italic 500 clamp(4.2rem, 8vw, 8.6rem) / 0.8 var(--counter-display);
+  font: italic 500 var(--fs-title) / 0.8 var(--counter-display);
+}
+/* The station a thread stands at, drawn: tied, read, confirmed, introduced, sealed. */
+.ws-thread-numeral img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 22px 24px rgb(0 0 0 / 0.5));
+}
+.ws-thread-numeral span {
+  position: absolute;
+  bottom: 2%;
+  left: 0;
+  text-shadow:
+    0 2px 0 #1b1411,
+    0 0 18px #1b1411;
 }
 .ws-thread[data-closed] .ws-thread-numeral {
   color: var(--ws-muted);
-  opacity: 0.6;
+}
+.ws-thread[data-closed] .ws-thread-numeral img {
+  filter: grayscale(1) brightness(0.72);
+  opacity: 0.7;
 }
 .ws-thread-words {
   grid-area: words;
@@ -439,7 +458,7 @@
   gap: 10px;
 }
 .ws-thread h3 {
-  font: 520 clamp(1.9rem, 3vw, 3.1rem) / 1 var(--counter-display);
+  font: 520 var(--fs-heading) / 1 var(--counter-display);
 }
 .ws-thread-meta {
   display: flex;
@@ -461,7 +480,7 @@
   padding: 0 20px;
   border: 1px solid rgb(244 232 212 / 0.4);
   color: var(--ws-cream);
-  font: 680 0.92rem/1 var(--counter-sans);
+  font: 680 var(--fs-body)/1 var(--counter-sans);
   text-decoration: none;
   white-space: nowrap;
   transition:
@@ -524,7 +543,7 @@
 }
 .ws-thread-track i {
   color: var(--ws-gold);
-  font: italic 600 1.05rem/1 var(--counter-display);
+  font: italic 600 var(--fs-body)/1 var(--counter-display);
 }
 .ws-thread-track li:not([data-reached]) i {
   color: inherit;
@@ -534,7 +553,7 @@
 }
 .ws-thread-track small {
   color: var(--ws-gold);
-  font: 650 0.76rem/1.2 var(--counter-sans);
+  font: 650 var(--fs-small)/1.2 var(--counter-sans);
 }
 .ws-thread-line {
   grid-area: line;
@@ -553,7 +572,70 @@
 }
 
 /* ——— The deck on paper ——— */
+/* ——— Before the first thread: the hands that tie a tag, and the way it goes ——— */
+.ws-first-grid {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.26fr) minmax(0, 1fr);
+  gap: clamp(22px, 2.6vw, 40px) clamp(24px, 3vw, 56px);
+  width: var(--counter-span);
+  margin-inline: auto;
+}
+.ws-first-words {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+.ws-first-words p {
+  max-width: 38em;
+  color: var(--ws-muted);
+}
+.ws-first-art {
+  grid-column: 1;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  filter: drop-shadow(0 26px 28px rgb(0 0 0 / 0.5));
+}
+.ws-first-way {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: clamp(26px, 3vw, 44px);
+}
+.ws-first-stations {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vw, 22px);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ws-first-stations li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.ws-first-stations img {
+  width: 100%;
+  max-width: 180px;
+  height: auto;
+  filter: drop-shadow(0 16px 18px rgb(0 0 0 / 0.45));
+}
+.ws-first-stations i {
+  color: var(--ws-gold);
+  font: italic 500 var(--fs-heading) / 1 var(--counter-display);
+}
+.ws-first-stations span {
+  color: var(--ws-cream);
+  font: 650 var(--fs-small) / 1.25 var(--counter-sans);
+  text-wrap: balance;
+}
+
 .ws-deck {
+  overflow-x: clip;
   padding-block: clamp(72px, 8.4vw, 136px);
   background: var(--ws-paper) url('/assets/editorial/paper.webp') repeat;
 }
@@ -575,7 +657,7 @@
   display: grid;
   gap: 12px;
   justify-items: center;
-  width: clamp(220px, 17.6vw, 272px);
+  width: clamp(236px, 19.4vw, 300px);
   animation: ws-deal 0.9s var(--counter-tension) both;
   animation-delay: calc(var(--deal) * 70ms);
 }
@@ -588,7 +670,7 @@
 .ws-card-body {
   position: relative;
   width: 100%;
-  aspect-ratio: 5 / 7;
+  aspect-ratio: 2 / 3;
   transform: rotate(var(--tilt));
   transform-style: preserve-3d;
   transition: transform 0.75s var(--counter-tension);
@@ -604,7 +686,7 @@
   position: absolute;
   inset: 0;
   display: grid;
-  border-radius: 14px;
+  border-radius: 4.6% / 3.1%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   box-shadow:
@@ -613,56 +695,59 @@
     0 6px 12px -6px rgb(40 24 12 / 0.4);
 }
 .ws-card-face {
-  grid-template-rows: auto auto 1fr auto auto auto;
+  align-content: center;
   gap: 8px;
-  padding: 20px 20px 16px;
-  background:
-    linear-gradient(#fffaf0, #fffaf0) padding-box,
-    linear-gradient(135deg, #e9c98c, #a46b24 45%, #f4d9a0 60%, #8b5a1d) border-box;
-  border: 3px solid transparent;
-  outline: 1px solid rgb(164 107 36 / 0.55);
-  outline-offset: -11px;
+  /* Inside the engraved border, below and above the corner indices. */
+  padding: 29% 13% 27%;
+  background: #fffaf0 url('/assets/workspace/card-face.webp') no-repeat 50% 50% / 100% 100%;
 }
 .ws-card[data-yours] .ws-card-face {
-  outline-color: var(--counter-thread);
+  box-shadow:
+    0 0 0 2px var(--counter-thread),
+    0 26px 40px -24px rgb(40 24 12 / 0.7),
+    0 6px 12px -6px rgb(40 24 12 / 0.4);
 }
 .ws-card-index {
+  position: absolute;
+  top: 10.6%;
+  left: 15.5%;
   display: grid;
   justify-items: center;
-  justify-self: start;
   gap: 2px;
   line-height: 1;
 }
 .ws-card-index b {
-  font: 700 0.84rem/1 var(--counter-sans);
+  font: 700 var(--fs-small)/1 var(--counter-sans);
   letter-spacing: 0.04em;
 }
 .ws-card-index i {
   color: var(--counter-thread);
-  font: italic 700 1.35rem/0.9 var(--counter-display);
+  font: italic 700 calc(var(--fs-small) * 1.75) / 0.9 var(--counter-display);
 }
 .ws-card-index-end {
-  justify-self: end;
+  top: auto;
+  right: 15.5%;
+  bottom: 10.6%;
+  left: auto;
   transform: rotate(180deg);
 }
 .ws-card-tag {
   justify-self: center;
   color: var(--counter-gold);
-  font: 650 0.72rem/1.2 var(--counter-sans);
+  font: 650 var(--fs-small)/1.2 var(--counter-sans);
   text-align: center;
 }
 .ws-card[data-yours] .ws-card-tag {
   color: var(--counter-mark);
 }
 .ws-card-face h3 {
-  align-self: center;
-  font: 560 clamp(2rem, 2.5vw, 2.5rem) / 0.94 var(--counter-display);
+  font: 560 var(--fs-heading) / 0.94 var(--counter-display);
   text-align: center;
   text-wrap: balance;
 }
 .ws-card-methods {
   color: var(--counter-dim);
-  font: 650 0.86rem/1.35 var(--counter-sans);
+  font: 650 var(--fs-small)/1.35 var(--counter-sans);
   text-align: center;
 }
 .ws-card-providers {
@@ -670,47 +755,58 @@
   gap: 2px;
   padding-top: 10px;
   border-top: 1px solid rgb(164 107 36 / 0.45);
-  font: 600 0.84rem/1.35 var(--counter-sans);
+  font: 600 var(--fs-small)/1.35 var(--counter-sans);
   text-align: center;
 }
 .ws-card-providers span,
 .ws-card-date {
   color: var(--counter-dim);
-  font: 600 0.72rem/1.3 var(--counter-sans);
+  font: 600 var(--fs-small)/1.3 var(--counter-sans);
   text-align: center;
 }
 .ws-card-back {
   align-content: start;
-  gap: 12px;
-  padding: 22px 20px;
+  gap: 7px;
+  /* The black field inside the gold frame, clear of its corner rosettes and the V at its foot. */
+  padding: 17% 18% 20%;
   overflow: clip;
-  background:
-    url('/assets/editorial/future-brush.webp') no-repeat -30% 118% / 150% auto,
-    radial-gradient(120% 90% at 30% 20%, #2c211b, #120d0b);
+  background: #120d0b url('/assets/workspace/card-back.webp') no-repeat 50% 50% / 100% 100%;
   color: var(--ws-cream);
   transform: rotateY(180deg);
 }
 .ws-card-back h3 {
+  /* Centred between the two top rosettes, which take the field's corners. */
+  justify-self: center;
   color: var(--ws-gold);
-  font: italic 560 1.7rem/1 var(--counter-display);
+  font: italic 560 max(1.5rem, calc(var(--fs-heading) * 0.78)) / 1 var(--counter-display);
+  text-align: center;
 }
 .ws-card-back ul {
   display: grid;
-  gap: 9px;
+  gap: 6px;
 }
 .ws-card-back li {
   display: grid;
   gap: 1px;
-  padding-bottom: 8px;
+  padding-bottom: 6px;
   border-bottom: 1px solid rgb(244 232 212 / 0.16);
 }
 .ws-card-back strong {
-  font: 700 0.92rem/1.2 var(--counter-sans);
+  font: 700 var(--fs-small) / 1.2 var(--counter-sans);
 }
 .ws-card-back li span,
 .ws-card-about {
   color: var(--ws-muted);
-  font: 550 0.78rem/1.38 var(--counter-sans);
+  font: 550 var(--fs-small)/1.3 var(--counter-sans);
+}
+/* A card carries the gist; the review behind its link carries the rest. */
+.ws-card-back li span {
+  display: -webkit-box;
+  font-size: calc(var(--fs-small) * 0.93);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 .ws-card-back a {
   display: inline-flex;
@@ -718,14 +814,17 @@
   gap: 6px;
   align-self: end;
   color: #fff;
-  font: 700 0.84rem/1.2 var(--counter-sans);
+  font: 700 var(--fs-small)/1.2 var(--counter-sans);
 }
 .ws-card-turn {
-  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
   border: 0;
   background: none;
   color: var(--counter-dim);
-  font: 650 0.8rem/1 var(--counter-sans);
+  font: 650 var(--fs-small)/1 var(--counter-sans);
   text-decoration: underline;
   text-underline-offset: 0.3em;
   cursor: pointer;
@@ -777,7 +876,7 @@
 }
 .ws-partner-steps b {
   color: var(--ws-cream);
-  font: 560 1.5rem/1 var(--counter-display);
+  font: 560 var(--fs-heading)/1 var(--counter-display);
 }
 .ws-partner-steps b::before {
   content: counter(step) '. ';
@@ -790,7 +889,7 @@
   align-items: center;
   gap: 8px;
   color: var(--ws-cream);
-  font: 650 0.95rem/1.3 var(--counter-sans);
+  font: 650 var(--fs-body)/1.3 var(--counter-sans);
 }
 .ws-partner-sim:is(:hover, :focus-visible) {
   color: #ffe0a0;
@@ -801,48 +900,41 @@
   align-content: start;
   gap: clamp(22px, 2.6vw, 38px);
 }
-.ws-partner-wall::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  top: -14%;
-  left: -18%;
-  width: 136%;
-  aspect-ratio: 760 / 270;
-  background: url('/assets/editorial/future-brush.webp') no-repeat 0 0 / 100% 100%;
-  opacity: 0.92;
-  pointer-events: none;
-}
-/* The sticker: slapped on the wall a little crooked, one corner lifting. */
-.ws-sticker {
+.ws-wall {
   position: relative;
-  display: grid;
-  gap: 14px;
-  justify-self: start;
-  width: min(100%, 520px);
-  padding: clamp(22px, 2.4vw, 34px);
-  background: #fffaf0 url('/assets/editorial/paper.webp') repeat;
-  color: var(--ws-ink);
-  transform: rotate(-3.2deg);
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%);
-  box-shadow: 0 30px 50px -28px rgb(0 0 0 / 0.85);
+  container-type: inline-size;
+  aspect-ratio: 3 / 2;
+  margin-inline: -2%;
 }
-.ws-sticker::after {
-  content: '';
+.ws-wall-art {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 34px;
-  height: 34px;
-  background: linear-gradient(135deg, #d9c7a6 50%, transparent 50%);
-  box-shadow: -3px -3px 6px rgb(0 0 0 / 0.18);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  box-shadow: 0 44px 70px -40px rgb(0 0 0 / 0.95);
+}
+/* The sticker the boy slaps on: its cream field takes the link as print. */
+.ws-sticker {
+  position: absolute;
+  top: 15%;
+  left: 44%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.6cqw;
+  width: 48%;
+  height: 43%;
+  color: var(--ws-ink);
+  text-align: center;
 }
 .ws-sticker-kicker {
   color: var(--counter-mark);
-  font: italic 600 1.25rem/1 var(--counter-display);
+  font: italic 600 max(16px, 3.3cqw) / 1 var(--counter-display);
 }
 .ws-sticker-link {
-  font: 560 clamp(1.5rem, 2.4vw, 2.3rem) / 1.08 var(--counter-display);
+  max-width: 100%;
+  font: 560 max(18px, 4.6cqw) / 1.08 var(--counter-display);
   overflow-wrap: anywhere;
 }
 .ws-sticker-link b {
@@ -851,9 +943,24 @@
   font-weight: 700;
 }
 .ws-sticker[data-empty] .ws-sticker-link {
-  color: #9b8466;
+  color: #8a7357;
 }
-.ws-sticker .ws-button {
+.ws-sticker[data-draft] .ws-sticker-link b::after {
+  content: '';
+  display: inline-block;
+  width: 0.08em;
+  height: 0.9em;
+  margin-left: 0.06em;
+  background: currentColor;
+  vertical-align: -0.08em;
+  animation: ws-blink 1s steps(2) infinite;
+}
+@keyframes ws-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.ws-sticker-copy {
   justify-self: start;
 }
 .ws-stats {
@@ -873,7 +980,7 @@
 }
 .ws-stats dd {
   color: var(--ws-cream);
-  font: 520 clamp(2.6rem, 4vw, 4rem) / 0.9 var(--counter-display);
+  font: 520 var(--fs-title) / 0.9 var(--counter-display);
   font-variant-numeric: lining-nums;
 }
 .ws-referrals {
@@ -981,6 +1088,16 @@
   .ws-thread-open {
     justify-self: start;
   }
+  .ws-thread-numeral {
+    width: 104px;
+  }
+  .ws-first-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ws-first-art {
+    justify-self: center;
+    max-width: 260px;
+  }
   .ws-section-head {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1008,6 +1125,9 @@
     grid-template-columns: minmax(0, 1fr);
     grid-auto-rows: 132px;
   }
+  .ws-thread[data-featured] .ws-thread-numeral {
+    width: 96px;
+  }
   .ws-thread[data-featured] .ws-thread-track li {
     align-content: center;
     justify-items: start;
@@ -1031,7 +1151,7 @@
     display: none;
   }
   .ws-thread-track small {
-    font-size: 0.7rem;
+    font-size: var(--fs-small);
   }
   .ws-partner-steps {
     grid-template-columns: minmax(0, 1fr);
@@ -1047,6 +1167,15 @@
   }
   .ws-card {
     width: min(78vw, 300px);
+  }
+  .ws-first-stations {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 22px;
+  }
+  .ws-first-stations li {
+    flex: 0 1 30%;
   }
   .ws-code-cells {
     gap: 5px;
@@ -1066,7 +1195,7 @@
 /* After a request is sent, the receipt points to the workspace that now holds it. */
 .vn-letter .vn-workspace-open {
   color: inherit;
-  font: 650 0.92rem/1.35 var(--counter-sans);
+  font: 650 var(--fs-body)/1.35 var(--counter-sans);
   text-decoration: underline;
   text-decoration-color: var(--counter-thread);
   text-decoration-thickness: 2px;
