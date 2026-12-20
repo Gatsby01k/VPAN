@@ -22,6 +22,8 @@ import './pages/provider-fit.css';
 import './edition/edition.css';
 import './edition/thread.css';
 import './edition/workspace.css';
+// The inner pages' cover and chapters come last, so they win over the older page rules.
+import './edition/pages.css';
 import { emptyGrowth, type GrowthData } from './growth';
 import { documentLanguage, useLocale } from './locale';
 import { splitPage } from './pageChunks';

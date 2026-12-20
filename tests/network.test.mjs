@@ -583,12 +583,14 @@ test('public editorial pages prerender provider checks, route planner and partne
   assert.match(footer, /href="mailto:hello@vladdos\.com"/);
   assert.doesNotMatch(footer, /v1addos/i);
   const markets = await (await fetch(f.base + '/markets')).text();
-  assert.match(markets, /class="region-picker"/);
+  assert.match(markets, /class="pg-region-tabs"/);
+  assert.match(markets, /class="pg-market" href="\/markets\/brazil"/);
   assert.match(markets, /aria-label="Search countries"/);
   assert.match(markets, /\/markets\/mozambique/);
   const about = await (await fetch(f.base + '/about')).text();
-  assert.match(about, /class="about-statement wrap"/);
-  assert.match(about, /class="accordion"/);
+  assert.match(about, /class="pg-band about-statement"/);
+  assert.match(about, /class="pg-principles"/);
+  assert.match(about, /assets\/pages\/about\.webp/);
   const contact = await (await fetch(f.base + '/contact')).text();
   assert.match(contact, /href="mailto:hello@vladdos.com"/);
   assert.match(contact, /assets\/editorial\/contact.webp/);

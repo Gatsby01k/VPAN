@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { PageCover } from '../edition/PageCover';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { NLink } from '../components/NetworkLayout';
-import { CountryImpression } from '../components/MarketImpression';
 import { RouteQuoteRequest } from '../components/RouteQuoteRequest';
 import { useLocale } from '../locale';
 import {
@@ -61,111 +61,103 @@ export function ProviderFit() {
   };
 
   return (
-    <article className="provider-fit">
-      <div className="wrap fit-inner">
-        <header className="fit-heading">
-          <div>
-            <p className="fit-market">
-              {market
-                ? [marketName, methodName, t('Payment acceptance', 'Приём платежей')]
-                    .filter(Boolean)
-                    .join(' · ')
-                : t('Provider eligibility', 'Проверка подключения')}
-            </p>
-            <h1>
-              {t('Which PSP can', 'Какой PSP')}{' '}
-              <em>
-                {review
-                  ? t(`onboard you for ${methodName}?`, `подключит вас к ${methodName}?`)
-                  : t('onboard your business?', 'подключит ваш бизнес?')}
-              </em>
-            </h1>
-            <p>
-              {t(
-                'Check who can sign a contract with your company, where funds can settle and what to confirm before integration.',
-                'Проверьте, кто заключит договор с вашей компанией, куда поступят деньги и что уточнить до интеграции.',
-              )}
-            </p>
-          </div>
-          <div className="fit-plate" key={market?.id} aria-hidden="true">
-            {market ? (
-              <CountryImpression code={market.code} />
-            ) : (
-              <img src="/assets/editorial/brief-clasps.webp" width="510" height="340" alt="" />
-            )}
-          </div>
-        </header>
-
-        <div className="fit-picker">
-          <label>
-            {t('Target market', 'Целевой рынок')}
-            <select value={market?.id ?? ''} onChange={(event) => chooseMarket(event.target.value)}>
-              <option value="">{t('Choose a country', 'Выберите страну')}</option>
-              {marketGroups.map(({ region, markets }) => (
-                <optgroup key={region.id} label={label(region, language)}>
-                  {markets.map((country) => (
-                    <option key={country.id} value={country.id}>
-                      {label(country, language)}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </label>
-          {market ? (
+    <>
+      <PageCover
+        art="provider-fit"
+        folio={
+          market
+            ? [marketName, methodName, t('Payment acceptance', 'Приём платежей')]
+                .filter(Boolean)
+                .join(' · ')
+            : t('Provider eligibility', 'Проверка подключения')
+        }
+        title={t('Which PSP', 'Какой PSP')}
+        accent={
+          review
+            ? t(`can onboard you for ${methodName}?`, `подключит вас к ${methodName}?`)
+            : t('can onboard you?', 'подключит ваш бизнес?')
+        }
+        lead={t(
+          'Check who can sign a contract with your company, where funds can settle and what to confirm before integration.',
+          'Проверьте, кто заключит договор с вашей компанией, куда поступят деньги и что уточнить до интеграции.',
+        )}
+      />
+      <article className="provider-fit">
+        <div className="wrap fit-inner">
+          <div className="fit-picker">
             <label>
-              {t('Payment method', 'Способ оплаты')}
+              {t('Target market', 'Целевой рынок')}
               <select
-                value={method}
-                onChange={(event) => chooseMarket(market.id, event.target.value)}
+                value={market?.id ?? ''}
+                onChange={(event) => chooseMarket(event.target.value)}
               >
-                <option value="">{t('Still deciding', 'Ещё выбираю')}</option>
-                {market.methods.map((value) => (
-                  <option key={value} value={value}>
-                    {paymentMethodLabel(value, language)}
-                  </option>
+                <option value="">{t('Choose a country', 'Выберите страну')}</option>
+                {marketGroups.map(({ region, markets }) => (
+                  <optgroup key={region.id} label={label(region, language)}>
+                    {markets.map((country) => (
+                      <option key={country.id} value={country.id}>
+                        {label(country, language)}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </label>
-          ) : (
-            <nav
-              className="fit-market-links"
-              aria-label={t('Published checks', 'Готовые сравнения')}
-            >
-              {providerFitReviews.map(({ country, method, path }) => (
-                <NLink key={path} className="chip" to={path} animate={false}>
-                  {label(
-                    countries.find(({ id }) => id === country),
-                    language,
-                  )}
-                  <span> · {method}</span>
-                </NLink>
-              ))}
-            </nav>
+            {market ? (
+              <label>
+                {t('Payment method', 'Способ оплаты')}
+                <select
+                  value={method}
+                  onChange={(event) => chooseMarket(market.id, event.target.value)}
+                >
+                  <option value="">{t('Still deciding', 'Ещё выбираю')}</option>
+                  {market.methods.map((value) => (
+                    <option key={value} value={value}>
+                      {paymentMethodLabel(value, language)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <nav
+                className="fit-market-links"
+                aria-label={t('Published checks', 'Готовые сравнения')}
+              >
+                {providerFitReviews.map(({ country, method, path }) => (
+                  <NLink key={path} className="chip" to={path} animate={false}>
+                    {label(
+                      countries.find(({ id }) => id === country),
+                      language,
+                    )}
+                    <span> · {method}</span>
+                  </NLink>
+                ))}
+              </nav>
+            )}
+          </div>
+
+          {market && (
+            <ProviderReview
+              key={market.id + ':' + method}
+              market={market}
+              method={method}
+              reviewId={review?.id}
+              setup={setup}
+              onSetupChange={updateSetup}
+            />
           )}
+
+          <nav className="fit-related" aria-label={t('Payment tools', 'Инструменты для платежей')}>
+            <NLink to={paymentRouteLink(market?.id, method, '', 'payouts')} animate={false}>
+              {t('Planning payouts? Open the route planner', 'Нужны выплаты? Откройте планировщик')}
+            </NLink>
+            <NLink to={paymentCostPath}>
+              {t('Already have quotes? Compare costs', 'Есть предложения? Сравните комиссии')}
+            </NLink>
+          </nav>
         </div>
-
-        {market && (
-          <ProviderReview
-            key={market.id + ':' + method}
-            market={market}
-            method={method}
-            reviewId={review?.id}
-            setup={setup}
-            onSetupChange={updateSetup}
-          />
-        )}
-
-        <nav className="fit-related" aria-label={t('Payment tools', 'Инструменты для платежей')}>
-          <NLink to={paymentRouteLink(market?.id, method, '', 'payouts')} animate={false}>
-            {t('Planning payouts? Open the route planner', 'Нужны выплаты? Откройте планировщик')}
-          </NLink>
-          <NLink to={paymentCostPath}>
-            {t('Already have quotes? Compare costs', 'Есть предложения? Сравните комиссии')}
-          </NLink>
-        </nav>
-      </div>
-    </article>
+      </article>
+    </>
   );
 }
 

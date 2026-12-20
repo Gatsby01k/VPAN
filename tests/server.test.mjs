@@ -98,8 +98,9 @@ test('all public routes have prerendered content, assets and a real 404', async 
     assert.equal(missingRu.headers.get('content-language'), 'ru');
     const missingHtml = await missingRu.text();
     assert.match(missingHtml, /<html[^>]+lang="ru"/);
-    assert.match(missingHtml, /Связь потерялась/);
-    assert.doesNotMatch(missingHtml, /A missing connection/);
+    // The heading sets its second line in pink, so the two words sit either side of an <em>.
+    assert.match(missingHtml, /Связь(?:<!-- -->)?\s*(?:<em>)?потерялась/);
+    assert.doesNotMatch(missingHtml, /A missing(?:<!-- -->)?\s*(?:<em>)?connection/);
   }
   const head = await fetch(base + '/markets/ghana', { method: 'HEAD' });
   assert.equal(head.status, 200);

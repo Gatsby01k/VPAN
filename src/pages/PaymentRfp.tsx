@@ -6,8 +6,8 @@ import { NLink } from '../components/NetworkLayout';
 import { ThreadLink } from '../components/Editorial';
 import { useLocale } from '../locale';
 import { countries, label, paymentCostPath, paymentMethodLabel, providerFitLink } from '../network';
-import { evidenceStates, rfpChecks, rfpFlows, rfpTitle } from '../paymentRfp';
-import { PageIntro } from './NetworkPages';
+import { evidenceStates, rfpChecks, rfpFlows } from '../paymentRfp';
+import { PageCover } from '../edition/PageCover';
 
 type EvidenceState = keyof typeof evidenceStates;
 type Flow = (typeof rfpFlows)[number]['id'];
@@ -108,10 +108,12 @@ export function PaymentRfp() {
 
   return (
     <>
-      <PageIntro
-        index={t('Payment operations', 'Платёжные операции')}
-        title={label(rfpTitle, language)}
-        description={t(
+      <PageCover
+        art="rfp"
+        folio={t('Payment operations', 'Платёжные операции')}
+        title={t('RFP template', 'Шаблон RFP')}
+        accent={t('for PSPs.', 'для PSP.')}
+        lead={t(
           'Prepare a request for proposal (RFP) for your target market. Give two payment service providers the same requirements, then compare the evidence they supply.',
           'Подготовьте запрос предложения (RFP) под ваш рынок. Передайте двум платёжным провайдерам одинаковые требования и сравните, чем они подтвердят свои ответы.',
         )}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { PageCover } from '../edition/PageCover';
 import { useLocation } from 'react-router-dom';
 import { NLink } from '../components/NetworkLayout';
 import { RouteQuoteRequest } from '../components/RouteQuoteRequest';
@@ -7,7 +8,6 @@ import { countries } from '../network';
 import { comparePaymentCost, paymentCostBaseline } from '../paymentCost';
 import { paymentRfpPath } from '../paymentRfp';
 import { paymentRouteLink } from '../paymentRoute';
-import { Folio } from '../edition/Typeset';
 
 const currencies = [
   ...new Set(['USD', 'EUR', 'GBP', ...countries.map((market) => market.currency)]),
@@ -257,334 +257,335 @@ export function PaymentFeeCheck() {
   };
 
   return (
-    <article className="fee-page">
-      <div className="wrap fee-inner">
-        <header className="fee-heading">
-          <Folio n="I">{t('Instrument · Fee check', 'Инструмент · Проверка комиссий')}</Folio>
-          <h1>
-            {t('Check your', 'Проверьте')} <em>{t('PSP fees.', 'комиссии PSP.')}</em>
-          </h1>
-          <p>
-            {t(
-              'Use two totals from your statement. See your effective rate and what a new quote needs to beat.',
-              'Укажите две суммы из выписки, чтобы узнать свою ставку и сравнить её с новым тарифом.',
-            )}
-          </p>
-        </header>
-
-        <div className="fee-console">
-          <section className="fee-editor" aria-labelledby="fee-editor-title">
-            {comparing && (
-              <button type="button" className="fee-back" onClick={() => showView('statement')}>
-                <span aria-hidden="true">←</span>{' '}
-                {view === 'example'
-                  ? t('Enter my statement', 'Ввести свои данные')
-                  : t('Edit statement', 'Изменить выписку')}
-              </button>
-            )}
-            <div className="fee-editor-head">
-              <h2 id="fee-editor-title" ref={editorHeading} tabIndex={-1}>
-                {view === 'example'
-                  ? t('Worked example', 'Пример сравнения')
-                  : comparing
-                    ? t('New PSP quote', 'Новый тариф PSP')
-                    : t('Monthly statement', 'Выписка за месяц')}
-              </h2>
-              {!comparing && (
-                <label className="fee-currency">
-                  {t('Currency', 'Валюта')}
-                  <select value={currency} onChange={(event) => setCurrency(event.target.value)}>
-                    {currencies.map((code) => (
-                      <option key={code}>{code}</option>
-                    ))}
-                  </select>
-                </label>
+    <>
+      <PageCover
+        art="fees"
+        folio={t('Instrument · Fee check', 'Инструмент · Проверка комиссий')}
+        title={t('Check your', 'Проверьте')}
+        accent={t('PSP fees.', 'комиссии PSP.')}
+        lead={t(
+          'Use two totals from your statement. See your effective rate and what a new quote needs to beat.',
+          'Укажите две суммы из выписки, чтобы узнать свою ставку и сравнить её с новым тарифом.',
+        )}
+      />
+      <article className="fee-page">
+        <div className="wrap fee-inner">
+          <div className="fee-console">
+            <section className="fee-editor" aria-labelledby="fee-editor-title">
+              {comparing && (
+                <button type="button" className="fee-back" onClick={() => showView('statement')}>
+                  <span aria-hidden="true">←</span>{' '}
+                  {view === 'example'
+                    ? t('Enter my statement', 'Ввести свои данные')
+                    : t('Edit statement', 'Изменить выписку')}
+                </button>
               )}
-            </div>
-
-            {!comparing ? (
-              <>
-                <div className="fee-statement-fields">
-                  <label>
-                    {t('Processed volume', 'Оборот по платежам')}
-                    <input
-                      autoComplete="off"
-                      inputMode="decimal"
-                      maxLength={36}
-                      value={volume}
-                      placeholder="100 000"
-                      onChange={(event) => setVolume(event.target.value)}
-                    />
-                  </label>
-                  <label>
-                    {t('Total payment fees', 'Все комиссии за платежи')}
-                    <input
-                      autoComplete="off"
-                      inputMode="decimal"
-                      maxLength={36}
-                      value={fees}
-                      placeholder="3 800"
-                      onChange={(event) => setFees(event.target.value)}
-                    />
-                  </label>
-                </div>
-                <p className="fee-hint">
-                  {t(
-                    'Use the same month and currency for both totals.',
-                    'Обе суммы за один месяц и в одной валюте.',
-                  )}
-                </p>
-              </>
-            ) : view === 'example' ? (
-              <dl className="fee-example">
-                <div>
-                  <dt>{t('Monthly volume', 'Оборот за месяц')}</dt>
-                  <dd>{money(example.volume)}</dd>
-                </div>
-                <div>
-                  <dt>{t('Current fees', 'Текущие комиссии')}</dt>
-                  <dd>{money(example.fees)}</dd>
-                </div>
-                <div>
-                  <dt>{t('Quoted percentage', 'Ставка по тарифу')}</dt>
-                  <dd>{percent(0.028)}</dd>
-                </div>
-                <div>
-                  <dt>{t('Fixed fees in the quote', 'Фиксированные сборы')}</dt>
-                  <dd>{money(shownComparison?.fixed ?? 0)}</dd>
-                </div>
-              </dl>
-            ) : (
-              baseline && (
-                <>
-                  <p className="fee-hint">
-                    {t('Using your monthly volume of', 'Расчёт при вашем обороте')}{' '}
-                    <strong>{money(baseline.volume)}</strong>
-                  </p>
-                  <label className="fee-quoted-rate">
-                    {t('Quoted percentage (%)', 'Ставка по тарифу (%)')}
-                    <input
-                      value={quote.rate}
-                      autoComplete="off"
-                      inputMode="decimal"
-                      maxLength={36}
-                      placeholder={t('e.g. 2.8', 'например, 2,8')}
-                      onChange={(event) => setQuote({ ...quote, rate: event.target.value })}
-                    />
-                  </label>
-                  <details
-                    className="fee-extras"
-                    open={showFixedFees}
-                    onToggle={(event) => setShowFixedFees(event.currentTarget.open)}
-                  >
-                    <summary>
-                      {t('Fixed fees', 'Фиксированные сборы')}
-                      {comparison && comparison.fixed > 0 && (
-                        <strong>{money(comparison.fixed)}</strong>
-                      )}
-                    </summary>
-                    <div className="fee-extra-fields">
-                      {extraFields.map(([key, name]) => (
-                        <label key={key}>
-                          {name}
-                          <input
-                            value={quote[key]}
-                            autoComplete="off"
-                            inputMode={key === 'billedPayments' ? 'numeric' : 'decimal'}
-                            maxLength={36}
-                            placeholder="0"
-                            onChange={(event) => setQuote({ ...quote, [key]: event.target.value })}
-                          />
-                        </label>
+              <div className="fee-editor-head">
+                <h2 id="fee-editor-title" ref={editorHeading} tabIndex={-1}>
+                  {view === 'example'
+                    ? t('Worked example', 'Пример сравнения')
+                    : comparing
+                      ? t('New PSP quote', 'Новый тариф PSP')
+                      : t('Monthly statement', 'Выписка за месяц')}
+                </h2>
+                {!comparing && (
+                  <label className="fee-currency">
+                    {t('Currency', 'Валюта')}
+                    <select value={currency} onChange={(event) => setCurrency(event.target.value)}>
+                      {currencies.map((code) => (
+                        <option key={code}>{code}</option>
                       ))}
-                    </div>
-                    <p className="fee-hint">
-                      {t(
-                        'Count every attempt the new PSP bills, including failed payments if charged.',
-                        'Считайте все попытки, за которые новый PSP берёт плату, включая неуспешные.',
-                      )}
-                    </p>
-                  </details>
-                </>
-              )
-            )}
-          </section>
+                    </select>
+                  </label>
+                )}
+              </div>
 
-          <section className="fee-result" aria-labelledby="fee-result-title">
-            <div className="fee-result-top" aria-live="polite">
-              <h2 id="fee-result-title">
-                {comparing
-                  ? t('Tariff comparison', 'Сравнение тарифов')
-                  : showingPreview
-                    ? t('Effective rate example', 'Пример эффективной ставки')
-                    : t('Effective fee rate', 'Эффективная ставка')}
-              </h2>
-              {comparing && shownBaseline ? (
-                <ComparisonResult
-                  baseline={shownBaseline}
-                  comparison={shownComparison}
-                  money={money}
-                  percent={percent}
-                />
-              ) : (
-                <div className="fee-rate-result">
-                  <p className="fee-rate fee-figure">
-                    {preview ? percent(preview.effectiveRate) : '—'}
+              {!comparing ? (
+                <>
+                  <div className="fee-statement-fields">
+                    <label>
+                      {t('Processed volume', 'Оборот по платежам')}
+                      <input
+                        autoComplete="off"
+                        inputMode="decimal"
+                        maxLength={36}
+                        value={volume}
+                        placeholder="100 000"
+                        onChange={(event) => setVolume(event.target.value)}
+                      />
+                    </label>
+                    <label>
+                      {t('Total payment fees', 'Все комиссии за платежи')}
+                      <input
+                        autoComplete="off"
+                        inputMode="decimal"
+                        maxLength={36}
+                        value={fees}
+                        placeholder="3 800"
+                        onChange={(event) => setFees(event.target.value)}
+                      />
+                    </label>
+                  </div>
+                  <p className="fee-hint">
+                    {t(
+                      'Use the same month and currency for both totals.',
+                      'Обе суммы за один месяц и в одной валюте.',
+                    )}
                   </p>
-                  {preview ? (
-                    <>
-                      <p>
+                </>
+              ) : view === 'example' ? (
+                <dl className="fee-example">
+                  <div>
+                    <dt>{t('Monthly volume', 'Оборот за месяц')}</dt>
+                    <dd>{money(example.volume)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t('Current fees', 'Текущие комиссии')}</dt>
+                    <dd>{money(example.fees)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t('Quoted percentage', 'Ставка по тарифу')}</dt>
+                    <dd>{percent(0.028)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t('Fixed fees in the quote', 'Фиксированные сборы')}</dt>
+                    <dd>{money(shownComparison?.fixed ?? 0)}</dd>
+                  </div>
+                </dl>
+              ) : (
+                baseline && (
+                  <>
+                    <p className="fee-hint">
+                      {t('Using your monthly volume of', 'Расчёт при вашем обороте')}{' '}
+                      <strong>{money(baseline.volume)}</strong>
+                    </p>
+                    <label className="fee-quoted-rate">
+                      {t('Quoted percentage (%)', 'Ставка по тарифу (%)')}
+                      <input
+                        value={quote.rate}
+                        autoComplete="off"
+                        inputMode="decimal"
+                        maxLength={36}
+                        placeholder={t('e.g. 2.8', 'например, 2,8')}
+                        onChange={(event) => setQuote({ ...quote, rate: event.target.value })}
+                      />
+                    </label>
+                    <details
+                      className="fee-extras"
+                      open={showFixedFees}
+                      onToggle={(event) => setShowFixedFees(event.currentTarget.open)}
+                    >
+                      <summary>
+                        {t('Fixed fees', 'Фиксированные сборы')}
+                        {comparison && comparison.fixed > 0 && (
+                          <strong>{money(comparison.fixed)}</strong>
+                        )}
+                      </summary>
+                      <div className="fee-extra-fields">
+                        {extraFields.map(([key, name]) => (
+                          <label key={key}>
+                            {name}
+                            <input
+                              value={quote[key]}
+                              autoComplete="off"
+                              inputMode={key === 'billedPayments' ? 'numeric' : 'decimal'}
+                              maxLength={36}
+                              placeholder="0"
+                              onChange={(event) =>
+                                setQuote({ ...quote, [key]: event.target.value })
+                              }
+                            />
+                          </label>
+                        ))}
+                      </div>
+                      <p className="fee-hint">
                         {t(
-                          money(preview.fees) +
-                            ' in fees on ' +
-                            money(preview.volume) +
-                            ' processed',
-                          money(preview.fees) + ' комиссий при обороте ' + money(preview.volume),
+                          'Count every attempt the new PSP bills, including failed payments if charged.',
+                          'Считайте все попытки, за которые новый PSP берёт плату, включая неуспешные.',
                         )}
                       </p>
-                      {baseline && (
-                        <p className="fee-lever">
+                    </details>
+                  </>
+                )
+              )}
+            </section>
+
+            <section className="fee-result" aria-labelledby="fee-result-title">
+              <div className="fee-result-top" aria-live="polite">
+                <h2 id="fee-result-title">
+                  {comparing
+                    ? t('Tariff comparison', 'Сравнение тарифов')
+                    : showingPreview
+                      ? t('Effective rate example', 'Пример эффективной ставки')
+                      : t('Effective fee rate', 'Эффективная ставка')}
+                </h2>
+                {comparing && shownBaseline ? (
+                  <ComparisonResult
+                    baseline={shownBaseline}
+                    comparison={shownComparison}
+                    money={money}
+                    percent={percent}
+                  />
+                ) : (
+                  <div className="fee-rate-result">
+                    <p className="fee-rate fee-figure">
+                      {preview ? percent(preview.effectiveRate) : '—'}
+                    </p>
+                    {preview ? (
+                      <>
+                        <p>
                           {t(
-                            '0.1 percentage points = ' + money(preview.tenthPoint) + ' per month',
-                            '0,1 п. п. = ' + money(preview.tenthPoint) + ' в месяц',
+                            money(preview.fees) +
+                              ' in fees on ' +
+                              money(preview.volume) +
+                              ' processed',
+                            money(preview.fees) + ' комиссий при обороте ' + money(preview.volume),
                           )}
                         </p>
-                      )}
-                    </>
-                  ) : (
-                    <p>
-                      {volume.trim() && fees.trim()
-                        ? t(
-                            'Enter a positive volume and a fee total of zero or more.',
-                            'Укажите оборот больше нуля и неотрицательную сумму комиссий.',
-                          )
-                        : t(
-                            'Your rate appears once both amounts are entered.',
-                            'Ставка появится, когда вы введёте обе суммы.',
-                          )}
-                    </p>
+                        {baseline && (
+                          <p className="fee-lever">
+                            {t(
+                              '0.1 percentage points = ' + money(preview.tenthPoint) + ' per month',
+                              '0,1 п. п. = ' + money(preview.tenthPoint) + ' в месяц',
+                            )}
+                          </p>
+                        )}
+                      </>
+                    ) : (
+                      <p>
+                        {volume.trim() && fees.trim()
+                          ? t(
+                              'Enter a positive volume and a fee total of zero or more.',
+                              'Укажите оборот больше нуля и неотрицательную сумму комиссий.',
+                            )
+                          : t(
+                              'Your rate appears once both amounts are entered.',
+                              'Ставка появится, когда вы введёте обе суммы.',
+                            )}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="fee-result-actions">
+                {!comparing && (
+                  <button
+                    type="button"
+                    className="btn btn-quiet fee-next"
+                    onClick={() => showView(baseline ? 'quote' : 'example')}
+                  >
+                    {baseline
+                      ? t('Compare a new PSP offer', 'Сравнить новый тариф PSP')
+                      : t('See a comparison example', 'Посмотреть пример сравнения')}
+                    <span aria-hidden="true">→</span>
+                  </button>
+                )}
+                {download && view !== 'example' && (
+                  <a
+                    className="fee-save"
+                    href={'data:text/plain;charset=utf-8,' + encodeURIComponent(download)}
+                    download={'vladdos-psp-fees-' + language + '.txt'}
+                  >
+                    {t('Download my calculation', 'Скачать мой расчёт')}
+                  </a>
+                )}
+                {baseline && view !== 'example' && (
+                  <button type="button" className="fee-save fee-share" onClick={shareCalculation}>
+                    {shared === 'copied'
+                      ? t('Link copied', 'Ссылка скопирована')
+                      : shared === 'address'
+                        ? t('Link is in the address bar', 'Ссылка — в адресной строке')
+                        : t('Copy a private link', 'Скопировать ссылку на расчёт')}
+                  </button>
+                )}
+                <p className="fee-share-note" role="status">
+                  {shared !== 'idle'
+                    ? t(
+                        'The figures stay in the link itself and are never sent to our server.',
+                        'Цифры хранятся только в самой ссылке и не отправляются на наш сервер.',
+                      )
+                    : ''}
+                </p>
+              </div>
+            </section>
+          </div>
+
+          <section className="fee-offer" aria-labelledby="fee-offer-title">
+            <div className="fee-offer-head">
+              <div>
+                <h2 id="fee-offer-title">
+                  {t('Find an alternative PSP', 'Подберите альтернативу PSP')}
+                </h2>
+                <p>
+                  {t(
+                    'Paid research for one market. Get a shortlist with sources, eligibility checks and comparable pricing questions. We agree a fixed fee upfront.',
+                    'Платный подбор для одной страны. Список провайдеров с источниками, условиями подключения и вопросами о цене. Фиксированную стоимость согласуем заранее.',
                   )}
-                </div>
-              )}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn route-primary"
+                onClick={toggleRequest}
+                aria-expanded={requestOpen}
+                aria-controls="fee-sourcing-request"
+              >
+                {requestOpen
+                  ? t('Hide form', 'Свернуть форму')
+                  : t('Request the shortlist price', 'Узнать стоимость подбора')}
+              </button>
             </div>
-
-            <div className="fee-result-actions">
-              {!comparing && (
-                <button
-                  type="button"
-                  className="btn btn-quiet fee-next"
-                  onClick={() => showView(baseline ? 'quote' : 'example')}
-                >
-                  {baseline
-                    ? t('Compare a new PSP offer', 'Сравнить новый тариф PSP')
-                    : t('See a comparison example', 'Посмотреть пример сравнения')}
-                  <span aria-hidden="true">→</span>
-                </button>
-              )}
-              {download && view !== 'example' && (
-                <a
-                  className="fee-save"
-                  href={'data:text/plain;charset=utf-8,' + encodeURIComponent(download)}
-                  download={'vladdos-psp-fees-' + language + '.txt'}
-                >
-                  {t('Download my calculation', 'Скачать мой расчёт')}
-                </a>
-              )}
-              {baseline && view !== 'example' && (
-                <button type="button" className="fee-save fee-share" onClick={shareCalculation}>
-                  {shared === 'copied'
-                    ? t('Link copied', 'Ссылка скопирована')
-                    : shared === 'address'
-                      ? t('Link is in the address bar', 'Ссылка — в адресной строке')
-                      : t('Copy a private link', 'Скопировать ссылку на расчёт')}
-                </button>
-              )}
-              <p className="fee-share-note" role="status">
-                {shared !== 'idle'
-                  ? t(
-                      'The figures stay in the link itself and are never sent to our server.',
-                      'Цифры хранятся только в самой ссылке и не отправляются на наш сервер.',
-                    )
-                  : ''}
-              </p>
-            </div>
-          </section>
-        </div>
-
-        <section className="fee-offer" aria-labelledby="fee-offer-title">
-          <div className="fee-offer-head">
-            <div>
-              <h2 id="fee-offer-title">
-                {t('Find an alternative PSP', 'Подберите альтернативу PSP')}
-              </h2>
+            <div
+              className="route-quote fee-request"
+              id="fee-sourcing-request"
+              ref={requestPanel}
+              tabIndex={-1}
+              role="region"
+              aria-labelledby="fee-offer-title"
+              hidden={!requestOpen}
+            >
               <p>
                 {t(
-                  'Paid research for one market. Get a shortlist with sources, eligibility checks and comparable pricing questions. We agree a fixed fee upfront.',
-                  'Платный подбор для одной страны. Список провайдеров с источниками, условиями подключения и вопросами о цене. Фиксированную стоимость согласуем заранее.',
+                  'The request is free. Share your calculation only if you choose to attach it.',
+                  'Запрос бесплатный. Расчёт отправится только если вы отметите, что хотите его приложить.',
                 )}
               </p>
+              {request !== 'idle' && <RouteQuoteRequest costSummary={costSummary} />}
             </div>
-            <button
-              type="button"
-              className="btn route-primary"
-              onClick={toggleRequest}
-              aria-expanded={requestOpen}
-              aria-controls="fee-sourcing-request"
-            >
-              {requestOpen
-                ? t('Hide form', 'Свернуть форму')
-                : t('Request the shortlist price', 'Узнать стоимость подбора')}
-            </button>
-          </div>
-          <div
-            className="route-quote fee-request"
-            id="fee-sourcing-request"
-            ref={requestPanel}
-            tabIndex={-1}
-            role="region"
-            aria-labelledby="fee-offer-title"
-            hidden={!requestOpen}
-          >
+          </section>
+
+          <details className="fee-method">
+            <summary>{t('How the comparison works', 'Как устроен расчёт')}</summary>
             <p>
               {t(
-                'The request is free. Share your calculation only if you choose to attach it.',
-                'Запрос бесплатный. Расчёт отправится только если вы отметите, что хотите его приложить.',
+                'The effective rate is total fees divided by processed volume. The comparison applies the entered percentage to the same volume, then adds per-payment and monthly charges. Use the same payment mix and check how each PSP bills interchange, currency conversion, refunds and payouts.',
+                'Эффективная ставка — это сумма комиссий, делённая на оборот. Калькулятор применяет новый процент к тому же обороту и добавляет плату за операции и регулярные комиссии. Сравнивайте одинаковый набор платежей и уточняйте стоимость межбанковских сборов, конвертации, возвратов и выплат.',
               )}
             </p>
-            {request !== 'idle' && <RouteQuoteRequest costSummary={costSummary} />}
-          </div>
-        </section>
-
-        <details className="fee-method">
-          <summary>{t('How the comparison works', 'Как устроен расчёт')}</summary>
-          <p>
-            {t(
-              'The effective rate is total fees divided by processed volume. The comparison applies the entered percentage to the same volume, then adds per-payment and monthly charges. Use the same payment mix and check how each PSP bills interchange, currency conversion, refunds and payouts.',
-              'Эффективная ставка — это сумма комиссий, делённая на оборот. Калькулятор применяет новый процент к тому же обороту и добавляет плату за операции и регулярные комиссии. Сравнивайте одинаковый набор платежей и уточняйте стоимость межбанковских сборов, конвертации, возвратов и выплат.',
-            )}
-          </p>
-          <ul>
-            <li>
-              <a href="https://docs.stripe.com/reports/all-fees">
-                Stripe · {t('Fees report', 'Отчёт о комиссиях')}
-              </a>
-            </li>
-            <li>
-              <a href="https://www.adyen.com/pricing">
-                Adyen · {t('Fee components', 'Из чего складывается тариф')}
-              </a>
-            </li>
-          </ul>
-        </details>
-        <nav className="fee-related" aria-label={t('Payment tools', 'Инструменты для платежей')}>
-          <NLink to={paymentRfpPath}>
-            {t('Compare provider terms', 'Сравнить условия провайдеров')}
-          </NLink>
-          <NLink to={paymentRouteLink()}>
-            {t('Plan a new payment market', 'Спланировать выход на новый рынок')}
-          </NLink>
-        </nav>
-      </div>
-    </article>
+            <ul>
+              <li>
+                <a href="https://docs.stripe.com/reports/all-fees">
+                  Stripe · {t('Fees report', 'Отчёт о комиссиях')}
+                </a>
+              </li>
+              <li>
+                <a href="https://www.adyen.com/pricing">
+                  Adyen · {t('Fee components', 'Из чего складывается тариф')}
+                </a>
+              </li>
+            </ul>
+          </details>
+          <nav className="fee-related" aria-label={t('Payment tools', 'Инструменты для платежей')}>
+            <NLink to={paymentRfpPath}>
+              {t('Compare provider terms', 'Сравнить условия провайдеров')}
+            </NLink>
+            <NLink to={paymentRouteLink()}>
+              {t('Plan a new payment market', 'Спланировать выход на новый рынок')}
+            </NLink>
+          </nav>
+        </div>
+      </article>
+    </>
   );
 }
