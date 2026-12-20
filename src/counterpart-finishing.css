@@ -52,7 +52,7 @@
 }
 
 .procedure-stitches p {
-  font-size: 1rem;
+  font-size: var(--fs-body);
   line-height: 1.65;
 }
 
@@ -87,7 +87,7 @@
     padding-right: 66px;
   }
   .procedure-title h2 {
-    font-size: clamp(2.15rem, 8vw, 3.5rem);
+    font-size: var(--fs-title);
   }
   .procedure-seal {
     top: 10px;

@@ -8,6 +8,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { createApp, openDatabase } from '../server.mjs';
 import { createDesk, validateOpportunity } from '../operations/desk.mjs';
 import taxonomy from '../shared/taxonomy.json' with { type: 'json' };
+import providerCatalog from '../shared/provider-fit-catalog.json' with { type: 'json' };
+import { compareProviders, providerEvidence } from '../src/providerFit.ts';
 const token = 'network-test-operator-key-2026';
 const headers = { 'Content-Type': 'application/json', Origin: 'https://network.example' };
 const auth = { ...headers, Authorization: 'Bearer ' + token };
@@ -564,14 +566,17 @@ test('public editorial pages prerender provider checks, route planner and partne
   assert.match(html, /Who would you/);
   assert.match(html, /class="vn-letter"/);
   assert.match(html, /href="\/payment-provider-fit"/);
-  assert.match(html, /href="\/payment-provider-fit\/india-upi"/);
-  assert.match(html, /href="\/payment-provider-fit\/kenya-mpesa"/);
-  assert.match(html, /class="vn-planner"/);
-  assert.match(html, /id="forge"/);
-  assert.match(html, /href="\/#forge"/);
-  assert.match(html, /Example route/);
-  assert.match(html, /Trace the funds to the account/);
+  assert.match(html, /href="\/tools#forge"/);
+  assert.match(html, /class="tools-index"/);
+  assert.doesNotMatch(html, /id="deal"|class="vn-planner"/);
   assert.doesNotMatch(html, /home-intention|data-intent=|I NEED|I OFFER/);
+  const tools = await (await fetch(f.base + '/tools')).text();
+  assert.match(tools, /href="\/payment-provider-fit\/india-upi"/);
+  assert.match(tools, /href="\/payment-provider-fit\/kenya-mpesa"/);
+  assert.match(tools, /class="vn-planner"/);
+  assert.match(tools, /id="forge"/);
+  assert.match(tools, /Example route/);
+  assert.match(tools, /Trace the funds to the account/);
   assert.match(html, /\/join/);
   assert.doesNotMatch(html, /Private Affiliate Network|PAN \//);
   const footer = html.match(/<footer class="counter-footer[\s\S]*?<\/footer>/)?.[0] ?? '';
@@ -589,26 +594,126 @@ test('public editorial pages prerender provider checks, route planner and partne
   assert.match(contact, /assets\/editorial\/contact.webp/);
 });
 
+test('pages arrive styled, preload the faces of their language and share a 1.91:1 card', async (t) => {
+  const { base } = await fixture(t);
+  const read = (lang, route) =>
+    fs.readFileSync(path.join('dist', '__pages', lang, route, 'index.html'), 'utf8');
+  const stylesheets = (html) =>
+    [...html.matchAll(/<link rel="stylesheet"[^>]*href="([^"]+)"/g)].map((match) => match[1]);
+  // A page whose code loads on demand links its own stylesheet, in static and server HTML alike.
+  for (const html of [read('en', 'tools'), await (await fetch(base + '/tools?lang=ru')).text()])
+    assert.ok(stylesheets(html).some((href) => /\/assets\/Tools-[\w-]+\.css$/.test(href)));
+  assert.ok(!stylesheets(read('en', '')).some((href) => href.includes('/Tools-')));
+  assert.equal(
+    fs.existsSync(path.join('dist', '.vite')),
+    false,
+    'the build manifest stays private',
+  );
+  // Each language preloads the faces its cover is set in, and only those.
+  const fonts = (html) =>
+    [...html.matchAll(/<link rel="preload" as="font"[^>]*href="([^"]+)"/g)]
+      .map((match) => match[1])
+      .join(' ');
+  assert.match(fonts(read('en', '')), /bodoni-moda-latin-wght-normal/);
+  assert.doesNotMatch(fonts(read('en', '')), /cormorant/);
+  assert.match(fonts(read('ru', '')), /cormorant-garamond-cyrillic-600-normal/);
+  assert.match(fonts(read('ru', '')), /cormorant-garamond-latin-600-normal/);
+  assert.match(fonts(read('ru', '')), /manrope-cyrillic/);
+  assert.doesNotMatch(fonts(read('ru', '')), /bodoni/);
+  assert.doesNotMatch(read('ru', '') + read('en', ''), /data-font-lang/);
+  // Phones get a lighter cover plate; wider screens keep the full one.
+  const home = read('en', '');
+  assert.match(home, /<source media="\(max-width: 740px\)" srcSet="[^"]*hero-1200\.webp 1200w"/);
+  assert.match(home, /<link rel="preload" as="image"[^>]*media="\(max-width: 740px\)"/);
+  assert.match(home, /<link rel="preload" as="image"[^>]*media="\(min-width: 741px\)"/);
+  // Link previews use a card of the shape they crop to, with its size and a description.
+  for (const lang of ['en', 'ru']) {
+    const html = read(lang, 'markets');
+    assert.match(
+      html,
+      /<meta property="og:image" content="https:\/\/www\.vladdos\.com\/assets\/editorial\/share-card\.jpg"\/>/,
+    );
+    assert.match(
+      html,
+      /<meta property="og:image:width" content="1200"\/><meta property="og:image:height" content="630"\/>/,
+    );
+    assert.match(html, /<meta property="og:image:alt" content="VlaDDoS Network: [^"]+"\/>/);
+    assert.match(html, /<meta name="twitter:image" content="[^"]+share-card\.jpg"\/>/);
+  }
+  assert.ok(fs.existsSync(path.join('dist', 'assets/editorial/share-card.jpg')));
+});
+
+test('the home page counts the primary sources behind the tools from the data itself', () => {
+  const urls = new Set();
+  const dates = [];
+  const visit = (value, key = '') => {
+    if (typeof value === 'string') {
+      if (key === 'url' && /^https?:/.test(value)) urls.add(value);
+      if ((key === 'reviewed' || key === 'updatedAt') && /^\d{4}-\d\d-\d\d$/.test(value))
+        dates.push(value);
+    } else if (Array.isArray(value)) value.forEach((item) => visit(item, key));
+    else if (value && typeof value === 'object')
+      for (const [name, item] of Object.entries(value)) visit(item, name);
+  };
+  for (const file of ['market-context', 'provider-fit-evidence', 'pix-fit', 'mozambique'])
+    visit(JSON.parse(fs.readFileSync(path.join('shared', file + '.json'), 'utf8')));
+  const latest = dates.sort().at(-1);
+  const text = (lang) =>
+    fs
+      .readFileSync(path.join('dist', '__pages', lang, 'index.html'), 'utf8')
+      .replaceAll('<!-- -->', '');
+  assert.ok(urls.size > 0 && latest);
+  assert.ok(text('en').includes(`>${urls.size} primary sources</a>`));
+  assert.match(text('ru'), new RegExp(`>${urls.size} первоисточник(а|ов)?</a>`));
+  for (const lang of ['en', 'ru']) assert.ok(text(lang).includes(`<time dateTime="${latest}">`));
+});
+
+test('the home page sums up every provider check as a company from abroad reads it', () => {
+  for (const lang of ['en', 'ru']) {
+    const html = fs
+      .readFileSync(path.join('dist', '__pages', lang, 'index.html'), 'utf8')
+      .replaceAll('<!-- -->', '');
+    for (const { id, path: page } of providerCatalog.reviews) {
+      const review = providerEvidence[id];
+      const providers = compareProviders(review, { entity: 'foreign', settlement: 'undecided' });
+      const start = html.indexOf(`id="proof-${id}"`);
+      assert.ok(start > 0, `${id} has a tag on the ${lang} home page`);
+      const tag = html.slice(start, html.indexOf('</article>', start));
+      const published = providers.filter(({ fit }) => fit === 'documented').length;
+      assert.ok(tag.includes(`<strong>${published}</strong>`), `${id} counts ${published}`);
+      for (const { name, fit } of providers)
+        assert.ok(
+          tag.includes(`data-fit="${fit}"><span>${name}</span>`),
+          `${id}: ${name} is ${fit}`,
+        );
+      const sources = new Set(providers.flatMap(({ sources }) => sources.map(({ url }) => url)));
+      assert.ok(tag.includes(`>${sources.size} `), `${id} counts its ${sources.size} sources`);
+      assert.ok(tag.includes(`<time dateTime="${review.reviewed}">`));
+      assert.ok(tag.includes(`href="${page}${lang === 'ru' ? '?lang=ru' : ''}"`));
+    }
+  }
+});
+
 test('one composer replaces the old entry paths and keeps the payment tools discoverable', async (t) => {
   const { base } = await fixture(t);
   for (const lang of ['en', 'ru']) {
     const suffix = lang === 'ru' ? '?lang=ru' : '';
     const html = await (await fetch(base + '/' + suffix)).text();
+    const page = await (await fetch(base + '/tools' + suffix)).text();
     const tools = html.match(/<details class="counter-tools">[\s\S]*?<\/details>/)?.[0] ?? '';
     const cover = html.match(/<section class="world-cover"[\s\S]*?<\/section>/)?.[0] ?? '';
-    assert.match(html, /id="deal"/);
-    assert.match(html, /id="checks"/);
+    assert.match(page, /id="deal"/);
+    assert.match(page, /id="checks"/);
     assert.match(html, /class="vn-examples"/);
-    assert.ok(html.includes(`href="/${suffix}#deal"`));
-    assert.ok(html.includes(`href="/${suffix}#checks"`));
-    assert.ok(html.includes(`download="vladdos-example-${lang}.txt"`));
-    assert.ok(tools.includes(`href="/${suffix}#future"`));
-    assert.ok(tools.includes(`href="/${suffix}#forge"`));
+    assert.ok(tools.includes(`href="/tools${suffix}#deal"`));
+    assert.ok(page.includes(`download="vladdos-example-${lang}.txt"`));
+    assert.ok(tools.includes(`href="/tools${suffix}#future"`));
+    assert.ok(tools.includes(`href="/tools${suffix}#forge"`));
     assert.match(cover, /<img[^>]*src="\/assets\/editorial\/hero\.webp"/);
     assert.match(cover, /<textarea[^>]*name="message"/);
     assert.doesNotMatch(cover, /data-intent|thread-ticket|<select/);
     assert.ok(tools.includes(`href="/payment-provider-fit${suffix}"`));
-    for (const url of ['/join', '/find-a-partner', '/contact', '/markets/mozambique']) {
+    for (const url of ['/join', '/find-a-partner', '/contact', '/markets/mozambique', '/tools']) {
       const content = await (await fetch(base + url + suffix)).text();
       assert.equal((content.match(/<textarea[^>]*name="message"/g) || []).length, 1);
       assert.doesNotMatch(
@@ -621,7 +726,7 @@ test('one composer replaces the old entry paths and keeps the payment tools disc
       '/pix-provider-fit',
       '/payment-provider-fit/kenya-mpesa',
     ]) {
-      assert.ok(html.includes(`href="${path}${suffix}"`));
+      assert.ok(page.includes(`href="${path}${suffix}"`));
     }
   }
 });

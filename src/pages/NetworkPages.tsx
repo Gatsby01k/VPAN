@@ -265,7 +265,7 @@ export function Network() {
               'Register the opportunity before an introduction. We review prior relationships and competing claims, then document who earns what, for how long, from which payer and on which reporting basis. Disputed attribution pauses affiliate releases. Recurring compensation follows statement-backed fees and the signed term; a link or submitted message alone creates no commission right.',
               'Зафиксируйте возможность до знакомства. Проверяются прежние отношения и конкурирующие заявки; получатели, сроки, плательщик и база отчётности фиксируются письменно. Споры приостанавливают выплаты. Регулярная комиссия опирается на подтверждённые отчёты и срок договора; ссылка или сообщение сами по себе права на вознаграждение не создают.',
             )}{' '}
-            <NLink to="/#deal">
+            <NLink to="/tools#deal">
               {t('Simulate a commission split', 'Рассчитать доли партнёров')} ↗
             </NLink>
           </p>

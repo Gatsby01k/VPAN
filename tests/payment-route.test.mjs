@@ -17,9 +17,9 @@ test('a shared route keeps only taxonomy-backed methods and a known payment scop
   });
   assert.equal(
     paymentRouteLink('mozambique', 'e-Mola', 'payment-atlas'),
-    '/?routeMarket=mozambique&routeMethod=e-Mola&entry=payment-atlas#forge',
+    '/tools?routeMarket=mozambique&routeMethod=e-Mola&entry=payment-atlas#forge',
   );
-  assert.equal(paymentRouteLink('unknown', 'M-Pesa', 'unknown'), '/#forge');
+  assert.equal(paymentRouteLink('unknown', 'M-Pesa', 'unknown'), '/tools#forge');
   assert.deepEqual(routeCapabilities('both'), ['collections', 'payouts']);
   const country = countries.find(({ id }) => id === 'kenya');
   const checks = routeChecks(

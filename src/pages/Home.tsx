@@ -1,22 +1,21 @@
-import { useEffect, useRef, useState, type Ref } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useEffect, useState, type Ref } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { useLocale } from '../locale';
+import { useGrowth } from '../growth';
 import { PartnerMessage, type DraftHandle } from '../components/PartnerMessage';
 import { NLink as Link } from '../components/NetworkLayout';
-import { PaymentRoutePlanner } from '../components/PaymentRoutePlanner';
 import { Engraving, HeroImpression } from '../components/CounterpartArt';
-import { KnowledgeTeaser } from '../components/KnowledgeTeaser';
 import { RegionImpression } from '../components/MarketImpression';
-import { regions } from '../network';
+import { paymentCostPath, providerFitPath, regions } from '../network';
+import { paymentRfpPath } from '../paymentRfp';
 import { paymentRouteLink } from '../paymentRoute';
 import { PageThread, ThreadPoint } from '../edition/PageThread';
-import { FutureScene } from '../edition/FutureScene';
 import { StitchScene } from '../edition/StitchScene';
-import { PaymentChecks } from '../edition/PaymentChecks';
-import { DealSimulator } from '../edition/DealSimulator';
+import { ProofTags } from '../edition/ProofTags';
 import { requestSpin, type WheelPick } from '../edition/wheel-pick';
 import '../counterpart-home.css';
+import '../edition/tools.css';
 
 function RouletteMark() {
   return (
@@ -78,22 +77,101 @@ export function MessageCover({ draftRef }: { draftRef?: Ref<DraftHandle> }) {
   );
 }
 
+/* The free tools, one line each. They live on their own pages; the home page only points. */
+function ToolsIndex() {
+  const { t } = useLocale();
+  const { data } = useGrowth();
+  const tools = [
+    [
+      '/tools#deal',
+      t('Deal simulator', 'Расчёт сделки'),
+      t('How a referral fee is shared', 'Как делится комиссия между партнёрами'),
+    ],
+    [
+      providerFitPath,
+      t('Provider check', 'Проверка PSP'),
+      t('Who can sign with your company', 'Кто заключит договор с вашей компанией'),
+    ],
+    [
+      paymentRouteLink(),
+      t('Route plan', 'План платежей'),
+      t('Market, methods and checks in one plan', 'Рынок, методы и проверки в одном плане'),
+    ],
+    [
+      paymentCostPath,
+      t('Fee calculator', 'Калькулятор комиссий'),
+      t('Your effective rate and break-even', 'Эффективная и предельная ставка'),
+    ],
+    [
+      paymentRfpPath,
+      t('PSP quotes', 'Предложения PSP'),
+      t('One request, replies side by side', 'Один запрос, ответы рядом'),
+    ],
+    [
+      '/tools#future',
+      t('Payments 2030', 'Платежи 2030'),
+      t('Cards, local rails, AI agents', 'Карты, местные системы, ИИ-агенты'),
+    ],
+  ];
+  return (
+    <section className="tools-index" aria-labelledby="tools-index-title">
+      <ThreadPoint kind="end" className="tools-index-end" />
+      <header className="tools-index-head">
+        <p className="world-label">{t('Free to use', 'Бесплатно')}</p>
+        <h2 id="tools-index-title">
+          {t('Before the first', 'До первого')} <em>{t('conversation.', 'разговора.')}</em>
+        </h2>
+        <p className="tools-index-lead">
+          {t(
+            'Six tools to prepare a request on your own, before anyone is introduced.',
+            'Шесть инструментов, чтобы подготовить запрос самому, ещё до знакомства.',
+          )}
+        </p>
+      </header>
+      <ol className="tools-index-list">
+        {tools.map(([path, name, note], index) => (
+          <li key={path}>
+            <Link to={path}>
+              <span className="tools-index-n">{String(index + 1).padStart(2, '0')}</span>
+              <strong>{name}</strong>
+              <span>{note}</span>
+              <ArrowUpRight size={22} aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ol>
+      <aside className="tools-index-notes" aria-label={t('Field notes', 'Материалы')}>
+        <p className="world-label">{t('Field notes', 'Материалы')}</p>
+        <ul>
+          {data.articles.slice(0, 3).map((guide) => (
+            <li key={guide.slug}>
+              <Link to={'/knowledge/' + guide.slug}>{t(guide.title, guide.titleRu)}</Link>
+            </li>
+          ))}
+        </ul>
+        <Link to="/knowledge">{t('All field notes', 'Все материалы')}</Link>
+      </aside>
+    </section>
+  );
+}
+
+/* One story: the question and the message, where the thread leads after it is sent and what
+   each step costs, what has already been checked, then the tools for anyone who wants to work it
+   out first. */
+/* The tools used to live on this page: links shared before they moved still find them. */
+const toolAnchors = ['#deal', '#checks', '#exchange', '#forge', '#route-quote', '#future'];
+
 export default function Home() {
   const { t } = useLocale();
   const { hash, search } = useLocation();
-  const draftRef = useRef<DraftHandle>(null);
-  const planner = useRef<HTMLDetailsElement>(null);
+  const navigate = useNavigate();
   useEffect(() => {
-    if (
-      planner.current &&
-      (['#forge', '#exchange', '#route-quote'].includes(hash) ||
-        new URLSearchParams(search).has('routeMarket'))
-    )
-      planner.current.open = true;
-  }, [hash, search]);
+    if (toolAnchors.includes(hash) || new URLSearchParams(search).has('routeMarket'))
+      navigate('/tools' + search + hash, { replace: true });
+  }, [hash, search, navigate]);
   return (
     <div className="counterpart-home thread-home">
-      <MessageCover draftRef={draftRef} />
+      <MessageCover />
       <nav className="cover-markets" aria-label={t('Market directory', 'Каталог рынков')}>
         <ThreadPoint kind="dive" />
         <div className="cover-market-inner">
@@ -114,20 +192,9 @@ export default function Home() {
         </div>
         <ThreadPoint kind="rise" />
       </nav>
-
-      <DealSimulator addDraft={(line) => draftRef.current?.add(line) ?? false} />
-      <PaymentChecks />
-      <div className="thread-under">
-        <ThreadPoint kind="dive" />
-        <details ref={planner} id="exchange" className="vn-planner">
-          <summary>{t('Payment route planner', 'Планирование платежей')}</summary>
-          <PaymentRoutePlanner />
-        </details>
-        <FutureScene />
-      </div>
-
       <StitchScene />
-      <KnowledgeTeaser />
+      <ProofTags />
+      <ToolsIndex />
       <PageThread />
     </div>
   );

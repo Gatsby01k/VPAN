@@ -366,7 +366,12 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
           </div>
         </div>
         <div className="deal-actions">
-          <button type="button" disabled={!result} onClick={() => setFailed(!addDraft(question))}>
+          <button
+            type="button"
+            className="btn"
+            disabled={!result}
+            onClick={() => setFailed(!addDraft(question))}
+          >
             {t('Add terms to draft', 'Добавить условия в черновик')} <ArrowUpRight size={18} />
           </button>
           {result && (

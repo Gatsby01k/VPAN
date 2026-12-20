@@ -52,7 +52,7 @@
   grid-template-rows: repeat(4, auto) 1fr;
   align-items: start;
   gap: clamp(18px, 2vw, 29px);
-  font-size: 0.93rem;
+  font-size: var(--fs-body);
 }
 .route-regions {
   display: flex;
@@ -66,8 +66,8 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 42px;
-  font: 680 0.82rem/1.3 var(--counter-sans);
+  min-height: 44px;
+  font: 680 var(--fs-small)/1.3 var(--counter-sans);
   color: var(--counter-mark);
 }
 .route-regions a:is(:hover, :focus-visible) {
@@ -91,23 +91,10 @@
   gap: 6px;
 }
 .route-examples button {
-  min-height: 39px;
-  border-radius: 3px;
-  padding: 5px 12px;
-  border: 1px solid #946b4470;
-  color: var(--counter-ink);
-  font: 690 0.78rem/1.3 var(--counter-sans);
   text-align: start;
 }
 .route-examples button span {
   color: var(--counter-mark);
-}
-.route-examples button:hover {
-  border-color: var(--counter-mark);
-}
-.route-examples button[aria-pressed='true'] {
-  border-color: var(--counter-mark);
-  background: #f1dce1;
 }
 .route-input-grid {
   display: grid;
@@ -181,7 +168,7 @@
   padding: 6px 4px;
   border-radius: 5px;
   color: var(--counter-ink);
-  font: 690 0.79rem/1.25 var(--counter-sans);
+  font: 690 var(--fs-small)/1.25 var(--counter-sans);
   text-align: center;
   text-wrap: balance;
 }
@@ -229,18 +216,18 @@
 }
 .route-result-label {
   color: #f1c889;
-  font: 600 0.69rem/1.4 var(--counter-meta);
+  font: 600 var(--fs-small)/1.4 var(--counter-meta);
   text-transform: uppercase;
   letter-spacing: 0.14em;
 }
 .route-result h3 {
   margin-block: 8px;
-  font: 530 clamp(1.9rem, 3.3vw, 3.35rem)/1.06 var(--counter-display);
+  font: 530 var(--fs-heading)/1.06 var(--counter-display);
   letter-spacing: -0.02em;
 }
 .route-result h3 span {
   color: #f1c889;
-  font: 670 0.75rem/1.28 var(--counter-meta);
+  font: 670 var(--fs-small)/1.28 var(--counter-meta);
   letter-spacing: 0.11em;
   white-space: nowrap;
 }
@@ -273,11 +260,11 @@
   color: #f1c889;
   cursor: pointer;
   font-weight: 680;
-  font-size: 0.87rem;
+  font-size: var(--fs-small);
 }
 .route-market-check p {
   margin: 0;
-  font-size: 0.89rem;
+  font-size: var(--fs-small);
 }
 .route-checks {
   display: grid;
@@ -302,11 +289,11 @@
   content: '';
 }
 .route-checks h4 {
-  font: 700 1rem/1.35 var(--counter-sans);
+  font: 700 var(--fs-body)/1.35 var(--counter-sans);
 }
 .route-checks p {
   color: #cdc9c1;
-  font-size: 0.92rem;
+  font-size: var(--fs-body);
   margin-top: 4px;
 }
 .route-result-actions,
@@ -322,7 +309,7 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  font: 700 0.8rem/1.4 var(--counter-sans);
+  font: 700 var(--fs-small)/1.4 var(--counter-sans);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -333,24 +320,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 13px;
-  min-height: 46px;
-  padding: 11px 20px;
-  border-radius: 3px;
-  background: var(--counter-mark);
-  color: #fff9ef;
-  font: 730 0.87rem/1.3 var(--counter-sans);
   text-align: start;
 }
 .route-primary svg {
   flex: none;
-}
-.route-result .route-primary {
-  background: #f1c889;
-  color: var(--counter-ink);
-}
-.route-result .route-primary:hover {
-  background: var(--counter-ivory);
 }
 .route-result :is(a, button):focus-visible {
   outline-color: #f1c889;
@@ -375,14 +348,14 @@
 .route-quote-offer h3,
 .route-quote h3 {
   margin: 0;
-  font: 550 clamp(1.55rem, 2.6vw, 2.35rem)/1.09 var(--counter-display);
+  font: 550 var(--fs-heading)/1.09 var(--counter-display);
   letter-spacing: -0.02em;
 }
 .route-quote-offer p {
   margin: 9px 0 0;
   max-width: 74ch;
   color: var(--counter-dim);
-  font-size: 0.95rem;
+  font-size: var(--fs-body);
 }
 .route-quote {
   scroll-margin-top: 12px;
@@ -435,12 +408,8 @@
   .route-result {
     gap: 15px;
   }
-  .route-examples button {
-    font-size: 0.75rem;
-    padding-inline: 10px;
-  }
   .route-flow span {
-    font-size: 0.74rem;
+    font-size: var(--fs-small);
     overflow-wrap: anywhere;
   }
   .route-checks {
@@ -448,9 +417,6 @@
   }
   .route-checks li::before {
     inset-inline-start: -23px;
-  }
-  .route-primary {
-    padding-inline: 16px;
   }
 }
 @media (max-width: 425px) {

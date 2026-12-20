@@ -4,13 +4,13 @@
   width: 100%;
   max-width: 42rem;
   color: #271c16;
-  font: 480 1rem/1.5 var(--counter-sans, system-ui);
+  font: 480 var(--fs-body)/1.5 var(--counter-sans, system-ui);
   text-align: left;
   overflow-wrap: anywhere;
 }
 .vn-letter textarea,
 .vn-letter input:not([hidden]),
-.vn-letter button {
+.vn-letter button:not(.btn, .chip) {
   display: block;
   width: 100%;
   min-width: 0;
@@ -53,7 +53,7 @@
   border-bottom: 1px solid var(--brass);
 }
 .vn-letter .vn-reply span,
-.vn-letter button,
+.vn-letter button:not(.btn, .chip),
 .vn-sent strong {
   display: inline-flex;
   align-items: center;
@@ -66,36 +66,22 @@
 .vn-letter .vn-reply input {
   min-height: 44px;
   padding: 0 4px;
-  font-size: 1rem;
+  font-size: var(--fs-body);
 }
 .vn-letter .vn-send {
   flex: none;
-  min-height: 48px;
-  padding: 0 20px;
-  gap: 15px;
-  background: #241d19;
-  color: #fff6e6;
-  font: 640 0.92rem/1.2 var(--counter-sans, system-ui);
-  transition: background 0.2s;
 }
 .vn-letter button {
   cursor: pointer;
 }
-.vn-letter .vn-send:hover {
-  background: var(--wine);
-}
-.vn-letter .vn-send:disabled {
-  opacity: 0.75;
-  cursor: wait;
-}
 .vn-letter .vn-disclosure {
-  font-size: 0.77rem;
+  font-size: var(--fs-small);
   line-height: 1.5;
   margin: 12px 0 0;
   color: #5e5145;
 }
 .vn-letter a,
-.vn-letter button:not(.vn-send) {
+.vn-letter button:not(.btn, .chip) {
   color: var(--wine);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -103,7 +89,7 @@
 .vn-letter .vn-prompt,
 .vn-letter .vn-fallback,
 .vn-letter .vn-fail {
-  font-size: 0.87rem;
+  font-size: var(--fs-small);
   margin: 6px 0;
   color: var(--wine);
 }
@@ -141,7 +127,7 @@
 }
 .vn-sent code {
   color: var(--wine);
-  font-size: 1rem;
+  font-size: var(--fs-body);
 }
 /* Only the planner's own heading: the tool inside has disclosures of its own. */
 .vn-planner {
@@ -155,7 +141,7 @@
   width: var(--counter-span);
   margin: 0 auto;
   padding: 22px 0;
-  font: 540 clamp(1.4rem, 3vw, 2.4rem)/1.2 var(--counter-display);
+  font: 540 var(--fs-heading)/1.2 var(--counter-display);
   border-top: 1px solid #997f5e66;
 }
 .vn-planner > summary::-webkit-details-marker {
@@ -189,10 +175,6 @@
   }
   .counterpart-home .world-cover-invitation > p {
     margin: 12px 0 16px;
-  }
-  .vn-letter .vn-send {
-    gap: 5px;
-    padding: 0 12px;
   }
   .vn-letter .vn-reply {
     gap: 7px;
@@ -238,7 +220,7 @@
   border: 1px dashed #a46b2499;
   border-radius: 999px;
   color: #6f5a43;
-  font: 600 0.78rem/1 var(--counter-sans);
+  font: 600 var(--fs-small)/1 var(--counter-sans);
   transition:
     border-color 0.3s,
     background 0.3s,
@@ -284,8 +266,8 @@
 .vn-brief-meter b {
   margin-left: 6px;
   color: #6f5a43;
-  font: 650 0.72rem/1 var(--counter-sans);
-  font-variant-numeric: tabular-nums;
+  font: 650 var(--fs-small)/1 var(--counter-sans);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 @media (forced-colors: active) {
   .vn-brief li[data-on]::before,
@@ -295,44 +277,21 @@
 }
 
 /* Editable examples sit on the first line of the cover's letter. */
-.world-cover .vn-examples {
+.vn-examples {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
   margin-bottom: 12px;
 }
-.world-cover .vn-examples > span {
-  font-size: clamp(0.76rem, 0.94vw, 0.92rem);
+.vn-examples > span {
+  font-size: var(--fs-body);
   font-weight: 600;
   color: #624834;
   margin-right: 5px;
 }
-.vn-letter .vn-examples button {
-  font: 660 clamp(0.8rem, 0.99vw, 0.94rem)/1.3 var(--counter-sans);
-  text-decoration: none;
-  color: #493124;
-  background: #fff9ed60;
-  border: 1px solid #92623573;
-  padding: 0 clamp(9px, 1vw, 16px);
-  min-height: 40px;
-  gap: 7px;
-  transition:
-    color 0.25s,
-    border-color 0.25s,
-    background 0.25s;
-}
 .vn-letter .vn-examples button svg {
   color: var(--wine);
-}
-.vn-letter .vn-examples button:hover {
-  background: #fff6e8;
-  border-color: var(--wine);
-}
-.vn-letter .vn-examples button[aria-pressed='true'] {
-  background: var(--wine);
-  color: white;
-  border-color: var(--wine);
 }
 .vn-letter .vn-examples button[aria-pressed='true'] svg {
   color: inherit;
@@ -356,7 +315,6 @@
   border: 1px solid #9b734c9c;
 }
 .world-cover .vn-letter .vn-send {
-  padding: 0 clamp(14px, 1.44vw, 24px);
   justify-content: center;
 }
 .world-cover .vn-letter .vn-disclosure {
@@ -378,44 +336,31 @@
   }
 }
 @media (max-width: 1120px) {
-  .world-cover .vn-examples > span {
+  .vn-examples > span {
     display: none;
   }
-  .world-cover .vn-examples button {
+  .vn-examples button {
     flex: auto;
     justify-content: center;
   }
-  .world-cover .vn-letter .vn-send {
-    gap: 5px;
-  }
 }
 @media (max-width: 960px) {
-  .world-cover .vn-letter .vn-send {
-    min-height: 46px;
-    font-size: 0.85rem;
-    padding: 0 10px;
-  }
   .world-cover .vn-letter .vn-reply input {
     padding-inline: 8px;
   }
-  .world-cover .vn-examples button {
-    min-height: 44px;
-    gap: 6px;
-    padding: 0 8px;
-  }
 }
 @media (max-width: 360px), (min-width: 741px) and (max-width: 835px) {
-  .world-cover .vn-examples button svg {
+  .vn-examples button svg {
     display: none;
   }
 }
-.world-cover .vn-writing {
+.vn-writing {
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: 40px;
   gap: 6px;
-  font-size: 0.83rem;
+  font-size: var(--fs-small);
   font-weight: 650;
   margin-bottom: 12px;
 }
@@ -435,7 +380,7 @@
   line-height: 1.25;
 }
 @media (max-width: 960px) {
-  .world-cover .vn-writing {
+  .vn-writing {
     min-height: 44px;
   }
   .world-cover .vn-brief-meter {
@@ -444,7 +389,7 @@
   .world-cover .vn-brief li {
     padding-inline: 6px;
     gap: 4px;
-    font-size: 0.71rem;
+    font-size: var(--fs-small);
   }
 }
 @media (max-width: 370px) {

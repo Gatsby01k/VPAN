@@ -58,6 +58,12 @@ export function flare(p: Pen, x: number, y: number, strength: number) {
   p.restore();
 }
 
+// The codes are cut in the display face of the page's language, so a Russian cover needs no Bodoni.
+export const engraving = () =>
+  document.documentElement.lang === 'ru'
+    ? '600 31px Cormorant, Georgia, serif'
+    : "600 31px 'Bodoni Moda', Georgia, serif";
+
 // Market codes are engraved in the rotor's own plane, tops towards the rim as on a real wheel.
 function engrave(p: Pen, startAngle: number, step: number) {
   p.save();
@@ -65,7 +71,7 @@ function engrave(p: Pen, startAngle: number, step: number) {
   p.transform(plane[0], plane[1], plane[2], plane[3], 0, 0);
   p.textAlign = 'center';
   p.textBaseline = 'middle';
-  p.font = "600 31px 'Bodoni Moda', Georgia, serif";
+  p.font = engraving();
   pocketCodes.forEach((code, i) => {
     p.save();
     p.rotate(startAngle + (i + 0.5) * step);

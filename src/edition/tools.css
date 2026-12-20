@@ -1,0 +1,225 @@
+/* The tools: a short index on the home page, and the page that holds them. Built from the
+   type scale in system.css only. */
+
+/* ── Home: the index under the story ─────────────────────────────────────────── */
+.tools-index {
+  position: relative;
+  width: var(--counter-span);
+  margin-inline: auto;
+  padding-block: clamp(72px, 9vw, 150px);
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  grid-template-areas:
+    'head list'
+    'notes list';
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(28px, 7vw, 132px);
+  row-gap: clamp(32px, 4vw, 64px);
+}
+.tools-index-head {
+  grid-area: head;
+}
+.tools-index-head h2,
+.tools-write h2 {
+  margin: 0 0 clamp(14px, 1.6vw, 24px);
+  font: 520 var(--fs-title) / 0.94 var(--counter-display);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.tools-index-head h2 em,
+.tools-write h2 em,
+.tools-cover h1 em {
+  color: var(--counter-mark);
+}
+.tools-index-head > .tools-index-lead,
+.tools-write-head > p:last-child {
+  max-width: 27em;
+  margin: 0;
+  line-height: 1.55;
+  color: #564437;
+}
+.tools-index-list {
+  grid-area: list;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #90603b77;
+}
+.tools-index-list a {
+  display: grid;
+  grid-template-columns: 2.6em minmax(0, 1fr) auto;
+  grid-template-areas:
+    'n name arrow'
+    'n note arrow';
+  align-items: baseline;
+  column-gap: clamp(10px, 1.4vw, 22px);
+  padding: clamp(16px, 1.7vw, 24px) 6px clamp(16px, 1.7vw, 24px) 0;
+  border-bottom: 1px solid #90603b77;
+  color: var(--counter-ink);
+  text-decoration: none;
+}
+.tools-index-n {
+  grid-area: n;
+  font: 700 var(--fs-small) / 1 var(--counter-sans);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--counter-mark);
+}
+.tools-index-list strong {
+  grid-area: name;
+  font: 540 var(--fs-heading) / 1.12 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.035em;
+  transition: color 0.25s;
+}
+.tools-index-list a > span:not(.tools-index-n) {
+  grid-area: note;
+  margin-top: 6px;
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  color: #564437;
+}
+.tools-index-list svg {
+  grid-area: arrow;
+  align-self: center;
+  color: var(--counter-mark);
+  transition: transform 0.35s var(--ed-ease);
+}
+.tools-index-list a:is(:hover, :focus-visible) strong {
+  color: var(--counter-mark);
+}
+.tools-index-list a:is(:hover, :focus-visible) svg {
+  transform: translate(3px, -3px);
+}
+.tools-index-notes {
+  grid-area: notes;
+  align-self: end;
+}
+.tools-index-notes ul {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--counter-rule);
+}
+.tools-index-notes li a {
+  display: block;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--counter-rule);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--counter-ink);
+  text-decoration: none;
+}
+.tools-index-notes li a:is(:hover, :focus-visible),
+.tools-index-notes > a {
+  color: var(--counter-mark);
+}
+.tools-index-notes > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+.thread-home .tools-index > .tools-index-end {
+  top: 0;
+  left: var(--thread-x);
+}
+
+/* ── The tools page ──────────────────────────────────────────────────────────── */
+.tools-cover {
+  position: relative;
+  width: var(--counter-span);
+  margin-inline: auto;
+  padding: calc(var(--counter-header-height) + clamp(48px, 7vw, 120px)) 0 clamp(48px, 6vw, 96px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  grid-template-areas:
+    'label label'
+    'title title'
+    'lead contents';
+  column-gap: clamp(28px, 7vw, 132px);
+  align-items: start;
+}
+.tools-cover .world-label {
+  grid-area: label;
+}
+.tools-cover h1 {
+  grid-area: title;
+  margin: 0 0 clamp(24px, 3vw, 48px);
+  font: 520 var(--fs-display) / 0.9 var(--counter-display);
+  letter-spacing: -0.05em;
+}
+.tools-cover-lead {
+  grid-area: lead;
+  max-width: 34em;
+  margin: 0;
+  line-height: 1.55;
+  color: #564437;
+}
+.tools-contents {
+  grid-area: contents;
+  display: grid;
+  border-top: 1px solid #90603b77;
+}
+.tools-contents a {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  min-height: 52px;
+  padding: 14px 0;
+  border-bottom: 1px solid #90603b77;
+  font-weight: 650;
+  color: var(--counter-ink);
+  text-decoration: none;
+}
+.tools-contents span {
+  font-size: var(--fs-small);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--counter-mark);
+}
+.tools-contents a:is(:hover, :focus-visible) {
+  color: var(--counter-mark);
+}
+.thread-home .tools-cover > .tools-origin {
+  right: 0;
+  bottom: 0;
+}
+.tools-write {
+  position: relative;
+  width: var(--counter-span);
+  margin-inline: auto;
+  padding-block: clamp(72px, 9vw, 150px);
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  column-gap: clamp(28px, 7vw, 132px);
+  row-gap: 28px;
+  align-items: start;
+}
+.thread-home .tools-write > .tools-end {
+  top: 0;
+  left: var(--thread-x);
+}
+
+@media (max-width: 900px) {
+  .tools-index,
+  .tools-cover,
+  .tools-write {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tools-index {
+    grid-template-areas: 'head' 'list' 'notes';
+    grid-template-rows: none;
+  }
+  .tools-cover {
+    grid-template-areas: 'label' 'title' 'lead' 'contents';
+    row-gap: 28px;
+  }
+  .tools-cover h1 {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 540px) {
+  .tools-index-list a {
+    grid-template-columns: 2.2em minmax(0, 1fr) auto;
+  }
+}

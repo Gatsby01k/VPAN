@@ -451,6 +451,7 @@ export function PartnerMessage({
           ).map(([role, Icon, name]) => (
             <button
               type="button"
+              className="chip"
               key={role}
               aria-pressed={example.role === role}
               disabled={busy}
@@ -469,7 +470,7 @@ export function PartnerMessage({
             {locale.t('Private draft', 'Личный черновик')}
           </span>
           <NLink
-            to="/#deal"
+            to="/tools#deal"
             animate={false}
             target={draftRef ? undefined : '_blank'}
             rel="noreferrer"
@@ -579,7 +580,7 @@ export function PartnerMessage({
             <LockKeyhole size={14} /> Telegram
           </span>
         )}
-        <button className="vn-send" type="submit" disabled={busy}>
+        <button className="btn vn-send" type="submit" disabled={busy}>
           {busy
             ? t('Sending…', 'Отправка…', 'A enviar…')
             : manual

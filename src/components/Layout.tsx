@@ -35,7 +35,7 @@ function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) 
     {
       title: t('Deal simulator', 'Расчёт сделки'),
       subtitle: t('Affiliate commissions and payout holds', 'Комиссии аффилиатов и условия выплат'),
-      path: '/#deal',
+      path: '/tools#deal',
     },
     {
       title: t('Check provider eligibility', 'Проверить подключение к PSP'),
@@ -61,7 +61,7 @@ function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) 
     {
       title: t('Payments 2030', 'Платежи 2030'),
       subtitle: t('How the money route gets shorter', 'Как сокращается путь денег'),
-      path: '/#future',
+      path: '/tools#future',
     },
     {
       title: t('Payment provider RFP template', 'Шаблон RFP для платёжного провайдера'),
@@ -312,26 +312,26 @@ export function Header() {
   const links = [
     ['/network', t('Network', 'Сеть')],
     ['/markets', t('Markets', 'Рынки')],
-    ['/#deal', t('Deal simulator', 'Расчёт сделки')],
-    ['/#checks', t('PSP checks', 'Проверка PSP')],
     ['/about', t('About', 'О нас')],
   ];
   const utilities = [
+    ['/tools#deal', t('Deal simulator', 'Расчёт сделки')],
     [providerFitPath, t('Check providers', 'Проверить PSP')],
     [paymentRouteLink(), t('Plan a route', 'Спланировать платежи')],
-    ['/#future', t('Payments 2030', 'Платежи 2030')],
     [paymentCostPath, t('Fee calculator', 'Калькулятор комиссий')],
     [paymentRfpPath, t('Compare PSP quotes', 'Сравнить предложения PSP')],
+    ['/tools#future', t('Payments 2030', 'Платежи 2030')],
   ];
   const toolNotes: [Glyph, string][] = [
+    ['scale', t('How a referral fee is shared', 'Как делится комиссия между партнёрами')],
     ['clasp', t('Who can sign with your company', 'Кто заключит договор с вашей компанией')],
     [
       'compass',
       t('Market, methods and checks in one plan', 'Рынок, методы и проверки в одном плане'),
     ],
-    ['globe', t('Cards, local rails, AI agents', 'Карты, местные системы, ИИ-агенты')],
-    ['scale', t('Your effective rate and break-even', 'Эффективная и предельная ставка')],
+    ['dial', t('Your effective rate and break-even', 'Эффективная и предельная ставка')],
     ['ledger', t('One request, replies side by side', 'Один запрос, ответы рядом')],
+    ['globe', t('Cards, local rails, AI agents', 'Карты, местные системы, ИИ-агенты')],
   ];
   return (
     <>
@@ -364,7 +364,7 @@ export function Header() {
                   <Link
                     key={path}
                     to={path}
-                    animate={!path.startsWith('/#')}
+                    animate={!path.includes('#')}
                     onClick={() => {
                       if (toolsMenu.current) toolsMenu.current.open = false;
                     }}
@@ -410,7 +410,7 @@ export function Header() {
               {language.toUpperCase()}
             </Link>
             <Link
-              className="counter-header-brief"
+              className="btn counter-header-brief"
               to="/join"
               aria-current={currentPage('/join')}
               onClick={(event) => {
@@ -486,6 +486,7 @@ export function Header() {
         >
           {[
             ...links,
+            ['/tools', t('Tools', 'Инструменты')],
             ['/industries', t('Industries', 'Отрасли')],
             ['/knowledge', t('Field notes', 'Материалы')],
             ['/contact', t('Contact', 'Контакты')],
@@ -534,7 +535,7 @@ export function Footer() {
             <div>
               <span className="folio">{t('EXPLORE', 'ИЗУЧИТЬ')}</span>
               <Link to="/network">{t('The network', 'Как работает сеть')}</Link>
-              <Link to="/#deal">{t('Deal simulator', 'Расчёт сделки')}</Link>
+              <Link to="/tools">{t('Free tools', 'Инструменты')}</Link>
               <Link to="/industries">{t('Industries', 'Индустрии')}</Link>
               <Link to="/markets">{t('Markets', 'Рынки')}</Link>
               <Link to="/about">{t('About us', 'О нас')}</Link>

@@ -1,6 +1,6 @@
 .participant-economics > h2 {
   font:
-    500 clamp(2.6rem, 4.6vw, 4.8rem)/1.03 'Cormorant Garamond',
+    500 var(--fs-title)/1.03 'Cormorant Garamond',
     Georgia,
     serif;
   letter-spacing: -0.035em;
@@ -35,18 +35,18 @@
 .participant-economics summary > span {
   color: #987446;
   font:
-    italic 1rem Georgia,
+    italic var(--fs-body) Georgia,
     serif;
 }
 .participant-economics summary h3 {
   font:
-    500 clamp(1.3rem, 2vw, 1.8rem)/1.2 'Cormorant Garamond',
+    500 var(--fs-heading)/1.2 'Cormorant Garamond',
     Georgia,
     serif;
   margin: 0;
 }
 .participant-economics summary > p {
-  font-size: 0.8rem;
+  font-size: var(--fs-small);
   color: #60574a;
   line-height: 1.5;
   margin: 0;
@@ -73,7 +73,7 @@
   max-width: 900px;
 }
 .participant-economics details > div > p {
-  font-size: 0.95rem;
+  font-size: var(--fs-body);
   line-height: 1.8;
 }
 .participant-economics nav {
@@ -86,12 +86,13 @@
   display: inline-flex;
   gap: 12px;
   align-items: center;
-  font-size: 0.75rem;
+  min-height: 44px;
+  font-size: var(--fs-small);
   padding-bottom: 8px;
   border-bottom: 1px solid #b78a46;
 }
 .commercial-public-note {
-  font-size: 0.76rem;
+  font-size: var(--fs-small);
   line-height: 1.85;
   color: #665c4e;
   border-top: 1px solid #30291e29;
@@ -101,7 +102,7 @@
 }
 @media (max-width: 760px) {
   .participant-economics > h2 {
-    font-size: clamp(2.1rem, 10.8vw, 2.8rem);
+    font-size: var(--fs-title);
   }
   .participant-economics summary {
     grid-template-columns: 25px minmax(0, 1fr) 24px;

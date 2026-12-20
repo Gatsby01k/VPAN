@@ -49,6 +49,8 @@
 }
 .country-source {
   display: flex;
+  align-items: center;
+  min-height: 44px;
   width: fit-content;
   margin-top: 14px;
 }
@@ -65,17 +67,17 @@
 .country-coverage dt {
   display: flex;
   gap: 18px;
-  font-size: 18px;
+  font-size: var(--fs-body);
 }
 .country-coverage dt > span {
   font:
-    11px/2 'Courier New',
+    var(--fs-small)/2 'Courier New',
     monospace;
   color: var(--muted);
 }
 .country-coverage dd {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--fs-body);
   line-height: 1.7;
 }
 @media (max-width: 600px) {

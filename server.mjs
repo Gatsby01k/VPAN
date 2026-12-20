@@ -289,11 +289,16 @@ export function createApp({
     // Reload an updated SSR bundle when the local preview is rebuilt.
     const entry = path.join(HERE, 'dist-server/entry-server.mjs');
     const revision = fs.statSync(entry).mtimeMs;
-    if (!renderer || renderer.revision !== revision)
+    if (!renderer || renderer.revision !== revision) {
+      const manifestPath = path.join(HERE, 'dist-server/client-manifest.json');
       renderer = {
         revision,
         module: await import('./dist-server/entry-server.mjs?rev=' + revision),
+        manifest: fs.existsSync(manifestPath)
+          ? JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+          : {},
       };
+    }
     let html = fs
       .readFileSync(shellPath, 'utf8')
       .replace('<!--app-html-->', () =>
@@ -303,6 +308,7 @@ export function createApp({
       language,
       seo: renderer.module.pageSeo(pathname, language, data),
       bootstrap: data,
+      styles: renderer.module.pageStyles(pathname, renderer.manifest),
     });
     res.writeHead(200, {
       'Content-Type': 'text/html; charset=utf-8',

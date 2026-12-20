@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { renderPage, pageSeo } from '../dist-server/entry-server.mjs';
+import { renderPage, pageSeo, pageStyles } from '../dist-server/entry-server.mjs';
 import { staticRoutes } from '../growth/catalog.mjs';
 import { siteOrigin } from '../growth/engine.mjs';
 import { renderHead } from '../growth/seo.mjs';
@@ -8,6 +8,12 @@ import { staticGuides, staticContent } from '../growth/static.mjs';
 import mozambique from '../shared/mozambique.json' with { type: 'json' };
 const root = path.resolve('dist');
 const template = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+// The client manifest maps each on-demand page to its stylesheets. It is a build artifact, not a
+// public file: keep it beside the server bundle, which reads it to style pages it renders.
+const manifestPath = path.join(root, '.vite', 'manifest.json');
+const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+fs.renameSync(manifestPath, path.resolve('dist-server', 'client-manifest.json'));
+fs.rmSync(path.join(root, '.vite'), { recursive: true, force: true });
 fs.writeFileSync(path.join(root, 'shell.html'), template);
 const origin = siteOrigin(process.env.PUBLIC_SITE_URL || 'https://www.vladdos.com');
 const editorialRoutes = staticGuides.map((guide) => '/knowledge/' + guide.slug);
@@ -31,6 +37,7 @@ for (const route of [
         language,
         seo: pageSeo(route, language, bootstrap),
         bootstrap,
+        styles: pageStyles(route, manifest),
       },
     );
     // Keep public route paths absent from the filesystem so Vercel can evaluate

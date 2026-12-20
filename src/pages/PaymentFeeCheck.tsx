@@ -472,7 +472,7 @@ export function PaymentFeeCheck() {
               {!comparing && (
                 <button
                   type="button"
-                  className="fee-next"
+                  className="btn btn-quiet fee-next"
                   onClick={() => showView(baseline ? 'quote' : 'example')}
                 >
                   {baseline
@@ -526,7 +526,7 @@ export function PaymentFeeCheck() {
             </div>
             <button
               type="button"
-              className="route-primary"
+              className="btn route-primary"
               onClick={toggleRequest}
               aria-expanded={requestOpen}
               aria-controls="fee-sourcing-request"

@@ -47,7 +47,7 @@ export function paymentRouteLink(
   if (route.method) params.set('routeMethod', route.method);
   if (route.flow !== 'collections') params.set('routeFlow', route.flow);
   if (entry === 'payment-atlas') params.set('entry', entry);
-  return `/${params.size ? '?' + params : ''}#${paymentRouteId}`;
+  return `/tools${params.size ? '?' + params : ''}#${paymentRouteId}`;
 }
 
 export function routeCapabilities(flow: Flow) {

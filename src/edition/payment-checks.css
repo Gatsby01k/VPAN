@@ -21,12 +21,12 @@
   border-radius: 0;
 }
 .counterpart-home .payment-checks h2 {
-  font-size: clamp(2.42rem, 3.85vw, 4.2rem);
+  font-size: var(--fs-title);
 }
 .checks-lead {
   margin: 17px 0 22px;
   color: #493628;
-  font-size: clamp(0.93rem, 1.1vw, 1.08rem);
+  font-size: var(--fs-body);
   max-width: 55ch;
 }
 .payment-checks fieldset {
@@ -35,7 +35,7 @@
 .payment-checks legend {
   margin-bottom: 10px;
   font-weight: 680;
-  font-size: 0.93rem;
+  font-size: var(--fs-body);
 }
 .payment-checks label {
   display: flex;
@@ -54,7 +54,7 @@
   min-height: 46px;
   border: 1px solid #9b7147a6;
   padding: 8px clamp(15px, 1.75vw, 26px);
-  font-size: clamp(0.84rem, 1.06vw, 1rem);
+  font-size: var(--fs-body);
   font-weight: 680;
   line-height: 1.25;
   text-align: center;
@@ -78,7 +78,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: clamp(0.82rem, 0.98vw, 0.96rem);
+  font-size: var(--fs-body);
   font-weight: 660;
   color: var(--counter-mark);
   min-height: 44px;
@@ -103,7 +103,7 @@
   transition: transform 0.5s var(--ed-ease);
 }
 .checks-list strong {
-  font: 540 clamp(1.65rem, 2.35vw, 2.6rem)/1.3 var(--counter-display);
+  font: 540 var(--fs-heading)/1.3 var(--counter-display);
   letter-spacing: -0.04em;
 }
 .checks-list em,
@@ -113,7 +113,7 @@
 .checks-list span {
   display: block;
   margin: 4px 0;
-  font-size: clamp(0.85rem, 1vw, 0.96rem);
+  font-size: var(--fs-body);
   color: #564437;
 }
 .checks-list a:is(:hover, :focus-visible) .country-impression {
@@ -142,10 +142,10 @@
     margin-top: 9px;
   }
   .checks-list strong {
-    font-size: clamp(1.34rem, 6vw, 1.68rem);
+    font-size: var(--fs-heading);
   }
   .checks-list span {
-    font-size: 0.81rem;
+    font-size: var(--fs-body);
   }
 }
 @media (forced-colors: active) {

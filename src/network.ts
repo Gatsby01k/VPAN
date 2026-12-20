@@ -41,6 +41,7 @@ export const publicRoutes = [
   '/privacy',
   '/terms',
   '/knowledge',
+  '/tools',
   paymentCostPath,
   paymentRfpPath,
   ...providerFitPaths,
@@ -64,6 +65,10 @@ export function networkMeta(path: string, language: Language = 'en') {
     '/privacy': ['Privacy', 'Конфиденциальность'],
     '/terms': ['Terms of introduction', 'Условия знакомства'],
     '/knowledge': ['Payment Operations Guides and Checklists', 'Гайды и чек-листы по платежам'],
+    '/tools': [
+      'Free Payment Partner Tools: Fees, PSP Checks, Routes',
+      'Бесплатные инструменты: комиссии, проверка PSP, маршруты',
+    ],
     [paymentCostPath]: [
       'PSP Fee Calculator and Break-Even Rate',
       'Калькулятор комиссий PSP и предельной ставки',
@@ -136,6 +141,15 @@ export function networkMeta(path: string, language: Language = 'en') {
                 '/knowledge': ru
                   ? 'Гайды для команд платежей: как выбрать PSP, сверить платежи и расчёты и подготовить запрос для локального партнёра.'
                   : 'Guides for payments teams on evaluating a PSP, reconciling transactions and settlements, and preparing a request for a local partner.',
+                '/tools': ru
+                  ? 'Рассчитайте партнёрскую комиссию, проверьте, какие PSP подпишут договор с вашей компанией, спланируйте маршрут платежей и отправьте результат одним сообщением.'
+                  : 'Model a referral fee, check which PSPs can sign with your company, plan a payment route and send the result in one message.',
+                '/privacy': ru
+                  ? 'Какие данные VlaDDoS Network получает из сообщений о партнёрстве, зачем, где они хранятся и чем отправка через Telegram отличается от сообщения на сайте.'
+                  : 'What VlaDDoS Network receives in a partnership message, why, where it is stored, and how sending through Telegram differs from a message on the site.',
+                '/terms': ru
+                  ? 'Условия обращений и знакомств VlaDDoS Network: что делает сеть, чего не делает, как рассматриваются запросы и когда нужно отдельное письменное соглашение.'
+                  : 'Terms for requests and introductions at VlaDDoS Network: what the network does and does not do, how requests are reviewed and when a written agreement is needed.',
                 [paymentCostPath]: ru
                   ? 'Рассчитайте эффективную комиссию по выписке, сравните стоимость двух тарифов и узнайте предельную ставку для альтернативного платёжного провайдера.'
                   : 'Calculate your effective payment processing rate from a statement. Compare a PSP quote on the same volume and find the break-even percentage.',

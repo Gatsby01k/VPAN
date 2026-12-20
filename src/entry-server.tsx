@@ -9,6 +9,7 @@ import { PaymentRfp } from './pages/PaymentRfp';
 import { ProviderFit } from './pages/ProviderFit';
 import Thread from './pages/Thread';
 import Workspace from './pages/Workspace';
+import Tools from './pages/Tools';
 
 // The synchronous renderer needs the page components available before it renders.
 const routePages = {
@@ -19,6 +20,7 @@ const routePages = {
   ProviderFit,
   Thread,
   Workspace,
+  Tools,
 };
 
 export function renderPage(url: string, initialGrowth?: GrowthData) {
@@ -30,3 +32,4 @@ export function renderPage(url: string, initialGrowth?: GrowthData) {
 }
 export { networkMeta as pageMeta } from './network';
 export { pageSeo } from './pageSeo';
+export { pageStyles } from './pageChunks';

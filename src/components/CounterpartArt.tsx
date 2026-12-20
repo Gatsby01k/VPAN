@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { preload } from 'react-dom';
 import { useLocale } from '../locale';
 import { ThreadPoint } from '../edition/PageThread';
 
@@ -87,10 +88,32 @@ export function Engraving({ className }: { className?: string }) {
   );
 }
 
+const hero = '/assets/editorial/hero';
+/* A phone shows the plate at 136vw. A 1200 px plate is still sharp there at three device pixels
+   to the point, and it weighs two thirds of the full one, which only wider screens need. */
+const phone = '(max-width: 740px)';
+const phoneSet = `${hero}-580.webp 580w, ${hero}-900.webp 900w, ${hero}-1200.webp 1200w`;
+const wideSet = `${hero}-900.webp 900w, ${hero}-1200.webp 1200w, ${hero}.webp 1586w`;
+const wideSizes = '(max-width: 960px) 90vw, (max-width: 1920px) 78vw, 1380px';
+
 export function HeroImpression() {
   const { t } = useLocale();
-  const hero = '/assets/editorial/hero';
   const print = useRef<HTMLDivElement>(null);
+  // A picture's image is not preloaded on its own: ask for the plate each screen will use.
+  preload(`${hero}-1200.webp`, {
+    as: 'image',
+    imageSrcSet: phoneSet,
+    imageSizes: '136vw',
+    media: phone,
+    fetchPriority: 'high',
+  });
+  preload(`${hero}.webp`, {
+    as: 'image',
+    imageSrcSet: wideSet,
+    imageSizes: wideSizes,
+    media: '(min-width: 741px)',
+    fetchPriority: 'high',
+  });
 
   useEffect(() => {
     const root = print.current;
@@ -121,15 +144,18 @@ export function HeroImpression() {
   }, []);
   return (
     <div ref={print} className="hero-impression" data-page-art="">
-      <img
-        src={`${hero}.webp`}
-        srcSet={`${hero}-580.webp 580w, ${hero}-900.webp 900w, ${hero}.webp 1586w`}
-        sizes="(max-width: 740px) 136vw, (max-width: 960px) 90vw, (max-width: 1920px) 78vw, 1380px"
-        width="1586"
-        height="992"
-        alt=""
-        fetchPriority="high"
-      />
+      <picture>
+        <source media={phone} srcSet={phoneSet} sizes="136vw" />
+        <img
+          src={`${hero}.webp`}
+          srcSet={wideSet}
+          sizes={wideSizes}
+          width="1586"
+          height="992"
+          alt=""
+          fetchPriority="high"
+        />
+      </picture>
       <div className="hero-motion">
         <button
           type="button"

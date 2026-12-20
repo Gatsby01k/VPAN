@@ -15,10 +15,10 @@
 }
 .mz-workbench h2,
 .mz-local-intro h1 {
-  font: 550 clamp(1.9rem, 4.4vw, 3.8rem)/1.05 var(--counter-display);
+  font: 550 var(--fs-display)/1.05 var(--counter-display);
 }
 .mz-workbench h3 {
-  font: 700 1.1rem/1.3 var(--counter-meta);
+  font: 700 var(--fs-body)/1.3 var(--counter-meta);
 }
 .mz-workbench :is(a:not(.action), .text-link) {
   text-decoration: underline;
