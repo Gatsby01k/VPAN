@@ -1,6 +1,7 @@
 import { SignatureArrow } from './ConnectionProtocol';
 import { useLocale } from '../locale';
-import { NLink, Eyebrow } from './NetworkLayout';
+import { NLink } from './NetworkLayout';
+import { ChapterHead } from '../edition/PageCover';
 import { scenarioLink } from '../brief';
 
 const relationships = [
@@ -63,38 +64,39 @@ const relationships = [
 export function ParticipantEconomics() {
   const { t } = useLocale();
   return (
-    <section className="participant-economics wrap" aria-labelledby="participant-economics-title">
-      <Eyebrow>
-        {t('SIX ROLES. SHARED COMMERCIAL VALUE.', 'ШЕСТЬ РОЛЕЙ. ОБЩАЯ КОММЕРЧЕСКАЯ ЦЕННОСТЬ.')}
-      </Eyebrow>
-      <h2 id="participant-economics-title">
-        {t('Your place in', 'Ваше место')} <em>{t('the relationship.', 'в партнёрстве.')}</em>
-      </h2>
-      {relationships.map(([id, en, ru, result, resultRu, copy, copyRu], index) => (
-        <details key={id}>
-          <summary>
+    <section className="pg-band" aria-labelledby="participant-economics-title">
+      <ChapterHead
+        n="02"
+        label={t(
+          'Six roles. Shared commercial value.',
+          'Шесть ролей. Общая коммерческая ценность.',
+        )}
+        id="participant-economics-title"
+        title={t('Your place in', 'Ваше место')}
+        accent={t('the relationship.', 'в партнёрстве.')}
+      />
+      <ul className="pg-roles">
+        {relationships.map(([id, en, ru, result, resultRu, copy, copyRu], index) => (
+          <li className="pg-role" key={id}>
             <span>0{index + 1}</span>
             <h3>{t(en, ru)}</h3>
-            <p>{t(result, resultRu)}</p>
-            <SignatureArrow />
-          </summary>
-          <div>
+            <strong>{t(result, resultRu)}</strong>
             <p>{t(copy, copyRu)}</p>
-            <nav aria-label={t(`${en} next steps`, `${ru}: следующие шаги`)}>
-              <NLink to={scenarioLink(id)}>
-                {t('Discuss a partnership', 'Обсудить партнёрство')}
-                <SignatureArrow />
-              </NLink>
-            </nav>
-          </div>
-        </details>
-      ))}
-      <p className="commercial-public-note">
-        {t(
-          'VlaDDoS sources and introduces businesses. Contracted providers perform their own onboarding and deliver their services directly. We do not hold client funds, execute payments or claim a financial licence. Regions are sourcing priorities, not claims of available coverage.',
-          'VlaDDoS ищет и знакомит компании. Провайдеры самостоятельно проводят подключение и оказывают услуги. Мы не храним клиентские средства, не исполняем платежи и не заявляем финансовую лицензию. Регионы — приоритеты поиска, а не обещание покрытия.',
-        )}
-      </p>
+            <NLink className="pg-link" to={scenarioLink(id)}>
+              {t('Discuss a partnership', 'Обсудить партнёрство')}
+              <SignatureArrow />
+            </NLink>
+          </li>
+        ))}
+      </ul>
+      <div className="pg-span">
+        <p className="pg-note">
+          {t(
+            'VlaDDoS sources and introduces businesses. Contracted providers perform their own onboarding and deliver their services directly. We do not hold client funds, execute payments or claim a financial licence. Regions are sourcing priorities, not claims of available coverage.',
+            'VlaDDoS ищет и знакомит компании. Провайдеры самостоятельно проводят подключение и оказывают услуги. Мы не храним клиентские средства, не исполняем платежи и не заявляем финансовую лицензию. Регионы — приоритеты поиска, а не обещание покрытия.',
+          )}
+        </p>
+      </div>
     </section>
   );
 }

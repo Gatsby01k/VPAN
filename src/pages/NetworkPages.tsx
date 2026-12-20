@@ -1,61 +1,33 @@
-import { FieldNotebook } from '../components/FieldNotebook';
 import { CounterSeal, Engraving } from '../components/CounterpartArt';
 import { PartnerMessage } from '../components/PartnerMessage';
 import { ContactAddress } from '../components/ContactAddress';
-import { EditorialRule, SignatureArrow } from '../components/ConnectionProtocol';
-import { useState } from 'react';
+import { SignatureArrow } from '../components/ConnectionProtocol';
 import { useLocation, useParams } from 'react-router-dom';
 import { useLocale } from '../locale';
 import { countries, industries, label, paymentCostPath } from '../network';
-import { NLink, Action, Arrow, Eyebrow } from '../components/NetworkLayout';
+import { NLink, Arrow } from '../components/NetworkLayout';
 import { useGrowth } from '../growth';
 import { ThreadLink } from '../components/Editorial';
-import { SnappedThread } from '../edition/Snapped';
+import { ChapterHead, PageCover } from '../edition/PageCover';
 import { telegramUsername, telegramUrl } from '../telegram';
 import { ParticipantEconomics } from '../components/CommercialOffer';
 import { paymentRfpPath } from '../paymentRfp';
 import { SettlementCalculator } from '../components/SettlementCalculator';
 
-export function Invitation() {
+export function Invitation({ to = '/join' }: { to?: string }) {
   const { t } = useLocale();
   return (
-    <section className="counter-invitation wrap">
-      <EditorialRule />
-      <Eyebrow>{t('The next connection', 'Следующее знакомство')}</Eyebrow>
-      <h2>
-        {t('What could we', 'Что мы можем')}
-        <em>{t('build between us?', 'построить вместе?')}</em>
+    <section className="pg-end" aria-labelledby="page-end-title">
+      <p className="pg-folio">
+        <span>{t('The next connection', 'Следующее знакомство')}</span>
+      </p>
+      <h2 id="page-end-title">
+        {t('What could we', 'Что мы можем')} <em>{t('build between us?', 'построить вместе?')}</em>
       </h2>
-      <Action to="/join">{t('Start a conversation', 'Начать разговор')}</Action>
+      <NLink className="btn" to={to}>
+        {t('Start a conversation', 'Начать разговор')}
+      </NLink>
     </section>
-  );
-}
-export function PageIntro({
-  index,
-  title,
-  italic,
-  description,
-}: {
-  index: string;
-  title: string;
-  italic?: string;
-  description: string;
-}) {
-  return (
-    <div className="counter-page-intro wrap">
-      <Eyebrow>{index}</Eyebrow>
-      <h1>
-        {title}
-        {italic && (
-          <>
-            {' '}
-            <em>{italic}</em>
-          </>
-        )}
-      </h1>
-      <p className="page-standfirst">{description}</p>
-      <EditorialRule />
-    </div>
   );
 }
 const industryCopy: Record<string, [string, string]> = {
@@ -88,187 +60,228 @@ const sectorMarks: Record<string, string> = {
   other: 'M16 7v22M5 18h22m-18-7 14 14m0-14L9 25',
 };
 
+// The five sticker shapes on the industries cover, one per sector.
+const burst =
+  'M' +
+  Array.from({ length: 24 }, (_, i) => {
+    const angle = (Math.PI * i) / 12 - Math.PI / 2;
+    const radius = i % 2 ? 20.5 : 28;
+    return `${(32 + radius * Math.cos(angle)).toFixed(1)} ${(32 + radius * Math.sin(angle)).toFixed(1)}`;
+  }).join('L') +
+  'Z';
+const sectorBadges: Record<string, string> = {
+  payments: 'M32 5 54 13v17c0 15-9.5 24-22 29C19.5 54 10 45 10 30V13Z',
+  igaming: 'M6 17h52v9a6 6 0 0 0 0 12v9H6v-9a6 6 0 0 0 0-12Z',
+  exchange: 'M32 5a27 27 0 1 1 0 54a27 27 0 1 1 0-54Z',
+  commerce: burst,
+  other: 'M32 5 55.4 18.5v27L32 59 8.6 45.5v-27Z',
+};
+
 export function IndustryList() {
   const { language, t } = useLocale();
-  const [expanded, setExpanded] = useState<string | null>(null);
   return (
-    <div className="industry-list">
+    <ul className="pg-stickers">
       {industries.map((item) => (
-        <div key={item.id} className="industry-row">
-          <h2>
-            <button
-              onClick={() => setExpanded(expanded === item.id ? null : item.id)}
-              aria-expanded={expanded === item.id}
-              aria-controls={'industry-' + item.id}
-            >
-              <svg className="sector-mark" viewBox="0 0 32 36" fill="none" aria-hidden="true">
-                <rect x="2.5" y="4.5" width="27" height="27" rx="13.5" />
-                <path className="sector-mark-ticks" d="M16 2.5v4m0 23v4M.5 18h4m23 0h4" />
-                <path className="sector-mark-cut" d={sectorMarks[item.id]} pathLength="1" />
-              </svg>
-              <strong>{label(item, language)}</strong>
-              <SignatureArrow direction="down" />
-            </button>
-          </h2>
-          <div id={'industry-' + item.id} hidden={expanded !== item.id}>
-            <p>{industryCopy[item.id][language === 'ru' ? 1 : 0]}</p>
-            <NLink className="text-link" to={'/join?industry=' + item.id}>
-              {t('Discuss a partnership', 'Обсудить партнёрство')}
-              <Arrow />
-            </NLink>
-          </div>
-        </div>
+        <li key={item.id} className="pg-sticker">
+          <svg className="pg-badge" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <path className="pg-badge-shape" d={sectorBadges[item.id]} />
+            <path className="pg-badge-mark" d={sectorMarks[item.id]} transform="translate(16 14)" />
+          </svg>
+          <h2>{label(item, language)}</h2>
+          <p>{industryCopy[item.id][language === 'ru' ? 1 : 0]}</p>
+          <NLink className="pg-link" to={'/join?industry=' + item.id}>
+            {t('Discuss a partnership', 'Обсудить партнёрство')}
+            <Arrow />
+          </NLink>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 export function Industries() {
   const { t } = useLocale();
   return (
     <>
-      <PageIntro
-        index={t('Partnerships by sector', 'Партнёрства по отраслям')}
+      <PageCover
+        art="industries"
+        folio={t('Partnerships by sector', 'Партнёрства по отраслям')}
         title={t('Industries.', 'Индустрии.')}
-        description={t(
+        accent={t('One thread.', 'Одна нить.')}
+        lead={t(
           'Explore the roles and capabilities we look for in each sector.',
-          'Откройте свою отрасль, чтобы посмотреть, какие задачи и партнёрства мы рассматриваем.',
+          'Какие задачи и партнёрства мы рассматриваем в каждой отрасли.',
         )}
-      />
-      <div className="wrap page-section">
+      >
+        <NLink className="btn" to="/join">
+          {t('Describe your task', 'Описать задачу')}
+        </NLink>
+      </PageCover>
+      <section className="pg-band" aria-labelledby="industries-list">
+        <ChapterHead
+          n="01"
+          label={t('Five sectors', 'Пять отраслей')}
+          id="industries-list"
+          title={t('Where we look', 'Где мы ищем')}
+          accent={t('for partners.', 'партнёров.')}
+        />
         <IndustryList />
-      </div>
+      </section>
       <Invitation />
     </>
   );
 }
-const process = [
+// The path of a request is the thread it gets: the same five stations as the workspace.
+const stationPath = [
   [
-    'The message',
-    'Задача',
+    'Tag tied',
+    'Бирка привязана',
     'Write in your own words about your business and the partnership you have in mind.',
     'Расскажите своими словами о бизнесе и о том, с кем хотите работать.',
   ],
   [
-    'The qualification',
-    'Проверка',
+    'Brief under the loupe',
+    'Бриф под лупой',
     'We clarify the company, operating responsibility, evidence and commercial intent.',
     'Уточняем компанию, ответственность, подтверждения и коммерческую задачу.',
   ],
   [
-    'The introduction',
+    'Brief confirmed',
+    'Бриф подтверждён',
+    'Your company and brief are verified. An introduction happens only when both sides agree.',
+    'Компания и бриф проверены. Знакомим, только когда согласны обе стороны.',
+  ],
+  [
+    'Introduction',
     'Знакомство',
     'When a credible fit exists, we agree what can be shared and connect the relevant people.',
     'При обоснованном соответствии согласуем раскрытие информации и знакомим нужных людей.',
   ],
   [
-    'The follow-through',
-    'Развитие сделки',
+    'Seal set',
+    'Печать поставлена',
     'We track the discussion, attribution, agreed terms and evidenced outcomes.',
     'Отслеживаем обсуждение, авторство рекомендации, условия и подтверждённые результаты.',
   ],
 ];
+const numerals = ['I', 'II', 'III', 'IV', 'V'];
+const terms = [
+  [
+    'Partner sourcing',
+    'Поиск партнёров',
+    'A scoped research and sourcing project, with agreed deliverables and a fee.',
+    'Исследование и поиск с согласованными результатами и стоимостью.',
+  ],
+  [
+    'Deal origination',
+    'Формирование сделки',
+    'A success fee tied to an agreed and evidenced commercial milestone.',
+    'Вознаграждение за согласованный и подтверждённый коммерческий результат.',
+  ],
+  [
+    'Recurring revenue share',
+    'Регулярный revenue share',
+    'A contractual share of eligible partner revenue, with attribution, reporting and duration agreed in writing.',
+    'Договорная доля от согласованной базы дохода партнёра: авторство, отчётность и срок фиксируются письменно.',
+  ],
+  [
+    'Affiliate & strategic agreements',
+    'Аффилиатские и стратегические соглашения',
+    'Merchant referrals, sub-partner introductions and joint commercial mandates. Named beneficiaries, a defined fee base and clear collection and payout obligations.',
+    'Рекомендации мерчантов, субпартнёры и совместные коммерческие задачи. Получатели, база комиссии, сбор и выплаты определяются договором.',
+  ],
+];
 export function Network() {
   const { t } = useLocale();
-  const artwork = '/assets/editorial/network-clasps.png';
   return (
     <>
-      <header className="network-cover">
-        <div className="network-cover-inner wrap">
-          <div className="network-cover-copy">
-            <Eyebrow>{t('Operating model', 'Как мы работаем')}</Eyebrow>
-            <h1>
-              {t('From message', 'От сообщения')} <em>{t('to introduction.', 'до знакомства.')}</em>
-            </h1>
-            <p>
-              {t(
-                'We review your message, agree what may be shared, and connect both sides when the fit is clear.',
-                'Проверяем задачу, согласуем раскрытие информации и знакомим стороны, когда видим основание для партнёрства.',
-              )}
-            </p>
-            <ThreadLink to="/network#commercial-model" direction="down">
-              {t('Read the commercial terms', 'Посмотреть условия работы')}
-            </ThreadLink>
-          </div>
-          <div className="network-cover-art" aria-hidden="true">
-            <Engraving />
-            <svg viewBox="0 0 470 290" focusable="false" data-page-art={artwork}>
-              <image href={artwork} x="15" y="8" width="440" height="261" />
-              <path d="M45 201C24 204 35 250 5 270M432 71C457 71 439 43 468 47" />
-            </svg>
-          </div>
-        </div>
-      </header>
-      <section
-        className="process-section wrap"
-        aria-label={t('From message to introduction', 'От сообщения до знакомства')}
+      <PageCover
+        art="network"
+        folio={t('Operating model', 'Как мы работаем')}
+        title={t('From message', 'От сообщения')}
+        accent={t('to introduction.', 'до знакомства.')}
+        lead={t(
+          'We review your message, agree what may be shared, and connect both sides when the fit is clear.',
+          'Проверяем задачу, согласуем раскрытие информации и знакомим стороны, когда видим основание для партнёрства.',
+        )}
       >
-        <ol className="network-stitch">
-          {process.map(([en, ru, copy, copyRu], i) => (
-            <li className="process-row" key={en}>
-              <span>0{i + 1}</span>
-              <h2>{t(en, ru)}</h2>
+        <NLink className="btn" to="/join">
+          {t('Start a conversation', 'Начать разговор')}
+        </NLink>
+        <NLink className="pg-link" to="/network#commercial-model">
+          {t('Read the commercial terms', 'Посмотреть условия работы')}
+        </NLink>
+      </PageCover>
+      <section className="pg-band pg-cloth" aria-labelledby="network-path">
+        <ChapterHead
+          n="01"
+          label={t('From message to introduction', 'От сообщения до знакомства')}
+          id="network-path"
+          title={t('Five stations.', 'Пять станций.')}
+          accent={t('One thread.', 'Одна нить.')}
+          lead={t(
+            'Every request follows the same thread. You will see these stations in your workspace.',
+            'Каждая заявка идёт по одной нити. Эти же станции вы увидите в своём кабинете.',
+          )}
+        />
+        <ol className="pg-stations">
+          {stationPath.map(([en, ru, copy, copyRu], i) => (
+            <li key={en}>
+              <img
+                src={`/assets/workspace/station-${i + 1}.webp`}
+                width="360"
+                height="360"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+              <i>{numerals[i]}</i>
+              <h3>{t(en, ru)}</h3>
               <p>{t(copy, copyRu)}</p>
             </li>
           ))}
         </ol>
       </section>
       <ParticipantEconomics />
-      <section className="commercial-section wrap" id="commercial-model">
-        <Eyebrow>{t('How our work is funded', 'Как оплачивается наша работа')}</Eyebrow>
-        <h2>
-          {t('Clear terms.', 'Понятные условия.')}
-          <em>{t('Before the introduction.', 'До знакомства.')}</em>
-        </h2>
-        <div className="commercial-columns">
-          {[
-            [
-              'Partner sourcing',
-              'Поиск партнёров',
-              'A scoped research and sourcing project, with agreed deliverables and a fee.',
-              'Исследование и поиск с согласованными результатами и стоимостью.',
-            ],
-            [
-              'Deal origination',
-              'Формирование сделки',
-              'A success fee tied to an agreed and evidenced commercial milestone.',
-              'Вознаграждение за согласованный и подтверждённый коммерческий результат.',
-            ],
-            [
-              'Recurring revenue share',
-              'Регулярный revenue share',
-              'A contractual share of eligible partner revenue, with attribution, reporting and duration agreed in writing.',
-              'Договорная доля от согласованной базы дохода партнёра: авторство, отчётность и срок фиксируются письменно.',
-            ],
-            [
-              'Affiliate & strategic agreements',
-              'Аффилиатские и стратегические соглашения',
-              'Merchant referrals, sub-partner introductions and joint commercial mandates. Named beneficiaries, a defined fee base and clear collection and payout obligations.',
-              'Рекомендации мерчантов, субпартнёры и совместные коммерческие задачи. Получатели, база комиссии, сбор и выплаты определяются договором.',
-            ],
-          ].map(([en, ru, desc, descRu]) => (
-            <div key={en}>
+      <section
+        className="pg-band pg-cloth"
+        id="commercial-model"
+        aria-labelledby="commercial-title"
+      >
+        <ChapterHead
+          n="03"
+          label={t('How our work is funded', 'Как оплачивается наша работа')}
+          id="commercial-title"
+          title={t('Clear terms.', 'Понятные условия.')}
+          accent={t('Before the introduction.', 'До знакомства.')}
+        />
+        <ol className="pg-terms">
+          {terms.map(([en, ru, desc, descRu], i) => (
+            <li key={en}>
+              <i>{numerals[i]}</i>
               <h3>{t(en, ru)}</h3>
               <p>{t(desc, descRu)}</p>
-            </div>
+            </li>
           ))}
-        </div>
-        <p>
-          {t(
-            'Commercial interests and the responsible payer are disclosed before proceeding. Submitting a message creates no fee obligation, partnership entitlement or promise of a match.',
-            'Коммерческая заинтересованность и плательщик раскрываются заранее. Отправка сообщения не создаёт обязательства по оплате, права на партнёрство или обещания подбора.',
-          )}
-        </p>
-        <div className="commercial-public-note">
-          <strong>{t('Referral protection & reporting', 'Защита авторства и отчётность')}</strong>
+        </ol>
+        <div className="pg-terms-notes">
           <p>
             {t(
-              'Register the opportunity before an introduction. We review prior relationships and competing claims, then document who earns what, for how long, from which payer and on which reporting basis. Disputed attribution pauses affiliate releases. Recurring compensation follows statement-backed fees and the signed term; a link or submitted message alone creates no commission right.',
-              'Зафиксируйте возможность до знакомства. Проверяются прежние отношения и конкурирующие заявки; получатели, сроки, плательщик и база отчётности фиксируются письменно. Споры приостанавливают выплаты. Регулярная комиссия опирается на подтверждённые отчёты и срок договора; ссылка или сообщение сами по себе права на вознаграждение не создают.',
-            )}{' '}
-            <NLink to="/tools#deal">
-              {t('Simulate a commission split', 'Рассчитать доли партнёров')} ↗
-            </NLink>
+              'Commercial interests and the responsible payer are disclosed before proceeding. Submitting a message creates no fee obligation, partnership entitlement or promise of a match.',
+              'Коммерческая заинтересованность и плательщик раскрываются заранее. Отправка сообщения не создаёт обязательства по оплате, права на партнёрство или обещания подбора.',
+            )}
           </p>
+          <div>
+            <strong>{t('Referral protection & reporting', 'Защита авторства и отчётность')}</strong>
+            <p>
+              {t(
+                'Register the opportunity before an introduction. We review prior relationships and competing claims, then document who earns what, for how long, from which payer and on which reporting basis. Disputed attribution pauses affiliate releases. Recurring compensation follows statement-backed fees and the signed term; a link or submitted message alone creates no commission right.',
+                'Зафиксируйте возможность до знакомства. Проверяются прежние отношения и конкурирующие заявки; получатели, сроки, плательщик и база отчётности фиксируются письменно. Споры приостанавливают выплаты. Регулярная комиссия опирается на подтверждённые отчёты и срок договора; ссылка или сообщение сами по себе права на вознаграждение не создают.',
+              )}
+            </p>
+            <NLink className="btn btn-quiet" to="/tools#deal">
+              {t('Simulate a commission split', 'Рассчитать доли партнёров')}
+            </NLink>
+          </div>
         </div>
       </section>
       <Invitation />
@@ -333,19 +346,19 @@ export function Legal({ type }: { type: 'privacy' | 'terms' }) {
   const privacy = type === 'privacy';
   return (
     <>
-      <PageIntro
-        index={
+      <PageCover
+        folio={
           privacy
             ? t('Privacy · 14 Dec 2026', 'Конфиденциальность · 14 декабря 2026')
             : t('Terms · 27 Oct 2026', 'Условия · 27 октября 2026')
         }
-        title={
+        title={privacy ? t('Your information.', 'Ваша информация.') : t('A clear', 'Понятная')}
+        accent={
           privacy
-            ? t('Your information.', 'Ваша информация.')
-            : t('A clear starting point.', 'Понятная точка отсчёта.')
+            ? t('Handled with purpose.', 'С понятной целью.')
+            : t('starting point.', 'точка отсчёта.')
         }
-        italic={privacy ? t('Handled with purpose.', 'С понятной целью.') : undefined}
-        description={
+        lead={
           privacy
             ? t(
                 'This notice explains how the network handles partnership enquiries.',
@@ -430,31 +443,26 @@ export function Legal({ type }: { type: 'privacy' | 'terms' }) {
 export function NotFound() {
   const { t } = useLocale();
   return (
-    <>
-      <PageIntro
-        index={t('404 / END OF THIS THREAD', '404 / НИТЬ ОБОРВАЛАСЬ')}
-        title={t('A missing connection.', 'Связь потерялась.')}
-        description={t(
-          'This page could not be found. Let’s pick up the thread.',
-          'Страница не найдена. Вернёмся к началу.',
-        )}
-      />
-      <nav
-        className="wrap missing-links"
-        aria-label={t('Continue exploring', 'Продолжить просмотр')}
-      >
-        <ThreadLink to="/" direction="return">
-          {t('Back to the network', 'Вернуться к сети')}
-        </ThreadLink>
-        <ThreadLink to="/markets" variant="utility">
-          {t('Market directory', 'Каталог рынков')}
-        </ThreadLink>
-        <ThreadLink to="/knowledge" variant="utility">
-          {t('Field notes', 'Материалы')}
-        </ThreadLink>
-      </nav>
-      <SnappedThread />
-    </>
+    <PageCover
+      art="404"
+      folio={t('404 · End of this thread', '404 · Нить оборвалась')}
+      title={t('A missing', 'Связь')}
+      accent={t('connection.', 'потерялась.')}
+      lead={t(
+        'This page could not be found. Let’s pick up the thread.',
+        'Страница не найдена. Вернёмся к началу.',
+      )}
+    >
+      <NLink className="btn" to="/">
+        {t('Back to the network', 'Вернуться к сети')}
+      </NLink>
+      <NLink className="pg-link" to="/markets">
+        {t('Market directory', 'Каталог рынков')}
+      </NLink>
+      <NLink className="pg-link" to="/knowledge">
+        {t('Field notes', 'Материалы')}
+      </NLink>
+    </PageCover>
   );
 }
 export function Knowledge() {
@@ -491,27 +499,22 @@ export function Knowledge() {
   return (
     <>
       {article ? (
-        <PageIntro
-          index={t('Field notes / partner research', 'Полевые заметки / поиск партнёров')}
+        <PageCover
+          folio={t('Field notes · partner research', 'Полевые заметки · поиск партнёров')}
           title={t(article.title, article.titleRu)}
-          description={t(article.summary, article.summaryRu)}
+          lead={t(article.summary, article.summaryRu)}
         />
       ) : (
-        <header className="field-library-cover">
-          <div className="field-library-intro">
-            <p className="world-label">{t('Network library', 'Библиотека сети')}</p>
-            <h1>
-              {t('Payment', 'Гайды по')} <em>{t('guides.', 'платежам.')}</em>
-            </h1>
-            <p>
-              {t(
-                'What to ask a payment partner, which documents to request and what to agree before an introduction.',
-                'О чём спросить платёжного партнёра, какие документы запросить и что согласовать до знакомства.',
-              )}
-            </p>
-          </div>
-          <FieldNotebook cover />
-        </header>
+        <PageCover
+          art="knowledge"
+          folio={t('Network library', 'Библиотека сети')}
+          title={t('Payment', 'Гайды по')}
+          accent={t('guides.', 'платежам.')}
+          lead={t(
+            'What to ask a payment partner, which documents to request and what to agree before an introduction.',
+            'О чём спросить платёжного партнёра, какие документы запросить и что согласовать до знакомства.',
+          )}
+        />
       )}
       {article ? (
         <div className="field-note-layout wrap">
@@ -618,7 +621,7 @@ export function Knowledge() {
               </>
             )}
             {(paymentGuide || market) && (
-              <section>
+              <section className="note-next">
                 <h2>
                   {t(
                     'Continue preparing for your PSP discussion',
@@ -660,39 +663,56 @@ export function Knowledge() {
           </article>
         </div>
       ) : (
-        <div className="wrap page-section field-notes">
-          <NLink to={paymentRfpPath}>
-            <span className="field-note-number field-note-kind">RFP</span>
-            <div>
-              <h2>{t('Payment provider RFP and scorecard', 'Шаблон RFP и таблица оценки PSP')}</h2>
-              <p>
-                {t(
-                  'Prepare a market-specific request and compare what two providers can document.',
-                  'Подготовьте запрос под рынок и сравните подтверждения двух провайдеров.',
-                )}
-              </p>
-            </div>
-            <SignatureArrow />
-          </NLink>
-          {data.articles.map((a) => (
-            <NLink key={a.slug} to={'/knowledge/' + a.slug}>
-              <time dateTime={a.publishedAt}>{dateLabel(a.publishedAt)}</time>
+        <section className="pg-band" aria-labelledby="knowledge-contents">
+          <ChapterHead
+            n="01"
+            label={t('Contents', 'Содержание')}
+            id="knowledge-contents"
+            title={t('Read before', 'Прочитать перед')}
+            accent={t('the call.', 'разговором.')}
+          />
+          <div className="pg-contents">
+            <NLink to={paymentRfpPath}>
+              <span className="pg-contents-mark">
+                <i>RFP</i>
+                {t('Template', 'Шаблон')}
+              </span>
               <div>
-                <h2>{t(a.title, a.titleRu)}</h2>
-                <p>{t(a.summary, a.summaryRu)}</p>
+                <h2>
+                  {t('Payment provider RFP and scorecard', 'Шаблон RFP и таблица оценки PSP')}
+                </h2>
+                <p>
+                  {t(
+                    'Prepare a market-specific request and compare what two providers can document.',
+                    'Подготовьте запрос под рынок и сравните подтверждения двух провайдеров.',
+                  )}
+                </p>
               </div>
               <SignatureArrow />
             </NLink>
-          ))}
-          {!data.articles.length && (
-            <p role="status">
-              {t(
-                loaded ? 'No field notes are available right now.' : 'Loading field notes…',
-                loaded ? 'Сейчас нет доступных материалов.' : 'Загрузка материалов…',
-              )}
-            </p>
-          )}
-        </div>
+            {data.articles.map((a, i) => (
+              <NLink key={a.slug} to={'/knowledge/' + a.slug}>
+                <span className="pg-contents-mark">
+                  <i>{String(i + 1).padStart(2, '0')}</i>
+                  <time dateTime={a.publishedAt}>{dateLabel(a.publishedAt)}</time>
+                </span>
+                <div>
+                  <h2>{t(a.title, a.titleRu)}</h2>
+                  <p>{t(a.summary, a.summaryRu)}</p>
+                </div>
+                <SignatureArrow />
+              </NLink>
+            ))}
+            {!data.articles.length && (
+              <p role="status">
+                {t(
+                  loaded ? 'No field notes are available right now.' : 'Loading field notes…',
+                  loaded ? 'Сейчас нет доступных материалов.' : 'Загрузка материалов…',
+                )}
+              </p>
+            )}
+          </div>
+        </section>
       )}
     </>
   );

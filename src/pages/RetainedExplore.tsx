@@ -1,21 +1,22 @@
 import { Engraving } from '../components/CounterpartArt';
+import type { CSSProperties } from 'react';
 import { CountryImpression, RegionImpression } from '../components/MarketImpression';
 import { SignatureArrow } from '../components/ConnectionProtocol';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { NLink as Link } from '../components/NetworkLayout';
 import { Search, X } from 'lucide-react';
-import { ThreadLink } from '../components/Editorial';
-import { Action, Eyebrow, PageHeading, Reveal } from '../components/UI';
+import { ChapterHead, PageCover } from '../edition/PageCover';
 import { useLocale } from '../locale';
-import { KnowledgeTeaser } from '../components/KnowledgeTeaser';
-import { NotFound } from './NetworkPages';
+import { useGrowth } from '../growth';
+import { Invitation, NotFound } from './NetworkPages';
 import { countries, paymentMethodLabel, providerFitLink, regions } from '../network';
 import type { Language } from '../network';
 import marketContext from '../../shared/market-context.json';
 import mozambique from '../../shared/mozambique.json';
 import { MozambiqueComparison } from './Mozambique';
 import { paymentRouteLink } from '../paymentRoute';
+import { paymentRfpPath } from '../paymentRfp';
 
 // Preserve the original page structures; derive every market from the shared catalogue.
 const markets = countries.map((c) => ({ ...c, slug: c.id, name: c.en }));
@@ -28,6 +29,12 @@ const regionName = (id: string, language: Language) => {
 };
 const countryGroups = (items: typeof markets, _language: Language) =>
   regionList.map((r) => ({ ...r, countries: items.filter((c) => c.region === r.id) }));
+const ruCount = (n: number, [one, few, many]: [string, string, string]) => {
+  const tens = n % 100;
+  const unit = n % 10;
+  const word = tens > 10 && tens < 20 ? many : unit === 1 ? one : unit > 1 && unit < 5 ? few : many;
+  return `${n} ${word}`;
+};
 const participants = [
   {
     id: 'psp',
@@ -91,35 +98,45 @@ export function Markets() {
   };
   return (
     <>
-      <header className="market-index-cover wrap">
-        <div>
-          <Eyebrow>{t('Market research', 'Исследование рынков')}</Eyebrow>
-          <h1>
-            {t('Market', 'Каталог')} <em>{t('directory.', 'рынков.')}</em>
-          </h1>
-          <div className="market-index-note">
-            <p>
+      <PageCover
+        art="markets"
+        folio={
+          <>
+            <b>{t('Market research', 'Исследование рынков')}</b>
+            <b>
               {t(
-                'Explore local currencies and payment methods across Asia, Latin America and Africa.',
-                'Валюты и способы оплаты в Азии, Латинской Америке и Африке.',
+                `${markets.length} markets`,
+                ruCount(markets.length, ['рынок', 'рынка', 'рынков']),
               )}
-            </p>
-            <ThreadLink to="/tools#future" variant="utility">
-              {t('See where payments are heading', 'Куда движутся платежи')}
-            </ThreadLink>
-          </div>
-        </div>
-        <div className="market-index-print" aria-hidden="true">
-          <Engraving />
-          <img src="/assets/editorial/counterpart-map-v1-600.jpg" width="600" height="400" alt="" />
-        </div>
-      </header>
+            </b>
+            <b>
+              {t(
+                `${regionList.length} regions`,
+                ruCount(regionList.length, ['регион', 'региона', 'регионов']),
+              )}
+            </b>
+          </>
+        }
+        title={t('Market', 'Каталог')}
+        accent={t('directory.', 'рынков.')}
+        lead={t(
+          'Explore local currencies and payment methods across Asia, Latin America and Africa.',
+          'Валюты и способы оплаты в Азии, Латинской Америке и Африке.',
+        )}
+      >
+        <Link className="btn" to="/find-a-partner">
+          {t('Find a partner in a market', 'Найти партнёра на рынке')}
+        </Link>
+        <Link className="pg-link" to="/tools#future">
+          {t('See where payments are heading', 'Куда движутся платежи')}
+        </Link>
+      </PageCover>
       <section
-        className="markets-section wrap"
+        className="pg-band markets-section"
         aria-label={t('Regions and countries', 'Регионы и страны')}
       >
         <div
-          className="region-picker"
+          className="pg-region-tabs"
           role="group"
           aria-label={t('Choose a region', 'Выберите регион')}
         >
@@ -130,16 +147,14 @@ export function Markets() {
               onClick={() => updateFilter('region', region?.id === group.id ? '' : group.id)}
             >
               <RegionImpression region={group.id} />
-              <span className="market-region-label">
-                <strong>{t(group.name, group.ru)}</strong>
-                <span>
-                  {t('Countries', 'Страны')}: {group.countries.length}
-                </span>
+              <strong>{t(group.name, group.ru)}</strong>
+              <span>
+                {t('Countries', 'Страны')}: {group.countries.length}
               </span>
             </button>
           ))}
         </div>
-        <div className="market-toolbar">
+        <div className="pg-toolbar market-toolbar">
           <div className="market-filter-heading">
             <button
               className="chip region-reset"
@@ -174,7 +189,7 @@ export function Markets() {
         </div>
         {(query || region) && (
           <div
-            className="market-active-filters"
+            className="pg-span market-active-filters"
             role="group"
             aria-label={t('Active filters', 'Активные фильтры')}
           >
@@ -205,30 +220,32 @@ export function Markets() {
           </div>
         )}
         {groups.map((group) => (
-          <section className="country-group" key={group.id} aria-labelledby={`region-${group.id}`}>
-            <div className="country-group-heading">
-              <div>
-                <span className="folio">{t('REGION', 'РЕГИОН')}</span>
-                <h2 id={`region-${group.id}`}>{t(group.name, group.ru)}</h2>
-              </div>
+          <section className="pg-deck-group" key={group.id} aria-labelledby={`region-${group.id}`}>
+            <h2 id={`region-${group.id}`}>
+              {t(group.name, group.ru)}
               <span>
                 {t('Countries', 'Страны')}: {group.countries.length}
               </span>
-            </div>
-            <ul className="market-ledger">
-              {group.countries.map((country) => (
-                <li key={country.slug}>
-                  <Link to={`/markets/${country.slug}`}>
-                    <span className="market-ledger-code">
-                      {country.code} / {country.currency}
+            </h2>
+            <ul className="pg-deck">
+              {group.countries.map((country, i) => (
+                <li key={country.slug} style={{ '--deal': i % 3 } as CSSProperties}>
+                  <Link className="pg-market" to={`/markets/${country.slug}`}>
+                    <span className="pg-market-index" aria-hidden="true">
+                      <b>{country.code}</b>
+                      <i>V</i>
                     </span>
                     <h3>{t(country.name, country.ru)}</h3>
-                    <span className="market-ledger-methods">
+                    <span className="pg-market-currency">{country.currency}</span>
+                    <span className="pg-market-methods">
                       {country.methods
                         .map((method) => paymentMethodLabel(method, language))
-                        .join(' / ')}
+                        .join(' · ')}
                     </span>
-                    <SignatureArrow direction="forward" />
+                    <span className="pg-market-index pg-market-index-end" aria-hidden="true">
+                      <b>{country.code}</b>
+                      <i>V</i>
+                    </span>
                   </Link>
                 </li>
               ))}
@@ -236,7 +253,7 @@ export function Markets() {
           </section>
         ))}
         {!filtered.length && (
-          <div className="empty-state">
+          <div className="pg-span empty-state">
             <Engraving className="market-empty-mark" />
             <h2>{t('No countries found.', 'Страны не найдены.')}</h2>
             <p>
@@ -251,111 +268,170 @@ export function Markets() {
             </button>
           </div>
         )}
-        <p className="market-disclaimer">
-          {t(
-            'Countries describe the local context for a potential partnership. Payment methods are infrastructure references; availability and commercial terms are discussed individually.',
-            'Страны показывают локальный контекст для возможного партнёрства. Платёжные методы — сведения об инфраструктуре; доступность и коммерческие условия обсуждаются индивидуально.',
-          )}
-        </p>
+        <div className="pg-span pg-deck-note">
+          <p className="pg-note">
+            {t(
+              'Countries describe the local context for a potential partnership. Payment methods are infrastructure references; availability and commercial terms are discussed individually.',
+              'Страны показывают локальный контекст для возможного партнёрства. Платёжные методы — сведения об инфраструктуре; доступность и коммерческие условия обсуждаются индивидуально.',
+            )}
+          </p>
+        </div>
       </section>
     </>
   );
 }
 
+const stages = [
+  [
+    'Market research',
+    'Исследование рынка',
+    'Public infrastructure context and sourcing questions.',
+    'Открытый контекст инфраструктуры и вопросы для поиска.',
+  ],
+  [
+    'Potential partners',
+    'Потенциальные партнёры',
+    'A sourcing lead; identity and operating scope remain unconfirmed.',
+    'Контакт для поиска; юрлицо и границы работы ещё не подтверждены.',
+  ],
+  [
+    'Under verification',
+    'На проверке',
+    'A private profile being assessed with supporting evidence.',
+    'Конфиденциальный профиль, который проверяется по подтверждениям.',
+  ],
+  [
+    'Verified capabilities',
+    'Проверенные возможности',
+    'Evidence reviewed for a specific entity, scope and validity period.',
+    'Подтверждения проверены для конкретного юрлица, задачи и срока.',
+  ],
+  [
+    'Confirmed opportunity',
+    'Подтверждённая возможность',
+    'Current commercial interest confirmed separately, with permission to introduce.',
+    'Актуальный коммерческий интерес подтверждён отдельно; знакомство разрешено.',
+  ],
+];
+
 export function Country() {
   const { slug } = useParams();
   const { language, t } = useLocale();
+  const { data } = useGrowth();
   const market = markets.find((m) => m.slug === slug);
   const context = marketContext[slug as keyof typeof marketContext];
   if (!market) return <NotFound />;
   const guide = 'merchantGuide' in context ? context.merchantGuide : undefined;
   const related = markets.filter((other) => other.region === market.region && other !== market);
   const pilot = market.slug === 'mozambique';
+  const notes = [
+    ...data.articles.filter((note) => note.market === market.slug),
+    ...data.articles.filter((note) => !note.market),
+  ].slice(0, 3);
   return (
     <>
-      <nav className="breadcrumbs wrap" aria-label={t('Breadcrumb', 'Навигационная цепочка')}>
-        <Link to="/markets">{t('Markets', 'Рынки')}</Link>
-        <span aria-hidden="true">/</span>
-        <Link to={`/markets?region=${findRegion(market.region)!.id}`}>
-          {regionName(market.region, language)}
-        </Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{t(market.name, market.ru)}</span>
-      </nav>
-      <section className="country-hero wrap">
-        <div>
-          <Eyebrow>
-            {regionName(market.region, language)} / {market.currency}
-          </Eyebrow>
-          <h1 className="display">
-            {t(market.name, market.ru)}{' '}
-            <span className="display-accent">
-              {pilot ? 'M-Pesa & e-Mola' : t('Local payment methods', 'Локальные методы оплаты')}
-            </span>
-          </h1>
-          <p className="country-intro">{t(context.en, context.ru)}</p>
-          <div className="retained-country-actions">
-            <ThreadLink to={providerFitLink(market.slug)}>
-              {t('Check provider eligibility', 'Проверить подключение к PSP')}
-            </ThreadLink>
-            <ThreadLink
-              to={pilot ? `${mozambique.path}#mozambique-brief` : paymentRouteLink(market.slug)}
-            >
-              {pilot
-                ? t('Find a partner here', 'Найти партнёра здесь')
-                : t('Plan payments in this market', 'Собрать маршрут для этой страны')}
-            </ThreadLink>
-            <ThreadLink to={`/join?country=${market.slug}`}>
-              {t('Discuss a partnership', 'Обсудить партнёрство')}
-            </ThreadLink>
-            {pilot && (
-              <Link
-                to={{ pathname: mozambique.path, search: '?lang=pt' }}
-                hrefLang="pt-MZ"
-                lang="pt"
-              >
-                Português
+      <header className="pg-country">
+        <nav className="breadcrumbs" aria-label={t('Breadcrumb', 'Навигационная цепочка')}>
+          <Link to="/markets">{t('Markets', 'Рынки')}</Link>
+          <span aria-hidden="true">/</span>
+          <Link to={`/markets?region=${findRegion(market.region)!.id}`}>
+            {regionName(market.region, language)}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{t(market.name, market.ru)}</span>
+        </nav>
+        <div className="pg-country-grid">
+          <div className="pg-country-copy">
+            <p className="pg-dateline">
+              <b>{regionName(market.region, language)}</b>
+              <b>{market.currency}</b>
+            </p>
+            <h1>
+              {t(market.name, market.ru)}{' '}
+              <em>
+                {pilot ? 'M-Pesa & e-Mola' : t('Local payment methods', 'Локальные методы оплаты')}
+              </em>
+            </h1>
+            <p className="pg-country-intro">{t(context.en, context.ru)}</p>
+            <div className="pg-actions">
+              <Link className="btn" to={providerFitLink(market.slug)}>
+                {t('Check provider eligibility', 'Проверить подключение к PSP')}
               </Link>
-            )}
+              <Link
+                className="pg-link"
+                to={pilot ? `${mozambique.path}#mozambique-brief` : paymentRouteLink(market.slug)}
+              >
+                {pilot
+                  ? t('Find a partner here', 'Найти партнёра здесь')
+                  : t('Plan payments in this market', 'Собрать маршрут для этой страны')}
+              </Link>
+              <Link className="pg-link" to={`/join?country=${market.slug}`}>
+                {t('Discuss a partnership', 'Обсудить партнёрство')}
+              </Link>
+              {pilot && (
+                <Link
+                  className="pg-link"
+                  to={{ pathname: mozambique.path, search: '?lang=pt' }}
+                  hrefLang="pt-MZ"
+                  lang="pt"
+                >
+                  Português
+                </Link>
+              )}
+            </div>
           </div>
+          <figure className="pg-country-card">
+            <span className="pg-market-index" aria-hidden="true">
+              <b>{market.code}</b>
+              <i>V</i>
+            </span>
+            <CountryImpression code={market.code} />
+            <figcaption>
+              <strong>{t(market.name, market.ru)}</strong>
+              <span>{market.currency}</span>
+            </figcaption>
+            <span className="pg-market-index pg-market-index-end" aria-hidden="true">
+              <b>{market.code}</b>
+              <i>V</i>
+            </span>
+          </figure>
         </div>
-        <figure className="country-plate">
-          <Engraving className="country-engraving" />
-          <CountryImpression code={market.code} />
-          <figcaption>
-            <strong>{market.code}</strong>
-            <Link to={paymentRouteLink(market.id)}>
-              {t('Plan a route', 'Спланировать маршрут')} <SignatureArrow direction="forward" />
-            </Link>
-          </figcaption>
-        </figure>
-      </section>
+        <span className="pg-country-tag" aria-hidden="true">
+          {market.code}
+        </span>
+      </header>
       {pilot && <MozambiqueComparison language={language} />}
-      <section className="country-details section">
-        <div className="wrap country-details-grid">
-          <Reveal>
-            <Eyebrow>{t('Country context', 'Контекст страны')}</Eyebrow>
-            <h2 className="section-title">{t('What to verify.', 'Что проверить.')}</h2>
-            <p className="section-description">{t(context.focus, context.focusRu)}</p>
+      <section className="pg-band" aria-labelledby="country-verify">
+        <ChapterHead
+          n="01"
+          label={t('Country context', 'Контекст страны')}
+          id="country-verify"
+          title={t('What to verify.', 'Что проверить.')}
+        />
+        <div className="pg-verify">
+          <div className="pg-verify-brief">
+            <p>{t(context.focus, context.focusRu)}</p>
             {guide && (
-              <div className="market-merchant-guide">
+              <>
                 <h3>{t(guide.title, guide.titleRu)}</h3>
                 <ol>
                   {guide.checks.map((check) => (
                     <li key={check.en}>{t(check.en, check.ru)}</li>
                   ))}
                 </ol>
-              </div>
+              </>
             )}
-          </Reveal>
-          <div>
-            <Reveal className="country-fact">
-              <span>{t('Local currency', 'Местная валюта')}</span>
-              <strong>{market.currency}</strong>
-            </Reveal>
-            <Reveal className="country-fact">
-              <span>{t('Payment method references', 'Платёжные методы')}</span>
-              <div className="chips">
+          </div>
+          <dl className="pg-facts">
+            <div>
+              <dt>{t('Local currency', 'Местная валюта')}</dt>
+              <dd>
+                <strong>{market.currency}</strong>
+              </dd>
+            </div>
+            <div>
+              <dt>{t('Payment method references', 'Платёжные методы')}</dt>
+              <dd>
                 {market.methods.map((m) => (
                   <Link
                     className="country-method-link"
@@ -365,35 +441,37 @@ export function Country() {
                     {paymentMethodLabel(m, language)} <SignatureArrow direction="forward" />
                   </Link>
                 ))}
-              </div>
-            </Reveal>
-            <Reveal className="country-fact">
-              <span>{t('Partnership status', 'Статус партнёрств')}</span>
-              <strong className="country-status">
-                <span className="signal-dot" />
-                {t('Market research', 'Исследование рынка')}
-              </strong>
-              <p>
-                {t(
-                  'This page publishes infrastructure research. No verified partner capability or confirmed commercial opportunity is published here. Availability, eligibility and settlement require an individual review.',
-                  'На странице опубликовано исследование инфраструктуры. Проверенные возможности партнёров и подтверждённые коммерческие предложения здесь не заявлены. Доступность, допустимость и расчёты проверяются индивидуально.',
-                )}
-              </p>
-              {context.sources.map((source) => (
-                <a
-                  key={source.url}
-                  className="text-link country-source"
-                  href={source.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {source.name} <SignatureArrow />
-                </a>
-              ))}
-            </Reveal>
-            <Reveal className="country-fact">
-              <span>{t('Compare markets in this region', 'Сравните рынки региона')}</span>
-              <div className="chips">
+              </dd>
+            </div>
+            <div>
+              <dt>{t('Partnership status', 'Статус партнёрств')}</dt>
+              <dd>
+                <span className="pg-status">
+                  <span className="signal-dot" />
+                  {t('Market research', 'Исследование рынка')}
+                </span>
+                <p>
+                  {t(
+                    'This page publishes infrastructure research. No verified partner capability or confirmed commercial opportunity is published here. Availability, eligibility and settlement require an individual review.',
+                    'На странице опубликовано исследование инфраструктуры. Проверенные возможности партнёров и подтверждённые коммерческие предложения здесь не заявлены. Доступность, допустимость и расчёты проверяются индивидуально.',
+                  )}
+                </p>
+                {context.sources.map((source) => (
+                  <a
+                    key={source.url}
+                    className="pg-link country-source"
+                    href={source.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {source.name} <SignatureArrow />
+                  </a>
+                ))}
+              </dd>
+            </div>
+            <div>
+              <dt>{t('Compare markets in this region', 'Сравните рынки региона')}</dt>
+              <dd>
                 {related.map((other) => (
                   <Link
                     className="country-method-link"
@@ -403,102 +481,108 @@ export function Country() {
                     {t(other.name, other.ru)} <SignatureArrow direction="forward" />
                   </Link>
                 ))}
-              </div>
-            </Reveal>
-          </div>
+              </dd>
+            </div>
+          </dl>
         </div>
       </section>
-      <section className="section wrap country-coverage">
-        <Eyebrow>{t('How to read coverage', 'Как понимать покрытие')}</Eyebrow>
-        <h2 className="section-title">
-          {t('Evidence has stages.', 'У подтверждения есть этапы.')}
-        </h2>
-        <dl>
-          {[
-            [
-              'Market research',
-              'Исследование рынка',
-              'Public infrastructure context and sourcing questions.',
-              'Открытый контекст инфраструктуры и вопросы для поиска.',
-            ],
-            [
-              'Potential partners',
-              'Потенциальные партнёры',
-              'A sourcing lead; identity and operating scope remain unconfirmed.',
-              'Контакт для поиска; юрлицо и границы работы ещё не подтверждены.',
-            ],
-            [
-              'Under verification',
-              'На проверке',
-              'A private profile being assessed with supporting evidence.',
-              'Конфиденциальный профиль, который проверяется по подтверждениям.',
-            ],
-            [
-              'Verified capabilities',
-              'Проверенные возможности',
-              'Evidence reviewed for a specific entity, scope and validity period.',
-              'Подтверждения проверены для конкретного юрлица, задачи и срока.',
-            ],
-            [
-              'Confirmed opportunity',
-              'Подтверждённая возможность',
-              'Current commercial interest confirmed separately, with permission to introduce.',
-              'Актуальный коммерческий интерес подтверждён отдельно; знакомство разрешено.',
-            ],
-          ].map(([en, ru, copy, copyRu], i) => (
-            <div key={en}>
+      <section className="pg-band pg-cloth" aria-labelledby="country-stages">
+        <ChapterHead
+          n="02"
+          label={t('How to read coverage', 'Как понимать покрытие')}
+          id="country-stages"
+          title={t('Evidence has stages.', 'У подтверждения есть этапы.')}
+        />
+        <dl className="pg-knots">
+          {stages.map(([en, ru, copy, copyRu], i) => (
+            <div key={en} data-here={i === 0 ? '' : undefined}>
               <dt>
                 <span>0{i + 1}</span>
                 {t(en, ru)}
               </dt>
-              <dd>{t(copy, copyRu)}</dd>
+              <dd>
+                {i === 0 && <b>{t('This page', 'Эта страница')}</b>}
+                {t(copy, copyRu)}
+              </dd>
             </div>
           ))}
         </dl>
-        <p className="market-disclaimer">
-          {t(
-            'These are evidence stages, not a list of available partners. Private Deal Desk records do not automatically become public coverage claims.',
-            'Это этапы подтверждения, а не перечень доступных партнёров. Конфиденциальные записи Deal Desk автоматически не становятся публичным заявлением о покрытии.',
-          )}
-        </p>
-      </section>
-      <section className="section wrap">
-        <div className="section-title-row">
-          <div>
-            <Eyebrow number="02">{t('Who we want to meet', 'С кем хотим познакомиться')}</Eyebrow>
-            <h2 className="section-title">
-              {t('Local people.', 'Местные эксперты.')}
-              <br />
-              <span className="display-accent">
-                {t('Relevant experience.', 'Подходящий опыт.')}
-              </span>
-            </h2>
-          </div>
-          <ThreadLink to={`/join?country=${market.slug}`}>
-            {t('Write to us', 'Написать нам')}
-          </ThreadLink>
+        <div className="pg-span">
+          <p className="pg-note">
+            {t(
+              'These are evidence stages, not a list of available partners. Private Deal Desk records do not automatically become public coverage claims.',
+              'Это этапы подтверждения, а не перечень доступных партнёров. Конфиденциальные записи Deal Desk автоматически не становятся публичным заявлением о покрытии.',
+            )}
+          </p>
         </div>
-        <div className="country-partners">
+      </section>
+      <section className="pg-band" aria-labelledby="country-experts">
+        <ChapterHead
+          n="03"
+          label={t('Who we want to meet', 'С кем хотим познакомиться')}
+          id="country-experts"
+          title={t('Local people.', 'Местные эксперты.')}
+          accent={t('Relevant experience.', 'Подходящий опыт.')}
+        />
+        <div className="pg-experts">
           {participants.map((r, i) => (
-            <Reveal key={r.id} delay={i * 0.04}>
-              <Link to={`${r.path}?country=${market.slug}&companyType=${r.id}&industry=payments`}>
-                <span>0{i + 1}</span>
-                <h3>{t(r.title, r.ru)}</h3>
-                <p>{t(r.short, r.shortRu)}</p>
-                <SignatureArrow />
-              </Link>
-            </Reveal>
+            <Link
+              key={r.id}
+              to={`${r.path}?country=${market.slug}&companyType=${r.id}&industry=payments`}
+            >
+              <span>0{i + 1}</span>
+              <h3>{t(r.title, r.ru)}</h3>
+              <p>{t(r.short, r.shortRu)}</p>
+              <SignatureArrow />
+            </Link>
           ))}
         </div>
       </section>
-      <KnowledgeTeaser market={market.slug} />
+      <section className="pg-band" aria-labelledby="country-notes">
+        <ChapterHead
+          n="04"
+          label={t('Field notes', 'Полевые заметки')}
+          id="country-notes"
+          title={t('Before the first', 'До первого')}
+          accent={t('conversation.', 'разговора.')}
+        />
+        <div className="pg-contents">
+          <Link to={`${paymentRfpPath}?country=${market.slug}`}>
+            <span className="pg-contents-mark">
+              <i>RFP</i>
+              {t('Template', 'Шаблон')}
+            </span>
+            <div>
+              <h2>
+                {t(
+                  'Prepare a PSP request for this market',
+                  'Подготовить запрос PSP для этого рынка',
+                )}
+              </h2>
+            </div>
+            <SignatureArrow />
+          </Link>
+          {notes.map((note, i) => (
+            <Link key={note.slug} to={'/knowledge/' + note.slug}>
+              <span className="pg-contents-mark">
+                <i>{String(i + 1).padStart(2, '0')}</i>
+                {t('Guide', 'Гайд')}
+              </span>
+              <div>
+                <h2>{t(note.title, note.titleRu)}</h2>
+              </div>
+              <SignatureArrow />
+            </Link>
+          ))}
+        </div>
+      </section>
+      <Invitation to={`/join?country=${market.slug}`} />
     </>
   );
 }
 
 export function About() {
   const { t } = useLocale();
-  const [open, setOpen] = useState(0);
   const principles = [
     [
       t('Specific over broad.', 'Конкретика.'),
@@ -531,90 +615,69 @@ export function About() {
   ];
   return (
     <>
-      <PageHeading
-        eyebrow={t(
-          'Independent by design / VlaDDoS Network',
-          'Независимость как принцип / VlaDDoS Network',
-        )}
+      <PageCover
+        art="about"
+        folio={t('Independent by design', 'Независимость как принцип')}
         title={t('The power', 'Сила')}
         accent={t('is in the people.', 'в нужных людях.')}
-        description={t(
+        lead={t(
           'VlaDDoS Network brings professional relationships and local expertise into one focused B2B practice: finding the right commercial counterparties.',
           'VlaDDoS Network объединяет профессиональные связи и локальную экспертизу для одной B2B-задачи: поиска подходящих коммерческих контрагентов.',
         )}
-      />
-      <section className="about-statement wrap">
-        <div className="about-impression" aria-hidden="true">
-          <Engraving />
-          <img
-            className="about-brand-art"
-            src="/assets/editorial/connection.webp"
-            width="1586"
-            height="992"
-            loading="lazy"
-            alt=""
-          />
-        </div>
-        <div className="about-statement-note">
-          <h2>{t('Your expertise matters.', 'Ваш опыт важен.')}</h2>
-          <p>
-            {t(
-              'Companies seeking specific partners. Companies with useful capabilities. We qualify the opportunity and agree terms before an introduction.',
-              'Компании с конкретной задачей. Компании с полезными возможностями. Проверяем задачу и согласуем условия до знакомства.',
-            )}
-          </p>
-          <ThreadLink to="/contact">
-            {t('Be part of the conversation', 'Начать разговор')}
-          </ThreadLink>
-        </div>
-      </section>
-      <section className="about-principles section">
-        <div className="wrap about-principles-grid">
-          <div>
-            <Eyebrow number="01">{t('What guides us', 'Наши ориентиры')}</Eyebrow>
-            <h2 className="section-title">
-              {t('A few things', 'То, во что')}
-              <br />
-              <span className="display-accent">{t('we believe.', 'мы верим.')}</span>
-            </h2>
-          </div>
-          <div className="accordion">
-            {principles.map(([title, content], i) => (
-              <div key={i} className={`accordion-item ${open === i ? 'is-open' : ''}`}>
-                <h3>
-                  <button
-                    id={`principle-trigger-${i}`}
-                    aria-expanded={open === i}
-                    aria-controls={`principle-${i}`}
-                    onClick={() => setOpen(open === i ? -1 : i)}
-                  >
-                    <span>
-                      <small>0{i + 1}</small>
-                      {title}
-                    </span>
-                    <SignatureArrow direction={open === i ? 'up' : 'down'} />
-                  </button>
-                </h3>
-                <div
-                  id={`principle-${i}`}
-                  role="region"
-                  aria-labelledby={`principle-trigger-${i}`}
-                  hidden={open !== i}
-                >
-                  <p>{content}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+      >
+        <Link className="btn" to="/join">
+          {t('Be part of the conversation', 'Начать разговор')}
+        </Link>
+      </PageCover>
+      <section className="pg-band about-statement" aria-labelledby="about-statement-title">
+        <div className="pg-statement">
+          <h2 id="about-statement-title">{t('Your expertise matters.', 'Ваш опыт важен.')}</h2>
+          <blockquote>
+            <p>
+              {t(
+                'Companies seeking specific partners. Companies with useful capabilities.',
+                'Компании с конкретной задачей. Компании с полезными возможностями.',
+              )}{' '}
+              <em>
+                {t(
+                  'We qualify the opportunity and agree terms before an introduction.',
+                  'Проверяем задачу и согласуем условия до знакомства.',
+                )}
+              </em>
+            </p>
+            <Link className="pg-link" to="/contact">
+              {t('Write to us', 'Написать нам')} <SignatureArrow />
+            </Link>
+          </blockquote>
         </div>
       </section>
-      <section className="section wrap about-markets">
-        <Eyebrow number="02">{t('Our outlook', 'Наш взгляд')}</Eyebrow>
-        <h2 className="section-title">
-          {t('Local roots.', 'Локальные знания.')}{' '}
-          <span className="display-accent">{t('Open horizons.', 'Открытые горизонты.')}</span>
-        </h2>
-        <div className="about-geography">
+      <section className="pg-band pg-cloth" aria-labelledby="about-principles">
+        <ChapterHead
+          n="01"
+          label={t('What guides us', 'Наши ориентиры')}
+          id="about-principles"
+          title={t('A few things', 'То, во что')}
+          accent={t('we believe.', 'мы верим.')}
+        />
+        <ol className="pg-principles">
+          {principles.map(([title, content], i) => (
+            <li key={title}>
+              <i>0{i + 1}</i>
+              <h3>{title}</h3>
+              <p>{content}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section className="pg-band" aria-labelledby="about-outlook">
+        <ChapterHead
+          n="02"
+          label={t('Our outlook', 'Наш взгляд')}
+          id="about-outlook"
+          title={t('Local roots.', 'Локальные знания.')}
+          accent={t('Open horizons.', 'Открытые горизонты.')}
+        />
+        <div className="pg-regions-list">
           {countryGroups(markets, 'en').map((group) => (
             <section key={group.id}>
               <h3>
@@ -636,6 +699,7 @@ export function About() {
           ))}
         </div>
       </section>
+      <Invitation />
     </>
   );
 }
