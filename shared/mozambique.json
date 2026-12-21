@@ -4,12 +4,12 @@
   "title": {
     "en": "Compare M-Pesa and e-Mola payment providers in Mozambique",
     "ru": "M-Pesa и e-Mola в Мозамбике: сравнение провайдеров",
-    "pt": "M-Pesa e e-Mola em Moçambique: compare fornecedores de pagamentos"
+    "pt": "M-Pesa e e-Mola em Moçambique: compare fornecedores"
   },
   "description": {
     "en": "Compare what ClicPay, PaySuite and ePay document for M-Pesa and e-Mola collections, payouts and MZN settlement. Request a provider shortlist for your business.",
     "ru": "Сравните ClicPay, PaySuite и ePay по приёму M-Pesa и e-Mola, выплатам и расчётам в MZN. Напишите нам, если нужна помощь с выбором провайдера.",
-    "pt": "Compare a documentação de ClicPay, PaySuite e ePay sobre cobranças M-Pesa e e-Mola, pagamentos a terceiros e liquidação em MZN. Peça ajuda para seleccionar um fornecedor."
+    "pt": "Compare a documentação de ClicPay, PaySuite e ePay sobre cobranças M-Pesa e e-Mola, pagamentos a terceiros e liquidação em MZN. Peça ajuda na escolha."
   },
   "providers": [
     {

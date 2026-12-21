@@ -628,21 +628,83 @@ test('pages arrive styled, preload the faces of their language and share a 1.91:
   assert.match(home, /<source media="\(max-width: 740px\)" srcSet="[^"]*hero-1200\.webp 1200w"/);
   assert.match(home, /<link rel="preload" as="image"[^>]*media="\(max-width: 740px\)"/);
   assert.match(home, /<link rel="preload" as="image"[^>]*media="\(min-width: 741px\)"/);
-  // Link previews use a card of the shape they crop to, with its size and a description.
+  // Link previews use a card of the shape they crop to, with its size and a description. A page with
+  // a drawn cover shares a card cut from that plate; the rest share the home card.
+  const cards = {
+    '': 'editorial/share-card',
+    network: 'share/network',
+    markets: 'share/markets',
+    'markets/brazil': 'share/markets',
+    about: 'share/about',
+    industries: 'share/industries',
+    knowledge: 'share/knowledge',
+    'knowledge/payment-partner-evaluation': 'share/knowledge',
+    'payment-provider-rfp': 'share/rfp',
+    'payment-fee-calculator': 'share/fees',
+    'payment-provider-fit': 'share/provider-fit',
+    contact: 'editorial/share-card',
+  };
   for (const lang of ['en', 'ru']) {
-    const html = read(lang, 'markets');
-    assert.match(
-      html,
-      /<meta property="og:image" content="https:\/\/www\.vladdos\.com\/assets\/editorial\/share-card\.jpg"\/>/,
-    );
-    assert.match(
-      html,
-      /<meta property="og:image:width" content="1200"\/><meta property="og:image:height" content="630"\/>/,
-    );
-    assert.match(html, /<meta property="og:image:alt" content="VlaDDoS Network: [^"]+"\/>/);
-    assert.match(html, /<meta name="twitter:image" content="[^"]+share-card\.jpg"\/>/);
+    for (const [route, card] of Object.entries(cards)) {
+      const html = read(lang, route);
+      const image = `https://www.vladdos.com/assets/${card}.jpg`;
+      assert.ok(html.includes(`<meta property="og:image" content="${image}"/>`), route);
+      assert.ok(html.includes(`<meta name="twitter:image" content="${image}"/>`), route);
+      assert.match(
+        html,
+        /<meta property="og:image:width" content="1200"\/><meta property="og:image:height" content="630"\/>/,
+      );
+      assert.match(html, /<meta property="og:image:alt" content="VlaDDoS Network: [^"]+"\/>/);
+    }
   }
-  assert.ok(fs.existsSync(path.join('dist', 'assets/editorial/share-card.jpg')));
+  for (const card of new Set(Object.values(cards))) {
+    assert.ok(fs.existsSync(path.join('dist', 'assets', card + '.jpg')), card);
+  }
+});
+
+test('every public page keeps its search title and description within what results show', () => {
+  const pages = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(file);
+      else if (entry.name === 'index.html') pages.push(file);
+    }
+  };
+  walk(path.join('dist', '__pages'));
+  assert.ok(pages.length > 70);
+  const decode = (text) =>
+    text.replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#x27;', "'");
+  for (const file of pages) {
+    const html = fs.readFileSync(file, 'utf8');
+    if (/<meta\s+name="robots"\s+content="[^"]*noindex/.test(html)) continue;
+    const title = decode(html.match(/<title>([^<]*)<\/title>/)[1]);
+    const description = decode(html.match(/<meta\s+name="description"\s+content="([^"]*)"/)[1]);
+    assert.ok(title.length <= 60, `${file}: ${title.length} characters in "${title}"`);
+    assert.ok(description.length <= 160, `${file}: ${description.length} in the description`);
+    // A preview card is a JPEG of the shape link previews crop to, never the old notebook plate.
+    assert.match(html, /<meta property="og:image" content="[^"]+\.jpg"\/>/, file);
+    assert.doesNotMatch(html, /field-notebook-960/, file);
+  }
+});
+
+test('hosting sends the security headers on the home page too', () => {
+  const hosted = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
+  // Vercel matches header rules strictly, so "/:path*" skips the bare "/" while "/(.*)" covers it.
+  const rule = hosted.headers.find((entry) =>
+    entry.headers.some((h) => h.key === 'Content-Security-Policy'),
+  );
+  assert.equal(rule.source, '/(.*)');
+  const keys = rule.headers.map((h) => h.key);
+  for (const key of [
+    'Content-Security-Policy',
+    'X-Content-Type-Options',
+    'Referrer-Policy',
+    'X-Frame-Options',
+    'Permissions-Policy',
+  ]) {
+    assert.ok(keys.includes(key), key);
+  }
 });
 
 test('the home page counts the primary sources behind the tools from the data itself', () => {

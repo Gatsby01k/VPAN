@@ -27,7 +27,7 @@ const sources = {
     name: ['Visa Intelligent Commerce', 'Visa Intelligent Commerce'],
   },
   mastercard: {
-    href: 'https://www.mastercard.com/news/press/2025/april/mastercard-unveils-agent-pay-pioneering-agentic-payments-technology-to-power-commerce-in-the-age-of-ai/',
+    href: 'https://www.mastercard.com/us/en/news-and-trends/press/2025/april/mastercard-unveils-agent-pay-pioneering-agentic-payments-technology-to-power-commerce-in-the-age-of-ai.html',
     name: ['Mastercard Agent Pay', 'Mastercard Agent Pay'],
   },
 } as const;
