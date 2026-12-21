@@ -11,7 +11,7 @@ import { paymentCostPath, providerFitPath, regions } from '../network';
 import { paymentRfpPath } from '../paymentRfp';
 import { paymentRouteLink } from '../paymentRoute';
 import { PageThread, ThreadPoint } from '../edition/PageThread';
-import { StitchScene } from '../edition/StitchScene';
+import { IntroductionScene } from '../edition/IntroductionScene';
 import { ProofTags } from '../edition/ProofTags';
 import { requestSpin, type WheelPick } from '../edition/wheel-pick';
 import '../counterpart-home.css';
@@ -192,7 +192,7 @@ export default function Home() {
         </div>
         <ThreadPoint kind="rise" />
       </nav>
-      <StitchScene />
+      <IntroductionScene />
       <ProofTags />
       <ToolsIndex />
       <PageThread />

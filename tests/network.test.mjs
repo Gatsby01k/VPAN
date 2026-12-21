@@ -732,6 +732,51 @@ test('the home page counts the primary sources behind the tools from the data it
   for (const lang of ['en', 'ru']) assert.ok(text(lang).includes(`<time dateTime="${latest}">`));
 });
 
+test('the home page walks the five stations a request passes, and keeps the prices apart', () => {
+  const stations = {
+    en: ['Tag tied', 'Brief under the loupe', 'Brief confirmed', 'Introduction', 'Seal set'],
+    ru: [
+      'Бирка привязана',
+      'Бриф под лупой',
+      'Бриф подтверждён',
+      'Знакомство',
+      'Печать поставлена',
+    ],
+  };
+  const prices = {
+    en: ['Free', 'Fixed fee, agreed upfront', 'Success fee', 'Revenue share, if agreed'],
+    ru: [
+      'Бесплатно',
+      'Фиксированная цена заранее',
+      'Вознаграждение за результат',
+      'Revenue share, если договорились',
+    ],
+  };
+  for (const lang of ['en', 'ru']) {
+    const html = fs
+      .readFileSync(path.join('dist', '__pages', lang, 'index.html'), 'utf8')
+      .replaceAll('<!-- -->', '');
+    const list = html.slice(
+      html.indexOf('class="intro-stations"'),
+      html.indexOf('</ol>', html.indexOf('class="intro-stations"')),
+    );
+    const ledger = html.slice(
+      html.indexOf('class="intro-costs"'),
+      html.indexOf('</dl>', html.indexOf('class="intro-costs"')),
+    );
+    assert.ok(list.length > 0 && ledger.length > 0, `both parts are on the ${lang} home page`);
+    stations[lang].forEach((name, i) => {
+      assert.ok(list.includes(`<span>${name}</span>`), `${lang}: station ${name}`);
+      assert.ok(list.includes(`/assets/workspace/station-${i + 1}-480.webp`));
+      assert.ok(fs.existsSync(path.join('public/assets/workspace', `station-${i + 1}-480.webp`)));
+    });
+    for (const price of prices[lang]) {
+      assert.ok(ledger.includes(`<dt>${price}</dt>`), `${lang}: the ledger lists ${price}`);
+      assert.ok(!list.includes(price), `${lang}: no station is priced as ${price}`);
+    }
+  }
+});
+
 test('the home page sums up every provider check as a company from abroad reads it', () => {
   for (const lang of ['en', 'ru']) {
     const html = fs
