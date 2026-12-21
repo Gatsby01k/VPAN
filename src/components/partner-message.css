@@ -252,48 +252,39 @@
   }
 }
 
-/* Editable examples sit on the first line of the cover's letter. */
-.vn-examples {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 12px;
+/* The cover's letter: under the sentence, details and the reply are written on ruled paper,
+   with the thread running down the margin. */
+.vn-letter[data-answer] textarea {
+  min-height: calc(2 * 1.7rem + 10px);
+  max-height: 12rem;
+  field-sizing: content;
+  padding: 5px 2px 5px 16px;
+  border: 0;
+  border-left: 2px solid var(--counter-thread);
+  line-height: 1.7rem;
+  resize: none;
+  background: repeating-linear-gradient(
+      transparent 0 calc(1.7rem - 1px),
+      #8965364d calc(1.7rem - 1px) 1.7rem
+    )
+    0 5px;
+  background-clip: content-box;
+  background-attachment: local;
 }
-.vn-examples > span {
-  font-size: var(--fs-body);
-  font-weight: 600;
-  color: #624834;
-  margin-right: 5px;
+.vn-letter[data-answer] .vn-reply {
+  gap: 14px;
+  padding: 12px 0 0;
+  border: 0;
 }
-.vn-letter .vn-examples button svg {
-  color: var(--wine);
-}
-.vn-letter .vn-examples button[aria-pressed='true'] svg {
-  color: inherit;
-}
-.world-cover .vn-letter textarea {
-  min-height: 6.25rem;
-  padding: 10px 14px;
-  line-height: 1.65rem;
-  background: #fff9ef73;
-  border: 1px solid #9b734c9c;
-}
-.world-cover .vn-letter .vn-reply {
-  padding: 10px 0 0;
-  border-bottom: 0;
-  gap: 9px;
-}
-.world-cover .vn-letter .vn-reply input {
-  padding: 0 14px;
+.vn-letter[data-answer] .vn-reply input {
   min-height: 48px;
-  background: #fff9ef73;
-  border: 1px solid #9b734c9c;
+  padding: 0 2px;
+  border-bottom: 1px solid var(--brass);
 }
-.world-cover .vn-letter .vn-send {
+.vn-letter[data-answer] .vn-send {
   justify-content: center;
 }
-.world-cover .vn-letter .vn-disclosure {
+.vn-letter[data-answer] .vn-disclosure {
   margin-top: 11px;
 }
 .counterpart-home .world-cover-invitation > p {
@@ -311,70 +302,8 @@
     margin-bottom: clamp(14px, 1.25vw, 22px);
   }
 }
-@media (max-width: 1120px) {
-  .vn-examples > span {
-    display: none;
-  }
-  .vn-examples button {
-    flex: auto;
-    justify-content: center;
-  }
-}
-@media (max-width: 960px) {
-  .world-cover .vn-letter .vn-reply input {
-    padding-inline: 8px;
-  }
-}
-@media (max-width: 360px), (min-width: 741px) and (max-width: 835px) {
-  .vn-examples button svg {
-    display: none;
-  }
-}
-.vn-writing {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 40px;
-  gap: 6px;
-  font-size: var(--fs-small);
-  font-weight: 650;
-  margin-bottom: 12px;
-}
-.vn-writing :is(a, span) {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.vn-writing span {
-  color: #634832;
-}
-.vn-writing a {
-  min-height: 40px;
-}
-.world-cover .vn-brief li {
-  padding-inline: 8px;
-  line-height: 1.25;
-}
-@media (max-width: 960px) {
-  .vn-writing {
-    min-height: 44px;
-  }
-  .world-cover .vn-brief-meter {
-    display: none;
-  }
-  .world-cover .vn-brief li {
-    padding-inline: 6px;
-    gap: 4px;
-    font-size: var(--fs-small);
-  }
-}
-@media (max-width: 370px) {
-  .vn-writing span svg {
-    display: none;
-  }
-}
 @media (min-width: 741px) and (max-width: 840px) {
-  .world-cover .vn-letter .vn-reply:has(input) {
+  .vn-letter[data-answer] .vn-reply:has(input) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
   }

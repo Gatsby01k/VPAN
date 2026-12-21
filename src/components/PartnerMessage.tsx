@@ -7,16 +7,7 @@ import {
   type FormEvent,
   type Ref,
 } from 'react';
-import {
-  ArrowUpRight,
-  Check,
-  Copy,
-  CornerDownRight,
-  LockKeyhole,
-  Store,
-  Landmark,
-  Handshake,
-} from 'lucide-react';
+import { ArrowUpRight, Check, Copy, CornerDownRight, LockKeyhole } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { messageLimit, readMessage } from '../../shared/message.mjs';
 import {
@@ -29,7 +20,15 @@ import {
   companyTypes,
   capabilities,
 } from '../network';
-import { exampleFor, type Role } from '../examples';
+import {
+  answerFromScope,
+  answerSentence,
+  initialAnswer,
+  joinAnswer,
+  withMarket,
+  type Answer,
+} from '../partnerSentence';
+import { PartnerSentence } from '../edition/PartnerSentence';
 import type { WheelPick } from '../edition/wheel-pick';
 import { useLocale } from '../locale';
 import { saveOpportunity, validOpportunityContact } from '../opportunitySubmission';
@@ -42,8 +41,7 @@ import { NLink } from './NetworkLayout';
 import './partner-message.css';
 
 type Language = 'en' | 'ru' | 'pt';
-function contextLine(search: string, language: Language) {
-  const scope = scopeFromParams(new URLSearchParams(search));
+function contextLine(scope: ReturnType<typeof scopeFromParams>, language: Language) {
   const names = (items: typeof industries, ids: string[]) =>
     items.filter((i) => ids.includes(i.id)).map((i) => label(i, language === 'ru' ? 'ru' : 'en'));
   return [
@@ -68,8 +66,14 @@ export function PartnerMessage({
   const locale = useLocale();
   const language = marketLanguage || locale.language;
   const t = (en: string, ru: string, pt: string) => ({ en, ru, pt })[language];
-  const { search } = useLocation();
+  const { search, pathname } = useLocation();
   const manual = useTelegramDelivery();
+  // On the cover, the message opens with a sentence that answers the headline's question.
+  const sentenceOn = cover && language !== 'pt';
+  const words = language === 'ru' ? 'ru' : 'en';
+  const opening = pathname === '/join' ? joinAnswer : initialAnswer;
+  const [answer, setAnswer] = useState<Answer>(opening);
+  const [spinning, setSpinning] = useState(false);
   const [message, setMessage] = useState('');
   const [reply, setReply] = useState<string | null>(null);
   const [receipt, setReceipt] = useState('');
@@ -85,9 +89,20 @@ export function PartnerMessage({
   const formHeight = useRef(0);
   const retry = useRef({ payload: '', id: '', key: '' });
   const [initial, setInitial] = useState('');
+  const scope = useMemo(() => scopeFromParams(new URLSearchParams(search)), [search]);
+  // A link's market and company types go into the sentence; the rest opens the details.
+  const scoped = useMemo(
+    () => (sentenceOn ? answerFromScope(opening, scope, words) : null),
+    [opening, scope, sentenceOn, words],
+  );
   const context = marketLanguage
     ? t('Mozambique', 'Мозамбик', 'Moçambique')
-    : contextLine(search, language);
+    : scoped
+      ? scoped.rest
+      : contextLine(scope, language);
+  useEffect(() => {
+    if (scoped && scoped.answer !== opening) setAnswer(scoped.answer);
+  }, [scoped, opening]);
   useEffect(() => {
     if (!context) return;
     const line = context + '\n';
@@ -97,9 +112,12 @@ export function PartnerMessage({
   useEffect(() => {
     if (receipt) confirmation.current?.focus();
   }, [receipt]);
-  const text = message.trim();
-  const hasBody = !!text && text !== initial.trim();
-  const summary = useMemo(() => readMessage(message.slice(0, messageLimit)), [message]);
+  const sentence = sentenceOn ? answerSentence(answer, words) : '';
+  const details = message.trim();
+  const full = sentence ? [sentence, details].filter(Boolean).join('\n') : message;
+  const text = full.trim();
+  const hasBody = !!sentence || (!!text && text !== initial.trim());
+  const summary = useMemo(() => readMessage(full.slice(0, messageLimit)), [full]);
   const suggested = useMemo(() => {
     const hits = text.match(
       /(?<![\p{L}\p{N}_.+-])(?:[\w.+-]+@[\w.-]+\.[a-z]{2,}|@[a-z][a-z0-9_]{4,31})(?![\p{L}\p{N}_])/giu,
@@ -131,7 +149,9 @@ export function PartnerMessage({
     ),
     '': '',
   };
-  const question = hints[summary.intake.question];
+  // The sentence already names a market and a goal; on the cover only the entity is asked.
+  const question =
+    hints[sentence && summary.intake.question !== 'entity' ? '' : summary.intake.question];
   // What the brief already answers. Read from the words only: hints, never a qualification.
   const goals = summary.capabilities
     .filter((id) => id !== 'local-methods')
@@ -169,43 +189,35 @@ export function PartnerMessage({
     },
   ];
   const covered = cues.filter((cue) => cue.on).length;
-  // Only untouched examples can be swapped by another example or by the wheel.
-  const [example, setExample] = useState<{ body: string; role?: Role; market?: string }>({
-    body: '',
-  });
-  const editableExample = !hasBody || message === example.body;
   const lastTerms = useRef('');
-  const canSuggest = cover && language !== 'pt' && !initial && editableExample;
-  const choose = (role: Role) => {
-    if (!canSuggest || busy) return;
-    const body = example.role === role ? '' : exampleFor(role, language, example.market);
-    setExample({ body, role: body ? role : undefined, market: example.market });
-    setMessage(body);
-    clearFeedback();
-  };
+  // The wheel names the sentence's market: the word blurs while the pearl runs, then lands.
   useEffect(() => {
-    if (!cover || busy || receipt || !editableExample) return;
+    if (!sentenceOn || busy || receipt) return;
+    const launched = () => {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setSpinning(true);
+    };
     const landed = (event: Event) => {
+      setSpinning(false);
       const pick = (event as CustomEvent<WheelPick>).detail;
-      if (!pick?.sentence?.[language]) return;
-      const role = pick.id === 'house' ? undefined : example.role;
-      const body =
-        initial +
-        (role && language !== 'pt' ? exampleFor(role, language, pick.id) : pick.sentence[language]);
-      setExample({ body, market: pick.id, role });
-      setMessage(body);
+      if (!pick?.id) return;
+      setAnswer((current) => withMarket(current, pick.id));
       setError('');
       setFallback(false);
       setCopied(false);
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-        input.current?.animate(
-          [{ backgroundColor: 'rgb(255 0 109 / 0.12)' }, { backgroundColor: 'rgb(255 0 109 / 0)' }],
-          { duration: 1200, easing: 'ease-out' },
-        );
     };
+    window.addEventListener('vn:wheel-launch', launched);
     window.addEventListener('vn:wheel-landed', landed);
-    return () => window.removeEventListener('vn:wheel-landed', landed);
-  }, [initial, language, example.role, editableExample, busy, cover, receipt]);
+    return () => {
+      window.removeEventListener('vn:wheel-launch', launched);
+      window.removeEventListener('vn:wheel-landed', landed);
+    };
+  }, [sentenceOn, busy, receipt]);
+  // A pearl that never settles, because the wheel left the screen, must not keep the word blurred.
+  useEffect(() => {
+    if (!spinning) return;
+    const timer = window.setTimeout(() => setSpinning(false), 7000);
+    return () => window.clearTimeout(timer);
+  }, [spinning]);
   const [resource, setResource] = useState('');
   const [check, setCheck] = useState(false);
   const handoff = text + (contact && !text.includes(contact) ? '\n' + contact : '');
@@ -220,14 +232,13 @@ export function PartnerMessage({
       if (busy) return false;
       // Update our previous calculation in place only while the user has left it intact.
       const old = lastTerms.current;
-      const next = text.includes(line)
+      const next = details.includes(line)
         ? message
-        : old && text.endsWith(old)
-          ? text.slice(0, -old.length) + line
-          : [text, line].filter(Boolean).join('\n\n');
-      if (next.length > messageLimit) return false;
+        : old && details.endsWith(old)
+          ? details.slice(0, -old.length) + line
+          : [details, line].filter(Boolean).join('\n\n');
+      if (sentence.length + 1 + next.length > messageLimit) return false;
       clearFeedback();
-      setExample({ body: '' });
       lastTerms.current = line;
       setMessage(next);
       setReceipt('');
@@ -258,11 +269,11 @@ export function PartnerMessage({
       input.current?.focus();
       return;
     }
-    if (message.length > messageLimit) {
+    if (full.length > messageLimit) {
       setError(
         t('Please shorten the message.', 'Сократите сообщение.', 'Encurte a mensagem.') +
           ' ' +
-          message.length +
+          full.length +
           ' / ' +
           messageLimit,
       );
@@ -327,7 +338,6 @@ export function PartnerMessage({
       retry.current = { payload: '', id: '', key: '' };
       lastTerms.current = '';
       setMessage('');
-      setExample({ body: '' });
       setReply(null);
       try {
         sessionStorage.removeItem('vladdos-brief-v1');
@@ -432,66 +442,39 @@ export function PartnerMessage({
       className="vn-letter"
       method="post"
       onSubmit={submit}
+      data-answer={sentence ? '' : undefined}
       aria-label={t('Private message', 'Личное сообщение', 'Mensagem privada')}
     >
       <input type="text" hidden name="site" autoComplete="off" tabIndex={-1} />
-      {canSuggest && (
-        <div
-          className="vn-examples"
-          role="group"
-          aria-label={locale.t('Start with an example', 'Начать с примера')}
-        >
-          <span>{locale.t('Examples', 'Примеры')}</span>
-          {(
-            [
-              ['merchant', Store, locale.t('Merchant', 'Мерчант')],
-              ['provider', Landmark, 'PSP'],
-              ['affiliate', Handshake, locale.t('Affiliate', 'Аффилиат')],
-            ] as const
-          ).map(([role, Icon, name]) => (
-            <button
-              type="button"
-              className="chip"
-              key={role}
-              aria-pressed={example.role === role}
-              disabled={busy}
-              onClick={() => choose(role)}
-            >
-              <Icon size={16} aria-hidden="true" />
-              {name}
-            </button>
-          ))}
-        </div>
-      )}
-      {!canSuggest && cover && (
-        <div className="vn-writing">
-          <span>
-            <LockKeyhole size={15} aria-hidden="true" />
-            {locale.t('Private draft', 'Личный черновик')}
-          </span>
-          <NLink
-            to="/tools#deal"
-            animate={false}
-            target={draftRef ? undefined : '_blank'}
-            rel="noreferrer"
-          >
-            {locale.t('Deal simulator', 'Расчёт сделки')} <ArrowUpRight size={15} />
-          </NLink>
-        </div>
+      {sentence && (
+        <PartnerSentence
+          answer={answer}
+          language={words}
+          disabled={busy}
+          spinning={spinning}
+          onChange={(next) => {
+            setAnswer(next);
+            clearFeedback();
+          }}
+        />
       )}
       <textarea
         ref={input}
         name="message"
-        rows={cover ? 3 : 4}
+        rows={sentence ? 2 : 4}
         value={message}
         readOnly={busy}
         dir="auto"
-        aria-label={t('Your message', 'Ваше сообщение', 'A sua mensagem')}
+        aria-label={
+          sentence
+            ? locale.t('Details, optional', 'Подробности, по желанию')
+            : t('Your message', 'Ваше сообщение', 'A sua mensagem')
+        }
         placeholder={
-          cover
+          sentence
             ? locale.t(
-                'Describe the partner you need and the market you have in mind…',
-                'В какой стране и с кем вы хотите работать? Расскажите о задаче…',
+                'Anything else? Volumes, verticals, timing — optional.',
+                'Что ещё важно? Объёмы, вертикаль, сроки — по желанию.',
               )
             : t(
                 'We’re launching in Brazil and looking for a local partner for Pix…',
@@ -502,11 +485,10 @@ export function PartnerMessage({
         onChange={(e) => {
           setMessage(e.target.value);
           lastTerms.current = '';
-          if (example.body) setExample({ body: '' });
           clearFeedback();
         }}
       />
-      {hasBody && (
+      {hasBody && !sentence && (
         <div className="vn-brief" data-state="reading">
           <ul
             aria-label={t(
@@ -539,7 +521,7 @@ export function PartnerMessage({
           </span>
         </div>
       )}
-      {hasBody && text.length >= 8 && (question || message.length > messageLimit - 400) && (
+      {hasBody && text.length >= 8 && (question || full.length > messageLimit - 400) && (
         <div className="vn-prompt" aria-live="polite">
           {question && (
             <p>
@@ -547,9 +529,9 @@ export function PartnerMessage({
               {question}
             </p>
           )}
-          {message.length > messageLimit - 400 && (
+          {full.length > messageLimit - 400 && (
             <span>
-              {message.length} / {messageLimit}
+              {full.length} / {messageLimit}
             </span>
           )}
         </div>

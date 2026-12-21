@@ -124,6 +124,8 @@ export function mountHero(root: HTMLDivElement, image: HTMLImageElement, still =
     hideTag();
     pending = true;
     pickedAt = performance.now();
+    // The cover's sentence holds its market word in suspense until the pearl lands.
+    window.dispatchEvent(new Event('vn:wheel-launch'));
   };
   // The tag rides on the pearl, which turns with the rotor while it sits in its pocket.
   const follow = () => {

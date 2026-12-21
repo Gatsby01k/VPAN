@@ -1,0 +1,129 @@
+/* The cover's answer: a sentence in the headline's face, four of its words turnable. */
+.cover-answer {
+  margin: 0 0 clamp(16px, 1.6vw, 24px);
+}
+.answer-sentence {
+  margin: 0;
+  max-width: 21em;
+  color: var(--counter-ink);
+  font: 500 clamp(1.75rem, 1.05rem + 1.9vw, 3.05rem) / 1.2 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.03em;
+  text-wrap: pretty;
+}
+.answer-slot {
+  position: relative;
+  perspective: 12em;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.08em;
+  color: var(--counter-mark);
+  font-style: italic;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* The thread runs under each word the reader can turn. */
+.answer-slot::after {
+  content: '';
+  position: absolute;
+  left: 0.04em;
+  right: 0.42em;
+  bottom: 0.02em;
+  height: 2px;
+  background: var(--counter-thread);
+  transform-origin: left;
+  transition: transform 260ms var(--counter-tension, ease);
+}
+.answer-slot:hover::after,
+.answer-slot:focus-within::after {
+  transform: scaleY(1.8);
+}
+.answer-word {
+  display: inline-block;
+}
+/* While the wheel turns, the market word runs like a reel until the pearl settles. */
+.answer-slot[data-spinning] .answer-word {
+  animation: answer-reel 240ms linear infinite;
+}
+@keyframes answer-reel {
+  0%,
+  100% {
+    transform: translateY(-0.16em);
+    filter: blur(2.5px);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(0.16em);
+    filter: blur(3.5px);
+    opacity: 0.35;
+  }
+}
+.answer-caret {
+  flex: none;
+  width: 0.4em;
+  height: 0.4em;
+  margin-left: 0.02em;
+  align-self: center;
+  stroke-width: 2.6;
+  color: var(--counter-thread);
+}
+/* The native list opens over the word itself: a wheel on phones, a menu with a keyboard. */
+.answer-slot select {
+  position: absolute;
+  inset: -0.12em -0.1em -0.18em;
+  width: calc(100% + 0.2em);
+  height: calc(100% + 0.3em);
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.answer-slot:has(select:focus-visible) {
+  outline: 2px solid var(--counter-thread);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+.answer-slot:has(select:disabled) {
+  cursor: default;
+  opacity: 0.6;
+}
+.answer-proof {
+  margin: clamp(6px, 0.7vw, 10px) 0 0;
+  font: 650 var(--fs-small) / 1.45 var(--counter-sans);
+}
+/* The proof reads as one line of text that wraps with its arrow, and stays a full-size target. */
+.cover-answer .answer-proof a {
+  display: inline-block;
+  padding-block: 11px;
+  text-underline-offset: 4px;
+}
+.answer-proof a::before {
+  content: '';
+  display: inline-block;
+  width: 22px;
+  height: 1px;
+  margin-right: 10px;
+  vertical-align: 0.3em;
+  background: currentColor;
+}
+.answer-proof svg {
+  display: inline-block;
+  margin-left: 5px;
+  vertical-align: -3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .answer-slot::after {
+    transition: none;
+  }
+  .answer-slot[data-spinning] .answer-word {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .answer-slot::after {
+    background: CanvasText;
+  }
+}

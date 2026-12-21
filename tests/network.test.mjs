@@ -818,14 +818,23 @@ test('one composer replaces the old entry paths and keeps the payment tools disc
     const cover = html.match(/<section class="world-cover"[\s\S]*?<\/section>/)?.[0] ?? '';
     assert.match(page, /id="deal"/);
     assert.match(page, /id="checks"/);
-    assert.match(html, /class="vn-examples"/);
+    // The cover answers its own question: one sentence, four words to turn, nothing else to pick.
+    assert.match(
+      cover,
+      lang === 'ru'
+        ? /Я — .*мерчант.* и ищу .*PSP.* .*в Бразилии.* для .*Pix/
+        : /I’m .*a merchant.* looking for .*a PSP.* .*in Brazil.* for .*Pix/,
+    );
+    assert.equal((cover.match(/<select/g) || []).length, 4);
+    assert.equal((cover.match(/<label class="answer-slot"[^>]*>[\s\S]*?<select/g) || []).length, 4);
+    assert.match(cover, /class="answer-proof"><a[^>]*href="\/pix-provider-fit/);
     assert.ok(tools.includes(`href="/tools${suffix}#deal"`));
     assert.ok(page.includes(`download="vladdos-example-${lang}.txt"`));
     assert.ok(tools.includes(`href="/tools${suffix}#future"`));
     assert.ok(tools.includes(`href="/tools${suffix}#forge"`));
     assert.match(cover, /<img[^>]*src="\/assets\/editorial\/hero\.webp"/);
     assert.match(cover, /<textarea[^>]*name="message"/);
-    assert.doesNotMatch(cover, /data-intent|thread-ticket|<select/);
+    assert.doesNotMatch(cover, /data-intent|thread-ticket|vn-examples/);
     assert.ok(tools.includes(`href="/payment-provider-fit${suffix}"`));
     for (const url of ['/join', '/find-a-partner', '/contact', '/markets/mozambique', '/tools']) {
       const content = await (await fetch(base + url + suffix)).text();
