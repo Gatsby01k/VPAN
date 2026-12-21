@@ -513,8 +513,8 @@ const privacy: Clause[] = [
   [
     'Storage and access',
     'Хранение и доступ',
-    'We use hosting, database and email providers to receive, store and answer website messages. Access to Deal Desk requires an operations credential. Your unfinished message is not saved anywhere until you send it.',
-    'Для приёма, хранения и ответа на сообщения с сайта мы используем сервисы хостинга, базы данных и почты. Для доступа к Deal Desk нужен операционный ключ. Незаконченное сообщение нигде не сохраняется, пока вы его не отправите.',
+    'We use hosting, database and email providers to receive, store and answer website messages. A new request, with its contact, also reaches the owner of the network as a message in a private Telegram chat, which Telegram handles under its own terms. Access to Deal Desk requires an operations key or a one-time code sent to that chat. Your unfinished message is not saved anywhere until you send it.',
+    'Для приёма, хранения и ответа на сообщения с сайта мы используем сервисы хостинга, базы данных и почты. Новая заявка вместе с контактом также приходит владельцу сети сообщением в личный чат Telegram; Telegram обрабатывает его по собственным условиям. Для доступа к Deal Desk нужен операционный ключ или одноразовый код, который приходит в этот чат. Незаконченное сообщение нигде не сохраняется, пока вы его не отправите.',
   ],
   [
     'Your choices',

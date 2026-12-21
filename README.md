@@ -65,6 +65,9 @@ New companies stores source-backed company research, manual contact permission, 
 - `src/pages/NetworkPages.tsx`: network, industries, contact, legal and field-note content.
 - `src/pages/ConnectionEngine.tsx`: both legacy URLs open the same message composer. See [message intake research and rollout](research/MESSAGE_INTAKE_RU.md).
 - `operations/desk.mjs`: validation, additive migration, CRM, qualifications, matching candidates, introductions, agreements, revenue records and notification outbox.
+- `operations/request-alert.mjs`, `operations/telegram-alerts.mjs`: a request as its owner reads it in Telegram, and the paired bot chat that carries it.
+- `operations/desk-access.mjs`: the one-time code and the session that open the desk through that chat.
+- `shared/request.mjs`: what a request says, in words the desk and the alert share.
 - `operations/commercial.mjs`: signed schedules, sourcing deliveries, affiliates, claims, allocations, payout/recovery evidence, acquisition and founder reports referencing the existing desk records.
 - `operations/research.mjs`: a bounded, requested official-source page reader with public-address validation, DNS pinning, redirect rejection and social-platform exclusions.
 - `operations/managed.mjs`: Vercel entry to the same application using remote Turso, request-scoped notification delivery through `waitUntil`, and authenticated daily maintenance.
@@ -77,17 +80,17 @@ Routes: `/`, `/network`, `/industries`, `/markets`, `/markets/:country`, `/find-
 
 ## Intake and privacy
 
-`POST /api/opportunities` handles both structured tools and free text. With `format: "message"`, the server derives tentative tags from the text, disregards supplied tags and stores one unverified record. Only review and operating-authority queues produce notifications. Context-poor messages stay in the private desk for batch review. The opportunity and any notification commit together before the API issues a reference. A repeated request ID with the same normalized payload returns the same reference; changed details under that ID return 409. The composer reuses a request ID for the same payload during an in-page retry. A browser receipt contains only the reference and entry route; the contact-bearing draft is cleared after success. No available offer or matching result is fabricated.
+`POST /api/opportunities` handles both structured tools and free text. With `format: "message"`, the server derives tentative tags from the text, disregards supplied tags and stores one unverified record. Every request produces a notification; one that says too little arrives without a sound. The opportunity and its notification commit together before the API issues a reference. A repeated request ID with the same normalized payload returns the same reference; changed details under that ID return 409. The composer reuses a request ID for the same payload during an in-page retry. A browser receipt contains only the reference and entry route; the contact-bearing draft is cleared after success. No available offer or matching result is fabricated.
 
 The contact can be a business email or valid Telegram handle. Capabilities remain self-declared and unverified at receipt. A referral code records a claimed source; it does not establish entitlement to remuneration. No credentials, financial accounts or identity documents should be submitted through this form.
 
-Database, WAL and shared-memory files are set to owner-only permissions. Admin API responses are no-store and require a Bearer operations key. The key stays in browser memory, not local/session storage. `/admin` is noindex. Public APIs and editorial bootstrap never expose applicant records. The Foundation access model is one authorised operator; individual identities and role permissions are required before expanding the operations team.
+Database, WAL and shared-memory files are set to owner-only permissions. Admin API responses are no-store and require a Bearer credential: the operations key, which stays in browser memory, or a session opened with a one-time code from the paired Telegram chat. A session lasts up to 30 days; the browser keeps its token in local storage and the server keeps a digest. `/admin` is noindex. Public APIs and editorial bootstrap never expose applicant records. The Foundation access model is one authorised operator; individual identities and role permissions are required before expanding the operations team.
 
 The form reports success only after a valid durable API response. On an unavailable service it retains the text and offers a private Telegram handoff or copy action. The visitor sends that message manually.
 
 ## Deal Desk
 
-Open `/admin` with the server's `ADMIN_TOKEN`.
+Open `/admin` and choose **Sign in with Telegram**. The bot sends a one-time code to the paired chat: a button for the same device and digits for another one. So whoever reads that chat can open the desk; a new `ADMIN_TOKEN` ends every session. The `ADMIN_TOKEN` itself opens the desk as well, and is the only way in until a chat is paired.
 
 1. Review real received opportunities and preserved legacy applications. Old briefs enter as `unclassified / unverified`; manually classify their scope before matching.
 2. Record entity, operating-scope and source evidence, owner, next follow-up and expiry. Qualify after verification. Record evidence of permission to share separately from enquiry consent.
@@ -101,11 +104,11 @@ Legacy status updates and Deal Desk updates remain synchronized with the origina
 
 ## Reliable notifications
 
-For Telegram, set `TELEGRAM_BOT_TOKEN` as a server secret and optionally `TELEGRAM_BOT_USERNAME` to check the bot's identity. Use a dedicated bot. In **Deal Desk → Alerts**, create a connection link, open it in the intended private chat, press Start and confirm within ten minutes. Send a test from the same screen. A paired chat receives the enquiry reference and a link (`/admin#REFERENCE`) that opens this enquiry after sign-in. [Telegram bot setup](https://core.telegram.org/bots).
+For Telegram, set `TELEGRAM_BOT_TOKEN` as a server secret and optionally `TELEGRAM_BOT_USERNAME` to check the bot's identity. Use a dedicated bot. In **Deal Desk → Alerts**, create a connection link, open it in the intended private chat, press Start and confirm within ten minutes. Send a test from the same screen. A paired chat receives the whole request: the contact, the message and everything the desk knows about it, in as many messages as it takes. Its button (`/admin?lang=ru#REFERENCE`) opens the request in the desk. A test sends the latest request. [Telegram bot setup](https://core.telegram.org/bots).
 
 For an HTTPS receiver, set `NOTIFICATION_WEBHOOK_URL` and `NOTIFICATION_WEBHOOK_SECRET`. When a Telegram chat is paired, it becomes the delivery destination. The same outbox tracks both transports. Deployment verification records are omitted from notification delivery.
 
-The HTTPS receiver gets JSON `{ event, id, reference, deskPath }` and a stable `Idempotency-Key`. A 2xx response acknowledges the webhook. The Telegram Bot API acknowledges `sendMessage` with `ok: true`. Failed requests retry with exponential backoff up to a six-hour interval, and pending jobs survive restarts. Delivery is at least once. Deduplicate webhook events by their IDs. A Telegram message may repeat if its acknowledgement is lost. A lease coordinates concurrent delivery, and the desk shows the state and next retry for each reference.
+The HTTPS receiver gets JSON `{ event, id, reference, deskPath }` and a stable `Idempotency-Key`. A 2xx response acknowledges the webhook. The Telegram Bot API acknowledges `sendMessage` with `ok: true`. Failed requests retry with exponential backoff up to a six-hour interval, and pending jobs survive restarts. Delivery is at least once. Deduplicate webhook events by their IDs. If Telegram's acknowledgement is lost, the alert goes out again under the heading “Повторно”. A lease coordinates concurrent delivery, and the desk shows the state and next retry for each reference.
 
 ## Production deployment and migration
 
@@ -160,7 +163,7 @@ npm run qa:serve         # loopback-only disposable SQLite + local notification 
 npm run release:check -- https://candidate-host
 ```
 
-The QA server prints the path of its private session file, containing a temporary Deal Desk key. It never opens the configured production database. `QA_PORT=3101 QA_INTAKE_DISABLED=1 npm run qa:serve` runs the unavailable-backend scenario. These test keys and databases stay outside the repository. The notification transport uses a real local HTTP sink, not Telegram or a production notification service.
+The QA server prints the path of its private session file, containing a temporary Deal Desk key. It never opens the configured production database. `QA_PORT=3101 QA_INTAKE_DISABLED=1 npm run qa:serve` runs the unavailable-backend scenario. These test keys and databases stay outside the repository. The notification transport uses a real local HTTP sink, not Telegram or a production notification service. With `QA_TELEGRAM=1` a stand-in bot is paired instead, and its alerts and sign-in codes are written to `telegram.jsonl` beside the session file.
 
 The read-only release check cannot establish production readiness on its own. A designated end-to-end request, authenticated desk inspection, real notification acknowledgement and a recoverable database backup remain release gates.
 

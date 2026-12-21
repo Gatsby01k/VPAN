@@ -341,10 +341,10 @@ test('a refused save is explained in Russian, whatever the server throws', () =>
     'HTTP ',
   ]);
   let checked = 0;
-  for (const file of ['desk', 'commercial', 'research', 'telegram-alerts']) {
+  for (const file of ['desk', 'desk-access', 'commercial', 'research', 'telegram-alerts']) {
     const source = fs.readFileSync(new URL(`../operations/${file}.mjs`, import.meta.url), 'utf8');
     for (const [, , text] of source.matchAll(
-      /\b(?:fail|error|Error)\(\s*(['"`])((?:\\.|(?!\1).)*)\1/gs,
+      /(?<!console\.)\b(?:fail|error|Error)\(\s*(['"`])((?:\\.|(?!\1).)*)\1/gs,
     )) {
       if (elsewhere.has(text)) continue;
       checked++;
@@ -352,6 +352,12 @@ test('a refused save is explained in Russian, whatever the server throws', () =>
     }
   }
   assert.ok(checked > 100, 'found ' + checked);
+  // The server's own limit, and what the list of alerts keeps about a failed delivery.
+  for (const text of [
+    'Too many requests. Please try again later.',
+    'Delivery unavailable; retry scheduled.',
+  ])
+    assert.match(inRussian[text], /[а-яё]/i, text);
   assert.equal(problem(new Error('Unauthorized'), 'ru'), inRussian.Unauthorized);
   assert.equal(problem(new Error('Unauthorized'), 'en'), 'This key does not open the desk.');
   assert.match(problem(new TypeError('Failed to fetch'), 'ru'), /Сервер не ответил/);

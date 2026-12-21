@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, LogOut, RefreshCw, X } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   agreementLabel,
   agreementTitle,
@@ -18,10 +19,12 @@ import {
   word,
   type Row,
 } from '../desk';
+import { keepSession, readEntry, savedSession } from '../deskSession';
 import { useLocale } from '../locale';
 import { countries } from '../network';
 import { timeLimit } from '../timeLimit';
 import { choices, DeskForm, Empty, type Perform } from '../components/DeskForm';
+import { DeskLogin } from '../components/DeskLogin';
 import { DeskRequests, type OpenRequest } from '../components/DeskRequests';
 import type { SourcingLead, SourcingPipeline } from '../components/SourcingOffer';
 import './desk.css';
@@ -49,13 +52,22 @@ const emptyReport = {
     jobs: [] as Row[],
     telegram: { available: false, connected: false, username: '' },
   },
+  otherSessions: 0,
 };
 const currencies = [...new Set(['USD', 'EUR', 'GBP', ...countries.map((c) => c.currency)])];
 
+const refused = (error: unknown) => error instanceof Error && error.message === 'Unauthorized';
+
 export default function DealDesk() {
   const { t, language } = useLocale();
+  const navigate = useNavigate();
+  const { hash, search } = useLocation();
   const [token, setToken] = useState('');
-  const [key, setKey] = useState('');
+  /* Set when the desk was opened through Telegram, not with the key. */
+  const session = useRef('');
+  /* Until the page has looked for a sign-in to use, so a signed-in reader never sees the form. */
+  const [opening, setOpening] = useState(true);
+  const entering = useRef(false);
   const [report, setReport] = useState(emptyReport);
   const latest = useRef(emptyReport);
   const [busy, setBusy] = useState(false);
@@ -103,7 +115,28 @@ export default function DealDesk() {
     latest.current = await request('', 'GET', undefined, auth);
     setReport(latest.current);
   };
-  const fail = (error: unknown) => setMessage({ text: problem(error, language), bad: true });
+  const close = () => {
+    if (session.current) keepSession('');
+    session.current = '';
+    setToken('');
+    latest.current = emptyReport;
+    setReport(emptyReport);
+    setRecord(null);
+    setTelegramLink(null);
+    setMessage(null);
+    setTab('overview');
+  };
+  const fail = (error: unknown) => {
+    // The session ran out or was ended from another browser, so the desk closes here as well.
+    const ended = session.current && refused(error);
+    if (ended) close();
+    setMessage({
+      text: ended
+        ? t('You are signed out here. Sign in again.', 'Вход здесь закончился. Войдите снова.')
+        : problem(error, language),
+      bad: true,
+    });
+  };
   const perform: Perform = async (action, success = t('Saved.', 'Сохранено.')) => {
     setBusy(true);
     setMessage(null);
@@ -130,34 +163,64 @@ export default function DealDesk() {
       fail(error);
     }
   };
-  const login = async (event: FormEvent) => {
-    event.preventDefault();
-    if (busy) return;
+  /* Opens the desk, then the request whose alert led here. */
+  const enter = async (credential: string, wanted: string) => {
+    await load(credential);
+    setToken(credential);
+    const about = latest.current.opportunities.find((item) => item.reference === wanted);
+    if (about) await open(about.id, credential);
+  };
+  const attempt = async (action: () => Promise<unknown>) => {
+    if (busy) return false;
     setBusy(true);
     setMessage(null);
     try {
-      await load(key);
-      setToken(key);
-      setKey('');
-      // An alert links to its own request: /admin#REFERENCE.
-      const wanted = latest.current.opportunities.find(
-        (item) => item.reference === location.hash.slice(1),
-      );
-      if (wanted) await open(wanted.id, key);
+      await action();
+      return true;
     } catch (error) {
       fail(error);
+      return false;
     } finally {
       setBusy(false);
     }
   };
+  const enterWithCode = async (code: string, wanted: string) => {
+    session.current = (await request('/enter', 'POST', { code }, '')).session;
+    keepSession(session.current);
+    await enter(session.current, wanted);
+  };
+  const { code: given, wanted } = readEntry(hash);
+  /* A sign-in this browser remembers, or the code behind the button in Telegram, opens the desk by
+     itself. In an open desk a new address opens its request. */
+  useEffect(() => {
+    // The code works once and does not stay in the address.
+    if (given) void navigate({ search, hash: wanted }, { replace: true });
+    if (entering.current) return;
+    const known = token || savedSession();
+    if (token ? !wanted : !known && !given) {
+      setOpening(false);
+      return;
+    }
+    entering.current = true;
+    void attempt(async () => {
+      if (known) {
+        if (!token) session.current = known;
+        try {
+          return await enter(known, wanted);
+        } catch (error) {
+          if (!given || !refused(error)) throw error;
+          session.current = '';
+        }
+      }
+      await enterWithCode(given, wanted);
+    }).finally(() => {
+      entering.current = false;
+      setOpening(false);
+    });
+  }, [hash]);
   const lock = () => {
-    setToken('');
-    latest.current = emptyReport;
-    setReport(emptyReport);
-    setRecord(null);
-    setTelegramLink(null);
-    setMessage(null);
-    setTab('overview');
+    if (session.current) void request('/leave', 'POST', {}).catch(() => undefined);
+    close();
   };
   const show = (id: string) => {
     setTab(id);
@@ -178,30 +241,15 @@ export default function DealDesk() {
   if (!token)
     return (
       <section className="desk-login wrap">
-        <h1>
-          VlaDDoS <em>Deal Desk.</em>
-        </h1>
-        <p className="desk-lead">
-          {t(
-            'For the person who runs the network. The key stays in this tab only: close it, and the desk is locked again.',
-            'Для того, кто ведёт сеть. Ключ живёт только в этой вкладке: закроете её — и стол снова заперт.',
-          )}
-        </p>
-        <form className="desk-fields" onSubmit={login}>
-          <label data-wide>
-            <span>{t('Operations key', 'Ключ оператора')}</span>
-            <input
-              required
-              type="password"
-              autoComplete="off"
-              value={key}
-              onChange={(event) => setKey(event.target.value)}
-            />
-          </label>
-          <button className="btn" type="submit" aria-disabled={busy || undefined}>
-            {t('Open the desk', 'Открыть стол')}
-          </button>
-        </form>
+        <DeskLogin
+          busy={busy}
+          opening={opening}
+          askForCode={() =>
+            attempt(() => request('/enter/code', 'POST', { language, request: wanted }, ''))
+          }
+          openWithCode={(code) => attempt(() => enterWithCode(code, wanted))}
+          openWithKey={(key) => attempt(() => enter(key, wanted))}
+        />
         {toast}
       </section>
     );
@@ -683,8 +731,8 @@ export default function DealDesk() {
           <h2 id="desk-alerts">{t('Alerts about new requests', 'Уведомления о новых заявках')}</h2>
           <p className="desk-lead">
             {t(
-              'An alert holds the number of the request and a link to it. One that was not delivered stays in line and is sent again.',
-              'В уведомлении — номер заявки и ссылка на неё. Если оно не дошло, оно остаётся в очереди и отправляется снова.',
+              'Every new request is announced at once. An alert that was not delivered stays in line and is sent again.',
+              'О каждой новой заявке вы узнаёте сразу. Если уведомление не дошло, оно остаётся в очереди и отправляется снова.',
             )}
           </p>
           {notifications.telegram.available ? (
@@ -697,7 +745,10 @@ export default function DealDesk() {
                       'Откройте ссылку, нажмите Start в Telegram и вернитесь сюда в течение 10 минут.',
                     )
                   : notifications.telegram.connected
-                    ? t('Your chat is connected.', 'Ваш чат подключён.')
+                    ? t(
+                        'Your chat is connected. A request arrives there whole, and without a sound if it says too little. The same chat opens this desk, so keep it to yourself.',
+                        'Ваш чат подключён. Заявка приходит туда целиком, а если в ней мало данных, то без звука. Этот же чат открывает стол, поэтому держите его при себе.',
+                      )
                     : t('No chat is connected yet.', 'Чат пока не подключён.')}
               </p>
               <p className="desk-actions">
@@ -730,8 +781,24 @@ export default function DealDesk() {
                   </>
                 ) : (
                   <>
+                    {notifications.telegram.connected && (
+                      <button
+                        className="btn"
+                        disabled={busy}
+                        onClick={() =>
+                          void perform(
+                            () => request('/notifications/telegram/test', 'POST', {}),
+                            t('Sent. Look in the chat.', 'Отправлено. Загляните в чат.'),
+                          )
+                        }
+                      >
+                        {report.opportunities.length
+                          ? t('Send me the latest request', 'Прислать последнюю заявку')
+                          : t('Send a test', 'Отправить проверку')}
+                      </button>
+                    )}
                     <button
-                      className="btn"
+                      className={notifications.telegram.connected ? 'btn btn-quiet' : 'btn'}
                       disabled={busy}
                       onClick={() =>
                         void perform(async () => {
@@ -745,23 +812,30 @@ export default function DealDesk() {
                         ? t('Change the chat', 'Сменить чат')
                         : t('Connect Telegram', 'Подключить Telegram')}
                     </button>
-                    {notifications.telegram.connected && (
-                      <button
-                        className="btn btn-quiet"
-                        disabled={busy}
-                        onClick={() =>
-                          void perform(
-                            () => request('/notifications/telegram/test', 'POST', {}),
-                            t('The test message is sent.', 'Проверочное сообщение отправлено.'),
-                          )
-                        }
-                      >
-                        {t('Send a test', 'Отправить проверку')}
-                      </button>
-                    )}
                   </>
                 )}
               </p>
+              {report.otherSessions > 0 && (
+                <p>
+                  {t('The desk is open in other browsers too', 'Стол открыт и в других браузерах')}:{' '}
+                  {report.otherSessions}.{' '}
+                  <button
+                    className="desk-link"
+                    disabled={busy}
+                    onClick={() =>
+                      void perform(
+                        () => request('/leave', 'POST', { others: true }),
+                        t(
+                          'Only this browser is signed in now.',
+                          'Теперь вход остался только здесь.',
+                        ),
+                      )
+                    }
+                  >
+                    {t('Sign out there', 'Выйти там')}
+                  </button>
+                </p>
+              )}
             </>
           ) : (
             !notifications.configured && (
@@ -795,22 +869,36 @@ export default function DealDesk() {
                         {job.delivered_at
                           ? `${t('Delivered', 'Доставлено')} ${moment(job.delivered_at, language)}`
                           : job.attempts
-                            ? `${t('Not delivered', 'Не дошло')} (${job.last_error || '—'}) · ${t('attempts', 'попыток')}: ${job.attempts} · ${t('next', 'следующая')} ${moment(job.next_at, language)}`
+                            ? problem(new Error(job.last_error || '—'), language).replace(/\.$/, '')
                             : t('Waits to be sent', 'Ждёт отправки')}
+                        {job.attempts > 1 && ` · ${t('attempts', 'попыток')}: ${job.attempts}`}
+                        {!job.delivered_at &&
+                          job.attempts > 0 &&
+                          ` · ${t('next', 'следующая')} ${moment(job.next_at, language)}`}
                       </small>
                     </div>
                   </li>
                 ))}
               </ul>
-              <p className="desk-actions">
-                <button
-                  className="btn btn-quiet"
-                  disabled={busy || !notifications.configured}
-                  onClick={() => void perform(() => request('/notifications/retry', 'POST', {}))}
-                >
-                  {t('Send what waits', 'Отправить ожидающие')}
-                </button>
-              </p>
+              {notifications.pending > 0 && (
+                <p className="desk-actions">
+                  <button
+                    className="btn btn-quiet"
+                    disabled={busy || !notifications.configured}
+                    onClick={() =>
+                      void perform(
+                        () => request('/notifications/retry', 'POST', {}),
+                        t(
+                          'Tried again. The list shows how it went.',
+                          'Попробовали ещё раз. Чем кончилось, видно в списке.',
+                        ),
+                      )
+                    }
+                  >
+                    {t('Send what waits', 'Отправить ожидающие')}
+                  </button>
+                </p>
+              )}
             </>
           ) : (
             <Empty>{t('Nothing here yet.', 'Пока пусто.')}</Empty>

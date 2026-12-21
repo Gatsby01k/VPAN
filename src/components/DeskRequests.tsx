@@ -1,16 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { listedRequests } from '../../shared/message.mjs';
+import { contactLinks, requestFacts, requestWords } from '../../shared/request.mjs';
 import { companyLabel, day, historyLine, moment, requestTitle, word, type Row } from '../desk';
 import { useLocale } from '../locale';
-import {
-  capabilities,
-  companyTypes,
-  countries,
-  industries,
-  label,
-  paymentMethodLabel,
-} from '../network';
+import { capabilities, companyTypes, countries, industries, label } from '../network';
 import { DeskForm, Empty, type DeskRequest, type Perform } from './DeskForm';
 import { SourcingOffer, type SourcingLead } from './SourcingOffer';
 
@@ -43,7 +37,7 @@ const searchText = (row: Row) =>
     row.profile.message,
     row.profile.markets,
     row.profile.category,
-    ...(row.profile.methods ?? []),
+    ...[row.profile.methods ?? []].flat(),
     ...[
       ...pick(row.profile.countries, countries),
       ...pick(row.profile.capabilities, capabilities),
@@ -52,38 +46,6 @@ const searchText = (row: Row) =>
   ]
     .join(' ')
     .toLowerCase();
-
-function useWords() {
-  const { t, language } = useLocale();
-  const queues: Record<string, string> = {
-    review: t('To read', 'Разобрать'),
-    check: t('Check what they may do', 'Проверить полномочия'),
-    context: t('Too little said, no alert', 'Мало данных, без уведомления'),
-  };
-  const directions: Record<string, string> = {
-    mixed: t('Several roles', 'Несколько ролей'),
-    request: t('Is looking', 'Ищет'),
-    proposal: t('Offers', 'Предлагает'),
-    unknown: t('Not clear yet', 'Пока неясно'),
-  };
-  return {
-    queues,
-    list: (ids: unknown, items: Named[]) =>
-      pick(ids, items)
-        .map((item) => label(item, language))
-        .join(', '),
-    methods: (ids: string[] | undefined) =>
-      (ids ?? []).map((method) => paymentMethodLabel(method, language)).join(', '),
-    wants: ({ side, profile: { intake } }: Row) =>
-      intake && !intake.classified
-        ? directions[intake.direction]
-        : side === 'need'
-          ? directions.request
-          : side === 'offer'
-            ? directions.proposal
-            : directions.unknown,
-  };
-}
 
 /* What the operator decides about a request. It keeps unsaved changes while notes are added. */
 function Decision({
@@ -208,7 +170,7 @@ function RequestRecord({
   close,
 }: Props & { record: OpenRequest }) {
   const { t, language } = useLocale();
-  const words = useWords();
+  const words = requestWords(language);
   const { profile } = row;
   const sheet = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -222,68 +184,6 @@ function RequestRecord({
     return saved;
   };
   const points = profile.intake ? listedRequests(profile.message) : [];
-  const roles: Record<string, string> = {
-    licensed: t('Holds its own licence', 'Есть своя лицензия'),
-    agent: t('Works as an agent', 'Работает как агент'),
-    'not-required': t('Says no licence is needed', 'Говорят, что лицензия не нужна'),
-    unsure: t('Not sure', 'Не уверены'),
-  };
-  const origins: [key: string, name: string][] = [
-    ['ref', t('affiliate link', 'ссылка аффилиата')],
-    ['source', t('source', 'источник')],
-    ['medium', t('channel', 'канал')],
-    ['campaign', t('campaign', 'кампания')],
-    ['entry', t('site section', 'раздел сайта')],
-    ['landing', t('first page', 'первая страница')],
-    ['referrer', t('from site', 'с сайта')],
-  ];
-  const facts: [name: string, value: ReactNode][] = (
-    [
-      [
-        t('Wants', 'Чего хочет'),
-        [words.wants(row), words.list([row.industry], industries) || profile.category],
-      ],
-      [t('Countries', 'Страны'), [words.list(profile.countries, countries) || profile.markets]],
-      [t('What exactly', 'Что именно'), [words.list(profile.capabilities, capabilities)]],
-      [
-        t('Methods and currencies', 'Методы и валюты'),
-        [words.methods(profile.methods), profile.settlementCurrencies?.join(', ')],
-      ],
-      [t('Company', 'Кто они'), [words.list([profile.companyType], companyTypes)]],
-      [t('Looking for', 'Кого ищут'), [words.list([profile.targetType], companyTypes)]],
-      [
-        t('Role, in their words', 'Роль, с их слов'),
-        [roles[profile.licensingStatus], profile.licensingContext],
-      ],
-      [t('Terms, in their words', 'Условия, с их слов'), [profile.commercialIntent]],
-      [
-        t('Asked us for', 'О чём просят нас'),
-        [
-          profile.requestedService === 'psp-fit-review' &&
-            t('a review of payment providers', 'проверить платёжных провайдеров'),
-          profile.requestedService === 'sourcing-quote' &&
-            t('the price of a search', 'цену подбора'),
-        ],
-      ],
-      [
-        t('Topics in the text, unchecked', 'Темы из текста, без проверки'),
-        [words.list(profile.intake?.industries, industries)],
-      ],
-      [
-        t('Came from', 'Откуда пришли'),
-        origins
-          .filter(([key]) => row.attribution?.[key])
-          .map(
-            ([key, name]) =>
-              `${name}: ${key === 'entry' ? word(row.attribution[key], language) : row.attribution[key]}`,
-          ),
-      ],
-      [t('Queue', 'Очередь'), [words.queues[profile.intake?.route]]],
-    ] as [string, unknown[]][]
-  ).flatMap(([name, values]) => {
-    const text = values.filter(Boolean).join(' · ');
-    return text ? [[name, text] as [string, string]] : [];
-  });
   const between = (other: string) =>
     report.introductions.find(
       (item) =>
@@ -291,6 +191,7 @@ function RequestRecord({
         [item.demand_id, item.supply_id].includes(other),
     );
   const anonymous = row.company_name === 'Company not yet supplied';
+  const contacts = contactLinks(row.contacts);
   return (
     <article className="desk-record" ref={sheet} tabIndex={-1} aria-labelledby="desk-record">
       <header>
@@ -306,6 +207,15 @@ function RequestRecord({
             .filter(Boolean)
             .join(' · ')}
         </p>
+        {contacts.length > 0 && (
+          <p className="desk-actions">
+            {contacts.map(({ contact, href }) => (
+              <a className="desk-link" href={href} key={contact}>
+                {t('Write to', 'Написать')} {contact}
+              </a>
+            ))}
+          </p>
+        )}
       </header>
       <section className="desk-record-brief">
         {points.length > 0 ? (
@@ -326,10 +236,10 @@ function RequestRecord({
           </p>
         )}
         <dl className="desk-facts">
-          {facts.map(([name, value]) => (
-            <div key={name}>
-              <dt>{name}</dt>
-              <dd>{value}</dd>
+          {requestFacts(row, language).map((fact) => (
+            <div key={fact.id}>
+              <dt>{fact.name}</dt>
+              <dd>{fact.text}</dd>
             </div>
           ))}
         </dl>
@@ -394,9 +304,11 @@ function RequestRecord({
               request('/opportunities/' + row.id, 'PATCH', {
                 profile: {
                   ...values,
-                  methods: (profile.methods ?? []).filter((method: string) =>
-                    local.some((item) => item.methods.includes(method)),
-                  ),
+                  methods: [profile.methods ?? []]
+                    .flat()
+                    .filter((method: string) =>
+                      local.some((item) => item.methods.includes(method)),
+                    ),
                   settlementCurrencies: (profile.settlementCurrencies ?? []).filter(
                     (currency: string) => local.some((item) => item.currency === currency),
                   ),
@@ -522,7 +434,7 @@ function RequestRecord({
 export function DeskRequests(props: Props) {
   const { report, record, open } = props;
   const { t, language } = useLocale();
-  const words = useWords();
+  const words = requestWords(language);
   const [query, setQuery] = useState('');
   const [stage, setStage] = useState('');
   const [queue, setQueue] = useState('');

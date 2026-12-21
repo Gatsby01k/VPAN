@@ -240,3 +240,32 @@ test('the workspace signs in and keeps its threads through the managed service',
   assert.equal((await call('/api/account/sign-out', { method: 'POST', session })).status, 200);
   assert.equal((await call('/api/account', { session })).status, 401);
 });
+
+test('no query names a column with an SQL keyword, which production would return in capitals', () => {
+  // The client of the remote database rewrites every query it sends: "MAX(sent_at) AS last" comes
+  // back as LAST, so row.last is missing on the live site and nowhere else.
+  const keywords = new Set(
+    `abort action after always analyze asc attach before begin by cascade cast column conflict
+     current database deferred desc detach do each end exclude exclusive explain fail first
+     following for generated groups if ignore immediate indexed initially instead key last match
+     materialized no nulls of offset others partition plan pragma preceding query raise range
+     recursive reindex release rename replace restrict rollback row rows savepoint temp temporary
+     ties trigger unbounded vacuum view virtual with without`.split(/\s+/),
+  );
+  const root = new URL('../', import.meta.url);
+  const files = fs.readdirSync(new URL('operations/', root)).map((name) => 'operations/' + name);
+  const names = ['server.mjs', ...files].flatMap((file) =>
+    [...fs.readFileSync(new URL(file, root), 'utf8').matchAll(/\bAS (\w+)/g)].map((match) => [
+      file,
+      match[1],
+    ]),
+  );
+  assert.ok(
+    names.some(([, name]) => name === 'company_name'),
+    'no query was read',
+  );
+  assert.deepEqual(
+    names.filter(([, name]) => keywords.has(name.toLowerCase())),
+    [],
+  );
+});

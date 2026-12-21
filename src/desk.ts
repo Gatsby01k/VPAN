@@ -65,13 +65,6 @@ const words: Record<string, readonly [en: string, ru: string]> = {
   'request monthly statement': ['Ask for the monthly statement', 'Запросить отчёт за месяц'],
   'complete signed schedule': ['Fill in the payment terms', 'Заполнить порядок выплат'],
   'review affiliate payout': ['Pay the affiliate', 'Выплатить аффилиату'],
-  // Where on the site a request was written
-  'payment-atlas': ['Markets', 'Рынки'],
-  'mozambique-brief': ['Mozambique', 'Мозамбик'],
-  'payment-route': ['Payment route', 'Маршрут платежа'],
-  'payment-fee-check': ['Fee check', 'Проверка комиссий'],
-  'pix-fit-check': ['Pix check', 'Проверка Pix'],
-  'provider-fit-check': ['Provider check', 'Проверка провайдеров'],
   // What happened to a request
   qualification: ['Qualification', 'Проверка'],
   introduction: ['Introduction proposed', 'Знакомство предложено'],
