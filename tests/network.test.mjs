@@ -568,12 +568,17 @@ test('public editorial pages prerender provider checks, route planner and partne
   assert.match(html, /href="\/payment-provider-fit"/);
   assert.match(html, /href="\/tools#forge"/);
   assert.match(html, /class="tools-index"/);
-  assert.doesNotMatch(html, /id="deal"|class="vn-planner"/);
+  // The home page shows the six tools as cards; the tools themselves stay on their pages.
+  assert.equal(html.match(/class="suite-card"/g)?.length, 6);
+  assert.doesNotMatch(html, /id="deal"|class="tools-route"/);
   assert.doesNotMatch(html, /home-intention|data-intent=|I NEED|I OFFER/);
   const tools = await (await fetch(f.base + '/tools')).text();
   assert.match(tools, /href="\/payment-provider-fit\/india-upi"/);
   assert.match(tools, /href="\/payment-provider-fit\/kenya-mpesa"/);
-  assert.match(tools, /class="vn-planner"/);
+  // The route planner is open on the page, under the same six cards that open it.
+  assert.equal(tools.match(/class="suite-card"/g)?.length, 6);
+  assert.match(tools, /href="#forge"/);
+  assert.match(tools, /<div id="exchange" class="tools-route">/);
   assert.match(tools, /id="forge"/);
   assert.match(tools, /Example route/);
   assert.match(tools, /Trace the funds to the account/);
@@ -840,7 +845,7 @@ test('one composer replaces the old entry paths and keeps the payment tools disc
   }
 });
 
-test('the fee calculator is indexable in both languages and linked from pricing-related pages', async (t) => {
+test('the fee audit is indexable in both languages, opens on a worked example and is linked from pricing-related pages', async (t) => {
   const f = await fixture(t);
   const route = '/payment-fee-calculator';
   for (const lang of ['en', 'ru']) {
@@ -848,16 +853,21 @@ test('the fee calculator is indexable in both languages and linked from pricing-
     assert.equal(page.status, 200);
     const html = await page.text();
     assert.match(html, new RegExp('<html lang="' + lang + '"'));
-    assert.match(html, /class="fee-console"/);
-    assert.match(html, /class="fee-result-actions"/);
-    assert.match(html, lang === 'ru' ? /Посмотреть пример сравнения/ : /See a comparison example/);
+    assert.match(html, /class="audit-console"/);
+    assert.match(html, /class="audit-actions"/);
+    assert.match(
+      html,
+      lang === 'ru' ? /Подставить пример в поля/ : /Open the example in the fields/,
+    );
+    // The worked example is priced on the server: fees 3.80% plus cash held makes 4.50%.
+    assert.match(html, lang === 'ru' ? /class="audit-rate">4,50\s%/ : /class="audit-rate">4\.50%/);
     const suffix = lang === 'ru' ? '\\?lang=ru' : '';
     assert.match(html, new RegExp('rel="canonical" href="https://[^"]+' + route + suffix + '"'));
     const staticHtml = fs.readFileSync(
       path.join('dist', '__pages', lang, route, 'index.html'),
       'utf8',
     );
-    assert.match(staticHtml, /class="fee-console"/);
+    assert.match(staticHtml, /class="audit-console"/);
   }
   const [sitemap, guide, worksheet] = await Promise.all(
     ['/sitemap.xml', '/knowledge/payment-reconciliation-checklist', '/payment-provider-rfp'].map(

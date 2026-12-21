@@ -91,7 +91,7 @@ body {
   outline: 2px solid var(--counter-thread);
   outline-offset: 3px;
 }
-:is(.future-scene, .route-result, .fee-result, .thread-cloth) {
+:is(.future-scene, .route-result, .ink-ticket, .thread-cloth) {
   --btn-hover: var(--counter-ivory);
   --btn-hover-text: var(--counter-ink);
   --btn-quiet: var(--counter-ivory);

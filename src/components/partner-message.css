@@ -130,30 +130,6 @@
   font-size: var(--fs-body);
 }
 /* Only the planner's own heading: the tool inside has disclosures of its own. */
-.vn-planner {
-  position: relative;
-}
-.vn-planner > summary {
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: var(--counter-span);
-  margin: 0 auto;
-  padding: 22px 0;
-  font: 540 var(--fs-heading)/1.2 var(--counter-display);
-  border-top: 1px solid #997f5e66;
-}
-.vn-planner > summary::-webkit-details-marker {
-  display: none;
-}
-.vn-planner > summary:after {
-  content: '+';
-  color: var(--wine, #98134b);
-}
-.vn-planner[open] > summary:after {
-  content: '−';
-}
 .counterpart-home .world-cover-title h1 em {
   font-size: 1.08em;
   line-height: 1.07;

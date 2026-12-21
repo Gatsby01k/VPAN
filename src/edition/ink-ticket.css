@@ -1,0 +1,113 @@
+/* ── The ink ticket: the dark card a tool prints its result on ─────────────────────────────────
+   Shared by the fee audit and the PSP scorecard; the deal simulator keeps its own. */
+.ink-remove {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #92623573;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--counter-dim);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ink-remove:hover {
+  border-color: var(--counter-mark);
+  color: var(--counter-mark);
+}
+.ink-ticket {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(24px, 3vw, 44px);
+  color: #fff3df;
+  background:
+    radial-gradient(ellipse at 25% 30%, #34251e, #17100e 85%), url('/assets/editorial/paper.webp');
+  background-blend-mode: multiply;
+  outline: 1px solid #d4a36799;
+  outline-offset: -9px;
+  box-shadow:
+    0 14px 30px -16px #351706a6,
+    0 2px 4px #46290454;
+}
+.ink-ticket header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e6bb7852;
+}
+.ink-ticket h2 {
+  margin: 0;
+  font: 540 var(--fs-heading) / 1.1 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.035em;
+}
+.ink-ticket header b {
+  color: #f5ca89;
+  font: 660 var(--fs-small) / 1.5 var(--counter-meta);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ink-ticket h3 {
+  margin: 0;
+  color: #f5ca89;
+  font: 660 var(--fs-small) / 1.5 var(--counter-meta);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ink-bar {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 6px;
+  background: #ffffff1c;
+}
+.ink-bar > span:first-child {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #d6a361, #f5ca89);
+}
+.ink-bar-today {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff3df;
+}
+.ink-peek {
+  display: none;
+}
+@media (max-width: 960px) {
+  /* While the fields fill the screen, the rate rides along at the bottom; it stops where the
+     fields end and the ticket takes over. */
+  .ink-peek {
+    position: sticky;
+    bottom: 12px;
+    z-index: 2;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    min-height: 56px;
+    margin-top: 16px;
+    padding: 12px 18px;
+    color: #fff3df;
+    background: #1d1411;
+    outline: 1px solid #d4a36799;
+    outline-offset: -5px;
+    box-shadow: 0 10px 24px -12px #351706b3;
+    font: 650 var(--fs-small) / 1.2 var(--counter-sans);
+    text-decoration: none;
+  }
+  .ink-peek strong {
+    margin-left: auto;
+    font: 520 1.75rem / 1 var(--counter-display);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .ink-peek span:last-child {
+    color: #ff4c96;
+    font-size: 1.25rem;
+  }
+}

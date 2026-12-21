@@ -1,0 +1,508 @@
+/* ── Fee audit: a month on paper beside the dark ticket that prices it ───────────────────────
+   The inputs are cards on the paper, the result is the ink ticket the deal simulator also uses,
+   held in view while the fields scroll by on a wide screen. Figures always use lining digits:
+   the display face in Russian draws old-style ones otherwise. */
+.audit {
+  --audit-line: #b08a5c66;
+  padding-block: clamp(40px, 6vw, 96px) clamp(56px, 7vw, 112px);
+}
+.audit-inner {
+  width: var(--counter-span);
+  margin-inline: auto;
+}
+.audit-console {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: start;
+}
+
+/* Inputs */
+.audit-card {
+  padding: clamp(20px, 2.4vw, 36px);
+  border: 1px solid var(--audit-line);
+  background: #fff8eb99;
+}
+.audit-card + .audit-card {
+  margin-top: clamp(16px, 1.6vw, 24px);
+}
+.audit-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.audit-card h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45em;
+  margin: 0;
+  font: 520 var(--fs-heading) / 1 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.035em;
+}
+.audit-step {
+  color: var(--counter-thread);
+  font-style: italic;
+  font-weight: 480;
+}
+.audit-currency {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--counter-dim);
+  font: 650 var(--fs-small) / 1.2 var(--counter-sans);
+}
+.audit-currency select {
+  min-height: 44px;
+  font: 650 var(--fs-small) / 1 var(--counter-sans);
+}
+.audit-hint {
+  max-width: 46em;
+  margin: 10px 0 0;
+  color: var(--counter-dim);
+  font: 500 var(--fs-small) / 1.5 var(--counter-sans);
+}
+.audit-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 16px;
+  margin-top: 18px;
+}
+.audit-field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  color: var(--counter-dim);
+  font: 650 var(--fs-small) / 1.3 var(--counter-sans);
+}
+.audit-input {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 48px;
+  overflow: hidden;
+  border: 1px solid var(--control-line);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+.audit-input:focus-within {
+  outline: 2px solid var(--counter-thread);
+  outline-offset: 1px;
+}
+.audit-input input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  align-self: stretch;
+  padding: 0 12px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--counter-ink);
+  font: 650 var(--fs-body) / 1 var(--counter-sans);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.audit-input input::placeholder {
+  color: #9c8a76;
+  font-weight: 500;
+}
+.audit-input i {
+  padding-right: 12px;
+  color: var(--counter-dim);
+  font: 600 var(--fs-small) / 1 var(--counter-sans);
+  font-style: normal;
+  white-space: nowrap;
+}
+.audit-field[data-problem] .audit-input {
+  border-color: var(--counter-mark);
+  box-shadow: inset 0 0 0 1px var(--counter-mark);
+}
+.audit-field small {
+  color: var(--counter-mark);
+  font: 650 var(--fs-small) / 1.3 var(--counter-sans);
+}
+.audit-more {
+  margin-top: 14px;
+  border-top: 1px solid var(--audit-line);
+}
+.audit-more summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  cursor: pointer;
+  color: var(--counter-mark);
+  font: 700 var(--fs-small) / 1.2 var(--counter-sans);
+  list-style: none;
+}
+.audit-more summary::-webkit-details-marker {
+  display: none;
+}
+.audit-more summary::before {
+  content: '+';
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 15px;
+  line-height: 1;
+}
+.audit-more[open] summary::before {
+  content: '−';
+}
+.audit-more > .audit-fields {
+  margin-top: 4px;
+}
+
+/* Offers: each a lettered strip under the month. */
+.audit-offer-list {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.audit-offer {
+  padding: 16px 16px 4px;
+  border-left: 3px solid var(--counter-thread);
+  background: #f4ead980;
+}
+.audit-offer-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.audit-offer-letter {
+  color: var(--counter-thread);
+  font: italic 520 var(--fs-heading) / 1 var(--counter-display);
+  font-variant-numeric: lining-nums;
+}
+.audit-offer-name {
+  flex: 1;
+  min-width: 0;
+}
+.audit-offer-name input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dashed #92623573;
+  background: transparent;
+  color: var(--counter-ink);
+  font: 520 clamp(1.125rem, 1rem + 0.5vw, 1.375rem) / 1 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.02em;
+}
+.audit-offer-name input:focus-visible {
+  outline: 2px solid var(--counter-thread);
+  outline-offset: 2px;
+}
+.audit-offer .audit-fields {
+  margin-top: 12px;
+}
+.audit-add {
+  margin-top: 16px;
+}
+
+/* The ticket */
+.audit-output {
+  position: sticky;
+  top: calc(var(--counter-header-height) + 16px);
+}
+.audit-rate {
+  margin: 20px 0 0;
+  color: #fff3df;
+  font: 500 clamp(3.5rem, 1.8rem + 4.6vw, 6.25rem) / 0.9 var(--counter-display);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.045em;
+}
+.audit-rate-note {
+  margin: 12px 0 0;
+  color: #e9d6b8;
+  font: 500 var(--fs-body) / 1.45 var(--counter-sans);
+}
+.audit-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin: 24px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid #e6bb7852;
+}
+.audit-stats dt {
+  color: #d8bf98;
+  font: 600 var(--fs-small) / 1.3 var(--counter-sans);
+}
+.audit-stats dd {
+  margin: 4px 0 0;
+  font: 520 clamp(1.375rem, 1rem + 1vw, 1.875rem) / 1.05 var(--counter-display);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.02em;
+}
+.audit-threshold {
+  margin: 18px 0 0;
+  color: #e3cfae;
+  font: 500 var(--fs-small) / 1.5 var(--counter-sans);
+}
+.audit-threshold b {
+  color: #9fe0b1;
+  font-weight: 700;
+}
+.audit-threshold[data-over] b {
+  color: #ff8fbc;
+}
+.audit-ranking {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid #e6bb7852;
+}
+.audit-ranking ol {
+  display: grid;
+  gap: 16px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.audit-ranking li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: baseline;
+}
+.audit-offer-label {
+  overflow: hidden;
+  font: 520 clamp(1.125rem, 1rem + 0.5vw, 1.375rem) / 1.1 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.audit-ranking strong {
+  font: 520 clamp(1.25rem, 1rem + 0.8vw, 1.75rem) / 1 var(--counter-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.audit-delta {
+  grid-column: 1 / -1;
+  font: 700 var(--fs-small) / 1.3 var(--counter-sans);
+  font-variant-numeric: tabular-nums;
+}
+.audit-ranking li[data-direction='saves'] .audit-delta {
+  color: #9fe0b1;
+}
+.audit-ranking li[data-direction='costs'] .audit-delta {
+  color: #ff8fbc;
+}
+.audit-ranking li[data-direction='costs'] .ink-bar > span:first-child {
+  background: linear-gradient(90deg, #c2185b, #ff4c96);
+}
+.audit-ranking small {
+  grid-column: 1 / -1;
+  color: #cdb592;
+  font: 500 var(--fs-small) / 1.4 var(--counter-sans);
+}
+.audit-levers {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid #e6bb7852;
+}
+.audit-levers ol {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: lever;
+}
+.audit-levers li {
+  position: relative;
+  padding-left: 30px;
+  color: #f3e3c9;
+  font: 500 var(--fs-small) / 1.55 var(--counter-sans);
+  counter-increment: lever;
+}
+.audit-levers li::before {
+  content: counter(lever);
+  position: absolute;
+  left: 0;
+  top: -0.1em;
+  color: #ff4c96;
+  font: italic 520 1.25rem / 1.2 var(--counter-display);
+  font-variant-numeric: lining-nums;
+}
+.audit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.audit-privacy {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  color: var(--counter-dim);
+  font: 500 var(--fs-small) / 1.5 var(--counter-sans);
+}
+
+/* Paid sourcing, method and the related tools under the console. */
+.audit-offer-block {
+  margin-top: clamp(48px, 6vw, 96px);
+  border: 1px solid var(--audit-line);
+  background: linear-gradient(#e8d6b8e6, #e8d6b8e6), url('/assets/editorial/paper.webp');
+}
+.audit-offer-block-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px clamp(18px, 3vw, 48px);
+  padding: clamp(22px, 3vw, 42px);
+}
+.audit-offer-block h2 {
+  margin: 0;
+  font: 520 var(--fs-heading) / 1.05 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.035em;
+}
+.audit-offer-block p {
+  max-width: 68ch;
+  margin: 10px 0 0;
+  color: #4d3d2f;
+  line-height: 1.6;
+}
+.fee-request[hidden] {
+  display: none;
+}
+.fee-request:not([hidden]) {
+  padding: clamp(18px, 3vw, 42px);
+  border: 0;
+  border-top: 1px solid var(--audit-line);
+  border-radius: 0;
+  background: #fff8eb8c;
+}
+.fee-request .route-input-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.audit-method {
+  margin-top: clamp(28px, 3vw, 44px);
+  border-top: 1px solid var(--audit-line);
+  border-bottom: 1px solid var(--audit-line);
+}
+.audit-method summary {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  cursor: pointer;
+  font: 520 var(--fs-heading) / 1.1 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.03em;
+}
+.audit-method > :is(ul, p) {
+  max-width: 78ch;
+  margin: 0 0 18px;
+  color: #4d3d2f;
+  line-height: 1.6;
+}
+.audit-method li + li {
+  margin-top: 8px;
+}
+.audit-sources a,
+.audit-related a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--counter-mark);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.audit-related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-top: 18px;
+}
+.audit-print-head {
+  display: none;
+}
+#audit-result {
+  scroll-margin-top: calc(var(--counter-header-height) + 12px);
+}
+
+@media (max-width: 1100px) {
+  .audit-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 960px) {
+  .audit-console {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .audit-output {
+    position: static;
+  }
+  .audit-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .audit-offer-block-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fee-request .route-input-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fee-request .route-input-grid label:last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 640px) {
+  .audit-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .audit-card-head {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 330px) {
+  .audit-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Print or save as PDF: the ticket alone, under a dated line. */
+@media print {
+  body[data-print-audit] {
+    background: white;
+  }
+  body[data-print-audit]
+    :is(
+      #root > :not(main),
+      #main > :not(.audit),
+      .audit-editor,
+      .audit-actions,
+      .audit-offer-block,
+      .audit-method,
+      .audit-related
+    ) {
+    display: none !important;
+  }
+  body[data-print-audit] :is(.audit, .audit-console, .audit-output) {
+    display: block;
+    position: static;
+    padding: 0;
+  }
+  body[data-print-audit] .audit-print-head {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    color: #2b1f19;
+    font: 600 12px / 1.4 var(--counter-sans);
+  }
+  body[data-print-audit] .ink-ticket {
+    max-width: 640px;
+    margin: auto;
+    break-inside: avoid;
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

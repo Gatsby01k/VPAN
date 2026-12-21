@@ -7,12 +7,12 @@ import { PartnerMessage, type DraftHandle } from '../components/PartnerMessage';
 import { NLink as Link } from '../components/NetworkLayout';
 import { Engraving, HeroImpression } from '../components/CounterpartArt';
 import { RegionImpression } from '../components/MarketImpression';
-import { paymentCostPath, providerFitPath, regions } from '../network';
-import { paymentRfpPath } from '../paymentRfp';
+import { regions } from '../network';
 import { paymentRouteLink } from '../paymentRoute';
 import { PageThread, ThreadPoint } from '../edition/PageThread';
 import { IntroductionScene } from '../edition/IntroductionScene';
 import { ProofTags } from '../edition/ProofTags';
+import { ToolSuite } from '../edition/ToolSuite';
 import { requestSpin, type WheelPick } from '../edition/wheel-pick';
 import '../counterpart-home.css';
 import '../edition/tools.css';
@@ -81,65 +81,22 @@ export function MessageCover({ draftRef }: { draftRef?: Ref<DraftHandle> }) {
 function ToolsIndex() {
   const { t } = useLocale();
   const { data } = useGrowth();
-  const tools = [
-    [
-      '/tools#deal',
-      t('Deal simulator', 'Расчёт сделки'),
-      t('How a referral fee is shared', 'Как делится комиссия между партнёрами'),
-    ],
-    [
-      providerFitPath,
-      t('Provider check', 'Проверка PSP'),
-      t('Who can sign with your company', 'Кто заключит договор с вашей компанией'),
-    ],
-    [
-      paymentRouteLink(),
-      t('Route plan', 'План платежей'),
-      t('Market, methods and checks in one plan', 'Рынок, методы и проверки в одном плане'),
-    ],
-    [
-      paymentCostPath,
-      t('Fee calculator', 'Калькулятор комиссий'),
-      t('Your effective rate and break-even', 'Эффективная и предельная ставка'),
-    ],
-    [
-      paymentRfpPath,
-      t('PSP quotes', 'Предложения PSP'),
-      t('One request, replies side by side', 'Один запрос, ответы рядом'),
-    ],
-    [
-      '/tools#future',
-      t('Payments 2030', 'Платежи 2030'),
-      t('Cards, local rails, AI agents', 'Карты, местные системы, ИИ-агенты'),
-    ],
-  ];
   return (
     <section className="tools-index" aria-labelledby="tools-index-title">
       <ThreadPoint kind="end" className="tools-index-end" />
       <header className="tools-index-head">
-        <p className="world-label">{t('Free to use', 'Бесплатно')}</p>
+        <p className="world-label">{t('Free, no sign-up', 'Бесплатно, без регистрации')}</p>
         <h2 id="tools-index-title">
           {t('Before the first', 'До первого')} <em>{t('conversation.', 'разговора.')}</em>
         </h2>
         <p className="tools-index-lead">
           {t(
-            'Six tools to prepare a request on your own, before anyone is introduced.',
-            'Шесть инструментов, чтобы подготовить запрос самому, ещё до знакомства.',
+            'Six tools that work on your own figures and hand back a file you can forward. Your numbers stay in your browser.',
+            'Шесть инструментов считают на ваших цифрах и отдают файл, который можно переслать. Цифры остаются в браузере.',
           )}
         </p>
       </header>
-      <ol className="tools-index-list">
-        {tools.map(([path, name, note], index) => (
-          <li key={path}>
-            <Link to={path}>
-              <span className="tools-index-n">{String(index + 1).padStart(2, '0')}</span>
-              <strong>{name}</strong>
-              <span>{note}</span>
-              <ArrowUpRight size={22} aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
-      </ol>
+      <ToolSuite />
       <aside className="tools-index-notes" aria-label={t('Field notes', 'Материалы')}>
         <p className="world-label">{t('Field notes', 'Материалы')}</p>
         <ul>
