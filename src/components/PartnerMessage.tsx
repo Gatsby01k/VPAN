@@ -31,7 +31,7 @@ import {
 import { PartnerSentence } from '../edition/PartnerSentence';
 import type { WheelPick } from '../edition/wheel-pick';
 import { useLocale } from '../locale';
-import { saveOpportunity, validOpportunityContact } from '../opportunitySubmission';
+import { contactIn, saveOpportunity, validOpportunityContact } from '../opportunitySubmission';
 import { ThreadTag, tagDay } from '../edition/ThreadTag';
 import { newThreadKey, rememberThread, threadPath } from '../threads';
 import { useTelegramDelivery } from '../useDelivery';
@@ -122,12 +122,7 @@ export function PartnerMessage({
   const text = full.trim();
   const hasBody = !!sentence || (!!text && text !== initial.trim());
   const summary = useMemo(() => readMessage(full.slice(0, messageLimit)), [full]);
-  const suggested = useMemo(() => {
-    const hits = text.match(
-      /(?<![\p{L}\p{N}_.+-])(?:[\w.+-]+@[\w.-]+\.[a-z]{2,}|@[a-z][a-z0-9_]{4,31})(?![\p{L}\p{N}_])/giu,
-    );
-    return hits?.length === 1 && hits[0].length <= 180 ? hits[0] : '';
-  }, [text]);
+  const suggested = useMemo(() => contactIn(text), [text]);
   const contact = reply ?? suggested;
   const local = summary.countries.map((id) =>
     label(

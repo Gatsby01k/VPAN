@@ -37,3 +37,17 @@ export const bound = (text: string) =>
 /** The same words for a file, a message or a search box: ordinary spaces, digit groups kept. */
 export const plain = (text: string) =>
   text.replace(/(\D)\u00a0|\u00a0(?=\D)/g, (_, before = '') => before + ' ');
+
+/** Names a line break would split: a short part and what its hyphen joins to it, as in M-Pesa,
+    e-Mola, QR-код, 18-digit. The text comes back in turn: plain, name, plain, name, plain. */
+export function keptParts(text: string) {
+  const parts: string[] = [];
+  let from = 0;
+  // The character before a name is matched, because Safari before 16.4 cannot look back at it.
+  for (const hit of text.matchAll(/(^|[^\p{L}\p{N}-])([\p{L}\p{N}]{1,3}-\p{L}[\p{L}\p{N}]*)/gu)) {
+    const at = hit.index + hit[1].length;
+    parts.push(text.slice(from, at), hit[2]);
+    from = at + hit[2].length;
+  }
+  return [...parts, text.slice(from)];
+}

@@ -283,13 +283,20 @@
   padding: 0;
   list-style: none;
 }
+/* The name and its rate on one line, the rest under them. Not a grid: aligned to the baseline, it
+   keeps the old column width in Safari when the rate grows. */
 .audit-ranking li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 16px;
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
+  gap: 4px 16px;
+}
+.audit-ranking li > :is(.audit-delta, small) {
+  flex: 0 0 100%;
 }
 .audit-offer-label {
+  flex: 1 1 0;
+  min-width: 0;
   overflow: hidden;
   font: 520 clamp(1.125rem, 1rem + 0.5vw, 1.375rem) / 1.1 var(--counter-display);
   font-variant-numeric: lining-nums;
@@ -301,7 +308,6 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 .audit-delta {
-  grid-column: 1 / -1;
   font: 700 var(--fs-small) / 1.3 var(--counter-sans);
   font-variant-numeric: tabular-nums;
 }
@@ -315,7 +321,6 @@
   background: linear-gradient(90deg, #c2185b, #ff4c96);
 }
 .audit-ranking small {
-  grid-column: 1 / -1;
   color: #cdb592;
   font: 500 var(--fs-small) / 1.4 var(--counter-sans);
 }

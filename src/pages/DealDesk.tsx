@@ -20,6 +20,7 @@ import {
 } from '../desk';
 import { useLocale } from '../locale';
 import { countries } from '../network';
+import { timeLimit } from '../timeLimit';
 import { choices, DeskForm, Empty, type Perform } from '../components/DeskForm';
 import { DeskRequests, type OpenRequest } from '../components/DeskRequests';
 import type { SourcingLead, SourcingPipeline } from '../components/SourcingOffer';
@@ -92,7 +93,7 @@ export default function DealDesk() {
         ...(body ? { 'Content-Type': 'application/json' } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(15000),
+      signal: timeLimit(15000),
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || t('It was not saved.', 'Не сохранилось.'));

@@ -1,3 +1,5 @@
+import { timeLimit } from './timeLimit';
+
 /* A requester's threads, remembered in this browser. The key alone opens a thread: it lives
    here and in the private link, and reaches the server only in a request header. */
 export type SavedThread = { reference: string; key: string; at: string };
@@ -72,7 +74,7 @@ export async function loadThread(key: string, signal?: AbortSignal) {
   const response = await fetch('/api/thread', {
     headers: { 'X-Thread-Key': key },
     cache: 'no-store',
-    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(12000)]) : undefined,
+    signal: timeLimit(12000, signal),
   });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error('Thread unavailable');

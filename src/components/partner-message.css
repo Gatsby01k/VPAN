@@ -119,6 +119,8 @@
   border-block: 1px solid var(--brass);
   padding: 18px 0;
   display: grid;
+  /* Safari would make the column as wide as the tag asks and cut the words off on a phone. */
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: 12px;
 }
