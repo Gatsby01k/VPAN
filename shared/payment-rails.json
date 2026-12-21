@@ -1,0 +1,1206 @@
+{
+  "reviewed": "2026-12-21",
+  "countries": {
+    "india": {
+      "money": {
+        "en": "Indian rupee",
+        "ru": "Индийская рупия"
+      },
+      "figure": {
+        "n": {
+          "en": "23.7 bn",
+          "ru": "23,7 млрд"
+        },
+        "what": {
+          "en": "UPI payments in July 2026, worth INR 29.9 trillion",
+          "ru": "платежей UPI в июле 2026 года на 29,9 трлн INR"
+        },
+        "source": {
+          "name": "Government of India · UPI factsheet",
+          "url": "https://www.pib.gov.in/FactsheetDetails.aspx?id=150962"
+        }
+      },
+      "rails": [
+        {
+          "method": "UPI",
+          "kind": "instant",
+          "by": "NPCI",
+          "pay": {
+            "en": "From one app linked to any of the payer’s bank accounts",
+            "ru": "Из одного приложения, к которому привязаны счета в любых банках"
+          },
+          "limit": {
+            "en": "INR 500,000 a payment in listed merchant categories; INR 100,000 a day between people",
+            "ru": "500 000 INR за платёж в отдельных категориях мерчантов; 100 000 INR в день между людьми"
+          },
+          "hours": "24/7",
+          "since": "2016-04",
+          "sources": [
+            {
+              "name": "Government of India · UPI factsheet",
+              "url": "https://www.pib.gov.in/FactsheetDetails.aspx?id=150962"
+            },
+            {
+              "name": "News On AIR · UPI limits",
+              "press": "https://www.newsonair.gov.in/npci-raises-upi-person-to-merchant-transaction-limit-to-%e2%82%b95-lakh"
+            }
+          ],
+          "trace": {
+            "id": "RRN",
+            "form": {
+              "en": "12 digits",
+              "ru": "12 цифр"
+            },
+            "where": {
+              "en": "In the payer’s app and bank statement, where it may be called the UTR.",
+              "ru": "В приложении и банковской выписке плательщика, иногда под именем UTR."
+            },
+            "source": {
+              "name": "Cashfree · UPI reference number",
+              "press": "https://www.cashfree.com/blog/what-is-a-utr-number/"
+            }
+          }
+        },
+        {
+          "method": "IMPS",
+          "kind": "instant",
+          "by": "NPCI",
+          "pay": {
+            "en": "Instant transfer from bank to bank; UPI runs on the same platform",
+            "ru": "Мгновенный перевод из банка в банк; на этой же платформе работает UPI"
+          },
+          "sources": [
+            {
+              "name": "Government of India · Digital payments",
+              "url": "https://static.pib.gov.in/WriteReadData/userfiles/UPI.pdf"
+            }
+          ]
+        },
+        {
+          "method": "NEFT",
+          "kind": "batch",
+          "by": "Reserve Bank of India",
+          "pay": {
+            "en": "Transfer to a bank account, cleared in half-hourly batches",
+            "ru": "Перевод на банковский счёт, пакеты каждые полчаса"
+          },
+          "limit": {
+            "en": "None from the central bank; a bank may set its own",
+            "ru": "ЦБ не ограничивает; банк может задать свой"
+          },
+          "hours": "24/7",
+          "sources": [
+            {
+              "name": "Razorpay · NEFT timings",
+              "press": "https://razorpay.com/learn/neft-timings/"
+            }
+          ]
+        }
+      ]
+    },
+    "indonesia": {
+      "money": {
+        "en": "Indonesian rupiah",
+        "ru": "Индонезийская рупия"
+      },
+      "figure": {
+        "n": {
+          "en": "73.3 m",
+          "ru": "73,3 млн"
+        },
+        "what": {
+          "en": "people pay by QRIS, at 53.5 million merchants (November 2026)",
+          "ru": "человек платят через QRIS у 53,5 млн мерчантов (ноябрь 2026)"
+        },
+        "source": {
+          "name": "Bank Indonesia · December 2026 release",
+          "url": "https://www.bi.go.id/id/publikasi/ruang-media/news-release/Pages/sp_2827126.aspx"
+        }
+      },
+      "rails": [
+        {
+          "method": "QRIS",
+          "kind": "qr",
+          "by": "Bank Indonesia",
+          "pay": {
+            "en": "One QR code for every payment app: scan, enter the amount, confirm",
+            "ru": "Один QR-код для всех платёжных приложений: отсканировать, ввести сумму, подтвердить"
+          },
+          "limit": {
+            "en": "IDR 10,000,000 a payment",
+            "ru": "10 000 000 IDR за платёж"
+          },
+          "since": "2019-08-17",
+          "sources": [
+            {
+              "name": "Bank Indonesia · QRIS",
+              "url": "https://www.bi.go.id/id/fungsi-utama/sistem-pembayaran/ritel/kanal-layanan/qris/default.aspx"
+            },
+            {
+              "name": "Bank Indonesia · QRIS limit",
+              "url": "https://www.bi.go.id/id/publikasi/peraturan/Pages/PADG_240122.aspx"
+            }
+          ],
+          "trace": {
+            "id": "RRN",
+            "where": {
+              "en": "On the payer’s receipt in most apps, beside the amount and the time.",
+              "ru": "На чеке плательщика в большинстве приложений, рядом с суммой и временем."
+            },
+            "source": {
+              "name": "Xendit · Proof of a QR payment",
+              "url": "https://help.xendit.co/hc/en-us/articles/10622653205657-Acceptable-QR-Code-payment-proof"
+            }
+          }
+        },
+        {
+          "method": "BI-FAST",
+          "kind": "instant",
+          "by": "Bank Indonesia",
+          "pay": {
+            "en": "To an account number, a phone number or an email address",
+            "ru": "По номеру счёта, телефону или адресу почты"
+          },
+          "limit": {
+            "en": "IDR 250,000,000 a transfer",
+            "ru": "250 000 000 IDR за перевод"
+          },
+          "hours": "24/7",
+          "since": "2021-12-21",
+          "sources": [
+            {
+              "name": "Bank Indonesia · BI-FAST",
+              "url": "https://www.bi.go.id/id/publikasi/ruang-media/cerita-bi/Pages/BI-FAST-Transfer-Antar-bank-Semakin-Mudah-dan-Hemat.aspx"
+            },
+            {
+              "name": "Bank Indonesia · BI-FAST limit",
+              "url": "https://www.bi.go.id/id/publikasi/ruang-media/news-release/Pages/sp_2627924.aspx"
+            }
+          ]
+        }
+      ]
+    },
+    "philippines": {
+      "money": {
+        "en": "Philippine peso",
+        "ru": "Филиппинский песо"
+      },
+      "figure": {
+        "n": {
+          "en": "801.7 m",
+          "ru": "801,7 млн"
+        },
+        "what": {
+          "en": "InstaPay transfers in November 2026, worth PHP 1.79 trillion",
+          "ru": "переводов InstaPay в ноябре 2026 года на 1,79 трлн PHP"
+        },
+        "source": {
+          "name": "Bangko Sentral ng Pilipinas · InstaPay data",
+          "url": "https://www.bsp.gov.ph/PaymentAndSettlement/Instapay.pdf"
+        }
+      },
+      "rails": [
+        {
+          "method": "QR Ph",
+          "kind": "qr",
+          "by": "Bangko Sentral ng Pilipinas",
+          "pay": {
+            "en": "Scans the merchant’s QR code; the money moves over InstaPay",
+            "ru": "Сканирует QR-код мерчанта; деньги идут через InstaPay"
+          },
+          "hours": "24/7",
+          "since": "2021-10-12",
+          "sources": [
+            {
+              "name": "BSP · QR Ph for merchants",
+              "url": "https://www.bsp.gov.ph/Media_and_Research/Primers%20Faqs/QR_Ph_P2M_FAQs.pdf"
+            }
+          ]
+        },
+        {
+          "method": "InstaPay",
+          "kind": "instant",
+          "by": "BancNet",
+          "pay": {
+            "en": "Between bank accounts and e-money wallets, almost at once",
+            "ru": "Между банковскими счетами и электронными кошельками, почти мгновенно"
+          },
+          "limit": {
+            "en": "PHP 50,000 a transfer",
+            "ru": "50 000 PHP за перевод"
+          },
+          "hours": "24/7",
+          "since": "2018-04-23",
+          "sources": [
+            {
+              "name": "BSP · National retail payments",
+              "url": "https://www.bsp.gov.ph/Pages/PAYMENTS%20AND%20SETTLEMENTS/National%20Retail%20Payment%20System/Empowering-Every-Juan-and-Maria.aspx"
+            },
+            {
+              "name": "BSP · InstaPay fact sheet",
+              "url": "https://www.bsp.gov.ph/Media_and_Research/Primers%20Faqs/InstaPayFactSheet.pdf"
+            }
+          ]
+        },
+        {
+          "method": "PESONet",
+          "kind": "batch",
+          "by": "PCHC",
+          "pay": {
+            "en": "Bank transfer in place of a cheque, credited the same banking day",
+            "ru": "Банковский перевод вместо чека, зачисление в тот же банковский день"
+          },
+          "limit": {
+            "en": "No scheme limit",
+            "ru": "Система не ограничивает"
+          },
+          "hours": {
+            "en": "Three clearings a banking day: 10:00, 13:00 and 16:00",
+            "ru": "Три клиринга в банковский день: 10:00, 13:00 и 16:00"
+          },
+          "since": "2017-11-08",
+          "sources": [
+            {
+              "name": "BSP · National retail payments",
+              "url": "https://www.bsp.gov.ph/Pages/PAYMENTS%20AND%20SETTLEMENTS/National%20Retail%20Payment%20System/Empowering-Every-Juan-and-Maria.aspx"
+            },
+            {
+              "name": "BSP · PESONet settlement times",
+              "url": "https://www.bsp.gov.ph/PaymentAndSettlement/FAQs_3MBS_of_the_PESONet.pdf"
+            }
+          ]
+        }
+      ]
+    },
+    "thailand": {
+      "money": {
+        "en": "Thai baht",
+        "ru": "Тайский бат"
+      },
+      "figure": {
+        "n": {
+          "en": "2.59 bn",
+          "ru": "2,59 млрд"
+        },
+        "what": {
+          "en": "PromptPay transactions in September 2026, worth THB 4.45 trillion (provisional)",
+          "ru": "операций PromptPay в сентябре 2026 года на 4,45 трлн THB (предварительно)"
+        },
+        "source": {
+          "name": "Bank of Thailand · Use of PromptPay",
+          "url": "https://app.bot.or.th/BTWS_STAT/statistics/BOTWEBSTAT.aspx?reportID=921&language=ENG"
+        }
+      },
+      "rails": [
+        {
+          "method": "PromptPay",
+          "kind": "instant",
+          "by": "NITMX",
+          "pay": {
+            "en": "To a mobile number or a national ID number",
+            "ru": "По номеру телефона или номеру удостоверения личности"
+          },
+          "limit": {
+            "en": "Set by each bank",
+            "ru": "Устанавливает каждый банк"
+          },
+          "since": "2017-01-27",
+          "sources": [
+            {
+              "name": "Bank of Thailand · PromptPay FAQ",
+              "url": "https://www.bot.or.th/content/dam/bot/documents/th/financial-innovation/digital-finance-and-payment/promptpay/PromptPay-Faq-1-General-Information.pdf"
+            }
+          ]
+        },
+        {
+          "method": "Thai QR",
+          "kind": "qr",
+          "by": "Bank of Thailand",
+          "pay": {
+            "en": "Scans a code and pays straight into the merchant’s bank account, no card terminal",
+            "ru": "Сканирует код и платит сразу на счёт мерчанта, без терминала"
+          },
+          "since": "2017-03-31",
+          "sources": [
+            {
+              "name": "Bank of Thailand · Thai QR guideline",
+              "url": "https://www.bot.or.th/content/dam/bot/fipcs/documents/FPG/2562/EngPDF/25620084.pdf"
+            },
+            {
+              "name": "Bank of Thailand · Payment report",
+              "url": "https://www.bot.or.th/content/dam/bot/documents/en/research-and-publications/reports/payment-report/payment-systems-annual-report/Payment_2017_E.pdf"
+            }
+          ]
+        }
+      ]
+    },
+    "brazil": {
+      "money": {
+        "en": "Brazilian real",
+        "ru": "Бразильский реал"
+      },
+      "figure": {
+        "n": {
+          "en": "8.1 bn",
+          "ru": "8,1 млрд"
+        },
+        "what": {
+          "en": "Pix transactions in October 2026, worth BRL 3.8 trillion",
+          "ru": "операций Pix в октябре 2026 года на 3,8 трлн BRL"
+        },
+        "source": {
+          "name": "Banco Central do Brasil · Pix in numbers",
+          "url": "https://www.bcb.gov.br/estabilidadefinanceira/pix-em-numeros-estatisticas"
+        }
+      },
+      "rails": [
+        {
+          "method": "Pix",
+          "kind": "instant",
+          "by": "Banco Central do Brasil",
+          "pay": {
+            "en": "By QR code or Pix key; the money arrives in seconds",
+            "ru": "По QR-коду или ключу Pix; деньги приходят за секунды"
+          },
+          "limit": {
+            "en": "To a business: the payer’s bank-transfer (TED) limit, which they can change in the app",
+            "ru": "Бизнесу: лимит банковских переводов (TED) плательщика, его можно изменить в приложении"
+          },
+          "hours": "24/7",
+          "since": "2020-11-16",
+          "sources": [
+            {
+              "name": "Banco Central do Brasil · Pix",
+              "url": "https://www.bcb.gov.br/en/financialstability/pix_en"
+            },
+            {
+              "name": "Banco Central do Brasil · Pix limits",
+              "url": "https://www.bcb.gov.br/en/financialstability/pixfaqen"
+            }
+          ],
+          "trace": {
+            "id": "EndToEndId",
+            "form": {
+              "en": "32 letters and digits",
+              "ru": "32 буквы и цифры"
+            },
+            "where": {
+              "en": "Travels with the payment from bank to bank. Your own charge is the txid.",
+              "ru": "Идёт вместе с платежом из банка в банк. Ваш счёт на оплату находят по txid."
+            },
+            "source": {
+              "name": "Banco Central do Brasil · Pix API",
+              "url": "https://github.com/bacen/pix-api/blob/master/openapi.yaml"
+            }
+          }
+        },
+        {
+          "method": "Pix Automático",
+          "kind": "recurring",
+          "by": "Banco Central do Brasil",
+          "pay": {
+            "en": "Approves once; each charge then goes out by itself",
+            "ru": "Разрешает один раз, дальше списания проходят сами"
+          },
+          "limit": {
+            "en": "The payer sets a maximum for each charge",
+            "ru": "Плательщик сам задаёт максимум на списание"
+          },
+          "since": "2025-06-16",
+          "sources": [
+            {
+              "name": "Banco Central do Brasil · Pix Automático",
+              "url": "https://www.bcb.gov.br/estabilidadefinanceira/pix-automatico"
+            },
+            {
+              "name": "Agência Gov · Launch",
+              "press": "https://agenciagov.ebc.com.br/noticias/202506/bancos-passam-a-oferecer-pix-automatico-a-partir-desta-segunda-16"
+            }
+          ]
+        }
+      ]
+    },
+    "mexico": {
+      "money": {
+        "en": "Mexican peso",
+        "ru": "Мексиканский песо"
+      },
+      "figure": {
+        "n": {
+          "en": "7.3 bn+",
+          "ru": "7,3 млрд+"
+        },
+        "what": {
+          "en": "SPEI transfers in 2025",
+          "ru": "переводов SPEI в 2025 году"
+        },
+        "source": {
+          "name": "DPL News · 22 years of SPEI",
+          "press": "https://dplnews.com/spei-cumple-22-anos-desafio-siguiente-fase/"
+        }
+      },
+      "rails": [
+        {
+          "method": "SPEI",
+          "kind": "instant",
+          "by": "Banco de México",
+          "pay": {
+            "en": "To the merchant’s 18-digit CLABE account number",
+            "ru": "На 18-значный номер счёта мерчанта (CLABE)"
+          },
+          "hours": "24/7",
+          "since": "2004-08-13",
+          "sources": [
+            {
+              "name": "Banco de México · SPEI",
+              "url": "https://www.banxico.org.mx/servicios/spei_-informacion-banco-mex.html"
+            },
+            {
+              "name": "Banco de México · Transfers",
+              "url": "https://www.banxico.org.mx/servicios/mi-spei_-transferencias-ban.html"
+            }
+          ],
+          "trace": {
+            "id": "Clave de rastreo",
+            "form": {
+              "en": "up to 30 characters",
+              "ru": "до 30 символов"
+            },
+            "where": {
+              "en": "The payer’s bank issues it. Banco de México’s receipt page looks the transfer up by it.",
+              "ru": "Его выдаёт банк плательщика. По нему перевод ищет страница квитанций Банка Мексики."
+            },
+            "source": {
+              "name": "Banco de México · SPEI receipts (CEP)",
+              "url": "https://www.banxico.org.mx/cep/"
+            }
+          }
+        },
+        {
+          "method": "CoDi",
+          "kind": "qr",
+          "by": "Banco de México",
+          "pay": {
+            "en": "Scans a QR code or taps NFC and approves in the bank app",
+            "ru": "Сканирует QR-код или касается по NFC и подтверждает в приложении банка"
+          },
+          "hours": "24/7",
+          "sources": [
+            {
+              "name": "Banco de México · CoDi",
+              "url": "https://www.banxico.org.mx/sistemas-de-pago/codi-cobro-digital-banco-me.html"
+            }
+          ]
+        },
+        {
+          "method": "DiMo",
+          "kind": "instant",
+          "by": "Banco de México",
+          "pay": {
+            "en": "To a phone number linked to a bank account",
+            "ru": "По номеру телефона, привязанному к счёту"
+          },
+          "since": "2023-02",
+          "sources": [
+            {
+              "name": "DiMo · Official site",
+              "url": "https://www.dimo.org.mx/"
+            },
+            {
+              "name": "El Financiero · Launch",
+              "press": "https://www.elfinanciero.com.mx/mis-finanzas/2023/03/01/dimo-asi-funciona-la-plataforma-de-banxico-para-transferir-dinero-desde-el-celular/"
+            }
+          ]
+        }
+      ]
+    },
+    "colombia": {
+      "money": {
+        "en": "Colombian peso",
+        "ru": "Колумбийский песо"
+      },
+      "figure": {
+        "n": {
+          "en": "1.7 bn",
+          "ru": "1,7 млрд"
+        },
+        "what": {
+          "en": "Bre-B transfers in its first year, to October 2026",
+          "ru": "переводов Bre-B за первый год, к октябрю 2026"
+        },
+        "source": {
+          "name": "El Universal · Bre-B, one year on",
+          "press": "https://www.eluniversal.com.co/economica/2026/10/06/primer-aniversario-de-bre-b-262-billones-de-pesos-en-transferencias/"
+        }
+      },
+      "rails": [
+        {
+          "method": "Bre-B",
+          "kind": "instant",
+          "by": "Banco de la República",
+          "pay": {
+            "en": "By QR code or a key, between any participating banks and wallets",
+            "ru": "По QR-коду или ключу, между любыми банками и кошельками системы"
+          },
+          "limit": {
+            "en": "COP 12,110,000 a transfer in 2026; a bank may set less",
+            "ru": "12 110 000 COP за перевод в 2026 году; банк может задать меньше"
+          },
+          "hours": "24/7",
+          "since": "2025-10",
+          "sources": [
+            {
+              "name": "Bancolombia · Bre-B",
+              "url": "https://www.bancolombia.com/open-data/interoperabilidad-bre-b"
+            },
+            {
+              "name": "Blu Radio · 2026 limit",
+              "press": "https://lakalle.bluradio.com/noticias/economia/este-es-el-dinero-maximo-que-podras-enviar-por-bre-b-en-un-solo-movimiento-este-2026-so35"
+            }
+          ]
+        },
+        {
+          "method": "PSE",
+          "kind": "bank",
+          "by": "ACH Colombia",
+          "pay": {
+            "en": "Pays at the online checkout straight from a bank account",
+            "ru": "Платит на странице оплаты прямо с банковского счёта"
+          },
+          "since": "2005",
+          "sources": [
+            {
+              "name": "Impacto TIC · PSE in 2024",
+              "press": "https://impactotic.co/innovacion/consumo-digital/en-el-primer-semestre-de-2024-se-realizaron-mas-de-370-millones-de-transacciones-a-traves-de-pse/"
+            }
+          ],
+          "trace": {
+            "id": "CUS",
+            "where": {
+              "en": "In the subject line of the approval email PSE sends to the payer.",
+              "ru": "В теме письма об одобрении, которое PSE присылает плательщику."
+            },
+            "source": {
+              "name": "Bancolombia · PSE receipts",
+              "url": "https://www.bancolombia.com/centro-de-ayuda/preguntas-frecuentes/solicitar-comprobante-pago-pse"
+            }
+          }
+        }
+      ]
+    },
+    "peru": {
+      "money": {
+        "en": "Peruvian sol",
+        "ru": "Перуанский соль"
+      },
+      "figure": {
+        "n": {
+          "en": "17 m",
+          "ru": "17 млн"
+        },
+        "what": {
+          "en": "people use Yape every month (third quarter of 2026)",
+          "ru": "человек пользуются Yape каждый месяц (третий квартал 2026)"
+        },
+        "source": {
+          "name": "Gestión · Yape users",
+          "press": "https://gestion.pe/tu-dinero/yape-alcanza-los-17-millones-de-usuarios-activos-en-que-se-enfocara-ahora-noticia/"
+        }
+      },
+      "rails": [
+        {
+          "method": "Yape",
+          "kind": "wallet",
+          "by": "Credicorp",
+          "pay": {
+            "en": "By QR code or phone number",
+            "ru": "По QR-коду или номеру телефона"
+          },
+          "limit": {
+            "en": "PEN 500, 950 or 2,000 a day, chosen by the payer",
+            "ru": "500, 950 или 2 000 PEN в день, на выбор плательщика"
+          },
+          "sources": [
+            {
+              "name": "Yape · Official site",
+              "url": "https://www.yape.com.pe/"
+            },
+            {
+              "name": "La República · Yape limits",
+              "press": "https://larepublica.pe/economia/2025/11/23/como-aumentar-el-monto-maximo-de-transferencia-en-yape-el-limite-es-para-usuarios-cuya-cuenta-este-afiliada-a-una-tarjeta-bcp-atmp-1457096"
+            }
+          ]
+        },
+        {
+          "method": "Plin",
+          "kind": "wallet",
+          "by": {
+            "en": "Several Peruvian banks",
+            "ru": "Несколько банков Перу"
+          },
+          "pay": {
+            "en": "By QR code or phone contact; one Plin QR also takes Yape",
+            "ru": "По QR-коду или контакту; один QR Plin принимает и Yape"
+          },
+          "limit": {
+            "en": "PEN 500 a transfer; a business can receive up to PEN 20,000 a day",
+            "ru": "500 PEN за перевод; бизнес может получить до 20 000 PEN в день"
+          },
+          "sources": [
+            {
+              "name": "Plin · Official site",
+              "url": "https://plin.pe/"
+            }
+          ]
+        }
+      ]
+    },
+    "mozambique": {
+      "money": {
+        "en": "Mozambican metical",
+        "ru": "Мозамбикский метикал"
+      },
+      "figure": {
+        "n": {
+          "en": "23.6 m",
+          "ru": "23,6 млн"
+        },
+        "what": {
+          "en": "mobile-money accounts by August 2025, against 6.4 million at banks",
+          "ru": "счетов мобильных денег к августу 2025, в банках 6,4 млн"
+        },
+        "source": {
+          "name": "Banco de Moçambique · Monthly bulletin",
+          "url": "https://www.bancomoc.mz/media/yxrjiod2/resumo-mensal-de-informa%C3%A7%C3%A3o-estat%C3%ADstica-setembro_2025.pdf"
+        }
+      },
+      "rails": [
+        {
+          "method": "M-Pesa",
+          "kind": "wallet",
+          "by": "Vodafone M-PESA, SA",
+          "pay": {
+            "en": "From the phone menu *150#, with a PIN",
+            "ru": "Через меню телефона *150#, с PIN-кодом"
+          },
+          "limit": {
+            "en": "MZN 40,000 or 75,000 a transaction, by customer level",
+            "ru": "40 000 или 75 000 MZN за операцию, по уровню клиента"
+          },
+          "sources": [
+            {
+              "name": "Vodacom Mozambique · M-Pesa terms",
+              "url": "https://website-api.vm.co.mz/uploads/TERMOS_E_CONDICOES_DE_USO_DO_SERVICO_M_PESA_Rev_04_05_24_5598101987.pdf"
+            },
+            {
+              "name": "Banco de Moçambique · Wallet limits",
+              "url": "https://www.bancomoc.mz/media/ripbv1gs/aviso-n-%C2%BA-7-gbm-2024-estabelece-os-limites-transaccion%C3%A1veis-aplic%C3%A1veis-%C3%A0s-institui%C3%A7%C3%B5es-de-moeda-electr%C3%B3nica.pdf"
+            }
+          ]
+        },
+        {
+          "method": "e-Mola",
+          "kind": "wallet",
+          "by": "Movitel",
+          "pay": {
+            "en": "From the Movitel wallet on the phone",
+            "ru": "Из кошелька Movitel на телефоне"
+          },
+          "limit": {
+            "en": "MZN 40,000 or 75,000 a transaction, by customer level",
+            "ru": "40 000 или 75 000 MZN за операцию, по уровню клиента"
+          },
+          "sources": [
+            {
+              "name": "Movitel · e-Mola",
+              "url": "https://www.movitel.co.mz/digital-services/emola"
+            },
+            {
+              "name": "Banco de Moçambique · Wallet limits",
+              "url": "https://www.bancomoc.mz/media/ripbv1gs/aviso-n-%C2%BA-7-gbm-2024-estabelece-os-limites-transaccion%C3%A1veis-aplic%C3%A1veis-%C3%A0s-institui%C3%A7%C3%B5es-de-moeda-electr%C3%B3nica.pdf"
+            }
+          ]
+        },
+        {
+          "method": "SPIM",
+          "kind": "instant",
+          "by": "SIMO",
+          "pay": {
+            "en": "New national instant transfer; the money arrives within 25 seconds",
+            "ru": "Новый национальный мгновенный перевод; деньги приходят за 25 секунд"
+          },
+          "limit": {
+            "en": "MZN 200,000 a day for a person, 500,000 for a company",
+            "ru": "200 000 MZN в день для человека, 500 000 для компании"
+          },
+          "hours": "24/7",
+          "since": "2026-03-02",
+          "sources": [
+            {
+              "name": "Banco de Moçambique · Notice 1/GBM/2026",
+              "url": "https://www.bancomoc.mz/media/1bwihts1/aviso-1-gbm-2026.pdf"
+            }
+          ]
+        }
+      ]
+    },
+    "kenya": {
+      "money": {
+        "en": "Kenyan shilling",
+        "ru": "Кенийский шиллинг"
+      },
+      "figure": {
+        "n": {
+          "en": "46.4 bn",
+          "ru": "46,4 млрд"
+        },
+        "what": {
+          "en": "M-PESA transactions in the year to March 2026, worth KES 41.7 trillion",
+          "ru": "операций M-PESA за год до марта 2026 на 41,7 трлн KES"
+        },
+        "source": {
+          "name": "Techweez · Safaricom results",
+          "press": "https://techweez.com/2026/05/07/safaricom-fy26-results/"
+        }
+      },
+      "rails": [
+        {
+          "method": "M-Pesa",
+          "kind": "wallet",
+          "by": "Safaricom",
+          "pay": {
+            "en": "On the phone, to the merchant’s PayBill number",
+            "ru": "С телефона, на номер PayBill мерчанта"
+          },
+          "limit": {
+            "en": "KES 250,000 a transaction, 500,000 a day",
+            "ru": "250 000 KES за операцию, 500 000 в день"
+          },
+          "since": "2007-03",
+          "sources": [
+            {
+              "name": "Safaricom · M-PESA charges and limits",
+              "url": "https://www.safaricom.co.ke/personal/m-pesa/mpesa-charges"
+            },
+            {
+              "name": "Safaricom · M-Pesa PayBill",
+              "url": "https://www.business.safaricom.co.ke/products/m-pesa-paybill"
+            },
+            {
+              "name": "Vodafone · 15 years of M-PESA",
+              "url": "https://www.vodafone.com/news/inclusion/mpesa-marks-15-years"
+            }
+          ],
+          "trace": {
+            "id": "M-PESA transaction ID",
+            "form": {
+              "en": "like SG722NMVXQ",
+              "ru": "вида SG722NMVXQ"
+            },
+            "where": {
+              "en": "In the customer’s SMS and in the callback you receive.",
+              "ru": "В SMS клиента и в уведомлении, которое приходит вам."
+            },
+            "source": {
+              "name": "Safaricom · M-PESA Express API",
+              "url": "https://developer.safaricom.co.ke/apis/MpesaExpressSimulate"
+            }
+          }
+        },
+        {
+          "method": "Airtel Money",
+          "kind": "wallet",
+          "by": "Airtel Kenya",
+          "pay": {
+            "en": "From the Airtel wallet; transfers to other networks work too",
+            "ru": "Из кошелька Airtel; работают и переводы в другие сети"
+          },
+          "limit": {
+            "en": "KES 250,000 a transaction, 500,000 a day",
+            "ru": "250 000 KES за операцию, 500 000 в день"
+          },
+          "sources": [
+            {
+              "name": "Airtel Kenya · Charges and limits",
+              "url": "https://www.airtelkenya.com/ke/personal/tariffs-charges"
+            }
+          ]
+        },
+        {
+          "method": "PesaLink",
+          "kind": "instant",
+          "by": "IPSL",
+          "pay": {
+            "en": "Bank to bank from an app, internet banking or USSD",
+            "ru": "Из банка в банк: приложение, интернет-банк или USSD"
+          },
+          "limit": {
+            "en": "KES 999,999 a transfer",
+            "ru": "999 999 KES за перевод"
+          },
+          "hours": "24/7",
+          "sources": [
+            {
+              "name": "PesaLink · Official site",
+              "url": "https://www.pesalink.co.ke/"
+            },
+            {
+              "name": "Standard Chartered Kenya · PesaLink",
+              "url": "https://www.sc.com/ke/ways-to-bank/pesalink/"
+            }
+          ]
+        }
+      ]
+    },
+    "ghana": {
+      "money": {
+        "en": "Ghanaian cedi",
+        "ru": "Ганский седи"
+      },
+      "figure": {
+        "n": {
+          "en": "202.8 m",
+          "ru": "202,8 млн"
+        },
+        "what": {
+          "en": "GhIPSS Instant Pay transfers in 2025, worth GHS 712 billion",
+          "ru": "переводов GhIPSS Instant Pay в 2025 году на 712 млрд GHS"
+        },
+        "source": {
+          "name": "GhIPSS · Industry performance",
+          "url": "https://ghipss.net/industry-performance/"
+        }
+      },
+      "rails": [
+        {
+          "method": "MTN MoMo",
+          "kind": "wallet",
+          "by": "MTN Ghana",
+          "pay": {
+            "en": "From the mobile wallet",
+            "ru": "Из мобильного кошелька"
+          },
+          "limit": {
+            "en": "Daily limits cut by the central bank on 29 November 2026 after cyberattacks; the new amounts are not published",
+            "ru": "Дневные лимиты ЦБ урезал 29 ноября 2026 после кибератак; новые суммы не опубликованы"
+          },
+          "sources": [
+            {
+              "name": "MTN Ghana · Wallet limits",
+              "url": "https://mtn.com.gh/revised-momo-wallet-and-transaction-limits/"
+            },
+            {
+              "name": "Graphic Online · Emergency limits",
+              "press": "https://www.graphic.com.gh/business/business-news/cyberattacks-prompt-emergency-bog-caps-on-digital-payments.html"
+            }
+          ]
+        },
+        {
+          "method": "GhIPSS Instant Pay",
+          "kind": "instant",
+          "by": "GhIPSS",
+          "pay": {
+            "en": "Between bank accounts and mobile wallets, in real time",
+            "ru": "Между банковскими счетами и кошельками, в реальном времени"
+          },
+          "limit": {
+            "en": "GHS 50,000 a transfer before the cut of 29 November 2026",
+            "ru": "50 000 GHS за перевод до снижения 29 ноября 2026"
+          },
+          "sources": [
+            {
+              "name": "GhIPSS · Instant Pay",
+              "url": "https://ghipss.net/ghipss-instant-pay-emerges-as-catalyst-in-ghanas-digital-payments-surge/"
+            },
+            {
+              "name": "Graphic Online · Emergency limits",
+              "press": "https://www.graphic.com.gh/business/business-news/cyberattacks-prompt-emergency-bog-caps-on-digital-payments.html"
+            }
+          ]
+        }
+      ]
+    },
+    "nigeria": {
+      "money": {
+        "en": "Nigerian naira",
+        "ru": "Нигерийская найра"
+      },
+      "figure": {
+        "n": {
+          "en": "11.2 bn",
+          "ru": "11,2 млрд"
+        },
+        "what": {
+          "en": "instant transfers over NIP in 2024",
+          "ru": "мгновенных переводов NIP в 2024 году"
+        },
+        "source": {
+          "name": "NIBSS · Digital payments",
+          "url": "https://nibss-plc.com.ng/nigerias-digital-payments-surge-to-n1-07-quadrillion-as-nibss-defines-future"
+        }
+      },
+      "rails": [
+        {
+          "method": "NIP",
+          "kind": "instant",
+          "by": "NIBSS",
+          "pay": {
+            "en": "To the merchant’s account number, credited within a minute",
+            "ru": "На номер счёта мерчанта, зачисление в течение минуты"
+          },
+          "limit": {
+            "en": "NGN 25 million a transfer for a person, 250 million for a company",
+            "ru": "25 млн NGN за перевод для человека, 250 млн для компании"
+          },
+          "hours": "24/7",
+          "since": "2011",
+          "sources": [
+            {
+              "name": "NIBSS · Digital payments",
+              "url": "https://nibss-plc.com.ng/nigerias-digital-payments-surge-to-n1-07-quadrillion-as-nibss-defines-future"
+            },
+            {
+              "name": "Central Bank of Nigeria · Instant payment rules",
+              "url": "https://www.cbn.gov.ng/Out/2018/BPSD/Regulation%20on%20Instant%20Payment.pdf"
+            },
+            {
+              "name": "Legal 500 · Transfer limits",
+              "press": "https://www.legal500.com/intelligence/nigeria/finance-and-banking/key-regulatory-update-cbn-guidelines-on-instant-payment-functionalities-and-mobile-banking-security"
+            }
+          ],
+          "trace": {
+            "id": "Session ID",
+            "where": {
+              "en": "Banks trace a transfer across the NIBSS network by it. Give the exact amount, date and time too.",
+              "ru": "По нему банки ищут перевод в сети NIBSS. Назовите ещё точную сумму, дату и время."
+            },
+            "source": {
+              "name": "Paystack · Tracing a transfer",
+              "url": "https://support.paystack.com/en/articles/9039298"
+            }
+          }
+        },
+        {
+          "method": "NQR",
+          "kind": "qr",
+          "by": "NIBSS",
+          "pay": {
+            "en": "Scans the merchant’s code in a bank app",
+            "ru": "Сканирует код мерчанта в приложении банка"
+          },
+          "since": "2021-03",
+          "sources": [
+            {
+              "name": "NIBSS · NQR",
+              "url": "https://nibss-plc.com.ng/nqr/"
+            },
+            {
+              "name": "NIBSS · NQR launch",
+              "url": "https://nibss-plc.com.ng/nibss-launches-nqr-code-for-financial-services-providers/"
+            }
+          ]
+        }
+      ]
+    },
+    "tanzania": {
+      "money": {
+        "en": "Tanzanian shilling",
+        "ru": "Танзанийский шиллинг"
+      },
+      "figure": {
+        "n": {
+          "en": "7.96 bn",
+          "ru": "7,96 млрд"
+        },
+        "what": {
+          "en": "mobile payments in 2025, worth TZS 255 trillion",
+          "ru": "мобильных платежей в 2025 году на 255 трлн TZS"
+        },
+        "source": {
+          "name": "Bank of Tanzania · Payment systems 2025",
+          "url": "https://www.bot.go.tz/Publications/Regular/Annual%20Report/en/2026060211494565.pdf"
+        }
+      },
+      "rails": [
+        {
+          "method": "M-Pesa",
+          "kind": "wallet",
+          "by": "Vodacom Tanzania",
+          "pay": {
+            "en": "From the mobile wallet",
+            "ru": "Из мобильного кошелька"
+          },
+          "limit": {
+            "en": "By customer tier, under Bank of Tanzania rules",
+            "ru": "По уровню клиента, по правилам ЦБ Танзании"
+          },
+          "sources": [
+            {
+              "name": "Vodacom Tanzania · Customer limits",
+              "url": "https://vodacom.co.tz/uploads/Customer_Transaction_Limits_Tier_Limits_Internet_website_English_edb76164fb.pdf"
+            }
+          ]
+        },
+        {
+          "method": "Mixx by Yas",
+          "kind": "wallet",
+          "by": "Honora Tanzania Mobile Solutions",
+          "pay": {
+            "en": "From the mobile wallet",
+            "ru": "Из мобильного кошелька"
+          },
+          "limit": {
+            "en": "Set as the regulator instructs",
+            "ru": "По указанию регулятора"
+          },
+          "sources": [
+            {
+              "name": "Yas Tanzania · Mixx terms",
+              "url": "https://yas.co.tz/wp-content/uploads/2024/11/MIxx-by-Yas-Terms-and-Conditions.pdf"
+            }
+          ]
+        },
+        {
+          "method": "TIPS",
+          "kind": "instant",
+          "by": "Bank of Tanzania",
+          "pay": {
+            "en": "Links banks and mobile wallets, so either can pay the other",
+            "ru": "Связывает банки и мобильные кошельки: можно платить в обе стороны"
+          },
+          "hours": "24/7",
+          "sources": [
+            {
+              "name": "Bank of Tanzania · Payment systems 2025",
+              "url": "https://www.bot.go.tz/Publications/Regular/Annual%20Report/en/2026060211494565.pdf"
+            }
+          ]
+        }
+      ]
+    },
+    "uganda": {
+      "money": {
+        "en": "Ugandan shilling",
+        "ru": "Угандийский шиллинг"
+      },
+      "figure": {
+        "n": {
+          "en": "UGX 421 tn",
+          "ru": "421 трлн UGX"
+        },
+        "what": {
+          "en": "moved through mobile money in the year to June 2026",
+          "ru": "прошли через мобильные деньги за год до июня 2026"
+        },
+        "source": {
+          "name": "Bank of Uganda · Financial stability review",
+          "url": "https://bou.or.ug/uploads/QUARTERLY_FINANCIAL_STABILITY_REVIEW_June_2026_publish_ae12cdf145.pdf"
+        }
+      },
+      "rails": [
+        {
+          "method": "MTN MoMo",
+          "kind": "wallet",
+          "by": "MTN Mobile Money (U)",
+          "pay": {
+            "en": "From the mobile wallet, by app or phone menu",
+            "ru": "Из мобильного кошелька: приложение или меню телефона"
+          },
+          "limit": {
+            "en": "UGX 1, 3 or 5 million a transaction, by customer level",
+            "ru": "1, 3 или 5 млн UGX за операцию, по уровню клиента"
+          },
+          "sources": [
+            {
+              "name": "MTN Uganda · Key facts",
+              "url": "https://www.mtn.co.ug/helppersonal/key-facts-document/"
+            },
+            {
+              "name": "MTN Uganda · MoMo tariffs",
+              "url": "https://www.mtn.co.ug/tariffs/mobile-money-tariffs/"
+            }
+          ]
+        },
+        {
+          "method": "Airtel Money",
+          "kind": "wallet",
+          "by": "Airtel Mobile Commerce Uganda",
+          "pay": {
+            "en": "From the Airtel wallet",
+            "ru": "Из кошелька Airtel"
+          },
+          "sources": [
+            {
+              "name": "Bank of Uganda · Licensed payment providers",
+              "url": "https://bou.or.ug/financial_infrastructure_innovation"
+            }
+          ]
+        }
+      ]
+    },
+    "south-africa": {
+      "money": {
+        "en": "South African rand",
+        "ru": "Южноафриканский рэнд"
+      },
+      "figure": {
+        "n": {
+          "en": "1.13 bn",
+          "ru": "1,13 млрд"
+        },
+        "what": {
+          "en": "EFT credit transfers in 2024",
+          "ru": "переводов EFT в 2024 году"
+        },
+        "source": {
+          "name": "South African Reserve Bank · Oversight report",
+          "url": "https://www.resbank.co.za/content/dam/sarb/what-we-do/payments-and-settlements/regulation-oversight-and-supervision/regulatory-and-oversight-reports/nps-regulatory-report-2024.pdf"
+        }
+      },
+      "rails": [
+        {
+          "method": "PayShap",
+          "kind": "instant",
+          "by": "PayInc",
+          "pay": {
+            "en": "To a phone number or account; a merchant can send a request to pay",
+            "ru": "По номеру телефона или счёту; мерчант может прислать запрос на оплату"
+          },
+          "limit": {
+            "en": "ZAR 50,000 a payment; the payer’s bank may set less",
+            "ru": "50 000 ZAR за платёж; банк плательщика может задать меньше"
+          },
+          "since": "2023-03",
+          "sources": [
+            {
+              "name": "South African Reserve Bank · Oversight report",
+              "url": "https://www.resbank.co.za/content/dam/sarb/what-we-do/payments-and-settlements/regulation-oversight-and-supervision/regulatory-and-oversight-reports/nps-regulatory-report-2024.pdf"
+            },
+            {
+              "name": "TechCentral · PayShap limit",
+              "press": "https://techcentral.co.za/payshap-payment-limit-raised-to-r50-000/254663/"
+            }
+          ]
+        },
+        {
+          "method": "EFT",
+          "kind": "batch",
+          "by": {
+            "en": "PayInc, settled at the Reserve Bank",
+            "ru": "PayInc, расчёты в Резервном банке"
+          },
+          "pay": {
+            "en": "Ordinary bank transfer or debit order",
+            "ru": "Обычный банковский перевод или списание по поручению"
+          },
+          "sources": [
+            {
+              "name": "South African Reserve Bank · Clearing houses",
+              "url": "https://www.resbank.co.za/en/home/what-we-do/payments-and-settlements/psmb"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

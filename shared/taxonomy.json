@@ -68,7 +68,7 @@
       "en": "Indonesia",
       "ru": "Индонезия",
       "currency": "IDR",
-      "methods": ["Bank transfers"],
+      "methods": ["QRIS", "BI-FAST", "Bank transfers"],
       "source": "https://www.bis.org/project/nexus"
     },
     {
@@ -78,7 +78,7 @@
       "en": "Philippines",
       "ru": "Филиппины",
       "currency": "PHP",
-      "methods": ["Bank transfers"],
+      "methods": ["QR Ph", "InstaPay", "PESONet", "Bank transfers"],
       "source": "https://www.bis.org/project/nexus"
     },
     {
@@ -88,7 +88,7 @@
       "en": "Thailand",
       "ru": "Таиланд",
       "currency": "THB",
-      "methods": ["Bank transfers"],
+      "methods": ["PromptPay", "Bank transfers"],
       "source": "https://www.bis.org/project/nexus"
     },
     {
@@ -108,7 +108,7 @@
       "en": "Mexico",
       "ru": "Мексика",
       "currency": "MXN",
-      "methods": ["SPEI", "Bank transfers"],
+      "methods": ["SPEI", "CoDi", "DiMo", "Bank transfers"],
       "source": "https://www.banxico.org.mx/services/interbanking-electronic-payme.html"
     },
     {
@@ -148,7 +148,7 @@
       "en": "Kenya",
       "ru": "Кения",
       "currency": "KES",
-      "methods": ["M-Pesa", "Airtel Money", "Bank transfers"],
+      "methods": ["M-Pesa", "Airtel Money", "PesaLink", "Bank transfers"],
       "source": "https://developer.safaricom.co.ke/apis"
     },
     {
@@ -158,7 +158,7 @@
       "en": "Ghana",
       "ru": "Гана",
       "currency": "GHS",
-      "methods": ["Mobile Money", "Bank transfers"],
+      "methods": ["Mobile Money", "GhIPSS Instant Pay", "Bank transfers"],
       "source": "https://www.gsma.com/mobile-money-metrics/"
     },
     {
@@ -168,7 +168,7 @@
       "en": "Nigeria",
       "ru": "Нигерия",
       "currency": "NGN",
-      "methods": ["Bank transfers"],
+      "methods": ["NIP", "NQR", "Bank transfers"],
       "source": "https://www.cbn.gov.ng/PaymentsSystem/"
     },
     {
@@ -178,7 +178,7 @@
       "en": "Tanzania",
       "ru": "Танзания",
       "currency": "TZS",
-      "methods": ["M-Pesa", "Mobile Money"],
+      "methods": ["M-Pesa", "Mixx by Yas", "Mobile Money"],
       "source": "https://www.gsma.com/mobile-money-metrics/"
     },
     {
@@ -198,7 +198,7 @@
       "en": "South Africa",
       "ru": "ЮАР",
       "currency": "ZAR",
-      "methods": ["Bank transfers"],
+      "methods": ["PayShap", "EFT", "Bank transfers"],
       "source": "https://www.resbank.co.za/en/home/what-we-do/payments-and-settlements"
     }
   ]

@@ -1,0 +1,888 @@
+/* ── The operator's desk ─────────────────────────────────────────────────────────────────────
+   Everything only /admin uses. It loads with the desk, so a visitor never downloads it. The desk
+   is a workplace in the site's own hand: the same five type sizes, fields, buttons and thread. */
+:is(.deal-desk, .desk-login) {
+  --desk-line: #b08a5c66;
+  width: var(--counter-span);
+  max-width: none;
+  color: var(--counter-ink);
+  font: 500 var(--fs-body) / 1.55 var(--counter-sans);
+  font-variant-numeric: lining-nums;
+}
+.deal-desk {
+  min-height: 80vh;
+  padding-block: clamp(92px, 9vw, 132px) clamp(72px, 9vw, 136px);
+}
+:is(.deal-desk, .desk-login) :where(h1, h2, h3, h4, p, ol, ul, dl, dd) {
+  margin: 0;
+}
+:is(.deal-desk, .desk-login) :is(h1, h2, h3) {
+  font: 520 var(--fs-heading) / 1.1 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.deal-desk :is(h3, h4) {
+  font: 700 var(--fs-body) / 1.35 var(--counter-sans);
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0;
+}
+.deal-desk :is(small, .desk-folio),
+.desk-fields small {
+  display: block;
+  color: var(--counter-dim);
+  font: 550 var(--fs-small) / 1.45 var(--counter-sans);
+  font-variant-numeric: lining-nums;
+}
+.deal-desk .desk-folio {
+  color: var(--counter-gold);
+  font-weight: 650;
+}
+.deal-desk p {
+  max-width: 46em;
+  overflow-wrap: anywhere;
+}
+:is(.deal-desk, .desk-login) .desk-lead {
+  color: var(--counter-dim);
+}
+
+/* Sign-in */
+.desk-login {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 24px;
+  min-height: 78vh;
+  padding-block: clamp(112px, 11vw, 160px) clamp(56px, 8vw, 120px);
+}
+.desk-login h1 {
+  font-size: var(--fs-title);
+  line-height: 1;
+}
+.desk-login h1 em {
+  color: var(--counter-mark);
+}
+.desk-login p {
+  max-width: 34em;
+}
+.desk-login form {
+  max-width: 480px;
+}
+
+/* Head and sections */
+.desk-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+}
+.desk-heading h1 {
+  margin-right: auto;
+}
+.desk-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--counter-mark);
+  font: 700 var(--fs-small) / 1.3 var(--counter-sans);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.desk-link:hover {
+  text-decoration-thickness: 2px;
+}
+.desk-link svg {
+  flex: none;
+}
+.desk-tabs {
+  position: relative;
+  display: flex;
+  gap: clamp(18px, 2vw, 30px);
+  margin-top: 12px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--desk-line);
+  scrollbar-width: none;
+}
+.desk-tabs button {
+  position: relative;
+  flex: none;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--counter-dim);
+  font: 650 var(--fs-small) / 1 var(--counter-sans);
+  font-variant-numeric: lining-nums tabular-nums;
+  cursor: pointer;
+}
+.desk-tabs button:is(:hover, [aria-current]) {
+  color: var(--counter-ink);
+}
+.desk-tabs button[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--counter-thread);
+}
+.desk-tabs span {
+  margin-left: 6px;
+  color: var(--counter-gold);
+}
+@media (max-width: 960px) {
+  .desk-tabs {
+    padding-right: 40px;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 44px), #0000);
+  }
+}
+.desk-warning {
+  margin-top: 20px;
+}
+.deal-desk :is(section, .commercial-desk, .desk-record) {
+  scroll-margin-top: 120px;
+}
+.deal-desk > section,
+.commercial-desk {
+  margin-top: clamp(32px, 3.4vw, 52px);
+}
+.deal-desk > section > * + *,
+.commercial-desk > * + *,
+.desk-columns section > * + * {
+  margin-top: 18px;
+}
+:is(.commercial-desk, .deal-desk > section, .desk-columns > div)
+  > :is(h2, section, .desk-columns):not(:first-child) {
+  margin-top: clamp(48px, 5vw, 80px);
+}
+/* What to do on the left, the money on the right */
+.desk-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(48px, 5vw, 80px);
+  align-items: start;
+}
+@media (min-width: 1080px) {
+  .desk-columns {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+}
+.desk-empty {
+  padding: 20px 0;
+  border-block: 1px solid var(--desk-line);
+  color: var(--counter-dim);
+}
+.desk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+/* The path of a deal: six stations on one thread, pulled through as far as deals have come. */
+.desk-line {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: 0;
+  list-style: none;
+}
+.desk-line li {
+  position: relative;
+  padding: 34px 12px 0 0;
+}
+.desk-line li::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--desk-line);
+}
+.desk-line li::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #b08a5c;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.desk-line li:last-child::before {
+  display: none;
+}
+.desk-line li[data-reached]::after {
+  border-color: var(--counter-thread);
+  background: var(--counter-thread);
+}
+.desk-line li[data-reached]:has(+ li[data-reached])::before {
+  border-top: 2px solid var(--counter-thread);
+}
+.desk-line strong {
+  display: block;
+  font: 500 var(--fs-heading) / 1 var(--counter-display);
+  font-variant-numeric: lining-nums;
+}
+.desk-line span {
+  display: block;
+  margin-top: 6px;
+  color: var(--counter-dim);
+  font: 650 var(--fs-small) / 1.3 var(--counter-sans);
+}
+
+/* A line of work: what, why, and one button */
+.desk-tasks {
+  padding: 0;
+  border-top: 1px solid var(--desk-line);
+  list-style: none;
+}
+.desk-tasks li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--desk-line);
+}
+.desk-tasks li > div {
+  min-width: 0;
+}
+.desk-tasks strong {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.desk-tasks em {
+  margin-left: 10px;
+  color: var(--counter-mark);
+  font-style: normal;
+  font-weight: 650;
+}
+.desk-tasks .btn {
+  flex: none;
+}
+
+/* Names and values */
+.desk-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 16px 28px;
+}
+.desk-facts dt,
+.desk-sums dt {
+  color: var(--counter-dim);
+  font: 650 var(--fs-small) / 1.35 var(--counter-sans);
+}
+.desk-facts dd {
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.desk-sums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px clamp(28px, 4vw, 64px);
+}
+.desk-sums dd {
+  margin-top: 4px;
+  font: 520 var(--fs-heading) / 1.1 var(--counter-display);
+  font-variant-numeric: lining-nums;
+}
+.desk-purses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 20px;
+}
+.desk-purses article {
+  container-type: inline-size;
+  max-width: 720px;
+}
+.desk-purses .ink-ticket > strong {
+  display: block;
+  margin-block: 22px 18px;
+  font: 520 clamp(1.75rem, 11cqi, 4rem) / 1 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.03em;
+}
+.desk-purses dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-top: 1px solid #e6bb7833;
+  font-size: var(--fs-small);
+}
+.desk-purses dd {
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-align: right;
+}
+
+/* Records */
+.desk-records {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.desk-records > article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  padding: clamp(18px, 1.8vw, 26px);
+  border: 1px solid var(--desk-line);
+  background: #fff8eb99;
+}
+.desk-records > article[data-wide] {
+  grid-column: 1 / -1;
+}
+.desk-records .desk-facts {
+  gap: 12px 24px;
+}
+.desk-records .desk-form {
+  margin-top: 4px;
+}
+.status-tag {
+  justify-self: start;
+  display: inline-block;
+  padding: 3px 9px;
+  border: 1px solid #b08a5c;
+  color: var(--counter-gold);
+  font: 700 var(--fs-small) / 1.35 var(--counter-sans);
+}
+.status-tag:is(.new, .due, .pending, .disputed) {
+  border-color: var(--counter-mark);
+  color: var(--counter-mark);
+}
+.status-tag:is(.qualified, .introduced, .discussion) {
+  border-color: var(--counter-ink);
+  color: var(--counter-ink);
+}
+.status-tag:is(.agreed, .won, .received, .accepted) {
+  border-color: var(--counter-ink);
+  background: var(--counter-ink);
+  color: var(--counter-ivory);
+}
+.status-tag:is(.closed, .unsuitable, .lost, .void, .rejected, .disqualified, .suppressed) {
+  border-color: var(--desk-line);
+  color: var(--counter-dim);
+}
+
+/* Fields */
+.desk-forms {
+  border-top: 1px solid var(--desk-line);
+}
+.desk-forms > .desk-link {
+  margin-top: 12px;
+}
+.desk-forms .desk-form {
+  border-bottom: 1px solid var(--desk-line);
+}
+.desk-form > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  color: var(--counter-mark);
+  font: 700 var(--fs-body) / 1.3 var(--counter-sans);
+  list-style: none;
+  cursor: pointer;
+}
+.desk-form > summary::-webkit-details-marker {
+  display: none;
+}
+.desk-form > summary::before {
+  content: '+';
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 15px;
+  line-height: 1;
+}
+.desk-form[open] > summary::before {
+  content: '−';
+}
+:is(.desk-records, .desk-record, .desk-prospect) .desk-form > summary {
+  min-height: 44px;
+  font-size: var(--fs-small);
+}
+.desk-form > :not(summary) {
+  margin-bottom: 24px;
+}
+.desk-form > * + :not(form) {
+  margin-top: 12px;
+}
+:where(.desk-form > form, .desk-form > div, .desk-fields) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px 20px;
+  align-items: start;
+  max-width: 860px;
+}
+.deal-desk [data-wide],
+.desk-login [data-wide],
+.desk-form > div > p,
+.desk-decision > h3 {
+  grid-column: 1 / -1;
+}
+:is(.deal-desk, .desk-login) label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+:is(.deal-desk, .desk-login) :is(label > span, legend) {
+  color: var(--counter-dim);
+  font: 650 var(--fs-small) / 1.35 var(--counter-sans);
+}
+#main :is(.deal-desk, .desk-login) :where(input:not([type='checkbox']), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--control-radius);
+  background-color: var(--surface);
+  color: var(--counter-ink);
+  font: 600 var(--fs-body) / 1.3 var(--counter-sans);
+  font-variant-numeric: lining-nums;
+}
+#main .deal-desk select {
+  padding-right: 34px;
+}
+#main .deal-desk textarea {
+  /* A long text shows whole where the browser can grow the field with it. */
+  field-sizing: content;
+  min-height: 96px;
+  max-height: 70vh;
+  padding-block: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  resize: vertical;
+}
+:is(.deal-desk, .desk-login) ::placeholder {
+  color: #75664f;
+  font-weight: 500;
+}
+:is(.deal-desk, .desk-login) :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--counter-thread);
+  outline-offset: 1px;
+}
+:is(.deal-desk, .desk-login) :is(.desk-link, .desk-tabs button, .desk-open, summary):focus-visible {
+  outline: 2px solid var(--counter-thread);
+  outline-offset: 3px;
+}
+.deal-desk input[type='checkbox'] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--counter-mark);
+}
+.deal-desk label[data-check] {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 48px;
+}
+.deal-desk label[data-check] > span {
+  color: var(--counter-ink);
+}
+.deal-desk fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.desk-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 0 20px;
+  margin-top: 6px;
+}
+@media (max-width: 520px) {
+  .desk-checks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+  }
+}
+.deal-desk .desk-checks label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.3;
+}
+:is(.desk-form, .desk-fields) .btn {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.btn[aria-disabled='true'] {
+  opacity: 0.55;
+}
+
+/* Lists */
+.desk-tools {
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  max-width: none;
+}
+.deal-desk .desk-tools [data-wide] {
+  grid-column: auto;
+}
+.desk-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.deal-desk th {
+  padding: 0 20px 10px 0;
+  color: var(--counter-dim);
+  font: 650 var(--fs-small) / 1.3 var(--counter-sans);
+}
+.deal-desk td {
+  padding: 16px 20px 16px 0;
+  border-top: 1px solid var(--desk-line);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.deal-desk td small {
+  margin-top: 3px;
+}
+.desk-table td:first-child {
+  width: 34%;
+}
+.desk-table td[data-name] {
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.desk-table td[data-late] {
+  color: var(--counter-mark);
+  font-weight: 700;
+}
+.desk-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--counter-mark);
+  font: 700 var(--fs-body) / 1.35 var(--counter-sans);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.desk-open:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* One request: what they wrote, your decision beside it, then the work */
+.desk-record {
+  display: grid;
+  grid-template: 'head head' auto 'brief side' auto 'work side' 1fr / minmax(0, 1.6fr) minmax(
+      320px,
+      1fr
+    );
+  gap: 32px clamp(32px, 4vw, 72px);
+  margin-top: clamp(20px, 2vw, 32px);
+  outline: 0;
+}
+.desk-record > header {
+  grid-area: head;
+}
+.desk-record h2 {
+  margin-block: 8px;
+}
+.desk-record aside {
+  grid-area: side;
+}
+.desk-record-brief {
+  grid-area: brief;
+}
+.desk-record-work {
+  grid-area: work;
+}
+.desk-record > section > * + * {
+  margin-top: 18px;
+}
+.desk-record-work > h3:not(:first-child) {
+  margin-top: 44px;
+}
+.desk-message {
+  max-width: 46em;
+  white-space: pre-wrap;
+}
+ol.desk-message {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.4em;
+}
+.desk-record .desk-message:first-child {
+  padding-left: 20px;
+  border-left: 3px solid var(--counter-thread);
+}
+.desk-record ol.desk-message:first-child {
+  padding-left: calc(20px + 1.4em);
+}
+.desk-decision {
+  position: sticky;
+  top: 116px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  padding: clamp(18px, 1.8vw, 26px);
+  border: 1px solid var(--desk-line);
+  background: #fff8eb99;
+}
+.desk-history {
+  padding: 0;
+  list-style: none;
+}
+.desk-history li {
+  display: grid;
+  grid-template-columns: 11em minmax(0, 1fr);
+  gap: 2px 20px;
+  padding: 12px 0;
+  border-top: 1px solid var(--desk-line);
+}
+.desk-history time {
+  grid-row: 1 / 3;
+  color: var(--counter-dim);
+  font-size: var(--fs-small);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.desk-history strong {
+  font-weight: 700;
+}
+.desk-history p {
+  grid-column: 2;
+}
+.desk-history p:empty {
+  display: none;
+}
+
+/* Companies worth writing to */
+.desk-prospects {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.42fr) minmax(0, 1fr);
+  gap: 24px clamp(28px, 4vw, 64px);
+  align-items: start;
+}
+.desk-prospect-list > button {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--desk-line);
+  border-left: 3px solid transparent;
+  background: none;
+  color: var(--counter-ink);
+  font: 700 var(--fs-body) / 1.35 var(--counter-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.desk-prospect-list > button:is(:hover, [aria-pressed='true']) {
+  border-left-color: var(--counter-thread);
+  background: #fff8eb99;
+}
+.desk-prospect > * + * {
+  margin-top: 14px;
+}
+.deal-desk .desk-prospect > h3 {
+  font: 520 var(--fs-heading) / 1.1 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.03em;
+}
+.desk-prospect blockquote {
+  margin-inline: 0;
+  padding-left: 18px;
+  border-left: 3px solid var(--counter-thread);
+}
+.desk-letter {
+  display: grid;
+  gap: 14px;
+  padding: clamp(16px, 1.8vw, 24px);
+  border: 1px solid var(--desk-line);
+  background: #fff8eb99;
+}
+.desk-post {
+  white-space: pre-line;
+}
+
+/* What just happened. It stays in view wherever the page is. */
+.desk-toast {
+  position: fixed;
+  z-index: 60;
+  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  left: 20px;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+.desk-toast p {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 620px;
+  padding: 6px 6px 6px 18px;
+  border-left: 4px solid var(--counter-thread);
+  /* The edge keeps it visible over the dark footer. */
+  outline: 1px solid #e6bb7852;
+  background: #1d1411;
+  box-shadow: 0 14px 30px -14px #351706b3;
+  color: #fff3df;
+  font: 600 var(--fs-body) / 1.4 var(--counter-sans);
+  pointer-events: auto;
+}
+.desk-toast button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 960px) {
+  .desk-record {
+    grid-template: 'head' auto 'brief' auto 'side' auto 'work' auto / minmax(0, 1fr);
+  }
+  .desk-decision {
+    position: static;
+  }
+  .desk-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .deal-desk .desk-tools [data-wide] {
+    grid-column: 1 / -1;
+  }
+  .desk-prospects {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 740px) {
+  /* The stations run down the page, the count at the right edge. */
+  .desk-line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk-line li {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: baseline;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 0 0 0 32px;
+  }
+  .desk-line li::before {
+    top: 12px;
+    bottom: -12px;
+    left: 7px;
+    right: auto;
+    border-top: 0;
+    border-left: 2px dashed var(--desk-line);
+  }
+  .desk-line li::after {
+    top: 6px;
+  }
+  .desk-line li[data-reached]:has(+ li[data-reached])::before {
+    border-top: 0;
+    border-left: 2px solid var(--counter-thread);
+  }
+  .desk-line span {
+    margin: 0;
+    font-size: var(--fs-body);
+  }
+  .desk-tasks li {
+    position: relative;
+  }
+  .desk-tasks .btn {
+    min-height: 44px;
+    padding-inline: 14px;
+  }
+  /* The whole card opens its request, not only the name in it. */
+  .desk-open::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .desk-record .desk-facts {
+    gap: 10px;
+  }
+  .desk-record .desk-facts > div {
+    display: grid;
+    grid-template-columns: 8.5em minmax(0, 1fr);
+    gap: 0 14px;
+    align-items: baseline;
+  }
+  /* A row becomes a card: what it is about, then the rest in short lines. */
+  .desk-table,
+  .desk-table :is(tbody, td) {
+    display: block;
+  }
+  .desk-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .desk-table tr {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 14px;
+    padding: 16px 0;
+    border-top: 1px solid var(--desk-line);
+  }
+  .deal-desk .desk-table td {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  .desk-table td:is(:first-child, :has(> .status-tag)) {
+    flex: 1 0 100%;
+  }
+  .deal-desk .desk-table td:not(:first-child) small {
+    display: inline;
+    margin-left: 8px;
+  }
+  .desk-table td:not([data-name]):empty {
+    display: none;
+  }
+  .desk-table td[data-name] {
+    flex: 1 0 100%;
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .desk-table td[data-name]::before {
+    content: attr(data-name);
+    color: var(--counter-dim);
+    font: 650 var(--fs-small) / 1.6 var(--counter-sans);
+  }
+  .desk-history li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk-history :is(time, p) {
+    grid-area: auto;
+  }
+}

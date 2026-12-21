@@ -16,30 +16,35 @@
   perspective: 12em;
   display: inline-flex;
   align-items: baseline;
-  gap: 0.08em;
   color: var(--counter-mark);
   font-style: italic;
   white-space: nowrap;
   cursor: pointer;
 }
 /* The thread runs under each word the reader can turn. */
-.answer-slot::after {
+.answer-line {
+  position: relative;
+}
+.answer-line::after {
   content: '';
   position: absolute;
   left: 0.04em;
-  right: 0.42em;
+  right: -0.02em;
   bottom: 0.02em;
   height: 2px;
   background: var(--counter-thread);
   transform-origin: left;
   transition: transform 260ms var(--counter-tension, ease);
 }
-.answer-slot:hover::after,
-.answer-slot:focus-within::after {
+.answer-slot:is(:hover, :focus-within) .answer-line::after {
   transform: scaleY(1.8);
 }
 .answer-word {
   display: inline-block;
+}
+.answer-end {
+  color: var(--counter-ink);
+  font-style: normal;
 }
 /* While the wheel turns, the market word runs like a reel until the pearl settles. */
 .answer-slot[data-spinning] .answer-word {
@@ -62,7 +67,7 @@
   flex: none;
   width: 0.4em;
   height: 0.4em;
-  margin-left: 0.02em;
+  margin-left: 0.12em;
   align-self: center;
   stroke-width: 2.6;
   color: var(--counter-thread);
@@ -97,7 +102,7 @@
 /* The proof reads as one line of text that wraps with its arrow, and stays a full-size target. */
 .cover-answer .answer-proof a {
   display: inline-block;
-  padding-block: 11px;
+  padding-block: 12px;
   text-underline-offset: 4px;
 }
 .answer-proof a::before {
@@ -115,7 +120,7 @@
   vertical-align: -3px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .answer-slot::after {
+  .answer-line::after {
     transition: none;
   }
   .answer-slot[data-spinning] .answer-word {
@@ -123,7 +128,7 @@
   }
 }
 @media (forced-colors: active) {
-  .answer-slot::after {
+  .answer-line::after {
     background: CanvasText;
   }
 }

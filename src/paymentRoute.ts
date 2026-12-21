@@ -1,5 +1,6 @@
 import { countries, type Language } from './network.ts';
 import { rfpFlows } from './paymentRfp.ts';
+import { bound } from './wording.ts';
 
 export const paymentRouteId = 'forge';
 
@@ -55,7 +56,7 @@ export function routeCapabilities(flow: Flow) {
 }
 
 export function routeChecks(route: PaymentRoute, country: Country, language: Language) {
-  const t = (en: string, ru: string) => (language === 'ru' ? ru : en);
+  const t = (en: string, ru: string) => (language === 'ru' ? bound(ru) : en);
   const scopes = {
     collections: t(
       'Ask for a checkout test. Match a successful payment and a refund to an order and its transaction references.',

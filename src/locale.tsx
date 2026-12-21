@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import mozambique from '../shared/mozambique.json';
+import { bound } from './wording';
 
 type Language = 'en' | 'ru';
 export const languageFromSearch = (search: string): Language =>
@@ -26,7 +27,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = contentLanguage;
   }, [contentLanguage]);
   return (
-    <LocaleContext value={{ language, t: (en, ru) => (language === 'ru' ? ru : en) }}>
+    <LocaleContext value={{ language, t: (en, ru) => (language === 'ru' ? bound(ru) : en) }}>
       {children}
     </LocaleContext>
   );

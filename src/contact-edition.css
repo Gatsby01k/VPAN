@@ -98,6 +98,7 @@
   color: var(--counter-ink);
   overflow-wrap: anywhere;
   font: 560 var(--fs-heading)/1.12 var(--counter-display);
+  font-variant-numeric: lining-nums;
   letter-spacing: -0.035em;
 }
 .contact-address .signature-arrow,
@@ -166,47 +167,36 @@
   font: 500 var(--fs-small)/1.5 var(--counter-sans);
 }
 @media (max-width: 740px) {
+  /* On a phone the card reads downwards: the picture, the title on clear paper, the addresses. */
   .contact-postcard {
-    --card-inset: clamp(14px, 4.5vw, 30px);
+    --card-inset: clamp(16px, 4.8vw, 30px);
     grid-template-columns: minmax(0, 1fr);
-  }
-  .contact-plate,
-  .contact-heading {
-    grid-area: 1 / 1;
+    grid-template-rows: auto;
   }
   .contact-plate {
-    min-height: clamp(168px, 50vw, 310px);
+    grid-area: 1 / 1;
+    min-height: 0;
+    aspect-ratio: 1.55;
     border: 0;
-  }
-  .contact-plate img {
-    object-position: left 48%;
+    border-bottom: 1px dashed #a18a67;
   }
   .contact-heading {
-    z-index: 1;
-    align-self: center;
-    padding: 26px 10px 0 55%;
+    grid-area: 2 / 1;
+    padding: 22px var(--card-inset) 18px;
   }
   .contact-postmark {
-    top: 7px;
-    right: 13px;
-    width: clamp(27px, 7vw, 46px);
+    top: 12px;
+    right: 16px;
+    width: 52px;
   }
   .contact-heading .world-label {
     margin-bottom: 8px;
-    font-size: var(--fs-small);
-    letter-spacing: 0.08em;
-  }
-  .contact-heading .world-label::before {
-    display: none;
   }
   .contact-heading h1 {
     font-size: var(--fs-display);
   }
-  .contact-heading em {
-    display: block;
-  }
   .contact-addresses {
-    grid-area: 2 / 1;
+    grid-area: 3 / 1;
     margin: 0 var(--card-inset) 15px;
   }
   .contact-address > a {
@@ -226,13 +216,5 @@
   }
   .contact-address strong {
     font-size: var(--fs-heading);
-  }
-}
-@media (max-width: 379px) {
-  .contact-heading {
-    padding-left: 54%;
-  }
-  .contact-heading h1 {
-    font-size: var(--fs-display);
   }
 }

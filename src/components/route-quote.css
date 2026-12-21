@@ -1,0 +1,109 @@
+/* The request for a quote: one short form, shared by the route planner, the provider check and the
+   fee audit. */
+.route-quote-form label {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  font-weight: 680;
+}
+.route-quote :is(select, input:not([type='checkbox']), textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding-block: 8px;
+  color: var(--counter-ink);
+  font: inherit;
+  font-weight: 500;
+}
+.route-quote :is(input:not([type='checkbox']), textarea) {
+  padding-inline: 12px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+.route-input-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+}
+.route-quote-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.route-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: start;
+}
+.route-primary svg {
+  flex: none;
+}
+.route-quote-offer,
+.route-quote {
+  padding: clamp(14px, 2.6vw, 32px);
+  border: 1px solid var(--counter-rule);
+  background: #fffbf2;
+  border-radius: 3px;
+}
+.route-quote-offer {
+  display: flex;
+  border: none;
+  background: none;
+  padding: 10px 0 0;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.route-quote-offer h3,
+.route-quote h3 {
+  margin: 0;
+  font: 550 var(--fs-heading)/1.09 var(--counter-display);
+  letter-spacing: -0.02em;
+}
+.route-quote-offer p {
+  margin: 9px 0 0;
+  max-width: 74ch;
+  color: var(--counter-dim);
+  font-size: var(--fs-body);
+}
+.route-quote {
+  --control-line: #a6937a;
+  --control-radius: 4px;
+  --surface: #fffdf7;
+  scroll-margin-top: 12px;
+}
+.route-quote:not([hidden]),
+.route-quote-form fieldset,
+.route-quote-outcome {
+  display: grid;
+  gap: 11px;
+}
+.route-quote-form[hidden] {
+  display: none;
+}
+.route-quote-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.route-quote-form .route-primary {
+  justify-self: start;
+}
+.route-quote-form :is(a, .text-link),
+.route-quote-outcome .text-link {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.route-quote-form .route-consent {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.route-quote :is(p, fieldset) {
+  margin: 0;
+}

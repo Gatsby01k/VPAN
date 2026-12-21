@@ -107,7 +107,7 @@ const asks: Record<string, Pair> = {
 
 export default function Thread() {
   const { language, t } = useLocale();
-  const pick = (pair: Pair) => pair[language === 'ru' ? 1 : 0];
+  const pick = (pair: Pair) => t(...pair);
   const route = useLocation();
   const navigate = useNavigate();
   const [view, setView] = useState<View>({ status: 'idle' });

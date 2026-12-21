@@ -9,6 +9,7 @@ import { Engraving, HeroImpression } from '../components/CounterpartArt';
 import { RegionImpression } from '../components/MarketImpression';
 import { regions } from '../network';
 import { paymentRouteLink } from '../paymentRoute';
+import { NextSteps } from '../edition/NextSteps';
 import { PageThread, ThreadPoint } from '../edition/PageThread';
 import { IntroductionScene } from '../edition/IntroductionScene';
 import { ProofTags } from '../edition/ProofTags';
@@ -77,6 +78,31 @@ export function MessageCover({ draftRef }: { draftRef?: Ref<DraftHandle> }) {
   );
 }
 
+/* A field note in the words of the person who needs it; its full title is on the note. */
+const briefly: Record<string, { title: [string, string]; text: [string, string] } | undefined> = {
+  'payment-partner-evaluation': {
+    title: ['Judge a PSP', 'Оценить PSP'],
+    text: [
+      'Five checks before you integrate, from the signing entity to the settlement report.',
+      'Пять проверок до подключения: от стороны договора до отчёта по выплатам.',
+    ],
+  },
+  'affiliate-introduction-brief': {
+    title: ['Introduce two sides', 'Познакомить стороны'],
+    text: [
+      'What to collect first, and how to agree whose contact it is.',
+      'Что собрать до знакомства и как договориться, чей это контакт.',
+    ],
+  },
+  'payment-reconciliation-checklist': {
+    title: ['Match a payout', 'Сверить выплату'],
+    text: [
+      'Orders, PSP payouts and the bank deposit, with a calculator for the gap.',
+      'Заказы, выплаты PSP и поступление в банк. Калькулятор покажет расхождение.',
+    ],
+  },
+};
+
 /* The free tools, one line each. They live on their own pages; the home page only points. */
 function ToolsIndex() {
   const { t } = useLocale();
@@ -97,17 +123,18 @@ function ToolsIndex() {
         </p>
       </header>
       <ToolSuite />
-      <aside className="tools-index-notes" aria-label={t('Field notes', 'Материалы')}>
-        <p className="world-label">{t('Field notes', 'Материалы')}</p>
-        <ul>
-          {data.articles.slice(0, 3).map((guide) => (
-            <li key={guide.slug}>
-              <Link to={'/knowledge/' + guide.slug}>{t(guide.title, guide.titleRu)}</Link>
-            </li>
-          ))}
-        </ul>
-        <Link to="/knowledge">{t('All field notes', 'Все материалы')}</Link>
-      </aside>
+      <NextSteps
+        title={t('Field notes', 'Материалы')}
+        all={{ to: '/knowledge', title: t('All field notes', 'Все материалы') }}
+        steps={data.articles.slice(0, 3).map((note) => {
+          const brief = briefly[note.slug];
+          return {
+            to: '/knowledge/' + note.slug,
+            title: brief ? t(...brief.title) : t(note.title, note.titleRu),
+            text: brief ? t(...brief.text) : t(note.summary, note.summaryRu),
+          };
+        })}
+      />
     </section>
   );
 }

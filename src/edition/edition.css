@@ -28,6 +28,9 @@ html {
 p {
   text-wrap: pretty;
 }
+.kept {
+  white-space: nowrap;
+}
 .sr-only {
   position: absolute;
   width: 1px;
@@ -115,6 +118,7 @@ html[data-scroll-dir='down'] .counter-header:not(:focus-within):not(:has(details
 .counter-tools > div.ed-tools-panel a {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr);
+  align-content: start;
   align-items: start;
   gap: 2px 14px;
   min-height: 0;
@@ -240,46 +244,12 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
 }
 
 /* ── Atlas, procedure & field notes adopt the folios ───────────────────── */
-.world-procedure .ed-folio {
-  margin-bottom: 18px;
-}
-.world-procedure .procedure-title h2 {
-  font: 500 var(--ed-title) / 0.94 var(--counter-display);
-  letter-spacing: -0.048em;
-}
-.world-procedure {
-  padding-block: var(--ed-section);
-}
-.procedure-stitches li > span {
-  width: 34px;
-  background: var(--counter-paper);
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .procedure-stitches li {
-      border-top-color: transparent;
-      background:
-        linear-gradient(90deg, var(--counter-mark), var(--counter-mark)) 0 -1px / 0 1px no-repeat,
-        repeating-linear-gradient(90deg, #9c714c 0 4px, transparent 4px 7px) 0 -1px / 100% 1px
-          no-repeat;
-      animation: ed-stitch linear both;
-      animation-timeline: view();
-      animation-range: entry 20% cover 45%;
-    }
-  }
-}
 @keyframes ed-stitch {
   to {
     background-size:
       100% 1px,
       100% 1px;
   }
-}
-.field-shelf {
-  padding-block: var(--ed-section);
-}
-.field-shelf h2 {
-  font-size: var(--ed-title);
 }
 
 /* ── 404: the snapped thread ───────────────────────────────────────────── */
@@ -375,15 +345,6 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
 
 /* ── Responsive ──────────────────────────────────────────────────────────── */
 
-@media (max-width: 740px) {
-  .ed-drawer-glyph {
-    display: none;
-  }
-  .ed-drawer-text small {
-    font-size: var(--fs-small);
-  }
-}
-
 /* Paper copies get the whole edition, whatever has scrolled into view. */
 @media print {
   html[data-motion] [data-reveal],
@@ -411,8 +372,10 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
 .hero-anchors {
   pointer-events: none;
 }
+/* Where a tall, narrow cover crops the eyelet away, the cord starts at the picture's edge, where
+   the painted rope leaves it. */
 .hero-anchors > [data-thread='origin'] {
-  left: calc(100% * 1014 / 1586);
+  left: min(100% * 1014 / 1586, 100% * 658 / 1586 + 50cqw - 6px);
   top: calc(100% * 156 / 992);
   --thread-dx: 0.5;
   --thread-dy: 1;
@@ -455,21 +418,6 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
 :is(.cover-markets, .thread-under, .intro-scene) > [data-thread='rise'] {
   bottom: 0;
   left: var(--thread-x);
-}
-.field-notebook > .thread-at-notes-a {
-  left: calc(100% + clamp(22px, 3vw, 44px));
-  top: -14%;
-  --thread-bow: 18px;
-}
-.field-notebook > .thread-at-notes-b {
-  left: calc(100% + clamp(22px, 3vw, 44px));
-  top: 74%;
-}
-.field-notebook > [data-thread='end'] {
-  left: 82.5%;
-  top: 91.5%;
-  --thread-dx: -1;
-  --thread-dy: 0.15;
 }
 .page-thread {
   position: absolute;
@@ -594,7 +542,7 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
   pointer-events: none;
 }
 .future-scene[data-seen]::before {
-  background-image: url('/assets/editorial/future-brush.webp');
+  background-image: var(--art-brush);
 }
 .future-head,
 .future-stage,
@@ -839,6 +787,9 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
   font: 520 var(--fs-body) / 1.5 var(--counter-sans);
 }
 .future-panels a {
+  display: inline-block;
+  padding-block: 11px;
+  margin-block: -11px;
   color: var(--future-gold);
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -879,7 +830,7 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
   }
   .future-eras {
     grid-template-columns: 0 repeat(4, minmax(0, 1fr)) 0;
-    column-gap: 6px;
+    column-gap: 0;
     margin-inline: auto;
   }
   .future-eras::before {
@@ -891,7 +842,7 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
   }
   .future-eras [role='tab'] {
     gap: 10px;
-    font-size: var(--fs-body);
+    font-size: var(--fs-small);
   }
   .future-token {
     width: 46px;

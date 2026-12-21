@@ -1,6 +1,7 @@
 import {
   capabilities,
   countries,
+  inMarket,
   industries,
   label,
   type Language,
@@ -109,30 +110,10 @@ export const initialAnswer: Answer = {
 /** The join page is where providers offer what they have. */
 export const joinAnswer: Answer = { ...initialAnswer, role: 'provider', need: 'merchants' };
 
-const inRussian: Record<string, string> = {
-  india: 'в Индии',
-  indonesia: 'в Индонезии',
-  philippines: 'на Филиппинах',
-  thailand: 'в Таиланде',
-  brazil: 'в Бразилии',
-  mexico: 'в Мексике',
-  colombia: 'в Колумбии',
-  peru: 'в Перу',
-  mozambique: 'в Мозамбике',
-  kenya: 'в Кении',
-  ghana: 'в Гане',
-  nigeria: 'в Нигерии',
-  tanzania: 'в Танзании',
-  uganda: 'в Уганде',
-  'south-africa': 'в ЮАР',
-};
-
 export function marketPhrase(id: string, language: Language) {
-  const country = countries.find((market) => market.id === id);
-  if (!country)
+  if (!countries.some((market) => market.id === id))
     return language === 'ru' ? 'на рынке, который вы подскажете' : 'in a market you’d suggest';
-  if (language === 'ru') return inRussian[id] ?? 'в ' + country.ru;
-  return 'in ' + (id === 'philippines' ? 'the ' : '') + country.en;
+  return inMarket(id, language);
 }
 
 export const methodPhrase = (method: string, language: Language) =>

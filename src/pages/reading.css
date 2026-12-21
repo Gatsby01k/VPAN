@@ -1,0 +1,740 @@
+/* Pages meant to be read: the contents page, a guide with its checklist in the margin, and the
+   two notices. They stand on the inner pages' chapters and keep to the five type sizes. */
+
+/* ——— The contents page ——— */
+.library-markets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px clamp(24px, 3.4vw, 64px);
+  width: var(--counter-span);
+  margin: 0 auto;
+}
+.library-markets h3 {
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--counter-ink);
+  font: 560 var(--fs-heading) / 1 var(--counter-display);
+}
+.library-markets a {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-height: 64px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--counter-rule);
+  color: inherit;
+  text-decoration: none;
+}
+.library-markets strong {
+  font-weight: 700;
+}
+.library-markets span {
+  color: var(--counter-dim);
+  font-size: var(--fs-small);
+  line-height: 1.35;
+}
+.library-markets a:is(:hover, :focus-visible) strong {
+  color: var(--counter-mark);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* ——— The head of a guide or a notice ——— */
+.pg-cover.note-cover .pg-masthead {
+  max-width: 14em;
+  font-size: min(var(--fs-title), (100vw - var(--counter-gutter) * 2) / var(--note-word, 6) / 1.16);
+  line-height: 0.98;
+}
+.note-cover .pg-dateline a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -12px;
+  color: var(--counter-mark);
+  text-underline-offset: 0.3em;
+}
+.note-cover .pg-dateline a + b::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 11px 2px;
+  border-radius: 50%;
+  background: var(--counter-thread);
+  vertical-align: middle;
+}
+.note-cover .pg-cover-page {
+  padding: clamp(36px, 5vw, 84px) 0 clamp(30px, 3.4vw, 52px);
+}
+.note-facts {
+  display: flex;
+  margin: 0;
+}
+.note-facts > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-inline: clamp(14px, 1.7vw, 28px);
+}
+.note-facts > div:first-child {
+  padding-left: 0;
+}
+.note-facts > div + div {
+  border-left: 1px solid var(--counter-rule);
+}
+.note-facts dt {
+  max-width: 8em;
+  color: var(--counter-dim);
+  font: 600 var(--fs-small) / 1.25 var(--counter-sans);
+}
+.note-facts dd {
+  color: var(--counter-mark);
+  font: italic 500 var(--fs-title) / 0.76 var(--counter-display);
+  font-variant-numeric: lining-nums;
+}
+@media (min-width: 900px) {
+  .note-cover .pg-cover-page {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: clamp(32px, 6vw, 120px);
+  }
+  .note-cover .pg-cover-page > :is(.pg-dateline, .pg-masthead) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ——— A guide ——— */
+.note.pg-band {
+  padding-top: clamp(32px, 4vw, 64px);
+}
+.note-page {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.3fr) minmax(0, 1fr) minmax(272px, 0.42fr);
+  align-items: start;
+  gap: 40px clamp(28px, 4.4vw, 84px);
+  width: var(--counter-span);
+  margin: 0 auto;
+}
+/* The contents run down a cord that turns pink as far as the reader has got. */
+.note-index {
+  position: sticky;
+  top: calc(var(--counter-header-height) + 28px);
+  max-height: calc(100vh - var(--counter-header-height) - 56px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.note-index > strong {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--counter-dim);
+  font: 650 var(--fs-small) / 1.3 var(--counter-sans);
+}
+.note-index li {
+  position: relative;
+}
+.note-index li::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 3px;
+  width: 2px;
+  background: var(--counter-rule);
+}
+.note-index li:is(:has([aria-current]), :has(~ li [aria-current]))::before {
+  background: var(--counter-thread);
+}
+.note-index li:has([aria-current])::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 5px);
+  left: -1px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--counter-thread);
+  border-radius: 50%;
+  background: var(--counter-paper);
+}
+.note-index a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 0 8px 22px;
+  color: var(--counter-dim);
+  font: 600 var(--fs-small) / 1.3 var(--counter-sans);
+  text-decoration: none;
+  text-wrap: balance;
+}
+.note-index a:is(:hover, [aria-current]) {
+  color: var(--counter-ink);
+}
+
+.note-body {
+  max-width: 41em;
+}
+.note-body > section {
+  scroll-margin-top: calc(var(--counter-header-height) + 24px);
+}
+.note-body > section + section {
+  margin-top: clamp(52px, 5.4vw, 88px);
+}
+.note-body h2 {
+  position: relative;
+  margin-bottom: clamp(14px, 1.4vw, 22px);
+  font: 560 var(--fs-heading) / 1.04 var(--counter-display);
+  text-wrap: balance;
+}
+.note-body h2 i {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 14px);
+  color: var(--counter-mark);
+  font-style: italic;
+  font-weight: 500;
+  font-variant-numeric: lining-nums;
+}
+.note-body section > p {
+  line-height: 1.68;
+  text-wrap: pretty;
+}
+/* The section's one instruction runs into its paragraph in bold. */
+.note-body section > p > b {
+  font-weight: 750;
+}
+.note-body > section:first-child > p::first-letter {
+  float: left;
+  margin: 0.05em 0.09em 0 -0.03em;
+  color: var(--counter-mark);
+  font: 500 4.7em / 0.74 var(--counter-display);
+}
+.note-points {
+  margin-top: 26px;
+  border-top: 1px solid var(--counter-rule);
+}
+.note-points li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 12px;
+  padding-block: 13px;
+  border-bottom: 1px solid var(--counter-rule);
+  font-weight: 600;
+  line-height: 1.45;
+}
+.note-points li::before {
+  content: '';
+  height: 2px;
+  margin-top: calc(0.725em - 1px);
+  background: var(--counter-thread);
+}
+.note-sources li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--counter-rule);
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.note-sources ul {
+  border-top: 1px solid var(--counter-rule);
+}
+.note-sources a:is(:hover, :focus-visible) {
+  color: var(--counter-mark);
+}
+
+/* The checklist hangs in the margin on its own eyelet, like the tags on the home page. */
+.note-take {
+  position: sticky;
+  top: calc(var(--counter-header-height) + 28px);
+  scroll-margin-top: calc(var(--counter-header-height) + 24px);
+  filter: drop-shadow(0 0 0.6px #8a6237) drop-shadow(3px 4px 0 #dcc5a0)
+    drop-shadow(10px 16px 18px #43251121);
+}
+.note-take-card {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding: 52px 26px 26px;
+  background: #fbf1df url('/assets/editorial/paper.webp');
+  clip-path: polygon(24px 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%, 0 24px);
+}
+.note-take-card::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  left: calc(50% - 11px);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    #241811 0 42%,
+    #5c3a17 47%,
+    #f6d99a 58%,
+    #c48c43 76%,
+    #6b4118 100%
+  );
+}
+.note-take h2 {
+  font: 560 var(--fs-heading) / 1 var(--counter-display);
+  text-wrap: balance;
+}
+.note-take-count {
+  color: var(--counter-dim);
+  font: 600 var(--fs-small) / 1.3 var(--counter-sans);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.note-take-count b {
+  color: var(--counter-mark);
+}
+.note-take ul {
+  border-top: 1px solid var(--counter-rule);
+}
+.note-take li {
+  border-bottom: 1px solid var(--counter-rule);
+}
+.note-take label {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 12px;
+  min-height: 44px;
+  padding-block: 11px;
+  font: 600 var(--fs-small) / 1.45 var(--counter-sans);
+  cursor: pointer;
+}
+.note-take input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--counter-mark);
+}
+.note-take input:checked + span {
+  color: var(--counter-dim);
+  text-decoration: line-through;
+  text-decoration-color: var(--counter-thread);
+  text-decoration-thickness: 2px;
+}
+.note-take .btn {
+  justify-self: start;
+  gap: 8px;
+}
+.note-take .btn svg {
+  width: 16px;
+  height: 16px;
+}
+.note-take-card > p:last-child:not(.note-take-count) {
+  font-size: var(--fs-small);
+}
+
+/* ——— Pictures inside a guide ——— */
+.note-body figure {
+  margin-top: clamp(28px, 3vw, 44px);
+}
+.note-body figcaption {
+  color: var(--counter-dim);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+.note-body figcaption b {
+  color: var(--counter-ink);
+}
+
+/* The number to ask for, set as large as the answer it gives. */
+.note-numbers figcaption {
+  font-size: inherit;
+}
+.note-numbers ul {
+  margin-top: 18px;
+  border-top: 2px solid var(--counter-ink);
+}
+.note-numbers li {
+  display: grid;
+  grid-template-columns: minmax(96px, 0.24fr) minmax(0, 1fr);
+  gap: 6px 24px;
+  padding-block: 18px 16px;
+  border-bottom: 1px solid var(--counter-rule);
+}
+.note-numbers-rail {
+  display: grid;
+  align-content: start;
+  color: var(--counter-dim);
+  font-size: var(--fs-small);
+  line-height: 1.35;
+}
+.note-numbers-rail a {
+  justify-self: start;
+  padding-block: 11px;
+  margin-block: -5px;
+  color: var(--counter-ink);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  text-underline-offset: 0.25em;
+}
+.note-numbers-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+}
+.note-numbers-id strong {
+  font: 560 var(--fs-heading) / 1.05 var(--counter-display);
+}
+.note-numbers-id span {
+  color: var(--counter-mark);
+  font: 700 var(--fs-small) / 1.3 var(--counter-sans);
+  font-variant-numeric: lining-nums;
+}
+.note-numbers div > p:not(.note-numbers-id) {
+  margin-top: 4px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.note-numbers div > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: -8px;
+  color: var(--counter-dim);
+  font: 600 var(--fs-small) / 1.3 var(--counter-sans);
+  text-underline-offset: 0.3em;
+}
+.note-numbers div > a:hover {
+  color: var(--counter-mark);
+}
+
+/* One cord through three slips: the same payment on each. */
+.note-slips ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.5vw, 22px);
+}
+.note-slips ol::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 21px;
+  left: -14px;
+  right: -14px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--counter-thread);
+}
+.note-slips li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 50px 18px 14px;
+  background: #fbf1df url('/assets/editorial/paper.webp');
+  box-shadow:
+    0 0 0 1px #c4a06d80,
+    3px 5px 0 #dcc5a0;
+}
+.note-slips li::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: calc(50% - 10px);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    #241811 0 42%,
+    #5c3a17 47%,
+    #f6d99a 58%,
+    #c48c43 76%,
+    #6b4118 100%
+  );
+}
+.note-slips li:nth-child(2) {
+  transform: translateY(6px) rotate(-0.6deg);
+}
+.note-slips li:nth-child(3) {
+  transform: translateY(1px) rotate(0.7deg);
+}
+.note-slips li > p {
+  color: var(--counter-dim);
+  font: 650 var(--fs-small) / 1.3 var(--counter-sans);
+}
+.note-slips li > strong {
+  color: var(--counter-mark);
+  font: 700 var(--fs-body) / 1.3 var(--counter-sans);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.note-slips dl {
+  margin-top: 8px;
+}
+.note-slips dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 8px;
+  border-top: 1px dashed var(--counter-rule);
+  font-size: var(--fs-small);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.note-slips dl > div:last-child {
+  border-top-style: solid;
+  font-weight: 750;
+}
+.note-slips figcaption {
+  margin-top: 22px;
+}
+
+/* A payment's life: four knots on a cord, each with the question to ask there. */
+.note-life {
+  container-type: inline-size;
+}
+.note-life ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.note-life ol::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--counter-thread);
+}
+.note-life li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding-top: 32px;
+}
+.note-life li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--counter-thread);
+  border-radius: 50%;
+  background: var(--counter-paper);
+}
+.note-life li strong {
+  font: 560 min(var(--fs-heading), 1.75rem) / 1 var(--counter-display);
+}
+.note-life li span {
+  color: var(--counter-dim);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.note-life figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--counter-rule);
+}
+.note-life figcaption span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.note-life figcaption i {
+  padding: 5px 12px;
+  border: 1px dashed var(--counter-mark);
+  border-radius: 999px;
+  color: var(--counter-mark);
+  font-style: normal;
+  font-weight: 650;
+}
+@container (max-width: 680px) {
+  .note-life ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .note-life ol::before {
+    top: 8px;
+    bottom: 40px;
+    left: 7px;
+    right: auto;
+    width: 2px;
+    height: auto;
+  }
+  .note-life li {
+    padding: 0 0 0 34px;
+  }
+  .note-life li strong {
+    font-size: var(--fs-heading);
+  }
+}
+
+/* The same introduction as a favour and as a brief. */
+.note-letters {
+  display: grid;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.note-letters blockquote {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 22px;
+  line-height: 1.5;
+}
+.note-letters [data-letter='weak'] {
+  border: 1px dashed var(--counter-rule);
+  color: var(--counter-dim);
+  transform: rotate(-1.2deg);
+}
+.note-letters [data-letter='weak'] p {
+  text-decoration: line-through;
+  text-decoration-color: var(--counter-thread);
+  text-decoration-thickness: 2px;
+}
+.note-letters [data-letter='strong'] {
+  background: #fbf1df url('/assets/editorial/paper.webp');
+  box-shadow:
+    0 0 0 1px #c4a06d80,
+    3px 5px 0 #dcc5a0;
+  font-weight: 600;
+}
+.note-letters mark {
+  padding: 2px 8px;
+  background: var(--counter-mark);
+  color: var(--counter-ivory);
+  font: 700 var(--fs-small) / 1.3 var(--counter-sans);
+  white-space: nowrap;
+}
+.note-letters figcaption {
+  grid-column: 1 / -1;
+}
+.note-body .settlement-calculator {
+  margin-top: 28px;
+}
+
+/* ——— Notices ——— */
+.notice.pg-band {
+  padding-top: clamp(32px, 4vw, 60px);
+}
+.notice > * {
+  width: var(--counter-span);
+  margin-inline: auto;
+}
+.notice-short {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px clamp(24px, 3.4vw, 64px);
+  margin-bottom: clamp(52px, 6vw, 96px);
+}
+.notice-short li {
+  padding-top: 18px;
+  border-top: 3px solid var(--counter-thread);
+  font: 540 var(--fs-heading) / 1.1 var(--counter-display);
+  text-wrap: balance;
+}
+.notice > section {
+  display: grid;
+  grid-template-columns: minmax(290px, 0.42fr) minmax(0, 1fr);
+  gap: 12px clamp(24px, 4vw, 72px);
+  padding-block: clamp(24px, 2.6vw, 40px);
+  border-top: 1px solid var(--counter-rule);
+}
+.notice > section h2 {
+  font: 560 var(--fs-heading) / 1.04 var(--counter-display);
+  text-wrap: balance;
+}
+.notice > section p {
+  max-width: 43em;
+  line-height: 1.68;
+  text-wrap: pretty;
+}
+.notice p a {
+  color: var(--counter-mark);
+  font-weight: 650;
+  text-underline-offset: 0.25em;
+}
+
+/* ——— Narrower windows ——— */
+@media (max-width: 1180px) {
+  .note-page {
+    grid-template-columns: minmax(170px, 0.34fr) minmax(0, 1fr);
+  }
+  .note-take {
+    position: relative;
+    top: auto;
+    grid-column: 2;
+    max-width: 41em;
+  }
+}
+@media (max-width: 900px) {
+  .library-markets,
+  .notice-short,
+  .notice > section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 759px) {
+  .note-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .note-index {
+    position: static;
+    max-height: none;
+  }
+  .note-take {
+    grid-column: 1;
+  }
+  .note-take-card {
+    padding: 50px 20px 22px;
+  }
+  .note-take label {
+    font-size: var(--fs-body);
+  }
+  .note-body h2 i {
+    position: static;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .note-facts > div {
+    padding-inline: 14px;
+  }
+  .note-slips ol,
+  .note-letters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The cord turns and runs down the left edge. */
+  .note-slips ol::before {
+    top: -10px;
+    bottom: -10px;
+    left: 21px;
+    right: auto;
+    width: 3px;
+    height: auto;
+  }
+  .note-slips li {
+    padding: 16px 16px 10px 52px;
+  }
+  .note-slips li::before {
+    top: 18px;
+    left: 12px;
+  }
+  .note-slips li:nth-child(n) {
+    transform: none;
+  }
+  .note-numbers li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .note-numbers-rail {
+    grid-auto-flow: column;
+    justify-content: start;
+    align-items: center;
+    gap: 10px;
+  }
+}

@@ -1,77 +1,44 @@
-.mz-workbench {
-  display: grid;
-  gap: 28px;
-  padding-block: 24px 42px;
+/* The Portuguese page stands outside the site's own header, so it brings a bar of its own. */
+.mz-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  min-height: var(--counter-header-height);
+  padding-inline: var(--counter-gutter);
+  background: var(--counter-paper) url('/assets/editorial/paper.webp') repeat;
+}
+.mz-home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.mz-bar nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  font: 650 var(--fs-small) / 1.2 var(--counter-sans);
+}
+.mz-bar nav :is(a, span) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--counter-ink);
 }
-.mz-workbench > section {
-  display: grid;
-  gap: 14px;
-  min-width: 0;
-  padding: clamp(16px, 3vw, 36px);
-  border: 1px solid var(--counter-rule);
-  background: var(--counter-paper);
-  scroll-margin-top: 110px;
+.mz-bar nav [aria-current] {
+  color: var(--counter-mark);
 }
-.mz-workbench h2,
-.mz-local-intro h1 {
-  font: 550 var(--fs-display)/1.05 var(--counter-display);
+.mz-bar + main .pg-country {
+  padding-top: clamp(40px, 5vw, 88px);
 }
-.mz-workbench h3 {
-  font: 700 var(--fs-body)/1.3 var(--counter-meta);
+.mz-bar + main .pg-country::before {
+  top: 0;
 }
-.mz-workbench :is(a:not(.action), .text-link) {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-.mz-providers {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
-  gap: 12px;
-}
-.mz-providers {
-  padding: 0;
-  list-style: none;
-}
-.mz-providers li {
-  display: grid;
-  align-content: start;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--counter-rule);
-}
-.mz-providers dl {
-  display: grid;
-  gap: 10px;
-}
-.mz-providers dt {
-  font-weight: 700;
-}
-.mz-providers dd {
-  margin: 0;
-}
-.mz-questions {
-  padding-inline-start: 1.25rem;
-  list-style: disc;
-}
-.mz-questions li + li {
-  margin-top: 8px;
-}
-.mz-local-header {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding-block: 20px;
-  border-bottom: 1px solid var(--counter-rule);
-  font-weight: 700;
-}
-.mz-local-intro {
-  display: grid;
-  justify-items: start;
-  gap: 15px;
-  padding-block: 30px 12px;
-}
-.mz-local-intro p {
-  max-width: 72ch;
+/* Room for the cedilla above the method names. */
+.mz-bar + main .pg-country h1 {
+  gap: 0.2em;
 }

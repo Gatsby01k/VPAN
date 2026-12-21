@@ -1,33 +1,28 @@
-import { lazy, StrictMode } from 'react';
+import { lazy, StrictMode, type ComponentType } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App, { type RoutePages } from './App';
-import './commercial.css';
 import './fonts.css';
 import './system.css';
 import './styles.css';
 import './editorial.css';
 import './audit.css';
-import './network.css';
-import './network-integration.css';
 import './evolution.css';
-import './commercial-public.css';
 import './counterpart-public.css';
 import './counterpart-editions.css';
 import './counterpart-finishing.css';
 import './contact-edition.css';
-import './pages/provider-fit.css';
 import './edition/edition.css';
 import './edition/thread.css';
-import './edition/workspace.css';
 // The inner pages' cover and chapters come last, so they win over the older page rules.
 import './edition/pages.css';
 import { emptyGrowth, type GrowthData } from './growth';
 import { documentLanguage, useLocale } from './locale';
 import { splitPage } from './pageChunks';
 
-const pageLoaders = {
+const pageLoaders: { [K in keyof RoutePages]: () => Promise<{ default: RoutePages[K] }> } = {
   ConnectionEngine: () => import('./pages/ConnectionEngine'),
+  Country: () => import('./pages/Country'),
   DealDesk: () => import('./pages/DealDesk'),
   PaymentFeeCheck: () =>
     import('./pages/PaymentFeeCheck').then(({ PaymentFeeCheck }) => ({ default: PaymentFeeCheck })),
@@ -35,6 +30,7 @@ const pageLoaders = {
     import('./pages/PaymentRfp').then(({ PaymentRfp }) => ({ default: PaymentRfp })),
   ProviderFit: () =>
     import('./pages/ProviderFit').then(({ ProviderFit }) => ({ default: ProviderFit })),
+  Reading: () => import('./pages/Reading'),
   Thread: () => import('./pages/Thread'),
   Workspace: () => import('./pages/Workspace'),
   Tools: () => import('./pages/Tools'),
@@ -53,21 +49,24 @@ function RouteLoadError() {
   );
 }
 
-function lazyPage(page: keyof RoutePages) {
+function lazyPage<K extends keyof RoutePages>(page: K) {
+  const load = pageLoaders[page] as () => Promise<{ default: ComponentType }>;
   return lazy(() =>
-    pageLoaders[page]().catch((error: unknown) => {
+    load().catch((error: unknown) => {
       console.error(error);
       return { default: RouteLoadError };
     }),
-  );
+  ) as ComponentType as RoutePages[K];
 }
 
 const deferredPages: RoutePages = {
   ConnectionEngine: lazyPage('ConnectionEngine'),
+  Country: lazyPage('Country'),
   DealDesk: lazyPage('DealDesk'),
   PaymentFeeCheck: lazyPage('PaymentFeeCheck'),
   PaymentRfp: lazyPage('PaymentRfp'),
   ProviderFit: lazyPage('ProviderFit'),
+  Reading: lazyPage('Reading'),
   Thread: lazyPage('Thread'),
   Workspace: lazyPage('Workspace'),
   Tools: lazyPage('Tools'),

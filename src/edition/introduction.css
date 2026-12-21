@@ -90,7 +90,7 @@
   text-wrap: balance;
 }
 .intro-n {
-  color: var(--counter-thread);
+  color: var(--counter-mark);
   font-style: italic;
   font-weight: 480;
 }

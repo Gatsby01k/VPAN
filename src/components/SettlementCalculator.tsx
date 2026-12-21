@@ -3,6 +3,7 @@ import { useLocale } from '../locale';
 import { label } from '../network';
 import { reconcileSettlement, settlementExample } from '../reconciliation';
 import './settlement-calculator.css';
+import { bound } from '../wording';
 
 const fields = {
   gross: { en: 'Gross sales', ru: 'Сумма продаж' },
@@ -22,6 +23,25 @@ export function SettlementCalculator() {
     maximumFractionDigits: 2,
   });
   const format = (amount: number) => formatter.format(amount / 100);
+  // The first figure that disagrees is where to look; the ones after it only follow from it.
+  const verdict = !result
+    ? null
+    : result.payoutDifference
+      ? t(
+          `The PSP paid ${format(Math.abs(result.payoutDifference))} ${result.payoutDifference < 0 ? 'less' : 'more'} than its own report adds up to.`,
+          `PSP выплатил на ${format(Math.abs(result.payoutDifference))} ${result.payoutDifference < 0 ? 'меньше' : 'больше'}, чем даёт его же отчёт.`,
+        )
+      : result.bankDifference === null
+        ? t(
+            'The report adds up. Wait for the bank credit.',
+            'Отчёт сходится. Ждём зачисления в банк.',
+          )
+        : result.bankDifference
+          ? t(
+              `The report adds up. The bank credited ${format(Math.abs(result.bankDifference))} ${result.bankDifference < 0 ? 'less' : 'more'} than the PSP paid out.`,
+              `Отчёт сходится. Банк зачислил на ${format(Math.abs(result.bankDifference))} ${result.bankDifference < 0 ? 'меньше' : 'больше'}, чем выплатил PSP.`,
+            )
+          : t('Everything agrees. Close the batch.', 'Всё сходится. Пакет можно закрывать.');
   return (
     <div className="settlement-calculator">
       <p id="settlement-input-help">
@@ -44,7 +64,7 @@ export function SettlementCalculator() {
       >
         {(Object.keys(fields) as (keyof typeof fields)[]).map((key) => (
           <label key={key}>
-            {label(fields[key], language)}
+            {bound(label(fields[key], language))}
             <input
               type="text"
               inputMode={key === 'adjustments' ? 'text' : 'decimal'}
@@ -60,6 +80,7 @@ export function SettlementCalculator() {
         {t('Restore the example', 'Восстановить пример')}
       </button>
       <div className="settlement-results" aria-live="polite">
+        {verdict && <p className="settlement-verdict">{verdict}</p>}
         {result ? (
           <dl>
             <div>

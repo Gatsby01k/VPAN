@@ -42,7 +42,7 @@
   letter-spacing: -0.035em;
 }
 .audit-step {
-  color: var(--counter-thread);
+  color: var(--counter-mark);
   font-style: italic;
   font-weight: 480;
 }
@@ -105,7 +105,7 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 .audit-input input::placeholder {
-  color: #9c8a76;
+  color: #75664f;
   font-weight: 500;
 }
 .audit-input i {
@@ -177,7 +177,7 @@
   gap: 12px;
 }
 .audit-offer-letter {
-  color: var(--counter-thread);
+  color: var(--counter-mark);
   font: italic 520 var(--fs-heading) / 1 var(--counter-display);
   font-variant-numeric: lining-nums;
 }
@@ -239,9 +239,25 @@
 }
 .audit-stats dd {
   margin: 4px 0 0;
-  font: 520 clamp(1.375rem, 1rem + 1vw, 1.875rem) / 1.05 var(--counter-display);
+  font: 520 clamp(1.25rem, 1rem + 1vw, 1.875rem) / 1.05 var(--counter-display);
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+/* Millions in a local currency: a line for each amount, so none is cut in two. */
+.audit-stats[data-long] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.audit-stats[data-long] > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 18px;
+}
+.audit-stats[data-long] dd {
+  margin: 0 0 0 auto;
 }
 .audit-threshold {
   margin: 18px 0 0;
@@ -406,8 +422,7 @@
 .audit-method li + li {
   margin-top: 8px;
 }
-.audit-sources a,
-.audit-related a {
+.audit-sources a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -415,12 +430,6 @@
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 0.2em;
-}
-.audit-related {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 28px;
-  margin-top: 18px;
 }
 .audit-print-head {
   display: none;
@@ -480,8 +489,7 @@
       .audit-editor,
       .audit-actions,
       .audit-offer-block,
-      .audit-method,
-      .audit-related
+      .audit-method
     ) {
     display: none !important;
   }

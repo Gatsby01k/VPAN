@@ -16,7 +16,7 @@ Verified 10–12 November 2026 on `Gatsby01k/VPAN` and the Vercel `vpan` project
 ## Operator handoff
 
 - Open `/admin` with the production `ADMIN_TOKEN`. The deployment used a generated Secret variable. For operator access, set a key you control in the Vercel production environment and redeploy. [Vercel environment settings](https://vercel.com/vbms-projects-f484b1c6/vpan/settings/environment-variables).
-- For Telegram, pair the intended private chat in **Deal Desk → Notifications** and send a test. The automated pairing and delivery test uses a simulated Bot API. For webhook delivery, configure the authenticated receiver and its secret. Pending submissions are already accessible in Deal Desk.
+- For Telegram, pair the intended private chat in **Deal Desk → Alerts** and send a test. The automated pairing and delivery test uses a simulated Bot API. For webhook delivery, configure the authenticated receiver and its secret. Pending submissions are already accessible in Deal Desk.
 - AI drafting requires the configured AI Gateway credentials and a tested model. Evidence-based drafts work without credentials. An operator reviews each outreach and sends it through an approved channel.
 - The commercial ledger starts with actual counterparties, signed schedules and documented collections. The cloud database is newly provisioned. Historical Telegram messages and any historical volume require an identified source and a deliberate import.
 - The 10 November Turso-backed release `dpl_Guk966xFJqmJgT4qnkGakdC8NC52` is a code rollback point. Confirm the recovery window for this Marketplace plan before restoring cloud data to a separate database. [Turso point-in-time recovery](https://docs.turso.tech/features/point-in-time-recovery).

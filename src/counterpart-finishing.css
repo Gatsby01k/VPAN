@@ -22,43 +22,6 @@
 }
 
 /* The procedure is an engraved sequence along one cord. */
-.procedure-title {
-  position: relative;
-  padding-right: 90px;
-}
-
-.procedure-seal {
-  position: absolute;
-  right: 0;
-  top: -14px;
-  width: 76px;
-  color: #9a6d36;
-  transform: rotate(12deg);
-}
-
-.procedure-stitches li > span {
-  width: 38px;
-  border: 0;
-  color: #94642c;
-}
-
-.procedure-stitches li > span svg {
-  display: block;
-  width: 100%;
-}
-
-.procedure-stitches h3 {
-  line-height: 1.4;
-}
-
-.procedure-stitches p {
-  font-size: var(--fs-body);
-  line-height: 1.65;
-}
-
-.procedure-stitches li:hover > span {
-  color: var(--counter-mark);
-}
 
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -72,35 +35,6 @@
 @keyframes counter-reading-thread {
   to {
     transform: scaleX(1);
-  }
-}
-
-@media (max-width: 1030px) {
-  .procedure-title {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-}
-
-@media (max-width: 740px) {
-  .procedure-title {
-    padding-right: 66px;
-  }
-  .procedure-title h2 {
-    font-size: var(--fs-title);
-  }
-  .procedure-seal {
-    top: 10px;
-    width: 57px;
-  }
-  .procedure-stitches li {
-    padding-left: 29px;
-  }
-  .procedure-stitches li > span {
-    left: -19px;
-  }
-  .procedure-stitches h3 {
-    padding-top: 7px;
   }
 }
 

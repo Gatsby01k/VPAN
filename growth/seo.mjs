@@ -1,6 +1,6 @@
 import { escapeHtml, scriptJson } from './engine.mjs';
 
-export function renderHead(html, { language, seo, bootstrap, styles = [] }) {
+export function renderHead(html, { language, seo, bootstrap, styles = [], scripts = [] }) {
   const { title, description, type, indexable, public: page } = seo;
   // Keep the font preloads of the page's language: Russian headings use another face.
   const fonts = language === 'ru' ? 'ru' : 'en';
@@ -20,9 +20,12 @@ export function renderHead(html, { language, seo, bootstrap, styles = [] }) {
     )
     .replace(/(<meta property="og:type" content=")[^"]*("\s*\/?>)/, `$1${type}$2`);
   let tags = indexable ? '' : '<meta name="robots" content="noindex, nofollow" />';
-  // A page whose code loads on demand links its own stylesheets, so it arrives styled.
+  // A page whose code loads on demand links its own stylesheets, so it arrives styled, and names
+  // its scripts, which wait behind the words and the cover like the entry does.
   for (const href of styles)
     tags += `<link rel="stylesheet" crossorigin href="${escapeHtml(href)}">`;
+  for (const href of scripts)
+    tags += `<link rel="modulepreload" crossorigin fetchpriority="low" href="${escapeHtml(href)}">`;
   if (page) {
     tags += `<link rel="canonical" href="${escapeHtml(page.canonical)}"/>`;
     for (const [language, href] of Object.entries(page.alternates))

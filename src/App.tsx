@@ -2,20 +2,22 @@ import { Suspense, type ComponentType } from 'react';
 import { Route, Routes, Navigate, useLocation } from 'react-router-dom';
 import { documentLanguage, LocaleProvider, useLocale } from './locale';
 import { Header, Footer, RouteEffects } from './components/Layout';
-import { Network, Industries, Contact, Legal, NotFound, Knowledge } from './pages/NetworkPages';
+import { Network, Industries, Contact, NotFound } from './pages/NetworkPages';
 import Home from './pages/Home';
-import { Markets, Country, About } from './pages/RetainedExplore';
+import { Markets, About } from './pages/RetainedExplore';
 import { GrowthProvider, type GrowthData } from './growth';
 import { paymentCostPath, providerFitPaths, publicRoutes } from './network';
 import { paymentRfpPath } from './paymentRfp';
-import { MozambiquePortuguese } from './pages/Mozambique';
+import type { ReadingPage } from './pages/Reading';
 
 export type RoutePages = {
   ConnectionEngine: ComponentType;
+  Country: ComponentType<{ portuguese?: boolean }>;
   DealDesk: ComponentType;
   PaymentFeeCheck: ComponentType;
   PaymentRfp: ComponentType;
   ProviderFit: ComponentType;
+  Reading: ComponentType<{ page: ReadingPage }>;
   Thread: ComponentType;
   Workspace: ComponentType;
   Tools: ComponentType;
@@ -28,10 +30,12 @@ function LegacyRoute({ offer = false }: { offer?: boolean }) {
 function Pages({ routePages }: { routePages: RoutePages }) {
   const {
     ConnectionEngine,
+    Country,
     DealDesk,
     PaymentFeeCheck,
     PaymentRfp,
     ProviderFit,
+    Reading,
     Thread,
     Workspace,
     Tools,
@@ -45,7 +49,9 @@ function Pages({ routePages }: { routePages: RoutePages }) {
     return (
       <>
         <RouteEffects />
-        <MozambiquePortuguese />
+        <Suspense fallback={null}>
+          <Country portuguese />
+        </Suspense>
       </>
     );
   return (
@@ -72,24 +78,6 @@ function Pages({ routePages }: { routePages: RoutePages }) {
                         ? pagePath.slice(1) || 'home'
                         : '404'
         }
-        className={
-          [
-            '/',
-            '/join',
-            '/find-a-partner',
-            '/contact',
-            '/markets',
-            '/about',
-            '/thread',
-            '/workspace',
-            '/tools',
-            paymentCostPath,
-            paymentRfpPath,
-            ...providerFitPaths,
-          ].includes(pagePath) || countryPage
-            ? ''
-            : 'network-product'
-        }
       >
         <Suspense
           fallback={
@@ -108,10 +96,10 @@ function Pages({ routePages }: { routePages: RoutePages }) {
             <Route path="/contact" element={<Contact />} />
             <Route path="/find-a-partner" element={<ConnectionEngine key={location.pathname} />} />
             <Route path="/join" element={<ConnectionEngine key={location.pathname} />} />
-            <Route path="/privacy" element={<Legal type="privacy" />} />
-            <Route path="/terms" element={<Legal type="terms" />} />
-            <Route path="/knowledge" element={<Knowledge />} />
-            <Route path="/knowledge/:slug" element={<Knowledge />} />
+            <Route path="/privacy" element={<Reading page="privacy" />} />
+            <Route path="/terms" element={<Reading page="terms" />} />
+            <Route path="/knowledge" element={<Reading page="library" />} />
+            <Route path="/knowledge/:slug" element={<Reading page="note" />} />
             <Route path={paymentCostPath} element={<PaymentFeeCheck />} />
             <Route path={paymentRfpPath} element={<PaymentRfp />} />
             {providerFitPaths.map((path) => (

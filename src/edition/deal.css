@@ -42,7 +42,6 @@
   border-radius: 0;
   padding: 0;
   background: none;
-  line-height: 1.2;
   font: inherit;
   font-size: var(--fs-body);
   color: inherit;
@@ -102,7 +101,8 @@
   width: 3.8em;
 }
 .deal-rate label {
-  flex: 0 0 25%;
+  flex: 0 0 max(25%, 6.5em);
+  white-space: nowrap;
 }
 .deal-rate input[type='range'] {
   appearance: none;
@@ -140,7 +140,7 @@
   margin-top: 22px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 10px;
+  gap: 6px 10px;
 }
 .deal-gates legend {
   margin-bottom: 6px;
@@ -294,9 +294,11 @@
 }
 .deal-split dd {
   margin: 3px 0 0 18px;
-  font: 560 var(--fs-heading)/1.19 var(--counter-sans);
+  /* The longest amount decides the size, so every one stays on its line beside the dial. */
+  font: 560 min(var(--fs-heading), calc((42cqi - 36px) / (var(--digits) * 0.54))) / 1.19
+    var(--counter-sans);
   letter-spacing: -0.025em;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .deal-total {
   flex-wrap: wrap;
@@ -365,12 +367,6 @@
     margin-left: 0;
     font-size: var(--fs-body);
   }
-  .deal-total strong {
-    font-size: var(--fs-heading);
-  }
-  .deal-total > div + div strong {
-    font-size: var(--fs-body);
-  }
 }
 @media (max-width: 960px) {
   .deal {
@@ -396,9 +392,6 @@
   .deal-rate {
     gap: 8px;
   }
-  .deal-rate label {
-    flex-basis: 30%;
-  }
   .deal-rate > div {
     padding-inline: 5px;
   }
@@ -407,6 +400,7 @@
   }
   .deal-gates {
     margin-top: 17px;
+    row-gap: 10px;
   }
 }
 @media (forced-colors: active) {
@@ -511,7 +505,7 @@
   letter-spacing: -0.035em;
 }
 .deal-horizon h3 em {
-  color: var(--counter-thread);
+  color: var(--counter-mark);
 }
 .deal-horizon-head > p {
   max-width: 52ch;

@@ -60,21 +60,21 @@ export function SourcingOffer({ profile }: { profile: SourcingScope }) {
   };
 
   return (
-    <details className="commercial-form desk-sourcing-offer">
+    <details className="desk-form">
       <summary>
         {fitReview
           ? t('Draft a Pix review offer', 'Черновик предложения на проверку Pix')
           : t('Draft a paid search offer', 'Черновик предложения на платный поиск')}
       </summary>
       <div>
-        <p>
+        <p className="desk-lead">
           {t(
-            'Review the scope before sharing. Agree the fee and timeline with the client.',
-            'Перед отправкой проверьте объём работ. Согласуйте стоимость и сроки с клиентом.',
+            'Check the task before sending. Agree the fee and the timeline with the client.',
+            'Перед отправкой проверьте задачу. Стоимость и сроки согласуйте с клиентом.',
           )}
         </p>
-        <label>
-          {t('Editable draft', 'Редактируемый черновик')}
+        <label data-wide>
+          <span>{t('The letter', 'Текст письма')}</span>
           <textarea
             ref={field}
             lang={draftLanguage}
@@ -84,8 +84,8 @@ export function SourcingOffer({ profile }: { profile: SourcingScope }) {
             onChange={() => setStatus('')}
           />
         </label>
-        <button type="button" className="text-link" onClick={() => void copy()}>
-          {t('Copy offer', 'Скопировать предложение')}
+        <button type="button" className="btn btn-quiet" onClick={() => void copy()}>
+          {t('Copy the letter', 'Скопировать письмо')}
         </button>
         <span role="status">
           {status === 'copied' && t('Copied.', 'Скопировано.')}

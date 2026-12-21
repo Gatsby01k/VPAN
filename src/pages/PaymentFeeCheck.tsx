@@ -1,10 +1,10 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { PageCover } from '../edition/PageCover';
-import { NLink } from '../components/NetworkLayout';
+import { NextSteps } from '../edition/NextSteps';
 import { RouteQuoteRequest } from '../components/RouteQuoteRequest';
 import { useLocale } from '../locale';
-import { countries } from '../network';
+import { countries, providerFitLink } from '../network';
 import {
   auditOffer,
   auditStatement,
@@ -206,6 +206,7 @@ export function PaymentFeeCheck() {
     };
   }, [currency, language]);
   const { digits } = formats;
+  const grouped = (value: number) => value.toLocaleString(language === 'ru' ? 'ru-RU' : 'en-US');
 
   // A first visit sees the worked example in the ticket, until its own figures go in.
   const blank =
@@ -268,6 +269,26 @@ export function PaymentFeeCheck() {
     setOfferFields((offers) =>
       offers.map((offer, n) => (n === index ? { ...offer, [key]: value } : offer)),
     );
+  const stats: [name: string, value: string][] = today
+    ? [
+        [
+          t('Per payment', 'За платёж'),
+          today.feePerPayment === null ? '—' : formats.money(today.feePerPayment),
+        ],
+        [
+          t('Average payment', 'Средний чек'),
+          today.averagePayment === null ? '—' : formats.money(today.averagePayment),
+        ],
+        [
+          t('Held by the provider', 'Удержано у провайдера'),
+          formats.whole(today.reserveHeld + today.inTransit),
+        ],
+        [
+          t('Disputes', 'Споры'),
+          today.disputeRatio === null ? '—' : formats.percent(today.disputeRatio),
+        ],
+      ]
+    : [];
   const useExample = () => {
     setStatementFields(example.statement);
     setOfferFields(example.offers.map((offer) => ({ ...offer })));
@@ -399,7 +420,7 @@ export function PaymentFeeCheck() {
           value={statementFields.volume}
           onChange={setStatementField('volume')}
           problem={blank ? undefined : problems.volume}
-          placeholder="300 000"
+          placeholder={grouped(300000)}
           unit={currency}
         />
         <Field
@@ -407,7 +428,7 @@ export function PaymentFeeCheck() {
           value={statementFields.payments}
           onChange={setStatementField('payments')}
           problem={blank ? undefined : problems.payments}
-          placeholder="6 000"
+          placeholder={grouped(6000)}
           whole
         />
         <Field
@@ -415,7 +436,7 @@ export function PaymentFeeCheck() {
           value={statementFields.fees}
           onChange={setStatementField('fees')}
           problem={blank ? undefined : problems.fees}
-          placeholder="11 400"
+          placeholder={grouped(11400)}
           unit={currency}
         />
       </div>
@@ -701,35 +722,16 @@ export function PaymentFeeCheck() {
                               'Только комиссии. Добавьте стоимость денег, чтобы учесть удержания.',
                             )}
                       </p>
-                      <dl className="audit-stats">
-                        <div>
-                          <dt>{t('Per payment', 'За платёж')}</dt>
-                          <dd>
-                            {today.feePerPayment === null
-                              ? '—'
-                              : formats.money(today.feePerPayment)}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>{t('Average payment', 'Средний чек')}</dt>
-                          <dd>
-                            {today.averagePayment === null
-                              ? '—'
-                              : formats.money(today.averagePayment)}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>{t('Held by the provider', 'Удержано у провайдера')}</dt>
-                          <dd>{formats.whole(today.reserveHeld + today.inTransit)}</dd>
-                        </div>
-                        <div>
-                          <dt>{t('Disputes', 'Споры')}</dt>
-                          <dd>
-                            {today.disputeRatio === null
-                              ? '—'
-                              : formats.percent(today.disputeRatio)}
-                          </dd>
-                        </div>
+                      <dl
+                        className="audit-stats"
+                        data-long={stats.some(([, value]) => value.length > 13) ? '' : undefined}
+                      >
+                        {stats.map(([name, value]) => (
+                          <div key={name}>
+                            <dt>{name}</dt>
+                            <dd>{value}</dd>
+                          </div>
+                        ))}
                       </dl>
                       {today.disputeRatio !== null && (
                         <p
@@ -969,19 +971,38 @@ export function PaymentFeeCheck() {
               </li>
             </ul>
           </details>
-          <nav
-            className="audit-related"
-            aria-label={t('Payment tools', 'Инструменты для платежей')}
-          >
-            <NLink to={paymentRfpPath}>
-              {t('Compare provider terms', 'Сравнить условия провайдеров')}
-            </NLink>
-            <NLink to={paymentRouteLink()}>
-              {t('Plan a new payment market', 'Спланировать выход на новый рынок')}
-            </NLink>
-          </nav>
         </div>
       </article>
+      <div className="pg-band">
+        <NextSteps
+          steps={[
+            {
+              to: paymentRfpPath,
+              title: t('Score the providers', 'Оценить провайдеров'),
+              text: t(
+                'The lowest price is one criterion of seven.',
+                'Низкая цена — только один критерий из семи.',
+              ),
+            },
+            {
+              to: providerFitLink(),
+              title: t('Check who takes you', 'Проверить, кто подключит'),
+              text: t(
+                'Your company and account against what providers publish.',
+                'Ваше юрлицо и счёт против условий провайдеров.',
+              ),
+            },
+            {
+              to: paymentRouteLink(),
+              title: t('Plan a new market', 'Выйти на новый рынок'),
+              text: t(
+                'What to confirm before the first payment.',
+                'Что подтвердить до первого платежа.',
+              ),
+            },
+          ]}
+        />
+      </div>
     </>
   );
 }

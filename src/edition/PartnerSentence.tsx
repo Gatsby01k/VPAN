@@ -1,14 +1,6 @@
-import { useEffect, useRef } from 'react';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { NLink } from '../components/NetworkLayout';
-import {
-  countries,
-  label,
-  paymentMethodLabel,
-  providerFitReviews,
-  regions,
-  type Language,
-} from '../network';
+import { countries, paymentMethodLabel, providerFitReviews, type Language } from '../network';
 import { providerEvidence } from '../providerFit';
 import {
   anyMarket,
@@ -22,15 +14,19 @@ import {
   type Answer,
   type AnswerRole,
 } from '../partnerSentence';
+import { bound } from '../wording';
+import { MarketOptions } from './MarketOptions';
+import { SentenceSlot } from './SentenceSlot';
 import './partner-sentence.css';
 
-// Each word names its question in full, so a screen reader in forms mode keeps the context.
 const questions = {
   role: { en: 'You are', ru: 'Кто вы' },
   need: { en: 'Who you are looking for', ru: 'Кого вы ищете' },
   market: { en: 'Market', ru: 'Рынок' },
   method: { en: 'Payment method', ru: 'Способ оплаты' },
 };
+
+const openingStop = (text: string) => /^[.,?!]*/.exec(text)?.[0] ?? '';
 
 /* The answer to the cover's question, set in the headline's own face: four words the reader
    turns like the wheel beside it, each a native select laid over the word. */
@@ -49,25 +45,6 @@ export function PartnerSentence({
 }) {
   const country = countries.find(({ id }) => id === answer.market);
   const parts = answerParts(answer, language);
-  // The page opens on a still sentence; afterwards a word turns in only when it changes.
-  const shown = useRef<Partial<Record<keyof Answer, string>>>({});
-  const nodes = useRef<Partial<Record<keyof Answer, HTMLSpanElement | null>>>({});
-  useEffect(() => {
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    for (const { slot, text } of parts) {
-      if (!slot) continue;
-      const before = shown.current[slot];
-      shown.current[slot] = text;
-      if (still || before === undefined || before === text) continue;
-      nodes.current[slot]?.animate(
-        [
-          { opacity: 0, transform: 'translateY(0.55em) rotateX(-55deg)', filter: 'blur(3px)' },
-          { opacity: 1, transform: 'none', filter: 'none' },
-        ],
-        { duration: 460, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-      );
-    }
-  });
   const options = {
     role: answerRoles.map(({ id, name }) => (
       <option key={id} value={id}>
@@ -83,17 +60,7 @@ export function PartnerSentence({
       <option key={anyMarket} value={anyMarket}>
         {language === 'ru' ? 'Подскажите рынок' : 'Suggest a market'}
       </option>,
-      ...regions.map((region) => (
-        <optgroup key={region.id} label={label(region, language)}>
-          {countries
-            .filter((market) => market.region === region.id)
-            .map((market) => (
-              <option key={market.id} value={market.id}>
-                {label(market, language)}
-              </option>
-            ))}
-        </optgroup>
-      )),
+      <MarketOptions key="markets" language={language} />,
     ],
     method: (country?.methods ?? []).map((method) => (
       <option key={method} value={method}>
@@ -112,38 +79,27 @@ export function PartnerSentence({
   return (
     <div className="cover-answer">
       <p className="answer-sentence">
-        {parts.map(({ slot, text }, index) =>
-          slot ? (
-            <label
-              className="answer-slot"
+        {parts.map(({ slot, text }, index) => {
+          // The stop that opens the next words belongs to this one.
+          const next = parts[index + 1];
+          return slot ? (
+            <SentenceSlot
               key={slot}
-              data-slot={slot}
-              data-spinning={(spinning && slot === 'market') || undefined}
+              slot={slot}
+              name={questions[slot][language]}
+              text={text}
+              value={answer[slot]}
+              onChange={(value) => change(slot, value)}
+              end={next && !next.slot ? openingStop(next.text) : ''}
+              disabled={disabled}
+              spinning={spinning && slot === 'market'}
             >
-              <span
-                className="answer-word"
-                key={text}
-                aria-hidden="true"
-                ref={(node) => {
-                  nodes.current[slot] = node;
-                }}
-              >
-                {text}
-              </span>
-              <ChevronDown className="answer-caret" aria-hidden="true" />
-              <select
-                value={answer[slot]}
-                disabled={disabled}
-                aria-label={questions[slot][language]}
-                onChange={(event) => change(slot, event.target.value)}
-              >
-                {options[slot]}
-              </select>
-            </label>
+              {options[slot]}
+            </SentenceSlot>
           ) : (
-            <span key={index}>{text}</span>
-          ),
-        )}
+            <span key={index}>{index > 0 ? text.slice(openingStop(text).length) : text}</span>
+          );
+        })}
       </p>
       <AnswerProof answer={answer} language={language} />
     </div>
@@ -194,7 +150,7 @@ function AnswerProof({ answer, language }: { answer: Answer; language: Language 
   return (
     <p className="answer-proof">
       <NLink to={to}>
-        {text}
+        {ru ? bound(text) : text}
         <ArrowUpRight size={16} aria-hidden="true" />
       </NLink>
     </p>

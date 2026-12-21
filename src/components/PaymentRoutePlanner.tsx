@@ -14,6 +14,7 @@ import { useLocale } from '../locale';
 import { CountryImpression } from './MarketImpression';
 import { NLink } from './NetworkLayout';
 import { RouteQuoteRequest } from './RouteQuoteRequest';
+import { plain } from '../wording';
 import './payment-route.css';
 
 const examples = [
@@ -190,7 +191,7 @@ export function PaymentRoutePlanner() {
                       checked={route.flow === item.id}
                       onChange={() => setRoute({ flow: item.id })}
                     />
-                    <span>{label(item, language)}</span>
+                    <span>{t(item.en, item.ru)}</span>
                   </label>
                 ))}
               </div>
@@ -203,7 +204,7 @@ export function PaymentRoutePlanner() {
                   disabled={!market}
                   onChange={(event) => setRoute({ method: event.target.value })}
                 >
-                  <option value="">{t('Leave open', 'Оставить открытым')}</option>
+                  <option value="">{t('Leave open', 'Любой')}</option>
                   {market?.methods.map((value) => (
                     <option key={value} value={value}>
                       {paymentMethodLabel(value, language)}
@@ -282,7 +283,7 @@ export function PaymentRoutePlanner() {
                 <>
                   <a
                     className="btn route-primary"
-                    href={`data:text/plain;charset=utf-8,${encodeURIComponent(worksheet)}`}
+                    href={`data:text/plain;charset=utf-8,${encodeURIComponent(plain(worksheet))}`}
                     download={`vladdos-route-${destination.id}-${language}.txt`}
                   >
                     {t('Download my plan', 'Скачать мой план')}{' '}

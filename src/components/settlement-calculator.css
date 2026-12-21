@@ -7,7 +7,7 @@
 }
 .settlement-inputs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr));
   gap: 10px;
 }
 .settlement-inputs label {
@@ -31,6 +31,13 @@
 .settlement-calculator button {
   justify-self: start;
   min-height: 44px;
+}
+.settlement-verdict {
+  margin-bottom: 14px;
+  color: var(--counter-mark);
+  font: 560 var(--fs-heading) / 1.1 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  text-wrap: balance;
 }
 .settlement-results dl {
   display: grid;

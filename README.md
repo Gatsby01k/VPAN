@@ -48,11 +48,11 @@ npm test
 
 ## Commercial operations
 
-The private `/admin` desk includes Founder view, Opportunities, Introductions, Agreements, Revenue, Affiliates, Acquisition, Companies and Notifications. [Operating model](commercial/OPERATING_MODEL.md), [agreement preparation schedule](commercial/AGREEMENT_SCHEDULE.md) and [verification evidence](commercial/VERIFICATION.md) explain the implemented flow and launch boundaries.
+The private `/admin` desk has nine sections: Overview, Requests, Introductions, Agreements, Payments, Affiliates, New companies, Companies and Alerts. It speaks English and Russian, names records by their companies and takes ordinary sums and percentages; the ledgers still keep whole minor units and basis points (`src/desk.ts` translates both ways, `shared/desk-errors-ru.json` holds the Russian text of every refusal). [Operating model](commercial/OPERATING_MODEL.md), [agreement preparation schedule](commercial/AGREEMENT_SCHEDULE.md) and [verification evidence](commercial/VERIFICATION.md) explain the implemented flow and launch boundaries.
 
-Paid sourcing mandates can be signed against a verified client before an introduction. Other agreement models require an actual introduction. Record structured signed obligations and every beneficiary split before the first fee statement. Founder view separates gross fees, collections, affiliate liabilities, payout reserves, paid costs, retained cash and collected net contribution. Payouts are evidence records for external payments, not transfers performed by this service.
+Paid sourcing mandates can be signed against a verified client before an introduction. Other agreement models require an actual introduction. Record structured signed obligations and every beneficiary split before the first fee statement. Overview separates gross fees, collections, affiliate liabilities, payout reserves, paid costs, retained cash and collected net contribution. Payouts are evidence records for external payments, not transfers performed by this service.
 
-Acquisition stores source-backed company research, manual contact permission, draft approval, suppression and follow-up dates. Replied enquiries convert into the existing CRM without becoming verified automatically. LinkedIn positioning, editable post drafts, discovery questions and four clearly labelled prospect research starting points are included. Optional AI drafting reuses the existing AI Gateway variables and caps attempts at ten per UTC day; template drafts work without an AI key. No outreach is sent automatically.
+New companies stores source-backed company research, manual contact permission, draft approval, suppression and follow-up dates. Replied enquiries convert into the existing CRM without becoming verified automatically. LinkedIn positioning, editable post drafts, discovery questions and four clearly labelled prospect research starting points are included. Optional AI drafting reuses the existing AI Gateway variables and caps attempts at ten per UTC day; template drafts work without an AI key. No outreach is sent automatically.
 
 ## Product architecture
 
@@ -101,7 +101,7 @@ Legacy status updates and Deal Desk updates remain synchronized with the origina
 
 ## Reliable notifications
 
-For Telegram, set `TELEGRAM_BOT_TOKEN` as a server secret and optionally `TELEGRAM_BOT_USERNAME` to check the bot's identity. Use a dedicated bot. In **Deal Desk → Notifications**, create a connection link, open it in the intended private chat, press Start and confirm within ten minutes. Send a test from the same screen. A paired chat receives the enquiry reference and a link to the authenticated Deal Desk. [Telegram bot setup](https://core.telegram.org/bots).
+For Telegram, set `TELEGRAM_BOT_TOKEN` as a server secret and optionally `TELEGRAM_BOT_USERNAME` to check the bot's identity. Use a dedicated bot. In **Deal Desk → Alerts**, create a connection link, open it in the intended private chat, press Start and confirm within ten minutes. Send a test from the same screen. A paired chat receives the enquiry reference and a link (`/admin#REFERENCE`) that opens this enquiry after sign-in. [Telegram bot setup](https://core.telegram.org/bots).
 
 For an HTTPS receiver, set `NOTIFICATION_WEBHOOK_URL` and `NOTIFICATION_WEBHOOK_SECRET`. When a Telegram chat is paired, it becomes the delivery destination. The same outbox tracks both transports. Deployment verification records are omitted from notification delivery.
 

@@ -1,249 +1,25 @@
-import { EditorialRule, NavigationGlyph, SignatureArrow } from './ConnectionProtocol';
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
+import { NavigationGlyph, SignatureArrow } from './ConnectionProtocol';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLocation, useNavigationType } from 'react-router-dom';
 import { NLink as Link } from './NetworkLayout';
-import { ArrowUpRight, ChevronDown, CornerDownLeft, Globe2, Menu, Search } from 'lucide-react';
-import { Brand, Dialog } from './UI';
+import { ChevronDown, Globe2, Menu } from 'lucide-react';
+import { QuickSearch } from './QuickSearch';
+import { SiteMenu } from './SiteMenu';
+import { Brand } from './UI';
 import { documentLanguage, useLocale } from '../locale';
-import {
-  countries,
-  label,
-  paymentCostPath,
-  providerFitPath,
-  providerFitPaths,
-  providerFitReviews,
-  regions,
-} from '../network';
+import { label, providerFitPaths, regions } from '../network';
 import { pageSeo } from '../pageSeo';
-import { paymentRouteLink } from '../paymentRoute';
-import { paymentRfpPath } from '../paymentRfp';
 import { useGrowth } from '../growth';
 import { recordPage } from './acquisition';
 import { PageTurnArt } from './PageTurnArt';
-import { completePageNavigation, startPageTurn } from './pageTurn';
-import { InstrumentGlyph, type Glyph } from '../edition/Glyphs';
+import { completePageNavigation } from './pageTurn';
+import { InstrumentGlyph } from '../edition/Glyphs';
+import { Kept } from '../edition/Kept';
 import { startEditionMotion } from '../edition/motion';
 import { savedThreads, threadsChanged } from '../threads';
-
-function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { language, t } = useLocale();
-  const navigate = useNavigate();
-  const [query, setQuery] = useState('');
-  const [active, setActive] = useState(0);
-  const resultsId = useId();
-  const items = [
-    {
-      title: t('Deal simulator', 'Расчёт сделки'),
-      subtitle: t('Affiliate commissions and payout holds', 'Комиссии аффилиатов и условия выплат'),
-      path: '/tools#deal',
-    },
-    {
-      title: t('Check provider eligibility', 'Проверить подключение к PSP'),
-      subtitle: t('Company and settlement requirements', 'Требования к юрлицу и зачислению'),
-      path: providerFitPath,
-    },
-    ...providerFitReviews.map(({ country, method, path }) => ({
-      title:
-        label(
-          countries.find(({ id }) => id === country),
-          language,
-        ) +
-        ' · ' +
-        method,
-      subtitle: t('Provider onboarding check', 'Проверка подключения'),
-      path,
-    })),
-    {
-      title: t('Check PSP fees', 'Проверить комиссии PSP'),
-      subtitle: t('Effective rate and quote comparison', 'Эффективная ставка и сравнение тарифов'),
-      path: paymentCostPath,
-    },
-    {
-      title: t('Payments 2030', 'Платежи 2030'),
-      subtitle: t('How the money route gets shorter', 'Как сокращается путь денег'),
-      path: '/tools#future',
-    },
-    {
-      title: t('Payment provider RFP template', 'Шаблон RFP для платёжного провайдера'),
-      subtitle: t('Compare proposals', 'Сравнить предложения'),
-      path: paymentRfpPath,
-    },
-    {
-      title: t('How the network works', 'Как работает сеть'),
-      subtitle: t('Qualification and introductions', 'Проверка и знакомства'),
-      path: '/network',
-    },
-    {
-      title: t('Build a payment route', 'Собрать платёжный маршрут'),
-      subtitle: t(
-        'Market, payment methods and provider checks',
-        'Страна, способы оплаты и проверка PSP',
-      ),
-      path: paymentRouteLink(),
-    },
-    {
-      title: t('Write to us', 'Написать нам'),
-      subtitle: t('Private partnership message', 'Личное сообщение о партнёрстве'),
-      path: '/join',
-    },
-    {
-      title: t('Industries', 'Отрасли'),
-      subtitle: t('Your business context', 'Контекст бизнеса'),
-      path: '/industries',
-    },
-    {
-      title: t('Markets', 'Рынки'),
-      subtitle: t('Asia / LATAM / Africa', 'Азия / Латинская Америка / Африка'),
-      path: '/markets',
-    },
-    {
-      title: t('Field notes', 'Материалы'),
-      subtitle: t('Preparation for partnerships', 'Подготовка к партнёрству'),
-      path: '/knowledge',
-    },
-    {
-      title: t('About VlaDDoS Network', 'О VlaDDoS Network'),
-      subtitle: t('Our principles', 'Наши принципы'),
-      path: '/about',
-    },
-    {
-      title: t('Start a conversation', 'Начать разговор'),
-      subtitle: t('Direct contact', 'Прямой контакт'),
-      path: '/contact',
-    },
-    ...regions.map((r) => ({
-      title: t(r.en, r.ru),
-      subtitle: t('Region / browse countries', 'Регион / страны'),
-      path: '/markets?region=' + r.id,
-    })),
-    ...countries.map((c) => ({
-      title: t(c.en, c.ru),
-      subtitle:
-        c.currency +
-        ' / ' +
-        t(regions.find((r) => r.id === c.region)!.en, regions.find((r) => r.id === c.region)!.ru),
-      path: '/markets/' + c.id,
-    })),
-  ];
-  const search = query.trim().toLocaleLowerCase();
-  const filtered = items.filter((i) =>
-    `${i.title} ${i.subtitle}`.toLocaleLowerCase().includes(search),
-  );
-  if (search) {
-    const score = (item: (typeof items)[number]) => {
-      const title = item.title.toLocaleLowerCase();
-      return title === search ? 3 : title.startsWith(search) ? 2 : title.includes(search) ? 1 : 0;
-    };
-    filtered.sort((a, b) => score(b) - score(a));
-  }
-  useEffect(() => {
-    if (open) {
-      setQuery('');
-      setActive(0);
-    }
-  }, [open]);
-  useEffect(() => {
-    if (open)
-      document.getElementById(`${resultsId}-${active}`)?.scrollIntoView({ block: 'nearest' });
-  }, [active, query, open, resultsId]);
-  const go = (path: string) => {
-    onClose();
-    const url = new URL(path, 'https://local.invalid');
-    if (language === 'ru') url.searchParams.set('lang', 'ru');
-    const target = url.pathname + url.search + url.hash;
-    if (!startPageTurn(url.pathname, () => navigate(target))) navigate(target);
-  };
-  return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      title={t('Quick navigation', 'Быстрая навигация')}
-      className="command-dialog counter-command"
-    >
-      <p className="command-eyebrow">{t('Quick navigation', 'Быстрая навигация')}</p>
-      <div className="command-search">
-        <Search size={20} />
-        <input
-          autoFocus
-          data-autofocus
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setActive(0);
-          }}
-          onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing) return;
-            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-              e.preventDefault();
-              setActive((index) =>
-                filtered.length
-                  ? (index + (e.key === 'ArrowDown' ? 1 : -1) + filtered.length) % filtered.length
-                  : 0,
-              );
-            }
-            if (e.key === 'Enter' && filtered[active]) {
-              e.preventDefault();
-              go(filtered[active].path);
-            }
-          }}
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded={open}
-          aria-controls={resultsId}
-          aria-activedescendant={filtered[active] ? `${resultsId}-${active}` : undefined}
-          placeholder={t('Where would you like to go?', 'Куда хотите перейти?')}
-          aria-label={t('Search pages, regions and countries', 'Поиск страниц, регионов и стран')}
-        />
-        <kbd>ESC</kbd>
-      </div>
-      <div
-        className="command-results"
-        id={resultsId}
-        role="listbox"
-        aria-label={t('Destinations', 'Разделы')}
-      >
-        {filtered.length ? (
-          filtered.map((i, index) => (
-            <button
-              key={i.path}
-              id={`${resultsId}-${index}`}
-              role="option"
-              aria-selected={active === index}
-              tabIndex={-1}
-              onMouseEnter={() => setActive(index)}
-              onClick={() => go(i.path)}
-            >
-              <span>
-                <strong>{i.title}</strong>
-                <small>{i.subtitle}</small>
-              </span>
-              <SignatureArrow />
-            </button>
-          ))
-        ) : (
-          <p className="empty-inline">
-            {t(
-              'No matches. Try a country or partner type.',
-              'Нет совпадений. Попробуйте страну или тип партнёра.',
-            )}
-          </p>
-        )}
-      </div>
-      <div className="command-footer">
-        <span>
-          <kbd>↑</kbd>
-          <kbd>↓</kbd> {t('Navigate', 'Выбрать')}
-        </span>
-        <span>
-          <CornerDownLeft size={13} /> {t('Open', 'Открыть')}
-        </span>
-        <span className="command-count" role="status">
-          {t('Results:', 'Найдено:')} {filtered.length}
-        </span>
-      </div>
-    </Dialog>
-  );
-}
+import { toolPath, toolSuite } from '../toolSuite';
+import './footer.css';
+import './site-menu.css';
 
 export function Header() {
   const { language, t } = useLocale();
@@ -314,25 +90,22 @@ export function Header() {
     ['/markets', t('Markets', 'Рынки')],
     ['/about', t('About', 'О нас')],
   ];
-  const utilities = [
-    ['/tools#deal', t('Deal simulator', 'Расчёт сделки')],
-    [providerFitPath, t('Check providers', 'Проверить PSP')],
-    [paymentRouteLink(), t('Plan a route', 'Спланировать платежи')],
-    [paymentCostPath, t('Fee calculator', 'Калькулятор комиссий')],
-    [paymentRfpPath, t('Compare PSP quotes', 'Сравнить предложения PSP')],
-    ['/tools#future', t('Payments 2030', 'Платежи 2030')],
-  ];
-  const toolNotes: [Glyph, string][] = [
-    ['scale', t('How a referral fee is shared', 'Как делится комиссия между партнёрами')],
-    ['clasp', t('Who can sign with your company', 'Кто заключит договор с вашей компанией')],
-    [
-      'compass',
-      t('Market, methods and checks in one plan', 'Рынок, методы и проверки в одном плане'),
-    ],
-    ['dial', t('Your effective rate and break-even', 'Эффективная и предельная ставка')],
-    ['ledger', t('One request, replies side by side', 'Один запрос, ответы рядом')],
-    ['globe', t('Cards, local rails, AI agents', 'Карты, местные системы, ИИ-агенты')],
-  ];
+  const languageLink = (
+    <Link
+      className="counter-language"
+      to={{
+        pathname: location.pathname,
+        search: languageParams.toString(),
+        hash: hydrated ? location.hash : '',
+      }}
+      hrefLang={otherLanguage}
+      replace
+      aria-label={t('Switch to Russian', 'Переключить на английский')}
+    >
+      <Globe2 size={17} strokeWidth={1.55} aria-hidden="true" />
+      {language.toUpperCase()}
+    </Link>
+  );
   return (
     <>
       <a
@@ -360,18 +133,20 @@ export function Header() {
                 <p className="ed-tools-title" aria-hidden="true">
                   {t('Instruments', 'Инструменты')} <em>{t('free to use', 'бесплатно')}</em>
                 </p>
-                {utilities.map(([path, label], index) => (
+                {toolSuite.map((tool) => (
                   <Link
-                    key={path}
-                    to={path}
-                    animate={!path.includes('#')}
+                    key={tool.id}
+                    to={toolPath(tool)}
+                    animate={!('hash' in tool)}
                     onClick={() => {
                       if (toolsMenu.current) toolsMenu.current.open = false;
                     }}
                   >
-                    <InstrumentGlyph name={toolNotes[index][0]} />
-                    <strong>{label}</strong>
-                    <small>{toolNotes[index][1]}</small>
+                    <InstrumentGlyph name={tool.glyph} />
+                    <strong>{label(tool.name, language)}</strong>
+                    <small>
+                      <Kept>{t(tool.line.en, tool.line.ru)}</Kept>
+                    </small>
                   </Link>
                 ))}
               </div>
@@ -381,7 +156,7 @@ export function Header() {
             <button
               className="counter-quick"
               onClick={() => setCommand(true)}
-              aria-label={t('Open quick navigation', 'Открыть быструю навигацию')}
+              aria-label={t('Search', 'Поиск')}
               aria-keyshortcuts="Meta+K Control+K"
             >
               <NavigationGlyph search />
@@ -395,20 +170,7 @@ export function Header() {
               <i aria-hidden="true" />
               {t('Workspace', 'Кабинет')}
             </Link>
-            <Link
-              className="counter-language"
-              to={{
-                pathname: location.pathname,
-                search: languageParams.toString(),
-                hash: hydrated ? location.hash : '',
-              }}
-              hrefLang={otherLanguage}
-              replace
-              aria-label={t('Switch to Russian', 'Переключить на английский')}
-            >
-              <Globe2 size={17} strokeWidth={1.55} aria-hidden="true" />
-              {language.toUpperCase()}
-            </Link>
+            {languageLink}
             <Link
               className="btn counter-header-brief"
               to="/join"
@@ -440,7 +202,7 @@ export function Header() {
               onClick={() => setMenu(true)}
               aria-label={t('Open menu', 'Открыть меню')}
               aria-expanded={menu}
-              aria-controls="mobile-navigation"
+              aria-controls="site-menu"
               aria-haspopup="dialog"
             >
               <Menu size={23} strokeWidth={1.6} aria-hidden="true" />
@@ -448,134 +210,128 @@ export function Header() {
           </div>
         </div>
       </header>
-      <Dialog
-        id="mobile-navigation"
+      <SiteMenu
         open={menu}
         onClose={() => setMenu(false)}
-        title={t('Navigation', 'Навигация')}
-        className="mobile-menu counter-menu"
+        onSearch={() => {
+          setMenu(false);
+          setCommand(true);
+        }}
+        here={location.pathname}
+        live={Boolean(thread)}
       >
-        <Brand />
-        <button
-          className="mobile-search"
-          onClick={() => {
-            setMenu(false);
-            setCommand(true);
-          }}
-        >
-          <Search size={18} />
-          {t('Search the network', 'Поиск по сети')}
-        </button>
-        <div className="mobile-intents">
-          <Link to={providerFitPath} onClick={() => setMenu(false)} animate={false}>
-            {t('Check providers', 'Проверить PSP')}
-            <ArrowUpRight size={18} aria-hidden="true" />
-          </Link>
-          <Link to="/join" onClick={() => setMenu(false)}>
-            {t('Write to us', 'Написать нам')}
-            <ArrowUpRight size={18} aria-hidden="true" />
-          </Link>
-          <Link to="/workspace" onClick={() => setMenu(false)}>
-            {t('Workspace', 'Кабинет')}
-            <ArrowUpRight size={18} aria-hidden="true" />
-          </Link>
-        </div>
-        <nav
-          className="mobile-menu-links"
-          aria-label={t('Mobile navigation', 'Мобильная навигация')}
-        >
-          {[
-            ...links,
-            ['/tools', t('Tools', 'Инструменты')],
-            ['/industries', t('Industries', 'Отрасли')],
-            ['/knowledge', t('Field notes', 'Материалы')],
-            ['/contact', t('Contact', 'Контакты')],
-          ].map(([path, label]) => (
-            <div key={path}>
-              <Link to={path} aria-current={currentPage(path)} onClick={() => setMenu(false)}>
-                <i className="nav-eyelet" aria-hidden="true" />
-                {label}
-                <ArrowUpRight size={18} aria-hidden="true" />
-              </Link>
-            </div>
-          ))}
-        </nav>
-        <nav className="mobile-utilities" aria-label={t('Tools', 'Инструменты')}>
-          <strong>{t('Tools', 'Инструменты')}</strong>
-          {utilities.slice(1).map(([path, label]) => (
-            <Link key={path} to={path} onClick={() => setMenu(false)}>
-              {label}
-            </Link>
-          ))}
-        </nav>
-      </Dialog>
-      <CommandMenu open={command} onClose={() => setCommand(false)} />
+        {languageLink}
+      </SiteMenu>
+      <QuickSearch open={command} onClose={() => setCommand(false)} />
     </>
   );
 }
 
+/* The page ends signed: where to go next in four short lists, then the network's tag across the
+   whole width, running off the foot of the page. */
 export function Footer() {
-  const { t } = useLocale();
+  const { language, t } = useLocale();
   return (
-    <footer className="counter-footer counter-dark">
+    <footer className="counter-footer">
       <div className="counter-footer-inner">
-        <div className="counter-footer-main">
-          <div className="counter-footer-statement">
-            <Brand />
-            <p>
-              {t('Good business starts', 'Хороший бизнес начинается')}
-              <em>{t('with the right people.', 'с нужных людей.')}</em>
-            </p>
-            <a href="mailto:hello@vladdos.com">
-              hello@vladdos.com
-              <SignatureArrow />
-            </a>
+        <div className="foot-top">
+          <p className="foot-line">
+            {t('Good business starts', 'Хороший бизнес начинается')}{' '}
+            <em>{t('with the right people.', 'с нужных людей.')}</em>
+          </p>
+          <div className="foot-direct">
+            <Link className="btn" to="/join">
+              {t('Write to us', 'Написать нам')}
+            </Link>
+            <a href="mailto:hello@vladdos.com">hello@vladdos.com</a>
           </div>
-          <nav aria-label={t('Footer navigation', 'Навигация в подвале')}>
-            <div>
-              <span className="folio">{t('EXPLORE', 'ИЗУЧИТЬ')}</span>
-              <Link to="/network">{t('The network', 'Как работает сеть')}</Link>
-              <Link to="/tools">{t('Free tools', 'Инструменты')}</Link>
-              <Link to="/industries">{t('Industries', 'Индустрии')}</Link>
-              <Link to="/markets">{t('Markets', 'Рынки')}</Link>
-              <Link to="/about">{t('About us', 'О нас')}</Link>
-            </div>
-            <div>
-              <span className="folio">{t('CONNECT', 'СВЯЗАТЬСЯ')}</span>
-              <Link to="/join">
-                {t('Write to us', 'Написать нам')}
-                <SignatureArrow />
-              </Link>
-              <Link to="/contact">{t('Contact', 'Контакты')}</Link>
-              <Link to="/knowledge">{t('Field notes', 'Материалы')}</Link>
-            </div>
-          </nav>
         </div>
-        <EditorialRule />
-        <div className="counter-footer-baseline">
-          <span>© {new Date().getUTCFullYear()} VlaDDoS Network</span>
-          <span className="counter-footer-geography">
-            ASIA <i /> LATAM <i /> AFRICA
-          </span>
+        <nav className="foot-nav" aria-label={t('Footer navigation', 'Навигация в подвале')}>
           <div>
-            <Link to="/privacy">{t('Privacy', 'Конфиденциальность')}</Link>
-            <Link to="/terms">{t('Terms', 'Условия')}</Link>
-            <button
-              aria-label={t('Back to top', 'Вернуться наверх')}
-              onClick={() => {
-                window.scrollTo({
-                  top: 0,
-                  behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                    ? 'instant'
-                    : 'smooth',
-                });
-                document.getElementById('main')?.focus({ preventScroll: true });
-              }}
-            >
-              <SignatureArrow direction="up" />
-            </button>
+            <h2>{t('Tools', 'Инструменты')}</h2>
+            <ul>
+              {toolSuite.map((tool) => (
+                <li key={tool.id}>
+                  <Link to={toolPath(tool)}>{label(tool.name, language)}</Link>
+                </li>
+              ))}
+            </ul>
           </div>
+          <div>
+            <h2>{t('Markets', 'Рынки')}</h2>
+            <ul>
+              {regions.map((region) => (
+                <li key={region.id}>
+                  <Link to={'/markets?region=' + region.id}>{label(region, language)}</Link>
+                </li>
+              ))}
+              <li>
+                <Link to="/markets">{t('All markets', 'Все рынки')}</Link>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h2>{t('Network', 'Сеть')}</h2>
+            <ul>
+              <li>
+                <Link to="/network">{t('How it works', 'Как это работает')}</Link>
+              </li>
+              <li>
+                <Link to="/industries">{t('Industries', 'Индустрии')}</Link>
+              </li>
+              <li>
+                <Link to="/knowledge">{t('Field notes', 'Материалы')}</Link>
+              </li>
+              <li>
+                <Link to="/about">{t('About us', 'О нас')}</Link>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h2>{t('Yours', 'Ваше')}</h2>
+            <ul>
+              <li>
+                <Link to="/workspace">{t('Workspace', 'Кабинет')}</Link>
+              </li>
+              <li>
+                <Link to="/find-a-partner">{t('Find a partner', 'Найти партнёра')}</Link>
+              </li>
+              <li>
+                <Link to="/contact">{t('Contact', 'Контакты')}</Link>
+              </li>
+            </ul>
+          </div>
+        </nav>
+        <div className="foot-base">
+          <span>© {new Date().getUTCFullYear()} VlaDDoS Network</span>
+          <Link to="/privacy">{t('Privacy', 'Конфиденциальность')}</Link>
+          <Link to="/terms">{t('Terms', 'Условия')}</Link>
+          <button
+            type="button"
+            onClick={() => {
+              window.scrollTo({
+                top: 0,
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                  ? 'instant'
+                  : 'smooth',
+              });
+              document.getElementById('main')?.focus({ preventScroll: true });
+            }}
+          >
+            {t('Back to top', 'Наверх')}
+            <SignatureArrow direction="up" />
+          </button>
         </div>
+      </div>
+      <div className="foot-tag" aria-hidden="true">
+        <img
+          src="/assets/vladdos-tag.svg"
+          alt=""
+          width={1000}
+          height={519}
+          loading="lazy"
+          decoding="async"
+        />
       </div>
     </footer>
   );

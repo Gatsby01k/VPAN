@@ -4,11 +4,13 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
    the left and the page's title set on the paper to the right. Below the width where the paper
    holds a column, the plate becomes a frame on the scene and the title follows it. On scroll the
    plate comes closer while the title leaves faster, so the two read as two planes. */
-const plateSizes = '(max-width: 759px) 143vw, 100vw';
+const phone = '(max-width: 759px)';
+const plate = (art: string, width?: 800 | 1100) =>
+  `/assets/pages/${art}${width ? '-' + width : ''}.webp`;
 
 /* The title runs as large as the paper allows, yet its widest word still has to fit the column.
    A rough width for each letter, in em, is enough: the stylesheet scales it for each face. */
-const narrowLetters = /[fijlrtIJ.,:;!?'’()«»\-іїІЇ]/;
+const narrowLetters = /[fijlrtIJ.,:;!?'’()«»\-іїІЇ\u00a0]/;
 const wideLetters = /[mwMWшщжмюыфШЩЖМЮЫФ]/;
 const capitalLetters = /[A-ZА-ЯЁ]/;
 
@@ -16,7 +18,8 @@ function widestWord(...parts: ReactNode[]) {
   let widest = 0;
   for (const part of parts) {
     if (typeof part !== 'string') continue;
-    for (const word of part.split(/\s+/)) {
+    // A word held to its neighbour by a no-break space counts with it.
+    for (const word of part.split(/[ \n]+/)) {
       let em = 0;
       for (const letter of word) {
         if (narrowLetters.test(letter)) em += 0.3;
@@ -88,16 +91,23 @@ export function PageCover({
     >
       {art && (
         <div className="pg-cover-art" aria-hidden="true">
-          <img
-            src={`/assets/pages/${art}.webp`}
-            srcSet={`/assets/pages/${art}-800.webp 800w, /assets/pages/${art}-1100.webp 1100w, /assets/pages/${art}.webp 1536w`}
-            sizes={plateSizes}
-            width={1536}
-            height={1024}
-            alt=""
-            fetchPriority="high"
-            decoding="async"
-          />
+          <picture>
+            <source
+              media={phone}
+              srcSet={`${plate(art, 800)} 800w, ${plate(art, 1100)} 1100w`}
+              sizes="143vw"
+            />
+            <img
+              src={plate(art)}
+              srcSet={`${plate(art, 1100)} 1100w, ${plate(art)} 1536w`}
+              sizes="100vw"
+              width={1536}
+              height={1024}
+              alt=""
+              fetchPriority="high"
+              decoding="async"
+            />
+          </picture>
         </div>
       )}
       <div className="pg-cover-page">
@@ -126,6 +136,7 @@ export function ChapterHead({
   accent,
   lead,
   id,
+  children,
 }: {
   n: string;
   label: ReactNode;
@@ -133,6 +144,8 @@ export function ChapterHead({
   accent?: ReactNode;
   lead?: ReactNode;
   id?: string;
+  /** What to do about it: buttons and links in the title's own column. */
+  children?: ReactNode;
 }) {
   return (
     <div className="pg-head">
@@ -150,6 +163,7 @@ export function ChapterHead({
         )}
       </h2>
       {lead && <p className="pg-head-lead">{lead}</p>}
+      {children && <div className="pg-actions">{children}</div>}
     </div>
   );
 }

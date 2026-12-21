@@ -52,7 +52,7 @@ const chapters: {
     sources: ['fsb'],
   },
   {
-    tab: ['Instant rail', 'Мгновенная система'],
+    tab: ['Instant rail', 'Быстрые платежи'],
     text: [
       'Local instant systems move money in seconds — Pix, UPI, SPEI, M-Pesa. The leg abroad is still a bank wire.',
       'Местные мгновенные системы переводят деньги за секунды — Pix, UPI, SPEI, M-Pesa. Но путь за границу — всё ещё банковский перевод.',

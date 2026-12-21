@@ -80,9 +80,6 @@ button:disabled {
 .region-picker .folio {
   padding-right: 24px;
 }
-.market-toolbar {
-  gap: 25px;
-}
 .country-search {
   display: flex;
   align-items: center;
@@ -111,69 +108,9 @@ button:disabled {
 .country-result-count > span {
   color: var(--pink);
 }
-.country-group {
-  margin-bottom: 55px;
-}
-.country-group-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 20px;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 19px;
-  margin-bottom: 24px;
-}
-.country-group-heading h2 {
-  font-size: var(--fs-heading);
-  line-height: 1.15;
-  margin-top: 8px;
-}
-.country-group-heading > span {
-  font-size: var(--fs-small);
-  color: var(--muted);
-  flex-shrink: 0;
-  padding-bottom: 7px;
-}
-.country-fact > span {
-  color: var(--muted);
-  font-size: var(--fs-small);
-}
-.country-fact > strong {
-  color: var(--ink);
-}
-.country-fact p,
-.country-partners p {
-  font-size: var(--fs-small);
-  line-height: 1.65;
-}
-.country-partners a > span {
-  font-size: var(--fs-small);
-  color: var(--muted);
-}
-.chips > span {
-  color: #554a39;
-  font-size: var(--fs-small);
-}
-.market-disclaimer {
-  font-size: var(--fs-small);
-  line-height: 1.7;
-}
 .breadcrumbs {
   flex-wrap: wrap;
   font-size: var(--fs-small);
-}
-.country-hero .display {
-  font-size: var(--fs-title);
-  line-height: 1.06;
-}
-.country-hero .display .accent {
-  font-size: 0.82em;
-  margin-top: 10px;
-}
-.country-intro,
-.section-description,
-.about-statement-note p {
-  font-size: var(--fs-body);
 }
 .action {
   min-height: 44px;
@@ -188,12 +125,6 @@ button:disabled {
 input[aria-invalid='true'],
 select[aria-invalid='true'] {
   border-color: #a51b43;
-}
-.command-results strong {
-  font-size: var(--fs-body);
-}
-.command-results small {
-  font-size: var(--fs-small);
 }
 @media (max-width: 900px) {
   .region-picker {
@@ -217,9 +148,6 @@ select[aria-invalid='true'] {
   }
   .country-result-count {
     font-size: var(--fs-small);
-  }
-  .country-hero .display {
-    font-size: var(--fs-title);
   }
 }
 @media (max-width: 540px) {
@@ -248,11 +176,6 @@ select[aria-invalid='true'] {
   .region-picker > button > span:last-of-type {
     font-size: var(--fs-small);
   }
-  .market-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 15px;
-  }
   .region-reset {
     width: fit-content;
   }
@@ -261,11 +184,5 @@ select[aria-invalid='true'] {
   }
   .country-search input {
     font-size: var(--fs-body);
-  }
-  .country-group-heading h2 {
-    font-size: var(--fs-heading);
-  }
-  .country-group-heading > span {
-    font-size: var(--fs-small);
   }
 }

@@ -38,6 +38,7 @@ import { useTelegramDelivery } from '../useDelivery';
 import { telegramDraft } from '../telegram';
 import { acquisition, allowsAttribution } from './acquisition';
 import { NLink } from './NetworkLayout';
+import { bound } from '../wording';
 import './partner-message.css';
 
 type Language = 'en' | 'ru' | 'pt';
@@ -57,21 +58,24 @@ export type DraftHandle = { add: (text: string) => boolean };
 export function PartnerMessage({
   marketLanguage,
   cover = false,
+  start,
   draftRef,
 }: {
   marketLanguage?: Language;
   cover?: boolean;
+  /** Where the sentence opens on a page that already knows part of the answer. */
+  start?: Answer;
   draftRef?: Ref<DraftHandle>;
 }) {
   const locale = useLocale();
   const language = marketLanguage || locale.language;
-  const t = (en: string, ru: string, pt: string) => ({ en, ru, pt })[language];
+  const t = (en: string, ru: string, pt: string) => ({ en, ru: bound(ru), pt })[language];
   const { search, pathname } = useLocation();
   const manual = useTelegramDelivery();
   // On the cover, the message opens with a sentence that answers the headline's question.
   const sentenceOn = cover && language !== 'pt';
   const words = language === 'ru' ? 'ru' : 'en';
-  const opening = pathname === '/join' ? joinAnswer : initialAnswer;
+  const opening = start ?? (pathname === '/join' ? joinAnswer : initialAnswer);
   const [answer, setAnswer] = useState<Answer>(opening);
   const [spinning, setSpinning] = useState(false);
   const [message, setMessage] = useState('');
@@ -294,11 +298,12 @@ export function PartnerMessage({
       event.currentTarget.querySelector<HTMLInputElement>('[name=contact]')?.focus();
       return;
     }
-    const entry = marketLanguage
-      ? 'mozambique-brief'
-      : new URLSearchParams(search).get('entry') === 'payment-atlas'
-        ? 'payment-atlas'
-        : undefined;
+    const entry =
+      marketLanguage || pathname.startsWith('/markets/mozambique')
+        ? 'mozambique-brief'
+        : new URLSearchParams(search).get('entry') === 'payment-atlas'
+          ? 'payment-atlas'
+          : undefined;
     const payload = {
       format: 'message',
       message: text,
@@ -391,7 +396,7 @@ export function PartnerMessage({
               )}
         </p>
         {thread.key && (
-          <NLink className="vn-thread-open" to={threadPath(thread.key)}>
+          <NLink className="btn vn-thread-open" to={threadPath(thread.key)}>
             {t('Open your thread', 'Открыть вашу нить', 'Abrir o seu fio')}
             <ArrowUpRight size={19} aria-hidden="true" />
           </NLink>
@@ -627,7 +632,9 @@ export function PartnerMessage({
               'Ao enviar, aceita a',
             )}{' '}
         <NLink to="/privacy" target="_blank" rel="noreferrer">
-          {t('Privacy notice', 'Политику конфиденциальности', 'Política de privacidade')}
+          {manual
+            ? t('Privacy notice', 'Политика конфиденциальности', 'Política de privacidade')
+            : t('privacy notice', 'политику конфиденциальности', 'Política de privacidade')}
         </NLink>
         .{' '}
         {t(
