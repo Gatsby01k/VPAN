@@ -67,7 +67,7 @@
 .suite-n {
   grid-area: n;
   padding-left: 18px;
-  color: var(--counter-thread);
+  color: var(--counter-mark);
   font: italic 520 1.25rem / 1 var(--counter-display);
   font-variant-numeric: lining-nums;
 }

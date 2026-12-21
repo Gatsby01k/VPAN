@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import {
   ArrowUpRight,
   Check,
@@ -20,6 +20,7 @@ import {
   initialTerms,
   statement,
 } from '../deal';
+import { plain } from '../wording';
 import './deal.css';
 
 function Dial({
@@ -374,7 +375,13 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
               partner={result?.partner ?? 0}
               subPartner={result?.subPartner ?? 0}
             />
-            <dl>
+            <dl
+              style={
+                {
+                  '--digits': Math.max(...rows.map(([, amount]) => value(amount).length)),
+                } as CSSProperties
+              }
+            >
               {rows.map(([name, amount, color]) => (
                 <div key={color}>
                   <dt>
@@ -426,7 +433,7 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
           </button>
           {result && (
             <a
-              href={'data:text/plain;charset=utf-8,' + encodeURIComponent(summary)}
+              href={'data:text/plain;charset=utf-8,' + encodeURIComponent(plain(summary))}
               download={'vladdos-example-' + language + '.txt'}
             >
               <Download size={16} />
@@ -478,7 +485,7 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
               />
             </label>
             <label>
-              {t('Fee growth a month, %', 'Рост комиссии в месяц, %')}
+              {t('Growth a month, %', 'Рост в месяц, %')}
               <input
                 inputMode="decimal"
                 autoComplete="off"

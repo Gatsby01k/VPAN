@@ -89,10 +89,10 @@ export function Engraving({ className }: { className?: string }) {
 }
 
 const hero = '/assets/editorial/hero';
-/* A phone shows the plate at 136vw. A 1200 px plate is still sharp there at three device pixels
-   to the point, and it weighs two thirds of the full one, which only wider screens need. */
+/* A phone shows the plate at 136vw. Its own 1000 px copy stays sharp there and weighs a third of
+   the full plate, which only wider screens need. */
 const phone = '(max-width: 740px)';
-const phoneSet = `${hero}-580.webp 580w, ${hero}-900.webp 900w, ${hero}-1200.webp 1200w`;
+const phoneSet = `${hero}-580.webp 580w, ${hero}-1000.webp 1000w`;
 const wideSet = `${hero}-900.webp 900w, ${hero}-1200.webp 1200w, ${hero}.webp 1586w`;
 const wideSizes = '(max-width: 960px) 90vw, (max-width: 1920px) 78vw, 1380px';
 
@@ -100,7 +100,7 @@ export function HeroImpression() {
   const { t } = useLocale();
   const print = useRef<HTMLDivElement>(null);
   // A picture's image is not preloaded on its own: ask for the plate each screen will use.
-  preload(`${hero}-1200.webp`, {
+  preload(`${hero}-1000.webp`, {
     as: 'image',
     imageSrcSet: phoneSet,
     imageSizes: '136vw',

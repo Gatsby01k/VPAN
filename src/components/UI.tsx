@@ -143,7 +143,8 @@ export function Dialog({
     >
       <div className="dialog-inner">
         <button
-          className="icon-button dialog-close"
+          type="button"
+          className="dialog-close"
           onClick={onClose}
           aria-label={t('Close', 'Закрыть')}
         >

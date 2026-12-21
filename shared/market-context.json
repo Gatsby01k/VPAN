@@ -1,9 +1,9 @@
 {
   "india": {
-    "en": "UPI merchant acceptance involves an acquiring relationship. A business category and payment method alone do not establish merchant eligibility.",
-    "ru": "Приём UPI для мерчанта связан с эквайером. Категория бизнеса и название метода сами по себе не подтверждают допустимость подключения.",
-    "focus": "Define the acquiring entity, merchant category, INR collection and settlement responsibility. Discuss refunds and reconciliation separately.",
-    "focusRu": "Укажите эквайера, категорию мерчанта и ответственность за приём и расчёты в INR. Отдельно обсудите возвраты и сверку.",
+    "en": "India pays by phone. One UPI app reaches every bank account the payer has, around the clock.",
+    "ru": "В Индии платят с телефона. Одно приложение UPI работает со счетами в любых банках, круглосуточно.",
+    "focus": "Find out who the acquiring bank is, which merchant category you are filed under and who pays you in INR. Agree refunds and reconciliation separately.",
+    "focusRu": "Узнайте, кто банк-эквайер, в какую категорию вас запишут и кто перечислит вам INR. Возвраты и сверку согласуйте отдельно.",
     "merchantGuide": {
       "updatedAt": "2026-12-05",
       "title": "UPI payments for merchants in India",
@@ -26,14 +26,17 @@
       ]
     },
     "sources": [
-      { "name": "NPCI · UPI merchant FAQ", "url": "https://www.npci.org.in/what-we-do/upi/faqs" }
+      {
+        "name": "NPCI · UPI merchant FAQ",
+        "url": "https://www.npci.org.in/what-we-do/upi/faqs"
+      }
     ]
   },
   "indonesia": {
-    "en": "Bank Indonesia distinguishes QRIS, the common QR payment standard, from the country's retail transfer infrastructure, including BI-FAST.",
-    "ru": "Bank Indonesia выделяет QRIS как общий стандарт QR-платежей и отдельно описывает инфраструктуру розничных переводов, включая BI-FAST.",
-    "focus": "Specify QR acceptance or account transfers, the IDR recipient and the local provider's operating responsibility. Confirm the required flow with that provider.",
-    "focusRu": "Укажите QR-приём или переводы на счета, получателя IDR и ответственность локального провайдера. Подтвердите нужный поток с этим провайдером.",
+    "en": "One QR code serves every payment app. Transfers between banks run over BI-FAST, day and night.",
+    "ru": "Один QR-код для всех платёжных приложений. Переводы между банками идут через BI-FAST, днём и ночью.",
+    "focus": "Decide between QR acceptance and account transfers. Then ask who holds the IDR and which company answers for the payment.",
+    "focusRu": "Решите, что нужно: приём по QR или переводы на счёт. Затем узнайте, у кого лежат IDR и какая компания отвечает за платёж.",
     "sources": [
       {
         "name": "Bank Indonesia · Retail payment system",
@@ -42,10 +45,10 @@
     ]
   },
   "philippines": {
-    "en": "BSP's retail payment framework lists PESONet, InstaPay and QRPh merchant participation separately. A general bank-transfer offer needs a more precise operating scope.",
-    "ru": "В системе розничных платежей BSP отдельно представлены PESONet, InstaPay и участники QRPh для мерчантов. Предложению банковских переводов нужны точные операционные границы.",
-    "focus": "Identify the required PHP collection or payout rail, participating institution and reconciliation process. Ask which business categories the provider can actually serve.",
-    "focusRu": "Определите нужный метод приёма или выплат в PHP, участвующую организацию и процесс сверки. Уточните допустимые для провайдера категории бизнеса.",
+    "en": "Three systems share the work: QR Ph at the till, InstaPay for transfers up to PHP 50,000, PESONet in place of cheques.",
+    "ru": "Три системы делят работу: QR Ph на кассе, InstaPay для переводов до 50 000 PHP, PESONet вместо чеков.",
+    "focus": "Name the system you need for PHP, the institution behind it and how payments are matched to orders. Ask which business categories the provider really serves.",
+    "focusRu": "Назовите нужную систему для PHP, организацию, которая за ней стоит, и способ сверки с заказами. Спросите, с какими категориями бизнеса провайдер действительно работает.",
     "sources": [
       {
         "name": "BSP · Payments and settlements",
@@ -54,10 +57,10 @@
     ]
   },
   "thailand": {
-    "en": "The Bank of Thailand describes PromptPay as payment infrastructure using account-linked identifiers. Its business and QR use cases require their own provider discussion.",
-    "ru": "Банк Таиланда описывает PromptPay как инфраструктуру платежей с идентификаторами, привязанными к счетам. Бизнес-сценарии и QR-приём требуют отдельного обсуждения с провайдером.",
-    "focus": "Separate domestic THB collection, payouts and any cross-border requirement. Specify the merchant entity and whether the task concerns QR acceptance or account transfers.",
-    "focusRu": "Разделите локальный приём THB, выплаты и трансграничную задачу. Укажите юрлицо мерчанта и сценарий: QR-приём или переводы на счета.",
+    "en": "A phone number is enough to get paid: PromptPay links it to a bank account. A Thai QR code does the same for a shop.",
+    "ru": "Чтобы получить деньги, хватает номера телефона: PromptPay привязывает его к счёту. Магазину то же самое даёт Thai QR.",
+    "focus": "Keep three jobs apart: collecting THB, paying out and moving money abroad. Say which company is the merchant and whether you need a QR code or account transfers.",
+    "focusRu": "Разделите три задачи: приём THB, выплаты и перевод за рубеж. Укажите, какая компания будет мерчантом и что вам нужно: QR-код или переводы на счёт.",
     "sources": [
       {
         "name": "Bank of Thailand · PromptPay",
@@ -66,10 +69,10 @@
     ]
   },
   "brazil": {
-    "en": "Pix is Brazil's instant payment system. A domestic payment method and an international merchant's settlement arrangement are separate parts of a partnership.",
-    "ru": "Pix — система мгновенных платежей Бразилии. Локальный метод и схема расчётов международного мерчанта — отдельные части партнёрства.",
-    "focus": "Describe the BRL payment lifecycle, recipient entity, refund handling and settlement arrangement. Establish the provider's role before discussing a commercial launch.",
-    "focusRu": "Опишите цикл платежа в BRL, юрлицо получателя, возвраты и схему расчётов. Определите роль провайдера до обсуждения коммерческого запуска.",
+    "en": "Pix reaches more than 150 million people, at any hour of any day. Since 2025 it also takes recurring charges.",
+    "ru": "Pix пользуются больше 150 миллионов человек, в любое время суток. С 2025 года через него идут и регулярные списания.",
+    "focus": "Trace one BRL payment from the QR code to your account: who receives it, who refunds it and who settles with you.",
+    "focusRu": "Проследите один платёж в BRL от QR-кода до вашего счёта: кто его получает, кто возвращает и кто рассчитывается с вами.",
     "merchantGuide": {
       "updatedAt": "2026-12-05",
       "title": "Pix payments for merchants in Brazil",
@@ -103,10 +106,10 @@
     ]
   },
   "mexico": {
-    "en": "Banco de México operates SPEI for interbank transfers. Payment references and tracking information are part of investigating and reconciling a transfer.",
-    "ru": "Banco de México управляет SPEI для межбанковских переводов. Референсы и данные отслеживания помогают разбирать и сверять переводы.",
-    "focus": "Describe MXN collection or payouts, beneficiary verification and reference-level reconciliation. Confirm the local institution and responsibility for exceptions.",
-    "focusRu": "Опишите приём или выплаты в MXN, проверку получателя и сверку по референсам. Уточните локальную организацию и ответственность за исключения.",
+    "en": "SPEI moves money between banks around the clock. CoDi puts a QR code in front of it, DiMo a phone number.",
+    "ru": "SPEI переводит деньги между банками круглосуточно. CoDi делает это по QR-коду, DiMo по номеру телефона.",
+    "focus": "Ask how each SPEI transfer is matched to an order, how the recipient is checked and which institution finds a transfer that went astray.",
+    "focusRu": "Спросите, как перевод SPEI сопоставят с заказом, как проверят получателя и кто найдёт потерянный перевод.",
     "sources": [
       {
         "name": "Banco de México · SPEI",
@@ -115,10 +118,10 @@
     ]
   },
   "colombia": {
-    "en": "Banco de la República describes Bre-B as domestic interoperable instant payments through participating financial institutions. This is distinct from a provider's PSE or cross-border offer.",
-    "ru": "Banco de la República описывает Bre-B как локальные совместимые мгновенные платежи через участвующие финансовые организации. Это отдельный контекст от PSE и трансграничного предложения провайдера.",
-    "focus": "Identify PSE, Bre-B or another required COP flow explicitly. Review the participating entity, recipient identification, reconciliation and any separate settlement relationship.",
-    "focusRu": "Явно укажите PSE, Bre-B или другой нужный поток COP. Проверьте участвующее юрлицо, идентификацию получателя, сверку и отдельную схему расчётов.",
+    "en": "Two ways in. PSE takes payment from a bank account at the online checkout; Bre-B, launched in October 2025, moves money at once.",
+    "ru": "Два входа. PSE списывает оплату с банковского счёта прямо в интернет-магазине, а Bre-B с октября 2025 года переводит деньги мгновенно.",
+    "focus": "Say whether you need PSE, Bre-B or both. Then ask which company takes part in the system, how the payer is identified and who settles COP with you.",
+    "focusRu": "Скажите, что нужно: PSE, Bre-B или оба. Затем узнайте, какая компания участвует в системе, как определяют плательщика и кто рассчитывается с вами в COP.",
     "sources": [
       {
         "name": "Banco de la República · Bre-B FAQ",
@@ -127,10 +130,10 @@
     ]
   },
   "peru": {
-    "en": "BCRP's retail-payment interoperability research discusses Yape and Plin. Wallet interoperability does not by itself establish a provider's merchant API or business-category support.",
-    "ru": "Исследование BCRP о совместимости розничных платежей рассматривает Yape и Plin. Совместимость кошельков сама по себе не подтверждает API провайдера или поддержку категории мерчанта.",
-    "focus": "Define PEN collection, the wallet or account flow, merchant identification and payout needs. Ask for a demonstrable business integration and a settlement report.",
-    "focusRu": "Определите приём PEN, поток через кошелёк или счёт, идентификацию мерчанта и выплаты. Запросите демонстрацию бизнес-интеграции и отчёт по расчётам.",
+    "en": "Two wallets, one habit: scan and pay. A Plin QR code takes Yape too.",
+    "ru": "Два кошелька, одна привычка: отсканировал и заплатил. QR-код Plin принимает и Yape.",
+    "focus": "Ask for a live demo: a customer pays from Yape or Plin, the order closes, and the payment appears in a settlement report in PEN.",
+    "focusRu": "Попросите живой показ: клиент платит из Yape или Plin, заказ закрывается, а платёж появляется в отчёте по расчётам в PEN.",
     "sources": [
       {
         "name": "BCRP · Retail payment interoperability",
@@ -139,23 +142,26 @@
     ]
   },
   "mozambique": {
-    "en": "Vodacom's M-Pesa API distinguishes C2B collection, B2C disbursement, B2B transfers, reversals and status queries. Movitel separately offers the e-Mola wallet.",
-    "ru": "В API M-Pesa от Vodacom выделены приём C2B, выплаты B2C, переводы B2B, возвраты и запросы статуса. Movitel отдельно предлагает кошелёк e-Mola.",
-    "focus": "Specify M-Pesa, e-Mola and bank-transfer support separately, then collection, payouts and MZN settlement. Record the local entity, operating role and interest in international PSP distribution.",
-    "focusRu": "Отдельно укажите поддержку M-Pesa, e-Mola и банковских переводов, затем приём, выплаты и расчёты в MZN. Уточните локальное юрлицо, операционную роль и интерес к международным PSP.",
+    "en": "Wallets outnumber bank accounts more than three to one. M-Pesa and e-Mola carry the payments, and in March 2026 a national instant transfer joined them.",
+    "ru": "Кошельков здесь втрое больше, чем банковских счетов. Платежи идут через M-Pesa и e-Mola, а с марта 2026 года есть и национальный мгновенный перевод.",
+    "focus": "Check M-Pesa, e-Mola and bank transfers one by one: collecting, paying out and settling MZN. Note which local company does each part.",
+    "focusRu": "Проверьте M-Pesa, e-Mola и банковские переводы по отдельности: приём, выплаты и расчёты в MZN. Отметьте, какая местная компания за что отвечает.",
     "sources": [
       {
         "name": "Vodacom Mozambique · M-Pesa API",
         "url": "https://www.vm.co.mz/m-pesa/artigo/api-aberta-do-m-pesa"
       },
-      { "name": "Movitel · e-Mola", "url": "https://www.movitel.co.mz/digital-services/emola" }
+      {
+        "name": "Movitel · e-Mola",
+        "url": "https://www.movitel.co.mz/digital-services/emola"
+      }
     ]
   },
   "kenya": {
-    "en": "Safaricom's M-Pesa business services distinguish customer collections and business disbursements. Daraja provides the integration context; each requested service needs confirmation.",
-    "ru": "Бизнес-сервисы M-Pesa от Safaricom разделяют приём от клиентов и выплаты получателям. Daraja задаёт контекст интеграции; каждый нужный сервис требует подтверждения.",
-    "focus": "Describe KES collection, business shortcodes, payout responsibility and reconciliation. Distinguish a local merchant service from an international distribution or settlement requirement.",
-    "focusRu": "Опишите приём KES, бизнес-коды, ответственность за выплаты и сверку. Разделите локальный сервис мерчанта и международную дистрибуцию или расчёты.",
+    "en": "Kenya has paid by phone since 2007. A merchant takes M-Pesa on a PayBill number, and PesaLink connects the banks.",
+    "ru": "Кения платит с телефона с 2007 года. Мерчант принимает M-Pesa на номер PayBill, а банки связывает PesaLink.",
+    "focus": "Decide whose PayBill number customers pay to, who sends the payouts and how each M-Pesa receipt finds its order.",
+    "focusRu": "Решите, на чей номер PayBill платят клиенты, кто делает выплаты и как квитанция M-Pesa находит свой заказ.",
     "merchantGuide": {
       "updatedAt": "2026-12-05",
       "title": "M-Pesa payments for merchants in Kenya",
@@ -178,7 +184,10 @@
       ]
     },
     "sources": [
-      { "name": "Safaricom · Daraja", "url": "https://developer.safaricom.co.ke/apis" },
+      {
+        "name": "Safaricom · Daraja",
+        "url": "https://developer.safaricom.co.ke/apis"
+      },
       {
         "name": "Safaricom · M-Pesa PayBill",
         "url": "https://www.business.safaricom.co.ke/products/m-pesa-paybill"
@@ -190,10 +199,10 @@
     ]
   },
   "ghana": {
-    "en": "Bank of Ghana distinguishes electronic money issuers, payment service providers and payment support roles. A mobile-money relationship must identify which entity performs each role.",
-    "ru": "Bank of Ghana различает эмитентов электронных денег, платёжных провайдеров и вспомогательные роли. В партнёрстве по мобильным деньгам нужно определить ответственное юрлицо для каждой роли.",
-    "focus": "Define GHS wallet and bank flows, collection or payout responsibility, and the participant's operating category. Confirm reconciliation and any off-network payment requirements.",
-    "focusRu": "Укажите потоки GHS между кошельками и банками, ответственность за приём или выплаты и операционную категорию участника. Уточните сверку и платежи вне сети оператора.",
+    "en": "Wallets and bank accounts pay each other in real time over GhIPSS. Daily limits were cut in November 2026, so check them before you plan volumes.",
+    "ru": "Кошельки и счета платят друг другу в реальном времени через GhIPSS. В ноябре 2026 года дневные лимиты урезали: проверьте их, прежде чем планировать оборот.",
+    "focus": "Ask which company issues the wallet, which one processes your payment and which one only supports it. Then check payments from other networks.",
+    "focusRu": "Узнайте, кто выпускает кошелёк, кто проводит ваш платёж, а кто только помогает. Затем проверьте платежи из других сетей.",
     "sources": [
       {
         "name": "Bank of Ghana · FinTech and innovation",
@@ -202,10 +211,10 @@
     ]
   },
   "nigeria": {
-    "en": "CBN identifies NIBSS Instant Payment among Nigeria's electronic payment channels. Account-transfer infrastructure and a provider's merchant-facing service require separate assessment.",
-    "ru": "CBN указывает NIBSS Instant Payment среди электронных платёжных каналов Нигерии. Инфраструктуру переводов и сервис провайдера для мерчантов нужно оценивать отдельно.",
-    "focus": "Describe NGN collection, beneficiary checks, payout execution and reconciliation references. Identify the responsible institution and the business categories it accepts.",
-    "focusRu": "Опишите приём NGN, проверку получателей, исполнение выплат и референсы сверки. Укажите ответственную организацию и допустимые категории бизнеса.",
+    "en": "Nigeria pays by bank transfer, and the rules give the bank a minute to credit it. NQR adds a code to scan in the bank app.",
+    "ru": "Нигерия платит переводом, и по правилам банк зачисляет его за минуту. NQR добавляет код, который сканируют в приложении банка.",
+    "focus": "Ask how a NIP transfer is matched to your order, who checks the recipient on payouts and which business categories the institution accepts.",
+    "focusRu": "Спросите, как перевод NIP сопоставят с заказом, кто проверяет получателя при выплатах и с какими категориями бизнеса работает организация.",
     "sources": [
       {
         "name": "Central Bank of Nigeria · Payment modes",
@@ -214,10 +223,10 @@
     ]
   },
   "tanzania": {
-    "en": "Bank of Tanzania describes TIPS as infrastructure for interoperability between participating digital financial service providers. A local wallet offer still needs service-specific verification.",
-    "ru": "Банк Танзании описывает TIPS как инфраструктуру совместимости участвующих цифровых финансовых провайдеров. Локальное предложение кошельков всё равно требует проверки конкретных услуг.",
-    "focus": "Separate TZS collection, wallet payouts and bank flows. Ask which participant owns the integration, how statuses are reconciled and who handles settlement exceptions.",
-    "focusRu": "Разделите приём TZS, выплаты на кошельки и банковские потоки. Уточните ответственного за интеграцию, сверку статусов и исключения при расчётах.",
+    "en": "Here you pay from a mobile wallet: M-Pesa, Mixx by Yas and others. TIPS lets a wallet pay a bank account, and the other way round.",
+    "ru": "Здесь платят из мобильного кошелька: M-Pesa, Mixx by Yas и другие. TIPS позволяет платить между кошельками и банковскими счетами.",
+    "focus": "Keep collecting TZS, paying out to wallets and bank transfers apart. Ask who owns the integration and who sorts out a payment without a final status.",
+    "focusRu": "Разделите приём TZS, выплаты на кошельки и банковские переводы. Спросите, кто отвечает за интеграцию и кто разбирает платёж без итогового статуса.",
     "sources": [
       {
         "name": "Bank of Tanzania · Payment systems annual report 2025",
@@ -226,10 +235,10 @@
     ]
   },
   "uganda": {
-    "en": "Bank of Uganda publishes a directory of supervised payment providers and operators, including mobile-money entities. Provider identity and the exact operating role matter for a proposed partnership.",
-    "ru": "Банк Уганды публикует каталог поднадзорных платёжных провайдеров и операторов, включая мобильные деньги. Для партнёрства важны юрлицо провайдера и точная операционная роль.",
-    "focus": "Specify MTN MoMo or Airtel Money, UGX collection and payouts, the contracting entity and settlement responsibility. Verify each service rather than assuming wallet access covers every use case.",
-    "focusRu": "Укажите MTN MoMo или Airtel Money, приём и выплаты UGX, сторону договора и ответственность за расчёты. Проверяйте каждую услугу отдельно от общего доступа к кошелькам.",
+    "en": "Money moves through MTN MoMo and Airtel Money. Find out which wallet your customers hold, then choose a provider.",
+    "ru": "Деньги ходят через MTN MoMo и Airtel Money. Узнайте, каким кошельком пользуются ваши клиенты, а потом выбирайте провайдера.",
+    "focus": "Name the wallet, MTN MoMo or Airtel Money, then the job: collecting UGX or paying it out. Check each one separately: access to a wallet does not open every service.",
+    "focusRu": "Назовите кошелёк, MTN MoMo или Airtel Money, затем задачу: приём UGX или выплаты. Проверяйте каждую услугу отдельно: доступ к кошельку не открывает всё сразу.",
     "sources": [
       {
         "name": "Bank of Uganda · Financial infrastructure",
@@ -238,10 +247,10 @@
     ]
   },
   "south-africa": {
-    "en": "SARB separates end-user access from clearing, settlement and third-party payment-provider roles in the national payment system. A bank-transfer proposition needs a clear chain of responsibility.",
-    "ru": "SARB различает доступ конечных пользователей, клиринг, расчёты и роли сторонних платёжных провайдеров. Предложению банковских переводов нужна понятная цепочка ответственности.",
-    "focus": "Define the ZAR payment flow, local institution, collection or payout role and reporting. Treat any regional or foreign-currency settlement need as a separate scope.",
-    "focusRu": "Определите поток ZAR, локальную организацию, роль в приёме или выплатах и отчётность. Региональные или валютные расчёты рассматривайте как отдельную задачу.",
+    "en": "EFT carries the volume, PayShap the speed. A merchant sends a PayShap request and the customer approves it.",
+    "ru": "EFT берёт объёмом, PayShap скоростью. Мерчант отправляет запрос PayShap, клиент его подтверждает.",
+    "focus": "Draw the chain for ZAR: who faces the customer, who clears the payment and who settles with you. Treat any other currency as a separate job.",
+    "focusRu": "Нарисуйте цепочку для ZAR: кто работает с клиентом, кто проводит клиринг и кто рассчитывается с вами. Другую валюту считайте отдельной задачей.",
     "sources": [
       {
         "name": "SARB · Payments and settlements",

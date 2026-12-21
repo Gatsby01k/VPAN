@@ -58,6 +58,13 @@ const methods = [...methodNames].map((m) => [
   m,
   new RegExp('(?:^|[^\\p{L}])' + m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!\\p{L})', 'iu'),
 ]);
+// Schemes that run in one country only, so the name of the method names the market too.
+const national = new Set(
+  (
+    'UPI,IMPS,NEFT,QRIS,BI-FAST,QR Ph,PESONet,PromptPay,Pix,SPEI,PSE,Bre-B,Yape,Plin,e-Mola,' +
+    'PesaLink,GhIPSS Instant Pay,NQR,PayShap'
+  ).split(','),
+);
 const wants =
   /\b(?:looking for|seek(?:ing)?|need(?:s)?|searching for|want to|looking to|procuro|procuramos|precisamos)\b|ищ[уе]|нуж(?:ен|н)|интересует|хотим/iu;
 const provides =
@@ -82,10 +89,9 @@ export function readMessage(message) {
   )
     found.push('Bank transfers');
   if (!countries.length)
-    for (const method of found) {
-      const places = taxonomy.countries.filter((c) => c.methods.includes(method));
-      if (places.length === 1 && ['Pix', 'UPI', 'SPEI'].includes(method))
-        countries.push(places[0].id);
+    for (const method of found.filter((name) => national.has(name))) {
+      const place = taxonomy.countries.find((c) => c.methods.includes(method));
+      if (place && !countries.includes(place.id)) countries.push(place.id);
     }
   const local = taxonomy.countries.filter((c) => countries.includes(c.id));
   const matched = found.filter((m) => local.some((c) => c.methods.includes(m)));

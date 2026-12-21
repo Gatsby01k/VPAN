@@ -1,0 +1,463 @@
+/* Two sheets over the page: the menu a phone opens and the quick search. */
+.dialog {
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  font-family: var(--counter-sans);
+}
+.dialog::backdrop {
+  background: rgb(11 11 9 / 0.74);
+}
+.dialog-close {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.dialog :is(a, button):focus-visible {
+  outline: 2px solid var(--counter-thread);
+  outline-offset: 2px;
+}
+
+/* ── The menu ────────────────────────────────────────────────────────────── */
+/* The cord hangs from the corner: from the ring that closes the menu, through an eyelet for
+   every page, down to the chip on the page being read. */
+.menu-sheet {
+  --row: clamp(50px, 6.9svh, 84px);
+  --lead: 30px;
+  --cord: 11px;
+  width: 100%;
+  height: 100dvh;
+  margin: 0;
+  color: #f4e8d4;
+  background: #0f0b0a radial-gradient(92% 62% at 50% 47%, #2c211b 0%, #1b1411 52%, #0f0b0a 100%);
+}
+.menu-sheet .dialog-inner {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+.menu-sheet .dialog-inner::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: min(92vw, 540px);
+  aspect-ratio: 760 / 270;
+  background: var(--art-brush) no-repeat 0 0 / 100% 100%;
+  opacity: 0.75;
+}
+.menu-sheet .dialog-close {
+  top: calc((var(--counter-header-height) - 44px) / 2);
+  right: calc(var(--counter-gutter) - 11px);
+  border-radius: 50%;
+}
+.menu-sheet .dialog-close::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 2px solid #d8a552;
+  border-radius: 50%;
+  background: #17100e;
+  box-shadow:
+    inset 0 0 0 1px #6b3f10,
+    0 0 0 1px #6b3f10;
+}
+.menu-sheet .dialog-close svg {
+  position: relative;
+}
+.menu-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--counter-header-height);
+  padding: 0 calc(var(--counter-gutter) + 40px) 0 var(--counter-gutter);
+}
+.menu-head .brand {
+  width: 80px;
+  height: 61px;
+  margin-right: auto;
+  padding: 0;
+}
+.menu-head .editorial-brand-mark {
+  width: 80px;
+  height: 40px;
+  background: var(--counter-thread);
+}
+.menu-head .editorial-brand-caption {
+  color: #d8bf98;
+  font-size: 8px;
+  letter-spacing: 0.28em;
+}
+.menu-head > :is(button, a:not(.brand)) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 650 var(--fs-small)/1 var(--counter-sans);
+  letter-spacing: 0.09em;
+}
+/* The cord, laid down lengthwise and turned to hang. */
+.menu-head::after,
+.menu-cord > span::before {
+  content: '';
+  position: absolute;
+  height: var(--cord);
+  background: url('/assets/editorial/rope-strip.webp') repeat-x 0 50% / auto 100%;
+  transform: rotate(90deg);
+  transform-origin: 0 50%;
+}
+.menu-head::after {
+  top: calc(var(--counter-header-height) / 2 + 18px - var(--cord) / 2);
+  left: calc(100% - var(--counter-gutter) - 11px);
+  width: calc(var(--counter-header-height) / 2 - 17px);
+}
+.menu-body {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding-bottom: 20px;
+}
+.menu-links {
+  /* How far the cord hangs: to the middle of the row of the page being read. */
+  --long: max(32px, var(--lead) + (var(--at) + 0.5) * var(--row) + 14px);
+  position: relative;
+  padding: var(--lead) var(--counter-gutter) 0;
+}
+.menu-links::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--lead) + var(--row) / 2);
+  right: calc(var(--counter-gutter) + 11px);
+  bottom: calc(var(--row) / 2);
+  border-right: 1px dashed #d4a36799;
+}
+.menu-links a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--row);
+  color: inherit;
+  font: 520 clamp(2rem, min(9vw, 4.9svh), 4rem) / 1 var(--counter-display);
+  letter-spacing: -0.02em;
+}
+.menu-links a > span {
+  transition: transform 0.25s var(--ed-ease);
+}
+.menu-links a:is(:hover, :focus-visible) > span {
+  transform: translateX(6px);
+}
+.menu-links a[aria-current] {
+  color: #ff3d8b;
+  font-style: italic;
+}
+.menu-links sup {
+  margin-left: 0.5em;
+  color: #e3b866;
+  font: 700 var(--fs-small)/1 var(--counter-sans);
+  letter-spacing: 0;
+  vertical-align: 1.1em;
+}
+/* A brass eyelet: the cord shows through its hole. */
+.menu-links a > i {
+  position: relative;
+  z-index: 1;
+  width: 22px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(from 210deg, #8a4a0e, #ffe7a6, #d18b2d, #fff3c9, #93500d, #8a4a0e);
+  mask: radial-gradient(circle, transparent 5.6px, #000 6.2px);
+}
+.menu-cord {
+  position: absolute;
+  top: 0;
+  right: calc(var(--counter-gutter) - 11px);
+  width: 44px;
+  height: var(--long);
+  overflow: hidden;
+  pointer-events: none;
+}
+.menu-cord > span {
+  position: absolute;
+  inset: 0;
+}
+.menu-cord > span::before {
+  top: calc(var(--cord) / -2);
+  left: 50%;
+  width: calc(var(--long) - 14px);
+}
+.menu-cord svg {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+}
+/* The chip lies over the eyelet of the page being read. */
+.menu-links a[aria-current] > i {
+  z-index: 0;
+  opacity: 0;
+}
+.menu-tools {
+  --counter-gold: #e0b266;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+  margin: 14px var(--counter-gutter) 0;
+  padding-top: 10px;
+  border-top: 1px solid #e6bb7838;
+}
+.menu-tools a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 48px;
+  color: inherit;
+  font: 620 0.9375rem/1.2 var(--counter-sans);
+}
+.menu-tools .ed-glyph {
+  width: 30px;
+  height: 30px;
+}
+.menu-tools .ed-glyph-ring {
+  stroke: #e0b26680;
+}
+.menu-tools .ed-glyph-cord {
+  stroke: #ff3d8b;
+}
+@media (min-width: 620px) {
+  .menu-tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.menu-foot {
+  display: flex;
+  gap: 10px;
+  padding: 14px var(--counter-gutter) max(16px, env(safe-area-inset-bottom));
+  border-top: 1px solid #e6bb7838;
+}
+.menu-foot .btn:first-child {
+  flex: 1;
+}
+.menu-foot .btn i {
+  width: 7px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--counter-thread);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu-sheet[open] {
+    animation: menu-drop 0.34s var(--ed-ease) backwards;
+  }
+  .menu-links a > span {
+    animation: menu-rise 0.5s var(--ed-ease) calc(0.08s + var(--n) * 0.035s) backwards;
+  }
+  .menu-cord > span {
+    animation: menu-cord 0.75s cubic-bezier(0.3, 1.35, 0.5, 1) 0.16s backwards;
+  }
+  .quick-sheet[open] {
+    animation: quick-in 0.22s var(--ed-ease) backwards;
+  }
+}
+@keyframes menu-drop {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes menu-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes menu-cord {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+/* ── The quick search ────────────────────────────────────────────────────── */
+.quick-sheet {
+  width: min(780px, 100vw - 2 * var(--counter-gutter));
+  /* The sheet keeps its top edge: it does not move as the list under the line gets shorter. */
+  margin: clamp(72px, 12vh, 150px) auto auto;
+  color: var(--counter-ink);
+  background: var(--counter-paper) url('/assets/editorial/paper.webp') repeat;
+  box-shadow: 0 34px 90px rgb(0 0 0 / 0.46);
+}
+.quick-sheet .dialog-inner {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-height: min(660px, 76vh);
+}
+.quick-sheet .dialog-close {
+  top: 19px;
+  right: 16px;
+}
+.quick-field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 18px 70px 16px 28px;
+  border-bottom: 2px solid var(--counter-thread);
+  cursor: text;
+}
+.quick-field svg {
+  color: var(--counter-gold);
+}
+.quick-field input {
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 540 clamp(1.5rem, 1.15rem + 1.3vw, 2.125rem) / 1.2 var(--counter-display);
+  letter-spacing: -0.01em;
+  caret-color: var(--counter-thread);
+}
+.quick-field input:focus-visible {
+  outline: none;
+}
+.quick-field input::placeholder {
+  color: #6f604b;
+  opacity: 1;
+}
+.quick-results {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.quick-results button {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 20px;
+  width: 100%;
+  padding: 13px 28px 14px;
+  border: 0;
+  border-bottom: 1px solid #2b1c1124;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.quick-results button:last-child {
+  border-bottom: 0;
+}
+.quick-results strong {
+  font: 560 1.375rem/1.12 var(--counter-display);
+  font-variant-numeric: lining-nums;
+}
+.quick-results span {
+  grid-column: 1;
+  color: var(--counter-dim);
+  font: 500 var(--fs-small)/1.4 var(--counter-sans);
+}
+.quick-results em {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--counter-gold);
+  font: 650 var(--fs-small)/1.2 var(--counter-sans);
+}
+.quick-results button[aria-selected='true'] {
+  background: #a000450d;
+}
+.quick-results button[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--counter-thread);
+}
+.quick-results button[aria-selected='true'] strong {
+  color: var(--counter-mark);
+}
+.quick-results mark {
+  background: none;
+  color: inherit;
+  text-decoration: underline 2px var(--counter-thread);
+  text-underline-offset: 5px;
+}
+/* The answers and the empty answer share the cell under the field. */
+.quick-results,
+.quick-none {
+  grid-area: 2 / 1;
+}
+.quick-none {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 20px;
+  padding: 30px 28px 34px;
+}
+.quick-none p {
+  margin: 0;
+  font: 520 var(--fs-heading)/1.12 var(--counter-display);
+  text-wrap: balance;
+}
+.quick-none em {
+  color: var(--counter-mark);
+}
+@keyframes quick-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (max-width: 740px) {
+  .quick-sheet {
+    width: 100%;
+    height: 100dvh;
+    margin: 0;
+  }
+  .quick-sheet .dialog-inner {
+    height: 100%;
+    max-height: none;
+  }
+  .quick-sheet .dialog-close {
+    top: 15px;
+    right: calc(var(--counter-gutter) - 11px);
+  }
+  .quick-field {
+    gap: 12px;
+    padding: 13px 62px 11px var(--counter-gutter);
+  }
+  .quick-field input {
+    font-size: 1.375rem;
+  }
+  .quick-results span {
+    grid-column: 1 / -1;
+  }
+  .quick-results em {
+    grid-row: 1;
+  }
+  .quick-results button,
+  .quick-none {
+    padding-inline: var(--counter-gutter);
+  }
+}

@@ -21,7 +21,7 @@ type Anchor = {
   bare: boolean;
   /** For such a point: the clear room its holder leaves above it, margin included. */
   room: number;
-  /** The cord leaving this point leans towards the next one, never past it. */
+  /** The cord leaving this point keeps to the strip between it and the next one. */
   hold: boolean;
 };
 type Run = {
@@ -121,7 +121,7 @@ function sampleSpan(list: Anchor[]) {
     const reach = distance * p.lead,
       bow = q.bow;
     let c1x = p.x + ax * reach + nx * bow;
-    if (p.hold && (c1x - q.x) * (q.x - p.x) > 0) c1x = q.x;
+    if (p.hold) c1x = Math.min(Math.max(c1x, Math.min(p.x, q.x)), Math.max(p.x, q.x));
     const c1y = p.y + ay * reach + ny * bow;
     const c2x = q.x - bx * reach + nx * bow,
       c2y = q.y - by * reach + ny * bow;

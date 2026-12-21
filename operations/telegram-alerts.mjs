@@ -107,7 +107,13 @@ export function createTelegramAlerts(db, { token, username, publicSiteUrl, fetch
         text: reference ? `Новая заявка ${reference}` : 'Тестовое уведомление Deal Desk',
         reply_markup: {
           inline_keyboard: [
-            [{ text: 'Открыть Deal Desk', url: new URL('/admin', publicSiteUrl).href }],
+            [
+              {
+                text: reference ? 'Открыть заявку' : 'Открыть Deal Desk',
+                // After sign-in the desk opens the request named after the #.
+                url: new URL('/admin' + (reference ? '#' + reference : ''), publicSiteUrl).href,
+              },
+            ],
           ],
         },
       });

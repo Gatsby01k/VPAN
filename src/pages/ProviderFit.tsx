@@ -1,20 +1,28 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { PageCover } from '../edition/PageCover';
+import { ArrowDown } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { NLink } from '../components/NetworkLayout';
 import { RouteQuoteRequest } from '../components/RouteQuoteRequest';
+import { Kept } from '../edition/Kept';
+import { ChapterHead, PageCover } from '../edition/PageCover';
+import { MarketOptions } from '../edition/MarketOptions';
+import { NextSteps } from '../edition/NextSteps';
+import { CheckTags } from '../edition/ProofTags';
+import { railNames } from '../edition/railData';
+import { SentenceSlot } from '../edition/SentenceSlot';
 import { useLocale } from '../locale';
 import {
   countries,
+  inMarket,
   label,
   paymentCostPath,
   paymentMethodLabel,
   providerFitLink,
   providerFitReviews,
-  regions,
 } from '../network';
 import { paymentRouteLink, readPaymentRoute } from '../paymentRoute';
 import { compareProviders, providerEvidence, readFitSetup, type FitSetup } from '../providerFit';
+import { providerQuestions } from '../providerQuestions';
 import {
   emptyProvider,
   emptyScorecard,
@@ -23,12 +31,47 @@ import {
   writeScorecard,
 } from '../paymentRfp';
 import { csvText, saveCsv } from '../csv';
+import { bound, counted, longDate, plain } from '../wording';
+import './provider-fit.css';
 
-type Market = (typeof countries)[number];
-const marketGroups = regions.map((region) => ({
-  region,
-  markets: countries.filter((country) => country.region === region.id),
-}));
+/* Which provider can take this company on: the setup is one sentence on the cover, and the answer
+   stands under it. The providers' own documents follow as tags on the thread, which holds only
+   the ones whose published model matches the sentence. */
+
+/* Tags change places when the setup changes; each slides from where it hung. */
+function useShuffle(order: string) {
+  const list = useRef<HTMLOListElement>(null);
+  const hung = useRef<{ width: number; at: Map<Element, { x: number; y: number }> }>(undefined);
+  useLayoutEffect(() => {
+    const node = list.current;
+    if (!node) return;
+    const at = new Map(
+      Array.from(node.children as HTMLCollectionOf<HTMLElement>, (tag) => [
+        tag as Element,
+        { x: tag.offsetLeft, y: tag.offsetTop },
+      ]),
+    );
+    const before = hung.current;
+    hung.current = { width: node.offsetWidth, at };
+    if (
+      before?.width !== node.offsetWidth ||
+      !matchMedia('(prefers-reduced-motion: no-preference)').matches
+    )
+      return;
+    const moves = Array.from(at).flatMap(([tag, { x, y }]) => {
+      const was = before.at.get(tag);
+      const from = was && { x: was.x - x, y: was.y - y };
+      return from && Math.abs(from.x) + Math.abs(from.y) > 1 && 'animate' in tag
+        ? tag.animate([{ translate: `${from.x}px ${from.y}px` }, { translate: 'none' }], {
+            duration: 420,
+            easing: 'cubic-bezier(.22, 1, .36, 1)',
+          })
+        : [];
+    });
+    return () => moves.forEach((move) => move.cancel());
+  }, [order]);
+  return list;
+}
 
 export function ProviderFit() {
   const { t, language } = useLocale();
@@ -46,9 +89,14 @@ export function ProviderFit() {
   const review = providerFitReviews.find(
     (item) => item.country === market?.id && item.method === method,
   );
+  const evidence = review && providerEvidence[review.id];
   const setup = readFitSetup(params);
-  const marketName = label(market, language);
+  const { entity, settlement } = setup;
+  const providers = compareProviders(evidence, setup);
+  const matching = providers.filter(({ fit }) => fit === 'documented');
+  const checks = __EVIDENCE__.checks.length;
   const methodName = paymentMethodLabel(method, language);
+  const questions = market ? providerQuestions(market, methodName, setup, t) : [];
 
   const chooseMarket = (id: string, method?: string) => {
     const [pathname, search] = providerFitLink(id, method).split('?');
@@ -60,24 +108,74 @@ export function ProviderFit() {
     }
     navigate({ pathname, search: params.toString() }, { state: { providerFitFilter: true } });
   };
-  const updateSetup = ({ entity, settlement }: FitSetup) => {
-    if (entity === 'local') params.set('entity', entity);
+  const changeSetup = (change: Partial<FitSetup>) => {
+    const next = { ...setup, ...change };
+    if (next.entity === 'local') params.set('entity', next.entity);
     else params.delete('entity');
-    if (settlement !== 'undecided') params.set('settlement', settlement);
+    if (next.settlement !== 'undecided') params.set('settlement', next.settlement);
     else params.delete('settlement');
     navigate({ search: params.toString() }, { replace: true });
   };
 
+  // The number the setup turns up, what it counts, and where to read on.
+  const answer = evidence
+    ? {
+        count: matching.length,
+        of: t(`of ${providers.length}`, `из ${providers.length}`),
+        text: t(
+          'providers with a published model for this setup.',
+          'провайдеров с опубликованной схемой для вашего случая.',
+        ),
+        to: '#fit-evidence',
+        link: matching.length
+          ? t(
+              `Start with ${matching.map(({ name }) => name).join(' or ')}`,
+              `Начните с ${matching.map(({ name }) => name).join(' или ')}`,
+            )
+          : t('What to ask each of them', 'Что спросить у каждого'),
+      }
+    : market
+      ? {
+          count: questions.length,
+          of: '',
+          text: t(
+            'questions to settle before a contract. We have not compared providers here yet.',
+            'вопроса до договора. Провайдеров здесь мы ещё не сравнивали.',
+          ),
+          to: '#fit-questions',
+          link: t('Read the questions', 'Прочитать вопросы'),
+        }
+      : {
+          count: checks,
+          of: '',
+          text: t(
+            counted(checks, 'en', ['market is', 'markets are'], ['', '', '']) +
+              ' already checked at the source.',
+            counted(
+              checks,
+              'ru',
+              ['', ''],
+              ['рынок уже проверен', 'рынка уже проверены', 'рынков уже проверены'],
+            ) + ' по первоисточникам.',
+          ),
+          to: '#fit-ready',
+          link: t('Open a ready check', 'Открыть готовый разбор'),
+        };
+
   return (
-    <>
+    <div className="provider-fit">
       <PageCover
         art="provider-fit"
         folio={
-          market
-            ? [marketName, methodName, t('Payment acceptance', 'Приём платежей')]
-                .filter(Boolean)
-                .join(' · ')
-            : t('Provider eligibility', 'Проверка подключения')
+          <>
+            <b>{t('Provider check', 'Проверка PSP')}</b>
+            {market && <b>{label(market, language)}</b>}
+            {evidence && (
+              <b>
+                <time dateTime={evidence.reviewed}>{longDate(evidence.reviewed, language)}</time>
+              </b>
+            )}
+          </>
         }
         title={t('Which PSP', 'Какой PSP')}
         accent={
@@ -85,155 +183,194 @@ export function ProviderFit() {
             ? t(`can onboard you for ${methodName}?`, `подключит вас к ${methodName}?`)
             : t('can onboard you?', 'подключит ваш бизнес?')
         }
-        lead={t(
-          'Check who can sign a contract with your company, where funds can settle and what to confirm before integration.',
-          'Проверьте, кто заключит договор с вашей компанией, куда поступят деньги и что уточнить до интеграции.',
-        )}
-      />
-      <article className="provider-fit">
-        <div className="wrap fit-inner">
-          <div className="fit-picker">
-            <label>
-              {t('Target market', 'Целевой рынок')}
-              <select
-                value={market?.id ?? ''}
-                onChange={(event) => chooseMarket(event.target.value)}
-              >
-                <option value="">{t('Choose a country', 'Выберите страну')}</option>
-                {marketGroups.map(({ region, markets }) => (
-                  <optgroup key={region.id} label={label(region, language)}>
-                    {markets.map((country) => (
-                      <option key={country.id} value={country.id}>
-                        {label(country, language)}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </label>
+      >
+        <div className="fit-setup">
+          <p className="answer-sentence">
+            {t('I want to accept ', 'Хочу принимать ')}
             {market ? (
-              <label>
-                {t('Payment method', 'Способ оплаты')}
-                <select
-                  value={method}
-                  onChange={(event) => chooseMarket(market.id, event.target.value)}
-                >
-                  <option value="">{t('Still deciding', 'Ещё выбираю')}</option>
-                  {market.methods.map((value) => (
-                    <option key={value} value={value}>
-                      {paymentMethodLabel(value, language)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : (
-              <nav
-                className="fit-market-links"
-                aria-label={t('Published checks', 'Готовые сравнения')}
+              <SentenceSlot
+                slot="method"
+                name={t('Payment method', 'Способ оплаты')}
+                text={methodName || t('local payments', 'местные платежи')}
+                value={method}
+                onChange={(value) => chooseMarket(market.id, value)}
               >
-                {providerFitReviews.map(({ country, method, path }) => (
-                  <NLink key={path} className="chip" to={path} animate={false}>
-                    {label(
-                      countries.find(({ id }) => id === country),
-                      language,
-                    )}
-                    <span> · {method}</span>
-                  </NLink>
+                <option value="">{t('Still deciding', 'Ещё выбираю')}</option>
+                {market.methods.map((value) => (
+                  <option key={value} value={value}>
+                    {paymentMethodLabel(value, language)}
+                  </option>
                 ))}
-              </nav>
-            )}
+              </SentenceSlot>
+            ) : (
+              t('payments', 'платежи')
+            )}{' '}
+            <SentenceSlot
+              slot="market"
+              name={t('Target market', 'Целевой рынок')}
+              text={
+                market ? inMarket(market.id, language) : t('in which country?', 'в какой стране?')
+              }
+              value={market?.id ?? ''}
+              onChange={(value) => chooseMarket(value)}
+              end={market && '.'}
+            >
+              <option value="">{t('Choose a country', 'Выберите страну')}</option>
+              <MarketOptions language={language} />
+            </SentenceSlot>{' '}
+            {t('My company is registered ', 'Компания зарегистрирована ')}
+            <SentenceSlot
+              slot="entity"
+              name={t('Where is your company registered?', 'Где зарегистрирована компания?')}
+              text={entity === 'local' ? t('there', 'там же') : t('abroad', 'за рубежом')}
+              value={entity}
+              onChange={(value) => changeSetup({ entity: value as FitSetup['entity'] })}
+              end={t('', ',')}
+            >
+              <option value="foreign">{t('Abroad', 'За рубежом')}</option>
+              <option value="local">{t('In this market', 'В этой стране')}</option>
+            </SentenceSlot>
+            {t(' and should be paid into ', ' деньги должны приходить ')}
+            <SentenceSlot
+              slot="settlement"
+              name={t('Where should the money arrive?', 'Куда должны приходить деньги?')}
+              text={
+                {
+                  undecided: t('any account', 'на любой счёт'),
+                  abroad: t('an overseas account', 'на зарубежный счёт'),
+                  local: t('a local account', 'на местный счёт'),
+                }[settlement]
+              }
+              value={settlement}
+              onChange={(value) => changeSetup({ settlement: value as FitSetup['settlement'] })}
+              end="."
+            >
+              <option value="undecided">{t('Any account', 'Любой счёт')}</option>
+              <option value="abroad">{t('Overseas account', 'Счёт за рубежом')}</option>
+              <option value="local">{t('Local account', 'Местный счёт')}</option>
+            </SentenceSlot>
+          </p>
+          <div className="fit-verdict" role="status">
+            <p className="fit-verdict-count" key={answer.count + answer.of}>
+              <strong>{answer.count}</strong> {answer.of}
+            </p>
+            <p>
+              {answer.text}{' '}
+              <a className="pg-link" href={answer.to}>
+                {answer.link}
+                <ArrowDown size={16} aria-hidden="true" />
+              </a>
+            </p>
           </div>
-
-          {market && (
-            <ProviderReview
-              key={market.id + ':' + method}
-              market={market}
-              method={method}
-              reviewId={review?.id}
-              setup={setup}
-              onSetupChange={updateSetup}
-            />
-          )}
-
-          <nav className="fit-related" aria-label={t('Payment tools', 'Инструменты для платежей')}>
-            <NLink to={paymentRouteLink(market?.id, method, '', 'payouts')} animate={false}>
-              {t('Planning payouts? Open the route planner', 'Нужны выплаты? Откройте планировщик')}
-            </NLink>
-            <NLink to={paymentCostPath}>
-              {t('Already have quotes? Compare costs', 'Есть предложения? Сравните комиссии')}
-            </NLink>
-          </nav>
         </div>
-      </article>
-    </>
+      </PageCover>
+
+      {market ? (
+        <ProviderReview
+          key={market.id + ':' + method}
+          market={market}
+          method={method}
+          reviewId={review?.id}
+          reviewed={evidence?.reviewed}
+          providers={providers}
+          questions={questions}
+          setup={setup}
+        />
+      ) : (
+        <section className="pg-band fit-ready" id="fit-ready" aria-labelledby="fit-ready-title">
+          <ChapterHead
+            n="01"
+            label={t('Ready checks', 'Готовые разборы')}
+            id="fit-ready-title"
+            title={t('Who takes', 'Кто подключает')}
+            accent={t('a foreign company?', 'иностранную компанию?')}
+          />
+          <CheckTags />
+        </section>
+      )}
+
+      <div className="pg-band fit-next">
+        <NextSteps
+          steps={[
+            {
+              to: scorecardLink(market, method, providers),
+              title: t('Score their replies', 'Оценить их ответы'),
+              text: evidence
+                ? t(
+                    'One scorecard with these providers already in it.',
+                    'Таблица оценки, где эти провайдеры уже вписаны.',
+                  )
+                : t(
+                    'One request and one scorecard for up to three.',
+                    'Один запрос и одна таблица на трёх провайдеров.',
+                  ),
+            },
+            {
+              to: paymentRouteLink(market?.id, method, '', 'payouts'),
+              title: t('Plan the payouts', 'Спланировать выплаты'),
+              text: t(
+                'What to confirm before money leaves.',
+                'Что подтвердить до первой отправки.',
+              ),
+            },
+            {
+              to: paymentCostPath,
+              title: t('Compare the fees', 'Сравнить комиссии'),
+              text: t(
+                'What a payment costs with every fee in it.',
+                'Сколько стоит платёж со всеми сборами.',
+              ),
+            },
+          ]}
+        />
+      </div>
+    </div>
   );
+}
+
+type Market = (typeof countries)[number];
+type Providers = ReturnType<typeof compareProviders>;
+
+function scorecardLink(market: Market | undefined, method: string, providers: Providers) {
+  if (!market) return paymentRfpPath;
+  const scorecard = emptyScorecard();
+  scorecard.country = market.id;
+  scorecard.method = method;
+  if (providers.length)
+    scorecard.providers = providers
+      .slice(0, maxProviders)
+      .map((provider) => ({ ...emptyProvider(), name: provider.name }));
+  return paymentRfpPath + '#' + writeScorecard(scorecard);
 }
 
 function ProviderReview({
   market,
   method,
   reviewId,
+  reviewed,
+  providers,
+  questions,
   setup,
-  onSetupChange,
 }: {
   market: Market;
   method: string;
   reviewId?: string;
+  reviewed?: string;
+  providers: Providers;
+  questions: string[];
   setup: FitSetup;
-  onSetupChange: (setup: FitSetup) => void;
 }) {
   const { t, language } = useLocale();
   const { entity, settlement } = setup;
   const [requestOpen, setRequestOpen] = useState(false);
   const requestPanel = useRef<HTMLElement>(null);
-  const providerList = useRef<HTMLOListElement>(null);
-  const previousPositions = useRef<Map<Element, DOMRect> | null>(null);
-  const setupKey = entity + '-' + settlement;
-  const evidence = reviewId ? providerEvidence[reviewId] : undefined;
-  const providers = compareProviders(evidence, setup);
-  const documented = providers
-    .filter((provider) => provider.fit === 'documented')
-    .map((provider) => provider.name)
-    .join(', ');
+  const tags = useShuffle(providers.map(({ id, fit }) => id + fit).join());
 
-  const changeSetup = (change: Partial<FitSetup>) => {
-    if (
-      providerList.current &&
-      window.matchMedia('(prefers-reduced-motion: no-preference)').matches
-    ) {
-      previousPositions.current = new Map(
-        Array.from(providerList.current.children, (card) => [card, card.getBoundingClientRect()]),
-      );
-    }
-    onSetupChange({ entity, settlement, ...change });
-  };
-  useLayoutEffect(() => {
-    const before = previousPositions.current;
-    previousPositions.current = null;
-    if (!before) return;
-    const moves = Array.from(before, ([card, previous]) => {
-      const current = card.getBoundingClientRect();
-      return { card, x: previous.left - current.left, y: previous.top - current.top };
-    });
-    const animations = moves.flatMap(({ card, x, y }) =>
-      typeof card.animate === 'function' && Math.abs(x) + Math.abs(y) > 1
-        ? [
-            card.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], {
-              duration: 360,
-              easing: 'cubic-bezier(.22, 1, .36, 1)',
-            }),
-          ]
-        : [],
-    );
-    return () => animations.forEach((animation) => animation.cancel());
-  }, [entity, settlement]);
-
-  const marketName = label(market, language);
+  const pix = reviewId === 'brazil-pix';
   const methodName = paymentMethodLabel(method, language);
-  const scope = [marketName, methodName, t('Payment acceptance', 'Приём платежей')]
+  const scope = [label(market, language), methodName, t('Payment acceptance', 'Приём платежей')]
     .filter(Boolean)
     .join(' · ');
-  const pix = reviewId === 'brazil-pix';
   const entityLabels = {
     local: pix ? t('In Brazil', 'В Бразилии') : t('In this market', 'В этой стране'),
     foreign: pix ? t('Outside Brazil', 'Вне Бразилии') : t('Abroad', 'За рубежом'),
@@ -249,40 +386,6 @@ function ProviderReview({
     t('Company registered', 'Компания зарегистрирована') + ' · ' + entityLabels[entity],
     t('Settlement destination', 'Куда зачислять средства') + ' · ' + settlementLabels[settlement],
   ].join('\n');
-  const settlementQuestion = {
-    abroad: t(
-      `Can you settle ${market.currency} collections into our overseas account? Confirm the account country, settlement currency, FX cost and schedule.`,
-      `Можно ли зачислять платежи в ${market.currency} на зарубежный счёт? Подтвердите страну счёта, валюту, стоимость конвертации и сроки.`,
-    ),
-    local: t(
-      `Can you settle in ${market.currency} to our bank account in ${market.en}? Confirm the account owner and schedule.`,
-      `Можно ли зачислять средства в ${market.currency} на наш местный счёт? Уточните получателя и сроки.`,
-    ),
-    undecided: t(
-      'Which bank accounts and currencies can receive settlement, and when does the settlement clock start?',
-      'На какие счета и в каких валютах возможны зачисления? С какого момента считается срок?',
-    ),
-  }[settlement];
-  const questions = [
-    entity === 'foreign'
-      ? t(
-          'Which entity would sign with our foreign company? Would we need local incorporation or a local account?',
-          'Кто подпишет договор с нашим иностранным юрлицом? Понадобится ли местное юрлицо или счёт?',
-        )
-      : t(
-          'Which entity would sign with our local company and what documents are required?',
-          'Кто подпишет договор с нашим местным юрлицом и какие документы нужны для подключения?',
-        ),
-    t(
-      `Can you enable ${methodName || 'the required payment method'} for our business category? Show a live checkout and refund.`,
-      `Доступен ли ${methodName || 'нужный способ оплаты'} для нашей категории бизнеса? Покажите, как проходят оплата и возврат.`,
-    ),
-    settlementQuestion,
-    t(
-      'Quote processing and settlement fees, FX, minimums and reserves. Include a sample settlement report.',
-      'Укажите комиссии за операции и зачисления, конвертацию, минимальные платежи и резервы. Приложите пример отчёта по расчётам.',
-    ),
-  ];
   const fitLabels = {
     documented: t('Published model', 'Схема опубликована'),
     confirm: t('Confirm this setup', 'Уточнить вашу схему'),
@@ -290,12 +393,6 @@ function ProviderReview({
       ? t('Brazilian entity required', 'Требуется юрлицо в Бразилии')
       : t('Local entity required', 'Требуется местное юрлицо'),
   };
-  const reviewed =
-    evidence &&
-    new Intl.DateTimeFormat(language === 'ru' ? 'ru-RU' : 'en-GB', {
-      dateStyle: 'long',
-      timeZone: 'UTC',
-    }).format(new Date(evidence.reviewed));
   const brief = [
     scope,
     context,
@@ -308,14 +405,17 @@ function ProviderReview({
       ...provider.sources.map(({ url }) => url),
     ]),
   ].join('\n');
-  // The same review as a table to keep, and as a scorecard with these providers already named.
+  // The same review as a table to keep.
   const saveTable = () =>
     saveCsv(
       csvText(
         [
           [t('Provider check', 'Проверка PSP'), scope],
           [context.replace('\n', ' · ')],
-          [t('Sources reviewed', 'Источники проверены'), reviewed ?? ''],
+          [
+            t('Sources reviewed', 'Источники проверены'),
+            reviewed ? longDate(reviewed, language) : '',
+          ],
           [],
           [
             t('Provider', 'Провайдер'),
@@ -338,13 +438,6 @@ function ProviderReview({
       ),
       `${pix ? 'pix' : market.id}-providers-${language}.csv`,
     );
-  const scorecard = emptyScorecard();
-  scorecard.country = market.id;
-  scorecard.method = market.methods.includes(method) ? method : '';
-  if (providers.length)
-    scorecard.providers = providers
-      .slice(0, maxProviders)
-      .map((provider) => ({ ...emptyProvider(), name: provider.name }));
   const openRequest = () => {
     setRequestOpen(true);
     requestAnimationFrame(() => {
@@ -355,150 +448,112 @@ function ProviderReview({
 
   return (
     <>
-      <section className="fit-controls" aria-label={t('Your setup', 'Ваш сценарий')}>
-        <div className="fit-stop" data-stop="company">
-          <span className="fit-route-art" aria-hidden="true">
-            <span className="fit-route-line">
-              <span key={setupKey} />
-            </span>
-            <img className="fit-route-monogram" src="/favicon.svg" alt="" width="34" height="34" />
-          </span>
-          <label>
-            {t('Where is your company registered?', 'Где зарегистрирована компания?')}
-            <select
-              value={entity}
-              onChange={(event) =>
-                changeSetup({ entity: event.target.value as FitSetup['entity'] })
-              }
-            >
-              <option value="foreign">{entityLabels.foreign}</option>
-              <option value="local">{entityLabels.local}</option>
-            </select>
-          </label>
-        </div>
-        <div className="fit-stop" data-stop="settlement">
-          <span className="fit-route-art" aria-hidden="true">
-            <span className="fit-route-line">
-              <span key={setupKey} />
-            </span>
-            <span className="fit-route-eyelet" />
-          </span>
-          <label>
-            {t('Where should the money arrive?', 'Куда должны приходить деньги?')}
-            <select
-              value={settlement}
-              onChange={(event) =>
-                changeSetup({ settlement: event.target.value as FitSetup['settlement'] })
-              }
-            >
-              <option value="undecided">{settlementLabels.undecided}</option>
-              <option value="abroad">{settlementLabels.abroad}</option>
-              <option value="local">{settlementLabels.local}</option>
-            </select>
-          </label>
-        </div>
-        <div className="fit-stop" data-stop="result">
-          <span className="fit-route-art" aria-hidden="true">
-            <span className="fit-route-eyelet">
-              <span key={setupKey} />
-            </span>
-          </span>
-          <div className="fit-match" role="status">
-            <strong>{t('Where to start', 'С чего начать')}</strong>
-            <span>
-              {documented
-                ? t(`Review ${documented}`, `Проверьте ${documented}`)
-                : t('Confirm the contract and settlement', 'Уточните договор и зачисление')}
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {evidence ? (
-        <section className="fit-evidence" aria-labelledby="fit-evidence-title">
-          <div className="fit-evidence-head">
-            <h2 id="fit-evidence-title">{t('What providers publish', 'Что пишут провайдеры')}</h2>
-            <p>
-              {t('Sources reviewed', 'Источники проверены')} ·{' '}
-              <time dateTime={evidence.reviewed}>{reviewed}</time>
-            </p>
-          </div>
-          <ol className="fit-cards" ref={providerList}>
+      {providers.length > 0 ? (
+        <section
+          className="pg-band fit-evidence"
+          id="fit-evidence"
+          aria-labelledby="fit-evidence-title"
+        >
+          <ChapterHead
+            n="01"
+            label={t('Provider documents', 'Документы провайдеров')}
+            id="fit-evidence-title"
+            title={t('What they', 'Что они')}
+            accent={t('publish.', 'публикуют.')}
+            lead={t(
+              'Read in the providers’ own documentation. The thread holds the ones whose published model matches your sentence.',
+              'Прочитано в документации самих провайдеров. На нити держатся те, чья опубликованная схема совпадает с вашей фразой.',
+            )}
+          />
+          <ol className="fit-cards" ref={tags}>
             {providers.map((provider) => (
               <li key={provider.id} data-fit={provider.fit}>
-                <header className="fit-card-head">
-                  <h3>{provider.name}</h3>
-                  <span className="fit-status" key={provider.fit}>
+                <article aria-labelledby={'fit-' + provider.id}>
+                  <h3 id={'fit-' + provider.id}>{provider.name}</h3>
+                  <p className="fit-status" key={provider.fit}>
                     {fitLabels[provider.fit]}
-                  </span>
-                </header>
-                <dl className="fit-facts">
-                  <div>
-                    <dt>{t('Company', 'Юрлицо')}</dt>
-                    <dd>{provider.entity[language]}</dd>
-                  </div>
-                  <div>
-                    <dt>{t('Settlement', 'Зачисление')}</dt>
-                    <dd>{provider.settlement[language]}</dd>
-                  </div>
-                </dl>
-                <p className="fit-question">
-                  <strong>{t('Ask first', 'Спросите сначала')}</strong>
-                  {provider.firstQuestion[language]}
-                </p>
-                <ul
-                  className="fit-sources"
-                  aria-label={t('Provider sources', 'Источники провайдера')}
-                >
-                  {provider.sources.map((source) => (
-                    <li key={source.url}>
-                      <a href={source.url}>{label(source, language)}</a>
-                    </li>
-                  ))}
-                </ul>
+                  </p>
+                  <dl className="fit-facts">
+                    <div>
+                      <dt>{t('Company', 'Юрлицо')}</dt>
+                      <dd>
+                        <Kept>{t(provider.entity.en, provider.entity.ru)}</Kept>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{t('Settlement', 'Зачисление')}</dt>
+                      <dd>
+                        <Kept>{t(provider.settlement.en, provider.settlement.ru)}</Kept>
+                      </dd>
+                    </div>
+                  </dl>
+                  <p className="fit-question">
+                    <strong>{t('Ask first', 'Спросите сначала')}</strong>
+                    <span>
+                      <Kept>{t(provider.firstQuestion.en, provider.firstQuestion.ru)}</Kept>
+                    </span>
+                  </p>
+                  <ul
+                    className="fit-sources"
+                    aria-label={t('Provider sources', 'Источники провайдера')}
+                  >
+                    {provider.sources.map((source) => (
+                      <li key={source.url}>
+                        <a href={source.url} target="_blank" rel="noreferrer">
+                          {bound(label(source, language))}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
               </li>
             ))}
           </ol>
-          <div className="fit-evidence-actions">
-            <NLink to={paymentRfpPath + '#' + writeScorecard(scorecard)}>
-              {t(
-                'Score their replies in the PSP scorecard',
-                'Оценить их ответы в карте оценки PSP',
-              )}
-            </NLink>
-            <button type="button" onClick={saveTable}>
+          <p className="pg-span">
+            <button type="button" className="pg-link" onClick={saveTable}>
               {t('Download the table (CSV)', 'Скачать таблицу (CSV)')}
             </button>
-          </div>
+          </p>
         </section>
       ) : (
-        <section className="fit-research" aria-labelledby="fit-research-title">
-          <h2 id="fit-research-title">
-            {t('This setup needs a written check', 'Нужна письменная проверка')}
-          </h2>
-          <p>{settlementQuestion}</p>
-          <NLink to={'/markets/' + market.id}>
-            {t('Open market research', 'Посмотреть исследование рынка')}
-          </NLink>
+        <section className="pg-band" id="fit-questions" aria-labelledby="fit-questions-title">
+          <ChapterHead
+            n="01"
+            label={label(market, language)}
+            id="fit-questions-title"
+            title={t('Ask before', 'Спросите')}
+            accent={t('you sign.', 'до договора.')}
+          />
+          <ol className="fit-asks">
+            {questions.map((question) => (
+              <li key={question}>
+                <Kept>{question}</Kept>
+              </li>
+            ))}
+          </ol>
+          <p className="pg-span">
+            <NLink className="pg-link" to={'/markets/' + market.id}>
+              {t(
+                `How ${market.en} pays: ${railNames(market.id)}`,
+                `Как платят ${inMarket(market.id, 'ru')}: ${railNames(market.id)}`,
+              )}
+            </NLink>
+          </p>
         </section>
       )}
 
-      <section className="fit-offer" aria-labelledby="fit-offer-title">
-        <div>
-          <h2 id="fit-offer-title">
-            {t(
-              'Get written terms for your company',
-              'Получите письменные условия для своего юрлица',
-            )}
-          </h2>
-          <p>
-            {t(
-              'We agree a fixed fee, ask providers who can contract with you and compare written replies on settlement, pricing and reserves.',
-              'Согласуем фиксированную стоимость, узнаем, кто заключит договор с вашим юрлицом, и сравним письменные ответы по зачислению, комиссиям и резервам.',
-            )}
-          </p>
-        </div>
-        <div className="fit-actions">
+      <section className="pg-band pg-cloth fit-offer" aria-labelledby="fit-offer-title">
+        <ChapterHead
+          n="02"
+          label={t('Written check', 'Письменная проверка')}
+          id="fit-offer-title"
+          title={t('Get it', 'Получите ответы')}
+          accent={t('in writing.', 'письменно.')}
+          lead={t(
+            'We agree a fixed fee, ask providers who can contract with you and compare written replies on settlement, pricing and reserves.',
+            'Согласуем фиксированную стоимость, узнаем, кто заключит договор с вашим юрлицом, и сравним письменные ответы по зачислению, комиссиям и резервам.',
+          )}
+        >
           <button
             type="button"
             className="btn route-primary"
@@ -509,37 +564,37 @@ function ProviderReview({
             {t('Request a review quote', 'Узнать стоимость проверки')}
           </button>
           <a
-            href={`data:text/plain;charset=utf-8,${encodeURIComponent(brief)}`}
+            className="pg-link"
+            href={`data:text/plain;charset=utf-8,${encodeURIComponent(plain(brief))}`}
             download={`${pix ? 'pix' : market.id}-provider-questions-${language}.txt`}
           >
             {t('Download questions for a PSP', 'Скачать вопросы для PSP')}
           </a>
-        </div>
-      </section>
-
-      <section
-        className="route-quote fit-request"
-        id="fit-request"
-        ref={requestPanel}
-        tabIndex={-1}
-        aria-labelledby="fit-request-title"
-        hidden={!requestOpen}
-      >
-        <h2 id="fit-request-title">
-          {t('Request an onboarding review', 'Запросить проверку подключения')}
-        </h2>
-        <p>
-          {scope} · {entityLabels[entity]} · {settlementLabels[settlement]}
-        </p>
-        <p>{t('The price request is free.', 'Запрос стоимости бесплатный.')}</p>
-        {requestOpen && (
-          <RouteQuoteRequest
-            route={readPaymentRoute(market.id, method, 'collections', entity)}
-            scope={scope}
-            context={context}
-            entry={pix ? 'pix-fit-check' : 'provider-fit-check'}
-          />
-        )}
+        </ChapterHead>
+        <section
+          className="route-quote fit-request"
+          id="fit-request"
+          ref={requestPanel}
+          tabIndex={-1}
+          aria-labelledby="fit-request-title"
+          hidden={!requestOpen}
+        >
+          <h3 id="fit-request-title">
+            {t('Request an onboarding review', 'Запросить проверку подключения')}
+          </h3>
+          <p>
+            {scope} · {entityLabels[entity]} · {settlementLabels[settlement]}.{' '}
+            {t('The price request is free.', 'Запрос стоимости бесплатный.')}
+          </p>
+          {requestOpen && (
+            <RouteQuoteRequest
+              route={readPaymentRoute(market.id, method, 'collections', entity)}
+              scope={scope}
+              context={context}
+              entry={pix ? 'pix-fit-check' : 'provider-fit-check'}
+            />
+          )}
+        </section>
       </section>
     </>
   );

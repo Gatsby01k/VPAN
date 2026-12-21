@@ -1,4 +1,5 @@
 import { SignatureArrow } from './ConnectionProtocol';
+import { Kept } from '../edition/Kept';
 import { useLocale } from '../locale';
 import { NLink } from './NetworkLayout';
 import { ChapterHead } from '../edition/PageCover';
@@ -79,7 +80,9 @@ export function ParticipantEconomics() {
         {relationships.map(([id, en, ru, result, resultRu, copy, copyRu], index) => (
           <li className="pg-role" key={id}>
             <span>0{index + 1}</span>
-            <h3>{t(en, ru)}</h3>
+            <h3>
+              <Kept>{t(en, ru)}</Kept>
+            </h3>
             <strong>{t(result, resultRu)}</strong>
             <p>{t(copy, copyRu)}</p>
             <NLink className="pg-link" to={scenarioLink(id)}>

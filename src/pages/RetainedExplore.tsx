@@ -1,32 +1,22 @@
 import { Engraving } from '../components/CounterpartArt';
 import type { CSSProperties } from 'react';
-import { CountryImpression, RegionImpression } from '../components/MarketImpression';
+import { RegionImpression } from '../components/MarketImpression';
 import { SignatureArrow } from '../components/ConnectionProtocol';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { NLink as Link } from '../components/NetworkLayout';
 import { Search, X } from 'lucide-react';
 import { ChapterHead, PageCover } from '../edition/PageCover';
 import { useLocale } from '../locale';
-import { useGrowth } from '../growth';
-import { Invitation, NotFound } from './NetworkPages';
-import { countries, paymentMethodLabel, providerFitLink, regions } from '../network';
+import { Invitation } from './NetworkPages';
+import { countries, paymentMethodLabel, regions, signatureMethods } from '../network';
 import type { Language } from '../network';
-import marketContext from '../../shared/market-context.json';
-import mozambique from '../../shared/mozambique.json';
-import { MozambiqueComparison } from './Mozambique';
-import { paymentRouteLink } from '../paymentRoute';
-import { paymentRfpPath } from '../paymentRfp';
 
 // Preserve the original page structures; derive every market from the shared catalogue.
 const markets = countries.map((c) => ({ ...c, slug: c.id, name: c.en }));
 const regionList = regions.map((r) => ({ ...r, name: r.en, value: r.id }));
 const findRegion = (id: string | null) =>
   regionList.find((r) => r.id === id || r.en === id || r.ru === id);
-const regionName = (id: string, language: Language) => {
-  const r = findRegion(id);
-  return r ? (language === 'ru' ? r.ru : r.en) : id;
-};
 const countryGroups = (items: typeof markets, _language: Language) =>
   regionList.map((r) => ({ ...r, countries: items.filter((c) => c.region === r.id) }));
 const ruCount = (n: number, [one, few, many]: [string, string, string]) => {
@@ -35,32 +25,6 @@ const ruCount = (n: number, [one, few, many]: [string, string, string]) => {
   const word = tens > 10 && tens < 20 ? many : unit === 1 ? one : unit > 1 && unit < 5 ? few : many;
   return `${n} ${word}`;
 };
-const participants = [
-  {
-    id: 'psp',
-    title: 'PSPs & aggregators',
-    ru: 'PSP и агрегаторы',
-    short: 'Infrastructure, distribution and payment relationships.',
-    shortRu: 'Инфраструктура, дистрибуция и платёжные партнёрства.',
-    path: '/join',
-  },
-  {
-    id: 'merchant',
-    title: 'Merchants & operators',
-    ru: 'Мерчанты и операторы',
-    short: 'A specific need for acceptance, payouts or local expertise.',
-    shortRu: 'Конкретная задача по приёму платежей, выплатам или локальной экспертизе.',
-    path: '/find-a-partner',
-  },
-  {
-    id: 'local-partner',
-    title: 'Local payment partners',
-    ru: 'Локальные партнёры',
-    short: 'Accountable local contacts and useful market knowledge.',
-    shortRu: 'Ответственные контакты и практические знания рынка.',
-    path: '/join',
-  },
-];
 
 export function Markets() {
   const { language, t } = useLocale();
@@ -131,10 +95,7 @@ export function Markets() {
           {t('See where payments are heading', 'Куда движутся платежи')}
         </Link>
       </PageCover>
-      <section
-        className="pg-band markets-section"
-        aria-label={t('Regions and countries', 'Регионы и страны')}
-      >
+      <section className="pg-band" aria-label={t('Regions and countries', 'Регионы и страны')}>
         <div
           className="pg-region-tabs"
           role="group"
@@ -149,13 +110,16 @@ export function Markets() {
               <RegionImpression region={group.id} />
               <strong>{t(group.name, group.ru)}</strong>
               <span>
-                {t('Countries', 'Страны')}: {group.countries.length}
+                {t(
+                  `${group.countries.length} markets`,
+                  ruCount(group.countries.length, ['рынок', 'рынка', 'рынков']),
+                )}
               </span>
             </button>
           ))}
         </div>
-        <div className="pg-toolbar market-toolbar">
-          <div className="market-filter-heading">
+        <div className="pg-toolbar">
+          <div className="pg-toolbar-state">
             <button
               className="chip region-reset"
               onClick={() => updateFilter('region', '')}
@@ -189,42 +153,49 @@ export function Markets() {
         </div>
         {(query || region) && (
           <div
-            className="pg-span market-active-filters"
+            className="pg-span market-filters"
             role="group"
             aria-label={t('Active filters', 'Активные фильтры')}
           >
             {region && (
               <button
+                type="button"
+                className="chip"
                 onClick={() => updateFilter('region', '')}
                 aria-label={
                   t('Remove region filter: ', 'Убрать фильтр региона: ') + t(region.en, region.ru)
                 }
               >
-                {t(region.en, region.ru)}
-                <X size={13} aria-hidden="true" />
+                <span>{t(region.en, region.ru)}</span>
+                <X size={15} aria-hidden="true" />
               </button>
             )}
             {query && (
               <button
+                type="button"
+                className="chip"
                 onClick={() => updateFilter('q', '')}
                 aria-label={t('Clear search: ', 'Очистить поиск: ') + query}
                 title={query}
               >
-                <span>“{query}”</span>
-                <X size={13} aria-hidden="true" />
+                <span>{t(`“${query}”`, `«${query}»`)}</span>
+                <X size={15} aria-hidden="true" />
               </button>
             )}
-            <button className="market-clear-all" onClick={reset}>
+            <button type="button" className="market-clear" onClick={reset}>
               {t('Clear all', 'Сбросить всё')}
             </button>
           </div>
         )}
-        {groups.map((group) => (
+        {groups.map((group, order) => (
           <section className="pg-deck-group" key={group.id} aria-labelledby={`region-${group.id}`}>
             <h2 id={`region-${group.id}`}>
               {t(group.name, group.ru)}
               <span>
-                {t('Countries', 'Страны')}: {group.countries.length}
+                {t(
+                  `${group.countries.length} ${group.countries.length === 1 ? 'market' : 'markets'}`,
+                  ruCount(group.countries.length, ['рынок', 'рынка', 'рынков']),
+                )}
               </span>
             </h2>
             <ul className="pg-deck">
@@ -238,9 +209,9 @@ export function Markets() {
                     <h3>{t(country.name, country.ru)}</h3>
                     <span className="pg-market-currency">{country.currency}</span>
                     <span className="pg-market-methods">
-                      {country.methods
-                        .map((method) => paymentMethodLabel(method, language))
-                        .join(' · ')}
+                      {signatureMethods(country.methods).map((method) => (
+                        <b key={method}>{paymentMethodLabel(method, language)}</b>
+                      ))}
                     </span>
                     <span className="pg-market-index pg-market-index-end" aria-hidden="true">
                       <b>{country.code}</b>
@@ -249,6 +220,17 @@ export function Markets() {
                   </Link>
                 </li>
               ))}
+              {order === groups.length - 1 && (
+                <li style={{ '--deal': group.countries.length % 3 } as CSSProperties}>
+                  <Link className="pg-market pg-market-open" to="/join">
+                    <h3>{t('Another market?', 'Другой рынок?')}</h3>
+                    <span>
+                      {t('Name it and we will look into it.', 'Назовите его, и мы его изучим.')}
+                    </span>
+                    <strong>{t('Write to us', 'Написать нам')}</strong>
+                  </Link>
+                </li>
+              )}
             </ul>
           </section>
         ))}
@@ -277,306 +259,7 @@ export function Markets() {
           </p>
         </div>
       </section>
-    </>
-  );
-}
-
-const stages = [
-  [
-    'Market research',
-    'Исследование рынка',
-    'Public infrastructure context and sourcing questions.',
-    'Открытый контекст инфраструктуры и вопросы для поиска.',
-  ],
-  [
-    'Potential partners',
-    'Потенциальные партнёры',
-    'A sourcing lead; identity and operating scope remain unconfirmed.',
-    'Контакт для поиска; юрлицо и границы работы ещё не подтверждены.',
-  ],
-  [
-    'Under verification',
-    'На проверке',
-    'A private profile being assessed with supporting evidence.',
-    'Конфиденциальный профиль, который проверяется по подтверждениям.',
-  ],
-  [
-    'Verified capabilities',
-    'Проверенные возможности',
-    'Evidence reviewed for a specific entity, scope and validity period.',
-    'Подтверждения проверены для конкретного юрлица, задачи и срока.',
-  ],
-  [
-    'Confirmed opportunity',
-    'Подтверждённая возможность',
-    'Current commercial interest confirmed separately, with permission to introduce.',
-    'Актуальный коммерческий интерес подтверждён отдельно; знакомство разрешено.',
-  ],
-];
-
-export function Country() {
-  const { slug } = useParams();
-  const { language, t } = useLocale();
-  const { data } = useGrowth();
-  const market = markets.find((m) => m.slug === slug);
-  const context = marketContext[slug as keyof typeof marketContext];
-  if (!market) return <NotFound />;
-  const guide = 'merchantGuide' in context ? context.merchantGuide : undefined;
-  const related = markets.filter((other) => other.region === market.region && other !== market);
-  const pilot = market.slug === 'mozambique';
-  const notes = [
-    ...data.articles.filter((note) => note.market === market.slug),
-    ...data.articles.filter((note) => !note.market),
-  ].slice(0, 3);
-  return (
-    <>
-      <header className="pg-country">
-        <nav className="breadcrumbs" aria-label={t('Breadcrumb', 'Навигационная цепочка')}>
-          <Link to="/markets">{t('Markets', 'Рынки')}</Link>
-          <span aria-hidden="true">/</span>
-          <Link to={`/markets?region=${findRegion(market.region)!.id}`}>
-            {regionName(market.region, language)}
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{t(market.name, market.ru)}</span>
-        </nav>
-        <div className="pg-country-grid">
-          <div className="pg-country-copy">
-            <p className="pg-dateline">
-              <b>{regionName(market.region, language)}</b>
-              <b>{market.currency}</b>
-            </p>
-            <h1>
-              {t(market.name, market.ru)}{' '}
-              <em>
-                {pilot ? 'M-Pesa & e-Mola' : t('Local payment methods', 'Локальные методы оплаты')}
-              </em>
-            </h1>
-            <p className="pg-country-intro">{t(context.en, context.ru)}</p>
-            <div className="pg-actions">
-              <Link className="btn" to={providerFitLink(market.slug)}>
-                {t('Check provider eligibility', 'Проверить подключение к PSP')}
-              </Link>
-              <Link
-                className="pg-link"
-                to={pilot ? `${mozambique.path}#mozambique-brief` : paymentRouteLink(market.slug)}
-              >
-                {pilot
-                  ? t('Find a partner here', 'Найти партнёра здесь')
-                  : t('Plan payments in this market', 'Собрать маршрут для этой страны')}
-              </Link>
-              <Link className="pg-link" to={`/join?country=${market.slug}`}>
-                {t('Discuss a partnership', 'Обсудить партнёрство')}
-              </Link>
-              {pilot && (
-                <Link
-                  className="pg-link"
-                  to={{ pathname: mozambique.path, search: '?lang=pt' }}
-                  hrefLang="pt-MZ"
-                  lang="pt"
-                >
-                  Português
-                </Link>
-              )}
-            </div>
-          </div>
-          <figure className="pg-country-card">
-            <span className="pg-market-index" aria-hidden="true">
-              <b>{market.code}</b>
-              <i>V</i>
-            </span>
-            <CountryImpression code={market.code} />
-            <figcaption>
-              <strong>{t(market.name, market.ru)}</strong>
-              <span>{market.currency}</span>
-            </figcaption>
-            <span className="pg-market-index pg-market-index-end" aria-hidden="true">
-              <b>{market.code}</b>
-              <i>V</i>
-            </span>
-          </figure>
-        </div>
-        <span className="pg-country-tag" aria-hidden="true">
-          {market.code}
-        </span>
-      </header>
-      {pilot && <MozambiqueComparison language={language} />}
-      <section className="pg-band" aria-labelledby="country-verify">
-        <ChapterHead
-          n="01"
-          label={t('Country context', 'Контекст страны')}
-          id="country-verify"
-          title={t('What to verify.', 'Что проверить.')}
-        />
-        <div className="pg-verify">
-          <div className="pg-verify-brief">
-            <p>{t(context.focus, context.focusRu)}</p>
-            {guide && (
-              <>
-                <h3>{t(guide.title, guide.titleRu)}</h3>
-                <ol>
-                  {guide.checks.map((check) => (
-                    <li key={check.en}>{t(check.en, check.ru)}</li>
-                  ))}
-                </ol>
-              </>
-            )}
-          </div>
-          <dl className="pg-facts">
-            <div>
-              <dt>{t('Local currency', 'Местная валюта')}</dt>
-              <dd>
-                <strong>{market.currency}</strong>
-              </dd>
-            </div>
-            <div>
-              <dt>{t('Payment method references', 'Платёжные методы')}</dt>
-              <dd>
-                {market.methods.map((m) => (
-                  <Link
-                    className="country-method-link"
-                    key={m}
-                    to={`/markets?${new URLSearchParams({ region: market.region, q: m })}`}
-                  >
-                    {paymentMethodLabel(m, language)} <SignatureArrow direction="forward" />
-                  </Link>
-                ))}
-              </dd>
-            </div>
-            <div>
-              <dt>{t('Partnership status', 'Статус партнёрств')}</dt>
-              <dd>
-                <span className="pg-status">
-                  <span className="signal-dot" />
-                  {t('Market research', 'Исследование рынка')}
-                </span>
-                <p>
-                  {t(
-                    'This page publishes infrastructure research. No verified partner capability or confirmed commercial opportunity is published here. Availability, eligibility and settlement require an individual review.',
-                    'На странице опубликовано исследование инфраструктуры. Проверенные возможности партнёров и подтверждённые коммерческие предложения здесь не заявлены. Доступность, допустимость и расчёты проверяются индивидуально.',
-                  )}
-                </p>
-                {context.sources.map((source) => (
-                  <a
-                    key={source.url}
-                    className="pg-link country-source"
-                    href={source.url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {source.name} <SignatureArrow />
-                  </a>
-                ))}
-              </dd>
-            </div>
-            <div>
-              <dt>{t('Compare markets in this region', 'Сравните рынки региона')}</dt>
-              <dd>
-                {related.map((other) => (
-                  <Link
-                    className="country-method-link"
-                    key={other.slug}
-                    to={`/markets/${other.slug}`}
-                  >
-                    {t(other.name, other.ru)} <SignatureArrow direction="forward" />
-                  </Link>
-                ))}
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </section>
-      <section className="pg-band pg-cloth" aria-labelledby="country-stages">
-        <ChapterHead
-          n="02"
-          label={t('How to read coverage', 'Как понимать покрытие')}
-          id="country-stages"
-          title={t('Evidence has stages.', 'У подтверждения есть этапы.')}
-        />
-        <dl className="pg-knots">
-          {stages.map(([en, ru, copy, copyRu], i) => (
-            <div key={en} data-here={i === 0 ? '' : undefined}>
-              <dt>
-                <span>0{i + 1}</span>
-                {t(en, ru)}
-              </dt>
-              <dd>
-                {i === 0 && <b>{t('This page', 'Эта страница')}</b>}
-                {t(copy, copyRu)}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <div className="pg-span">
-          <p className="pg-note">
-            {t(
-              'These are evidence stages, not a list of available partners. Private Deal Desk records do not automatically become public coverage claims.',
-              'Это этапы подтверждения, а не перечень доступных партнёров. Конфиденциальные записи Deal Desk автоматически не становятся публичным заявлением о покрытии.',
-            )}
-          </p>
-        </div>
-      </section>
-      <section className="pg-band" aria-labelledby="country-experts">
-        <ChapterHead
-          n="03"
-          label={t('Who we want to meet', 'С кем хотим познакомиться')}
-          id="country-experts"
-          title={t('Local people.', 'Местные эксперты.')}
-          accent={t('Relevant experience.', 'Подходящий опыт.')}
-        />
-        <div className="pg-experts">
-          {participants.map((r, i) => (
-            <Link
-              key={r.id}
-              to={`${r.path}?country=${market.slug}&companyType=${r.id}&industry=payments`}
-            >
-              <span>0{i + 1}</span>
-              <h3>{t(r.title, r.ru)}</h3>
-              <p>{t(r.short, r.shortRu)}</p>
-              <SignatureArrow />
-            </Link>
-          ))}
-        </div>
-      </section>
-      <section className="pg-band" aria-labelledby="country-notes">
-        <ChapterHead
-          n="04"
-          label={t('Field notes', 'Полевые заметки')}
-          id="country-notes"
-          title={t('Before the first', 'До первого')}
-          accent={t('conversation.', 'разговора.')}
-        />
-        <div className="pg-contents">
-          <Link to={`${paymentRfpPath}?country=${market.slug}`}>
-            <span className="pg-contents-mark">
-              <i>RFP</i>
-              {t('Template', 'Шаблон')}
-            </span>
-            <div>
-              <h2>
-                {t(
-                  'Prepare a PSP request for this market',
-                  'Подготовить запрос PSP для этого рынка',
-                )}
-              </h2>
-            </div>
-            <SignatureArrow />
-          </Link>
-          {notes.map((note, i) => (
-            <Link key={note.slug} to={'/knowledge/' + note.slug}>
-              <span className="pg-contents-mark">
-                <i>{String(i + 1).padStart(2, '0')}</i>
-                {t('Guide', 'Гайд')}
-              </span>
-              <div>
-                <h2>{t(note.title, note.titleRu)}</h2>
-              </div>
-              <SignatureArrow />
-            </Link>
-          ))}
-        </div>
-      </section>
-      <Invitation to={`/join?country=${market.slug}`} />
+      <Invitation market={query && filtered.length === 1 ? filtered[0].slug : undefined} />
     </>
   );
 }
@@ -629,7 +312,7 @@ export function About() {
           {t('Be part of the conversation', 'Начать разговор')}
         </Link>
       </PageCover>
-      <section className="pg-band about-statement" aria-labelledby="about-statement-title">
+      <section className="pg-band" aria-labelledby="about-statement-title">
         <div className="pg-statement">
           <h2 id="about-statement-title">{t('Your expertise matters.', 'Ваш опыт важен.')}</h2>
           <blockquote>
@@ -662,7 +345,7 @@ export function About() {
         <ol className="pg-principles">
           {principles.map(([title, content], i) => (
             <li key={title}>
-              <i>0{i + 1}</i>
+              <i>{['I', 'II', 'III', 'IV'][i]}</i>
               <h3>{title}</h3>
               <p>{content}</p>
             </li>

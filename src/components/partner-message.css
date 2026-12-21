@@ -80,7 +80,7 @@
   margin: 12px 0 0;
   color: #5e5145;
 }
-.vn-letter a,
+.vn-letter a:where(:not(.btn, .chip)),
 .vn-letter button:not(.btn, .chip) {
   color: var(--wine);
   text-decoration: underline;
@@ -124,6 +124,19 @@
 }
 .vn-sent p {
   margin: 0;
+}
+/* Under a thumb the links that follow stand as rows of their own. */
+@media (pointer: coarse), (max-width: 740px) {
+  .vn-letter.vn-sent > :is(a, button):not(.btn) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    min-height: 44px;
+  }
+  .vn-letter.vn-sent > :is(a, button):not(.btn) + :is(a, button) {
+    margin-top: -14px;
+  }
 }
 .vn-sent code {
   color: var(--wine);
@@ -307,4 +320,16 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
   }
+}
+/* After a request is sent, the receipt points to the workspace that now holds it. */
+.vn-letter .vn-workspace-open {
+  color: inherit;
+  font: 650 var(--fs-body)/1.35 var(--counter-sans);
+  text-decoration: underline;
+  text-decoration-color: var(--counter-thread);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.28em;
+}
+.vn-letter .vn-workspace-open:is(:hover, :focus-visible) {
+  color: var(--counter-mark);
 }

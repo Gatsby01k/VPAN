@@ -70,7 +70,7 @@ test('the cover opens on a sentence and keeps the reader’s own choices', () =>
   assert.equal(withRole({ ...initialAnswer, need: 'payouts' }, 'provider').need, 'payouts');
   assert.equal(
     answerSentence({ ...withMarket(initialAnswer, 'philippines'), role: 'affiliate' }, 'en'),
-    'I’m an affiliate looking for a PSP in the Philippines for bank transfers.',
+    'I’m an affiliate looking for a PSP in the Philippines for QR Ph.',
   );
   assert.equal(
     answerSentence({ ...withMarket(initialAnswer, 'kenya'), role: 'operator' }, 'ru'),

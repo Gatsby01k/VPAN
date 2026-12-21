@@ -1,0 +1,298 @@
+/* A market's payment methods. The number under the country's name says how large its main system
+   is; the sheet below lists every method a merchant will be asked about, one to a row: what it is
+   called, how the customer pays with it, and the terms that decide whether it fits. */
+
+/* ——— The number, on the header's cloth ——— */
+.rail-figure {
+  container-type: inline-size;
+  width: var(--counter-span);
+  margin: clamp(44px, 5vw, 84px) auto 0;
+}
+.rail-figure > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: clamp(16px, 2cqw, 30px) clamp(24px, 4cqw, 60px);
+  padding-top: clamp(22px, 2.6cqw, 40px);
+  border-top: 1px solid rgb(227 184 102 / 0.4);
+}
+/* Sized from the number's own length, so the longest still sits on one line. */
+.rail-figure strong {
+  color: var(--pg-cream);
+  font: 460 min(13rem, calc(178cqw / var(--n))) / 0.76 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+.rail-figure strong:lang(ru) {
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.rail-figure p {
+  flex: 1 1 14em;
+  max-width: 25em;
+  color: var(--pg-cream);
+  font: 500 var(--fs-heading) / 1.14 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  text-wrap: pretty;
+}
+.rail-figure a {
+  width: fit-content;
+  margin-top: 10px;
+  color: var(--pg-muted);
+}
+.rail-figure a:is(:hover, :focus-visible) {
+  color: var(--pg-pink);
+}
+
+/* A source reads as a link and holds a full touch target. */
+.rail-figure a,
+.rail-how li a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font: 650 var(--fs-small) / 1.3 var(--counter-sans);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.3em;
+}
+.rail-figure a svg,
+.rail-how li a svg {
+  flex: none;
+  width: 20px;
+}
+
+/* ——— The sheet ——— */
+.rails-list {
+  width: var(--counter-span);
+  margin: 0 auto;
+  border-top: 2px solid var(--counter-ink);
+}
+.rail {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr) minmax(0, 0.9fr);
+  align-items: start;
+  gap: 20px clamp(28px, 4vw, 72px);
+  padding-block: clamp(30px, 3.4vw, 54px) clamp(26px, 3vw, 46px);
+  border-bottom: 1px solid var(--counter-rule);
+}
+.rail-name {
+  container-type: inline-size;
+  display: grid;
+  gap: clamp(14px, 1.4vw, 22px);
+}
+.rail-name h3 {
+  font: 520 min(var(--fs-title), 17cqw) / 0.92 var(--counter-display);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.rail-kind {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--counter-mark);
+  font: 700 var(--fs-small) / 1.25 var(--counter-sans);
+}
+.rail-kind svg {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rail-how {
+  display: grid;
+  gap: clamp(10px, 1vw, 16px);
+}
+.rail-how > p {
+  font: 500 var(--fs-heading) / 1.14 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  text-wrap: pretty;
+}
+.rail-how ul {
+  display: grid;
+}
+.rail-how li a {
+  width: fit-content;
+  color: var(--counter-dim);
+}
+.rail-how li a:is(:hover, :focus-visible) {
+  color: var(--counter-mark);
+}
+.rail-facts {
+  display: grid;
+}
+.rail-facts > div {
+  display: grid;
+  grid-template-columns: 7.2em minmax(0, 1fr);
+  gap: 12px;
+  padding-block: 11px;
+  border-bottom: 1px solid var(--counter-rule);
+}
+.rail-facts > div:first-child {
+  padding-top: 4px;
+}
+.rail-facts > div:last-child {
+  border-bottom: 0;
+}
+.rail-facts dt {
+  color: var(--counter-dim);
+  font: 650 var(--fs-small) / 1.5 var(--counter-sans);
+}
+.rail-facts dd {
+  font: 650 var(--fs-body) / 1.4 var(--counter-sans);
+  text-wrap: pretty;
+}
+.rails-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px clamp(28px, 4vw, 72px);
+  width: var(--counter-span);
+  margin: clamp(22px, 2.4vw, 36px) auto 0;
+}
+.rails-foot b {
+  color: var(--counter-ink);
+}
+.rails-foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.rails-foot nav > span {
+  margin-right: 6px;
+  color: var(--counter-dim);
+  font: 650 var(--fs-small) / 1.2 var(--counter-sans);
+}
+.rails-foot .country-method-link {
+  padding: 0 14px;
+  border: 1px solid #92623573;
+  color: inherit;
+  font: 650 var(--fs-small) / 1.2 var(--counter-sans);
+  text-decoration: none;
+}
+.rails-foot .country-method-link:is(:hover, :focus-visible) {
+  border-color: var(--counter-mark);
+  color: var(--counter-mark);
+}
+
+@media (max-width: 1100px) {
+  .rail {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  }
+  .rail-facts {
+    grid-column: 2;
+  }
+  .rails-foot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 759px) {
+  .rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rail-facts {
+    grid-column: 1;
+    border-top: 1px solid var(--counter-rule);
+  }
+  .rail-facts > div:first-child {
+    padding-top: 11px;
+  }
+  .rail-name {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ——— Who can onboard you ——— */
+.onboard-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 52px);
+  width: var(--counter-span);
+  margin: 0 auto;
+}
+.onboard-list > li {
+  container-type: inline-size;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding-top: clamp(18px, 1.8vw, 28px);
+  border-top: 1px solid rgb(227 184 102 / 0.5);
+}
+.onboard-list h3 {
+  font: 520 min(var(--fs-title), 16.5cqw) / 0.95 var(--counter-display);
+  letter-spacing: -0.03em;
+}
+.onboard-fit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--pg-muted);
+  font: 700 var(--fs-body) / 1.3 var(--counter-sans);
+}
+/* A filled dot for a published way in, an open ring for one to ask about, a struck ring where a
+   local company is required. The words carry the meaning. */
+.onboard-fit::before {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--pg-gold);
+  border-radius: 50%;
+}
+[data-fit='documented'] > .onboard-fit {
+  color: var(--pg-cream);
+}
+[data-fit='documented'] > .onboard-fit::before {
+  border-color: var(--counter-thread);
+  background: var(--counter-thread);
+}
+[data-fit='local-entity-required'] > .onboard-fit::before {
+  background: linear-gradient(135deg, transparent 42%, var(--pg-gold) 42% 58%, transparent 58%);
+}
+.onboard-terms {
+  display: grid;
+}
+.onboard-terms > div {
+  display: grid;
+  gap: 6px;
+  padding-block: 14px;
+  border-top: 1px solid rgb(227 184 102 / 0.22);
+}
+.onboard-terms dt {
+  color: var(--pg-gold);
+  font: 650 var(--fs-small) / 1.3 var(--counter-sans);
+}
+.onboard-terms dd {
+  color: var(--pg-cream);
+}
+.onboard-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px clamp(20px, 2.4vw, 36px);
+  width: var(--counter-span);
+  margin: clamp(32px, 3.4vw, 56px) auto 0;
+}
+.onboard-foot p {
+  color: var(--pg-muted);
+  font-size: var(--fs-small);
+}
+.pg-cloth .onboard-link {
+  color: var(--pg-cream);
+}
+.pg-cloth .onboard-link:is(:hover, :focus-visible) {
+  color: var(--pg-pink);
+}
+@media (max-width: 900px) {
+  .onboard-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .onboard-list h3 {
+    font-size: var(--fs-title);
+  }
+}

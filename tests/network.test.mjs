@@ -85,7 +85,7 @@ test('Mozambique compares public providers in three languages and accepts a Port
     assert.match(html, /id="mozambique-brief"/);
   }
   const pt = fs.readFileSync(path.join('dist', '__pages/pt/markets/mozambique/index.html'), 'utf8');
-  assert.match(pt, /Compare três fornecedores de pagamentos/);
+  assert.match(pt.replace(/<!-- -->|<\/?em>/g, ''), /Compare três fornecedores de pagamentos/);
   const sitemap = await (await fetch(fixtureSite.base + '/sitemap.xml')).text();
   assert.match(sitemap, /mozambique\?lang=pt<\/loc><lastmod>2026-12-05<\/lastmod>/);
   const response = await send(
@@ -543,7 +543,7 @@ test('the localized RFP is linked, indexable and delivers the worksheet in the i
   assert.equal(page.status, 200);
   const html = await page.text();
   assert.match(html, /Шаблон RFP для платёжного провайдера/);
-  assert.match(html, /Пример сравнения двух предложений по Pix/);
+  assert.match(html, /Пример сравнения двух предложений по\sPix/);
   assert.match(html, /rel="canonical" href="https:\/\/[^"/?]+\/payment-provider-rfp\?lang=ru"/);
   const worksheet = html.match(
     /href="data:text\/plain;charset=utf-8,([^"]+)" download="psp-rfp-template-ru.txt"/,
@@ -593,7 +593,7 @@ test('public editorial pages prerender provider checks, route planner and partne
   assert.match(markets, /aria-label="Search countries"/);
   assert.match(markets, /\/markets\/mozambique/);
   const about = await (await fetch(f.base + '/about')).text();
-  assert.match(about, /class="pg-band about-statement"/);
+  assert.match(about, /class="pg-statement"/);
   assert.match(about, /class="pg-principles"/);
   assert.match(about, /assets\/pages\/about\.webp/);
   const contact = await (await fetch(f.base + '/contact')).text();
@@ -611,6 +611,20 @@ test('pages arrive styled, preload the faces of their language and share a 1.91:
   for (const html of [read('en', 'tools'), await (await fetch(base + '/tools?lang=ru')).text()])
     assert.ok(stylesheets(html).some((href) => /\/assets\/Tools-[\w-]+\.css$/.test(href)));
   assert.ok(!stylesheets(read('en', '')).some((href) => href.includes('/Tools-')));
+  // Its code is named in the same head, and every script waits behind the words and the cover.
+  const scripts = (html) =>
+    [...html.matchAll(/<(?:script type="module"|link rel="modulepreload")[^>]*>/g)]
+      .concat([...html.matchAll(/<(?:script|link) fetchpriority="low"[^>]*>/g)])
+      .map(([tag]) => tag);
+  for (const [route, chunk] of [
+    ['tools', /\/assets\/Tools-[\w-]+\.js/],
+    ['markets/brazil', /\/assets\/Country-[\w-]+\.js/],
+  ])
+    assert.ok(
+      scripts(read('ru', route)).some((tag) => chunk.test(tag)),
+      `${route} names its code`,
+    );
+  for (const tag of scripts(read('en', 'tools'))) assert.match(tag, /fetchpriority="low"/);
   assert.equal(
     fs.existsSync(path.join('dist', '.vite')),
     false,
@@ -630,7 +644,7 @@ test('pages arrive styled, preload the faces of their language and share a 1.91:
   assert.doesNotMatch(read('ru', '') + read('en', ''), /data-font-lang/);
   // Phones get a lighter cover plate; wider screens keep the full one.
   const home = read('en', '');
-  assert.match(home, /<source media="\(max-width: 740px\)" srcSet="[^"]*hero-1200\.webp 1200w"/);
+  assert.match(home, /<source media="\(max-width: 740px\)" srcSet="[^"]*hero-1000\.webp 1000w"/);
   assert.match(home, /<link rel="preload" as="image"[^>]*media="\(max-width: 740px\)"/);
   assert.match(home, /<link rel="preload" as="image"[^>]*media="\(min-width: 741px\)"/);
   // Link previews use a card of the shape they crop to, with its size and a description. A page with
@@ -693,6 +707,27 @@ test('every public page keeps its search title and description within what resul
   }
 });
 
+test('hosting keeps the bundles for a year and lets the artwork change', () => {
+  const hosted = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
+  const caching = hosted.headers
+    .filter(({ source }) => source.startsWith('/assets/'))
+    .map(({ source, headers }) => ({
+      match: new RegExp('^/assets/' + source.slice(source.indexOf('(')) + '$'),
+      value: headers.find(({ key }) => key === 'Cache-Control').value,
+    }));
+  const cache = (file) =>
+    caching.filter(({ match }) => match.test('/assets/' + file)).map(({ value }) => value);
+  const files = fs.readdirSync(path.join('dist', 'assets')).filter((file) => file.includes('.'));
+  assert.ok(files.some((file) => file.endsWith('.mjs')) && files.some((f) => f.endsWith('.css')));
+  for (const file of files.filter((name) => /\.(js|mjs|css|woff2)$/.test(name))) {
+    // A year is safe only for a name that changes with the file.
+    assert.match(file, /-[\w-]{8}\.\w+$/);
+    assert.deepEqual(cache(file), ['public, max-age=31536000, immutable']);
+  }
+  for (const file of ['pages/markets.webp', 'share/network.jpg', 'vladdos-tag.svg'])
+    assert.deepEqual(cache(file), ['public, max-age=86400, stale-while-revalidate=604800']);
+});
+
 test('hosting sends the security headers on the home page too', () => {
   const hosted = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
   // Vercel matches header rules strictly, so "/:path*" skips the bare "/" while "/(.*)" covers it.
@@ -724,7 +759,13 @@ test('the home page counts the primary sources behind the tools from the data it
     else if (value && typeof value === 'object')
       for (const [name, item] of Object.entries(value)) visit(item, name);
   };
-  for (const file of ['market-context', 'provider-fit-evidence', 'pix-fit', 'mozambique'])
+  for (const file of [
+    'market-context',
+    'provider-fit-evidence',
+    'pix-fit',
+    'mozambique',
+    'payment-rails',
+  ])
     visit(JSON.parse(fs.readFileSync(path.join('shared', file + '.json'), 'utf8')));
   const latest = dates.sort().at(-1);
   const text = (lang) =>
@@ -760,7 +801,8 @@ test('the home page walks the five stations a request passes, and keeps the pric
   for (const lang of ['en', 'ru']) {
     const html = fs
       .readFileSync(path.join('dist', '__pages', lang, 'index.html'), 'utf8')
-      .replaceAll('<!-- -->', '');
+      .replaceAll('<!-- -->', '')
+      .replaceAll('\u00a0', ' ');
     const list = html.slice(
       html.indexOf('class="intro-stations"'),
       html.indexOf('</ol>', html.indexOf('class="intro-stations"')),
@@ -866,7 +908,7 @@ test('the fee audit is indexable in both languages, opens on a worked example an
     assert.match(html, /class="audit-actions"/);
     assert.match(
       html,
-      lang === 'ru' ? /Подставить пример в поля/ : /Open the example in the fields/,
+      lang === 'ru' ? /Подставить пример в\sполя/ : /Open the example in the fields/,
     );
     // The worked example is priced on the server: fees 3.80% plus cash held makes 4.50%.
     assert.match(html, lang === 'ru' ? /class="audit-rate">4,50\s%/ : /class="audit-rate">4\.50%/);
@@ -1132,6 +1174,15 @@ test('message hints distinguish neighbouring words, simultaneous methods and num
   assert.deepEqual(readMessage('Ищем партнёра в Индонезии. @mexico_ops').countries, ['indonesia']);
   assert.deepEqual(readMessage('Looking for UPI and Pix').countries, ['india', 'brazil']);
   assert.equal(readMessage('We need M-Pesa').intake.question, 'market');
+  // A national scheme names its market; one that runs in several countries does not.
+  for (const [text, markets] of [
+    ['Need QRIS and BI-FAST acceptance', ['indonesia']],
+    ['Нужен PSP для PromptPay', ['thailand']],
+    ['PayShap payouts', ['south-africa']],
+    ['Bre-B or PSE for a marketplace', ['colombia']],
+    ['We need Mobile Money and EFT', []],
+  ])
+    assert.deepEqual(readMessage(text).countries, markets, text);
   assert.equal(readMessage('We provide payouts and need a PSP in Ghana').side, 'unclassified');
   assert.deepEqual(
     listedRequests(

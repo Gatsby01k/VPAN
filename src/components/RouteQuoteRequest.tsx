@@ -9,6 +9,7 @@ import { telegramDraft } from '../telegram';
 import { useTelegramDelivery } from '../useDelivery';
 import { acquisition, allowsAttribution } from './acquisition';
 import { NLink } from './NetworkLayout';
+import './route-quote.css';
 
 const businesses = [
   {

@@ -4,7 +4,8 @@
   --counter-ivory: #fff8eb;
   --counter-thread: #ff006d;
   --counter-mark: #a00045;
-  --counter-gold: #a46b24;
+  /* Dark enough to set small type on the paper (5:1). */
+  --counter-gold: #8a5616;
   --counter-brass: #cf9a55;
   --counter-rule: #2b1c1140;
   --counter-dim: #5b4a39;

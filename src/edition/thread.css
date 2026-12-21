@@ -74,21 +74,6 @@
     display: none;
   }
 }
-.vn-letter .vn-thread-open {
-  display: inline-flex;
-  align-items: center;
-  gap: 15px;
-  min-height: 48px;
-  padding: 0 20px;
-  background: #241d19;
-  color: #fff6e6;
-  font: 640 var(--fs-body)/1.2 var(--counter-sans, system-ui);
-  text-decoration: none;
-  transition: background 0.2s;
-}
-.vn-letter .vn-thread-open:is(:hover, :focus-visible) {
-  background: var(--wine);
-}
 .route-quote-outcome .thread-tag {
   width: min(100%, 340px);
   margin-bottom: -18px;
@@ -119,7 +104,7 @@
   bottom: 0;
   width: min(66vw, 1020px);
   aspect-ratio: 760 / 270;
-  background: url('/assets/editorial/future-brush.webp') no-repeat 0 0 / 100% 100%;
+  background: var(--art-brush) no-repeat 0 0 / 100% 100%;
   transform: scale(-1, -1);
   opacity: 0.9;
   pointer-events: none;
@@ -199,7 +184,8 @@
 }
 .thread-quiet {
   display: inline-block;
-  padding: 10px 0;
+  min-height: 44px;
+  padding: 12px 0;
   background: none;
   color: inherit;
   font-weight: 560;
@@ -421,6 +407,7 @@
 .thread-more a {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 14px;
   color: inherit;
   font: 540 var(--fs-heading) / 1.1 var(--counter-display);
@@ -430,6 +417,9 @@
 }
 .thread-more a:is(:hover, :focus-visible) {
   color: var(--counter-mark);
+}
+.thread-more .signature-arrow {
+  font-size: 0.62em;
 }
 
 /* The way back to a request sent from this browser, in the site's header. */
@@ -446,6 +436,10 @@
   border: 2px solid var(--counter-brass);
   border-radius: 50%;
   background: var(--counter-thread);
+}
+/* The eyelet fills once a thread is tied. */
+.counter-thread:not([data-live]) i {
+  background: transparent;
 }
 @media (max-width: 1180px) {
   .counter-header-tools .counter-thread {

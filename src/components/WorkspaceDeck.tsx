@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { NLink } from './NetworkLayout';
+import { Kept } from '../edition/Kept';
 import { useLocale } from '../locale';
-import { countries, paymentMethodLabel, providerFitReviews } from '../network';
+import { countries, paymentMethodLabel, providerFitReviews, signatureMethods } from '../network';
 import { providerEvidence } from '../providerFit';
 import marketContext from '../../shared/market-context.json';
 import mozambique from '../../shared/mozambique.json';
@@ -101,7 +102,7 @@ export function deckFor(markets: string[], size = 5) {
 
 export function WorkspaceDeck({ markets }: { markets: string[] }) {
   const { language, t } = useLocale();
-  const pick = (pair: Pair) => (language === 'ru' ? pair.ru : pair.en);
+  const pick = (pair: Pair) => t(pair.en, pair.ru);
   const [turned, setTurned] = useState<string[]>([]);
   const yours = new Set(markets);
   const day = (iso: string) =>
@@ -141,7 +142,9 @@ export function WorkspaceDeck({ markets }: { markets: string[] }) {
                 </p>
                 <h3>{pick(card.name)}</h3>
                 <p className="ws-card-methods">
-                  {card.methods.map((method) => paymentMethodLabel(method, language)).join(' · ')}
+                  {signatureMethods(card.methods)
+                    .map((method) => paymentMethodLabel(method, language))
+                    .join('\u00a0· ')}
                 </p>
                 {card.lines.length > 0 && (
                   <p className="ws-card-providers">
@@ -167,14 +170,17 @@ export function WorkspaceDeck({ markets }: { markets: string[] }) {
                       <li key={line.name}>
                         <strong>{line.name}</strong>
                         <span>
-                          {pick(line.entity)}
-                          {pick(line.settlement) && <>, {pick(line.settlement)}</>}
+                          <Kept>
+                            {[line.entity, line.settlement].map(pick).filter(Boolean).join(', ')}
+                          </Kept>
                         </span>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="ws-card-about">{pick(card.about)}</p>
+                  <p className="ws-card-about">
+                    <Kept>{pick(card.about)}</Kept>
+                  </p>
                 )}
                 <NLink to={card.path} tabIndex={back ? undefined : -1}>
                   {pick(card.more)}

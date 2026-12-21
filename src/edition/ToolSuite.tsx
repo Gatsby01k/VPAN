@@ -3,12 +3,13 @@ import { ArrowUpRight } from 'lucide-react';
 import { useLocale } from '../locale';
 import { label } from '../network';
 import { toolSuite } from '../toolSuite';
+import { Kept } from './Kept';
 import './tool-suite.css';
 
 /* The six tools as cards: the scene, what the tool answers and what it hands back. On the tools
    page the tools that live there are plain in-page anchors. */
 export function ToolSuite({ here = false }: { here?: boolean }) {
-  const { language } = useLocale();
+  const { t, language } = useLocale();
   return (
     <ol className="suite">
       {toolSuite.map((tool, index) => {
@@ -22,8 +23,10 @@ export function ToolSuite({ here = false }: { here?: boolean }) {
             </span>
             <strong className="suite-name">{label(tool.name, language)}</strong>
             <ArrowUpRight className="suite-arrow" size={20} aria-hidden="true" />
-            <span className="suite-question">{label(tool.question, language)}</span>
-            <span className="suite-gives">{label(tool.gives, language)}</span>
+            <span className="suite-question">
+              <Kept>{t(tool.question.en, tool.question.ru)}</Kept>
+            </span>
+            <span className="suite-gives">{t(tool.gives.en, tool.gives.ru)}</span>
           </>
         );
         return (

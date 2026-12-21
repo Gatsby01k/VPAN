@@ -278,7 +278,11 @@ test('Telegram alerts bind one private chat through the authenticated desk and d
   assert.deepEqual(deliveries[1], {
     chat_id: '42',
     text: 'Новая заявка ' + saved.data.reference,
-    reply_markup: { inline_keyboard: [[{ text: 'Открыть Deal Desk', url: origin + '/admin' }]] },
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: 'Открыть заявку', url: origin + '/admin#' + saved.data.reference }],
+      ],
+    },
   });
 });
 

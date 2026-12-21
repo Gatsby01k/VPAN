@@ -1,4 +1,5 @@
 /* Counted by vite.config.ts from the shared research data at build time. */
+type ProviderAnswer = 'documented' | 'confirm' | 'local-entity-required';
 declare const __EVIDENCE__: {
   sources: number;
   reviewed: string;
@@ -9,6 +10,7 @@ declare const __EVIDENCE__: {
     method: string;
     reviewed: string;
     sources: number;
-    providers: { name: string; fit: 'documented' | 'confirm' | 'local-entity-required' }[];
+    /** What a company from abroad gets from each provider, and what a local one gets. */
+    providers: { name: string; fit: ProviderAnswer; local: ProviderAnswer }[];
   }[];
 };

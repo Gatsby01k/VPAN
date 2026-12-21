@@ -80,7 +80,9 @@ test('all public routes have prerendered content, assets and a real 404', async 
     assert.equal(response.status, 200, route);
     const html = await response.text();
     assert.match(html, /<h1/);
-    assert.match(html, /<title>[^<]*VlaDDoS Network/);
+    // A long title gives its room to the market's own methods; the site is still named on the page.
+    assert.match(html, /<title>[^<]{12,60}<\/title>/);
+    assert.match(html, /<meta\s+property="og:site_name"\s+content="VlaDDoS Network"/);
     assert.doesNotMatch(html, /<!--app-html-->/);
   }
   const image = await fetch(base + '/assets/editorial/exchange.webp');

@@ -9,6 +9,35 @@ export const label = (item: { en: string; ru: string } | undefined, language: La
   item?.[language] || '';
 export const paymentMethodLabel = (method: string, language: Language) =>
   language === 'ru' && method === 'Bank transfers' ? 'Банковские переводы' : method;
+/* What a market card has room for: the methods people there know by name. Plain bank transfers
+   exist everywhere, so they stand alone only where nothing else is listed. */
+export function signatureMethods(methods: string[]) {
+  const own = methods.filter((method) => method !== 'Bank transfers');
+  return own.length ? own : methods;
+}
+const inRussian: Record<string, string> = {
+  india: 'в Индии',
+  indonesia: 'в Индонезии',
+  philippines: 'на Филиппинах',
+  thailand: 'в Таиланде',
+  brazil: 'в Бразилии',
+  mexico: 'в Мексике',
+  colombia: 'в Колумбии',
+  peru: 'в Перу',
+  mozambique: 'в Мозамбике',
+  kenya: 'в Кении',
+  ghana: 'в Гане',
+  nigeria: 'в Нигерии',
+  tanzania: 'в Танзании',
+  uganda: 'в Уганде',
+  'south-africa': 'в ЮАР',
+};
+/** The market as a place: "in the Philippines", «на Филиппинах». */
+export function inMarket(id: string, language: Language) {
+  const country = countries.find((market) => market.id === id)!;
+  if (language === 'ru') return inRussian[id] ?? 'в ' + country.ru;
+  return 'in ' + (id === 'philippines' ? 'the ' : '') + country.en;
+}
 export const paymentCostPath = '/payment-fee-calculator';
 export const providerFitPath = providerFit.path;
 export const providerFitReviews = providerFit.reviews;
@@ -98,6 +127,7 @@ export function networkMeta(path: string, language: Language = 'en') {
   const country = countries.find((c) => path === '/markets/' + c.id);
   const context = country && marketContext[country.id as keyof typeof marketContext];
   const guide = context && 'merchantGuide' in context ? context.merchantGuide : undefined;
+  const methods = country && signatureMethods(country.methods).join(', ');
   const countryTitle =
     path === mozambique.path
       ? mozambique.title[language]
@@ -106,7 +136,9 @@ export function networkMeta(path: string, language: Language = 'en') {
           ? guide.titleRu
           : guide.title
         : country &&
-          (ru ? `${country.ru}: локальные методы оплаты` : `${country.en} Local Payment Methods`);
+          (ru
+            ? `Как платят ${inMarket(country.id, language)}: ${methods}`
+            : `${country.en} Payment Methods: ${methods}`);
   return {
     countryName: country && label(country, language),
     title: brandTitle(
@@ -124,8 +156,8 @@ export function networkMeta(path: string, language: Language = 'en') {
             : guide.description
           : country
             ? ru
-              ? `${country.ru}: ${country.currency}, ${country.methods.map((method) => paymentMethodLabel(method, language)).join(', ')} и вопросы для выбора платёжного партнёра.`
-              : `${country.en}: ${country.currency}, ${country.methods.join(', ')} and B2B partner sourcing. Infrastructure research; provider capabilities require individual verification.`
+              ? `${methods} ${inMarket(country.id, language)}: лимиты, часы работы и операторы, у каждого факта есть источник. Вопросы провайдеру и расчёты в ${country.currency}.`
+              : `${methods} ${inMarket(country.id, language)}: limits, hours and who runs each system, with a source for every fact. Questions for providers and ${country.currency} settlement.`
             : fitReview?.description[language] ||
               {
                 '/': ru

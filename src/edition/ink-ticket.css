@@ -81,8 +81,9 @@
   display: none;
 }
 @media (max-width: 960px) {
-  /* While the fields fill the screen, the rate rides along at the bottom; it stops where the
-     fields end and the ticket takes over. */
+  /* While the fields fill the screen, the rate rides along at the bottom. Its own place is
+     behind the top of the ticket, so the ticket slides over it and the figure is never there
+     twice. */
   .ink-peek {
     position: sticky;
     bottom: 12px;
@@ -91,7 +92,7 @@
     align-items: baseline;
     gap: 12px;
     min-height: 56px;
-    margin-top: 16px;
+    margin-block: 48px -104px;
     padding: 12px 18px;
     color: #fff3df;
     background: #1d1411;
@@ -100,6 +101,13 @@
     box-shadow: 0 10px 24px -12px #351706b3;
     font: 650 var(--fs-small) / 1.2 var(--counter-sans);
     text-decoration: none;
+  }
+  .ink-peek:focus-visible {
+    z-index: 4;
+  }
+  .ink-ticket {
+    position: relative;
+    z-index: 3;
   }
   .ink-peek strong {
     margin-left: auto;

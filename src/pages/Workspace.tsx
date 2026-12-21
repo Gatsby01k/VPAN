@@ -19,6 +19,7 @@ import {
   type WorkspaceThread,
 } from '../account';
 import { loadThread, savedThreads, threadPath, type ThreadStation } from '../threads';
+import '../edition/workspace.css';
 
 /* The workspace: every request a participant has sent, where each one stands, the markets and
    providers behind them, and the partner programme. It works in this browser from the first
@@ -112,7 +113,7 @@ function CoverDepth() {
         className="ws-cover-plate"
         src="/assets/workspace/contact-plate.webp"
         srcSet={layerSet('contact-plate')}
-        sizes="100vw"
+        sizes="(max-width: 740px) 66vw, 100vw"
         alt=""
         width={plate.width}
         height={plate.height}
@@ -123,7 +124,7 @@ function CoverDepth() {
         className="ws-cover-boy"
         src="/assets/workspace/contact-boy.webp"
         srcSet={layerSet('contact-boy')}
-        sizes="100vw"
+        sizes="(max-width: 740px) 66vw, 100vw"
         alt=""
         width={plate.width}
         height={plate.height}
@@ -136,7 +137,7 @@ function CoverDepth() {
 
 export default function Workspace() {
   const { language, t } = useLocale();
-  const pick = (pair: Pair) => pair[language === 'ru' ? 1 : 0];
+  const pick = (pair: Pair) => t(...pair);
   const [state, setState] = useState<State>({
     status: 'idle',
     threads: [],
@@ -471,7 +472,7 @@ function ThreadEntry({
   date: (iso: string, long?: boolean) => string;
 }) {
   const { language, t } = useLocale();
-  const pick = (pair: Pair) => pair[language === 'ru' ? 1 : 0];
+  const pick = (pair: Pair) => t(...pair);
   const line = useRef<HTMLDivElement>(null);
   const closed = view.state === 'closed';
   const station = Math.min(5, Math.max(1, view.station));
@@ -576,7 +577,7 @@ const errorText: Record<string, Pair> = {
 
 function AccessSlip({ note, onSignedIn }: { note: string; onSignedIn: () => void }) {
   const { language, t } = useLocale();
-  const pick = (pair: Pair) => pair[language === 'ru' ? 1 : 0];
+  const pick = (pair: Pair) => t(...pair);
   const id = useId();
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [address, setAddress] = useState('');
@@ -762,7 +763,7 @@ function PartnerDesk({
   onPartner: (partner: Partner) => void;
 }) {
   const { language, t } = useLocale();
-  const pick = (pair: Pair) => pair[language === 'ru' ? 1 : 0];
+  const pick = (pair: Pair) => t(...pair);
   const id = useId();
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
@@ -853,7 +854,7 @@ function PartnerDesk({
             className="ws-wall-art"
             src="/assets/workspace/partner-wall.webp"
             srcSet="/assets/workspace/partner-wall-720.webp 720w, /assets/workspace/partner-wall.webp 1200w"
-            sizes="(max-width: 1100px) 92vw, 44vw"
+            sizes="(max-width: 740px) 60vw, (max-width: 1100px) 92vw, 44vw"
             alt=""
             width={1200}
             height={800}

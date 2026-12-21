@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { renderPage, pageSeo, pageStyles } from '../dist-server/entry-server.mjs';
+import { renderPage, pageSeo, pageFiles } from '../dist-server/entry-server.mjs';
 import { staticRoutes } from '../growth/catalog.mjs';
 import { siteOrigin } from '../growth/engine.mjs';
 import { renderHead } from '../growth/seo.mjs';
@@ -37,7 +37,7 @@ for (const route of [
         language,
         seo: pageSeo(route, language, bootstrap),
         bootstrap,
-        styles: pageStyles(route, manifest),
+        ...pageFiles(route, manifest),
       },
     );
     // Keep public route paths absent from the filesystem so Vercel can evaluate

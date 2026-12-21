@@ -308,7 +308,7 @@ export function createApp({
       language,
       seo: renderer.module.pageSeo(pathname, language, data),
       bootstrap: data,
-      styles: renderer.module.pageStyles(pathname, renderer.manifest),
+      ...renderer.module.pageFiles(pathname, renderer.manifest),
     });
     res.writeHead(200, {
       'Content-Type': 'text/html; charset=utf-8',

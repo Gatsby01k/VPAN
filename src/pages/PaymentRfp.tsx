@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { Download } from 'lucide-react';
 import marketContext from '../../shared/market-context.json';
 import { NLink } from '../components/NetworkLayout';
+import { NextSteps } from '../edition/NextSteps';
 import { ThreadLink } from '../components/Editorial';
 import { useLocale } from '../locale';
 import { countries, label, paymentCostPath, paymentMethodLabel, providerFitLink } from '../network';
@@ -27,13 +28,15 @@ import {
 } from '../paymentRfp';
 import { PageCover } from '../edition/PageCover';
 import { csvText, saveCsv } from '../csv';
+import { plain } from '../wording';
 import '../edition/ink-ticket.css';
 import './rfp-scorecard.css';
 
 const letters = ['A', 'B', 'C'];
 const weights: Weight[] = [1, 2, 3];
 const storageKey = 'vladdos-psp-scorecard';
-const downloadText = (text: string) => 'data:text/plain;charset=utf-8,' + encodeURIComponent(text);
+const downloadText = (text: string) =>
+  'data:text/plain;charset=utf-8,' + encodeURIComponent(plain(text));
 const known = {
   country: (id: string) => countries.some((country) => country.id === id),
   method: (country: string, method: string) =>
@@ -98,6 +101,9 @@ export function PaymentRfp() {
   const methodLabel = card.method ? paymentMethodLabel(card.method, language) : '________';
   const title = (id: CriterionId) =>
     label(rfpChecks.find((check) => check.id === id)?.title, language);
+  // Criteria named inside a sentence.
+  const listed = (ids: CriterionId[]) =>
+    ids.map((id) => title(id).replace(/^./, (first) => first.toLowerCase())).join(', ');
   const providerName = (index: number) =>
     card.providers[index]?.name.trim() || t('Provider', 'Провайдер') + ' ' + letters[index];
   const ranked = rankProviders(card);
@@ -131,8 +137,8 @@ export function PaymentRfp() {
           )
         : openMustHaves.length
           ? t(
-              `${providerName(leader.index)} leads. Before choosing, get evidence on: ${openMustHaves.map(title).join(', ')}.`,
-              `Лидирует ${providerName(leader.index)}. Прежде чем выбирать, получите подтверждение: ${openMustHaves.map(title).join(', ')}.`,
+              `${providerName(leader.index)} leads. Before choosing, get evidence on: ${listed(openMustHaves)}.`,
+              `Лидирует ${providerName(leader.index)}. Прежде чем выбирать, получите подтверждение: ${listed(openMustHaves)}.`,
             )
           : t(
               `${providerName(leader.index)} leads with ${Math.round(leader.score * 100)} of 100.`,
@@ -269,7 +275,7 @@ export function PaymentRfp() {
   };
   const copyTemplate = async () => {
     try {
-      await navigator.clipboard.writeText(template);
+      await navigator.clipboard.writeText(plain(template));
       setCopied(true);
       setTimeout(() => setCopied(false), 2400);
     } catch {
@@ -342,7 +348,7 @@ export function PaymentRfp() {
                   disabled={!country}
                   onChange={(event) => setScope({ method: event.target.value })}
                 >
-                  <option value="">{t('Leave open', 'Оставить открытым')}</option>
+                  <option value="">{t('Leave open', 'Любой')}</option>
                   {country?.methods.map((entry) => (
                     <option value={entry} key={entry}>
                       {paymentMethodLabel(entry, language)}
@@ -455,7 +461,7 @@ export function PaymentRfp() {
                       <span className="rfp-number" aria-hidden="true">
                         {String(position + 1).padStart(2, '0')}
                       </span>
-                      <h3>{label(check.title, language)}</h3>
+                      <h3>{t(check.title.en, check.title.ru)}</h3>
                       <div
                         className="rfp-weight"
                         role="group"
@@ -476,7 +482,7 @@ export function PaymentRfp() {
                     </div>
                     <details className="rfp-ask">
                       <summary>{t('What to ask for', 'Что запросить')}</summary>
-                      <p>{label(check.question, language)}</p>
+                      <p>{t(check.question.en, check.question.ru)}</p>
                     </details>
                     <div
                       className="rfp-answers"
@@ -613,7 +619,7 @@ export function PaymentRfp() {
               >
                 <header>
                   <h2 id="rfp-result-title">{t('Where they stand', 'Итог оценки')}</h2>
-                  <b>{country ? label(country, language) : t('Any market', 'Любой рынок')}</b>
+                  {country && <b>{label(country, language)}</b>}
                 </header>
                 <div aria-live="polite">
                   {answered ? (
@@ -635,15 +641,20 @@ export function PaymentRfp() {
                                 `Проверено ${row.counts.evidenced} · заявлено ${row.counts.promised} · открыто ${row.counts.pending}`,
                               )}
                             </small>
-                            {row.blockers.map((id) => (
-                              <small className="rfp-blocker" key={id}>
-                                {t('Unmet must-have: ', 'Не выполнен обязательный пункт: ') +
-                                  title(id)}
+                            {row.blockers.length > 0 && (
+                              <small className="rfp-blocker">
+                                {t(
+                                  `Unmet must-have${row.blockers.length > 1 ? 's' : ''}: ${listed(row.blockers)}`,
+                                  `${row.blockers.length > 1 ? 'Не выполнены обязательные пункты' : 'Не выполнен обязательный пункт'}: ${listed(row.blockers)}`,
+                                )}
                               </small>
-                            ))}
+                            )}
                             {!row.blockers.length && row.next && (
                               <small>
-                                {t('Ask next: ', 'Следующий запрос: ') + title(row.next)}
+                                {t(
+                                  `Ask next: ${listed([row.next])}`,
+                                  `Следующий запрос: ${listed([row.next])}`,
+                                )}
                               </small>
                             )}
                             {row.cost !== undefined && (
@@ -724,19 +735,6 @@ export function PaymentRfp() {
             </button>
             <ul className="rfp-reading">
               <li>
-                <NLink to={providerFitLink(country?.id, card.method || undefined)} animate={false}>
-                  {t('Check provider eligibility first', 'Проверить возможность подключения')}
-                </NLink>
-              </li>
-              <li>
-                <NLink to={paymentCostPath} animate={false}>
-                  {t(
-                    'Compare actual PSP costs on your volume',
-                    'Сравнить комиссии PSP на вашем обороте',
-                  )}
-                </NLink>
-              </li>
-              <li>
                 <NLink to="/markets/brazil">
                   {t('Pix acceptance in Brazil', 'Приём Pix в Бразилии')}
                 </NLink>
@@ -755,12 +753,39 @@ export function PaymentRfp() {
                 </NLink>
               </li>
             </ul>
-            <ThreadLink to={`/find-a-partner?${briefParams}`}>
-              {t('Use this scope to find a PSP', 'Найти PSP по этим требованиям')}
-            </ThreadLink>
           </section>
         </div>
       </article>
+      <div className="pg-band">
+        <NextSteps
+          steps={[
+            {
+              to: `/find-a-partner?${briefParams}`,
+              title: t('Find a PSP by this scope', 'Найти PSP по этим требованиям'),
+              text: t(
+                'The market and the method go into your message.',
+                'Рынок и способ оплаты попадут в сообщение.',
+              ),
+            },
+            {
+              to: providerFitLink(country?.id, card.method || undefined),
+              title: t('Check who takes you', 'Проверить, кто подключит'),
+              text: t(
+                'Your company and account against what providers publish.',
+                'Ваше юрлицо и счёт против условий провайдеров.',
+              ),
+            },
+            {
+              to: paymentCostPath,
+              title: t('Compare the fees', 'Сравнить комиссии'),
+              text: t(
+                'Every offer costed on your own month.',
+                'Каждое предложение на обороте вашего месяца.',
+              ),
+            },
+          ]}
+        />
+      </div>
     </>
   );
 }

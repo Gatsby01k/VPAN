@@ -4,8 +4,13 @@ import marketContext from './shared/market-context.json' with { type: 'json' };
 import providerEvidence from './shared/provider-fit-evidence.json' with { type: 'json' };
 import pixFit from './shared/pix-fit.json' with { type: 'json' };
 import mozambique from './shared/mozambique.json' with { type: 'json' };
+import paymentRails from './shared/payment-rails.json' with { type: 'json' };
 import providerCatalog from './shared/provider-fit-catalog.json' with { type: 'json' };
-import { compareProviders, providerEvidence as fitReviews } from './src/providerFit.ts';
+import {
+  compareProviders,
+  providerEvidence as fitReviews,
+  type FitEntity,
+} from './src/providerFit.ts';
 
 // Every market and provider fact in the shared research data links the document it comes from. The
 // home page states how many there are and when they were last checked, and sums up each provider
@@ -23,12 +28,17 @@ function evidence() {
     else if (value && typeof value === 'object')
       for (const [name, item] of Object.entries(value)) visit(item, name);
   };
-  for (const data of [marketContext, providerEvidence, pixFit, mozambique]) visit(data);
-  // The published provider checks as a company from abroad reads them: who documents a way to
-  // work with it, who needs a local entity and who has to be asked.
+  for (const data of [marketContext, providerEvidence, pixFit, mozambique, paymentRails])
+    visit(data);
+  // The published provider checks, read by a company from abroad (`fit`) and by one registered in
+  // the market itself (`local`): who documents a way to work with it, who needs a local entity and
+  // who has to be asked.
   const checks = providerCatalog.reviews.map(({ id, path, country, method }) => {
     const review = fitReviews[id];
-    const providers = compareProviders(review, { entity: 'foreign', settlement: 'undecided' });
+    const readBy = (entity: FitEntity) =>
+      compareProviders(review, { entity, settlement: 'undecided' });
+    const providers = readBy('foreign');
+    const local = new Map(readBy('local').map(({ name, fit }) => [name, fit]));
     return {
       id,
       path,
@@ -36,7 +46,7 @@ function evidence() {
       method,
       reviewed: review?.reviewed ?? '',
       sources: new Set(providers.flatMap(({ sources }) => sources.map(({ url }) => url))).size,
-      providers: providers.map(({ name, fit }) => ({ name, fit })),
+      providers: providers.map(({ name, fit }) => ({ name, fit, local: local.get(name) ?? fit })),
     };
   });
   return { sources: urls.size, reviewed: dates.sort().at(-1) ?? '', checks };
@@ -60,9 +70,9 @@ const criticalFonts = {
     /cormorant-garamond-latin-600-normal/,
   ],
 };
-function preloadCriticalFonts(): Plugin {
+function orderFirstLoad(): Plugin {
   return {
-    name: 'vladdos-preload-critical-fonts',
+    name: 'vladdos-order-first-load',
     apply: 'build',
     transformIndexHtml: {
       order: 'post',
@@ -70,7 +80,11 @@ function preloadCriticalFonts(): Plugin {
         if (!context.bundle) return html;
         const files = Object.keys(context.bundle).filter((file) => file.endsWith('.woff2'));
         return {
-          html,
+          // The page reads without its scripts, so on a slow line the cover goes first.
+          html: html.replace(
+            /<(?=script type="module"|link rel="modulepreload")(\w+)/g,
+            '<$1 fetchpriority="low"',
+          ),
           tags: Object.entries(criticalFonts).flatMap(([language, fonts]) =>
             files
               .filter((file) => fonts.some((font) => font.test(file)))
@@ -94,7 +108,7 @@ function preloadCriticalFonts(): Plugin {
 }
 
 export default defineConfig(({ isSsrBuild }) => ({
-  plugins: [react(), preloadCriticalFonts()],
+  plugins: [react(), orderFirstLoad()],
   define: { __EVIDENCE__: JSON.stringify(evidence()) },
   // Vercel ships the SSR artifact separately from the function's traced dependencies.
   ssr: { noExternal: true },

@@ -14,7 +14,7 @@
   --paper: #f4ead9;
   --paper-ink: #0b0b09;
   --body: 'Manrope Variable', Arial, sans-serif;
-  --serif: 'Bodoni Moda', 'Cormorant', Georgia, serif;
+  --serif: var(--counter-display);
   --display: var(--serif);
   --font-display: var(--serif);
   --font-body: var(--body);
@@ -75,8 +75,7 @@ button:disabled {
 h1,
 h2,
 h3,
-.display,
-.section-title {
+.display {
   font-family: var(--serif);
   font-weight: 500;
   letter-spacing: -0.055em;
@@ -132,7 +131,7 @@ h3,
   width: 100%;
   aspect-ratio: 1846 / 852;
   background: var(--pink);
-  mask: url('/assets/vladdos-signature-mask.webp') center / contain no-repeat;
+  mask: url('/assets/vladdos-tag.svg') center / contain no-repeat;
 }
 .editorial-brand-caption {
   font: 600 10px/1.6 var(--body);
@@ -143,14 +142,6 @@ h3,
 .skip-link {
   background: var(--ink);
   color: white;
-}
-.form-error {
-  color: #a51b43;
-  background: #fff8;
-  border: 1px solid #a51b4360;
-  padding: 13px;
-  font-size: var(--fs-small);
-  margin-block: 15px;
 }
 
 /* The same language continues across the market, story, library and private desk. */
@@ -192,14 +183,6 @@ h3,
 }
 .section {
   padding-block: 85px;
-}
-.section-title {
-  font-size: var(--fs-title);
-  line-height: 1.1;
-  font-weight: 500;
-}
-.section-description {
-  color: #655e54;
 }
 .action {
   background: none;
@@ -247,10 +230,6 @@ h3,
   color: white;
   border-color: var(--pink);
 }
-.market-toolbar {
-  border-block: 1px solid var(--line);
-  padding-block: 20px;
-}
 .filters {
   background: none;
   border: 0;
@@ -281,78 +260,13 @@ h3,
   color: var(--ink);
   background: none;
 }
-.chips span {
-  border: 1px solid #a46b2440;
-  color: #625542;
-  background: #fff4;
-}
-.market-disclaimer {
-  color: var(--muted);
-}
 .breadcrumbs {
   padding-top: 140px;
   color: var(--muted);
 }
-.country-hero {
-  padding-top: 30px;
-  padding-bottom: 70px;
-}
-.country-hero .display {
-  font: 500 var(--fs-display)/1.05 var(--serif);
-  letter-spacing: -0.065em;
-}
-.country-intro {
-  color: #625a50;
-}
-.country-details,
 .about-principles {
   background: #e7d4b34a;
   border-block: 1px solid var(--line);
-}
-.country-fact {
-  border-color: var(--line);
-}
-.country-fact p {
-  color: var(--muted);
-}
-.country-fact > strong {
-  font-family: var(--serif);
-  font-weight: 500;
-}
-.country-status {
-  font-family: var(--body) !important;
-}
-.country-partners a {
-  background: #fff3;
-  border: 1px solid var(--line);
-  color: var(--ink);
-}
-.country-partners p {
-  color: var(--muted);
-}
-.country-partners svg {
-  color: var(--pink);
-}
-.about-brand-art {
-  width: 100%;
-  aspect-ratio: 1.3;
-  object-fit: cover;
-  object-position: 20% center;
-}
-.about-statement-note p {
-  color: var(--muted);
-}
-.accordion-item {
-  border-color: var(--line);
-}
-.accordion-item h3 button {
-  color: var(--ink);
-}
-.accordion-item h3 small {
-  color: var(--gold);
-}
-.accordion-item p {
-  color: #625a50;
 }
 .field input,
 .field textarea,
@@ -363,47 +277,6 @@ h3,
 }
 .field > span {
   color: var(--ink);
-}
-.dialog {
-  background: var(--paper) url('/assets/editorial/paper.webp');
-  color: var(--ink);
-  border: 1px solid #a46b2450;
-  border-radius: 0;
-  box-shadow: 0 20px 90px #20110640;
-}
-.dialog::backdrop {
-  background: #110c0790;
-  backdrop-filter: blur(6px);
-}
-.command-results button,
-.command-search,
-.command-footer {
-  border-color: var(--line);
-  color: var(--ink);
-}
-.command-results button:hover {
-  background: #fff7;
-}
-.command-results button small,
-.command-footer,
-.command-search kbd {
-  color: var(--muted);
-}
-.command-search input {
-  background: none;
-  color: var(--ink);
-}
-.command-results button svg {
-  color: var(--pink);
-}
-.mobile-menu-links a,
-.mobile-search {
-  border-color: var(--line);
-  color: var(--ink);
-}
-.mobile-menu-links a small,
-.mobile-menu-links a svg {
-  color: var(--pink);
 }
 
 @media (min-width: 1800px) {
@@ -457,41 +330,8 @@ h3,
   .section {
     padding-block: 55px;
   }
-  .market-toolbar {
-    gap: 20px;
-  }
-  .market-toolbar .search-field {
-    width: 100%;
-  }
-  .country-hero {
-    padding-top: 20px;
-    grid-template-columns: 1fr;
-    gap: 35px;
-  }
-  .country-details-grid {
-    grid-template-columns: 1fr;
-    gap: 30px;
-  }
-  .country-partners {
-    grid-template-columns: 1fr;
-  }
-  .about-statement {
-    grid-template-columns: 1fr;
-    gap: 35px;
-  }
-  .about-principles-grid {
-    grid-template-columns: 1fr;
-    gap: 35px;
-  }
-  .about-brand-art {
-    max-height: 440px;
-  }
 }
 @media (max-width: 540px) {
-  .market-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-  }
   .filters {
     justify-content: space-between;
   }

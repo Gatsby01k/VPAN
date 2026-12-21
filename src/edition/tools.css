@@ -42,44 +42,10 @@
   line-height: 1.55;
   color: #564437;
 }
-.tools-index-notes {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: clamp(18px, 3vw, 44px);
-  padding-top: 14px;
-  border-top: 1px solid var(--counter-rule);
-}
-.tools-index-notes > .world-label {
+/* The index is already as wide as the page's column. */
+.tools-index > .pg-next {
+  width: 100%;
   margin: 0;
-}
-.tools-index-notes ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 clamp(18px, 2.4vw, 36px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.tools-index-notes li a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--counter-ink);
-  text-decoration: none;
-}
-.tools-index-notes li a:is(:hover, :focus-visible),
-.tools-index-notes > a {
-  color: var(--counter-mark);
-}
-.tools-index-notes > a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 700;
-  white-space: nowrap;
 }
 .thread-home .tools-index > .tools-index-end {
   top: 0;
@@ -121,9 +87,22 @@
   line-height: 1.55;
   color: #564437;
 }
+/* Between the two columns of the tools below, on the line the page's other points share. */
 .thread-home .tools-cover > .tools-origin {
-  right: 0;
+  left: calc(50% + min(2vw, 32px));
   bottom: 0;
+}
+/* On a narrow screen the thread keeps to the margin, clear of the column. */
+@media (max-width: 960px) {
+  .thread-home .tools-cover > .tools-origin {
+    right: calc(20px - var(--counter-gutter));
+    left: auto;
+  }
+}
+@media (max-width: 740px) {
+  .thread-home .tools-cover > .tools-origin {
+    right: calc(11px - var(--counter-gutter));
+  }
 }
 .tools-write {
   position: relative;
@@ -150,13 +129,6 @@
   .tools-index-head {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 16px;
-  }
-  .tools-index-notes {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 4px;
-  }
-  .tools-index-notes ul {
-    display: grid;
   }
   .tools-cover {
     row-gap: 20px;

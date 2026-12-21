@@ -97,8 +97,8 @@ export function IntroductionScene() {
           <li key={station.name[0]} data-reveal style={{ '--i': i } as CSSProperties}>
             <img
               src={`/assets/workspace/station-${i + 1}-480.webp`}
-              srcSet={`/assets/workspace/station-${i + 1}.webp 360w, /assets/workspace/station-${i + 1}-480.webp 480w`}
-              sizes="(max-width: 960px) 132px, 18vw"
+              srcSet={`/assets/workspace/station-${i + 1}-300.webp 300w, /assets/workspace/station-${i + 1}-480.webp 480w`}
+              sizes="(max-width: 960px) 100px, 18vw"
               width={480}
               height={480}
               alt=""
