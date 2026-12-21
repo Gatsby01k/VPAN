@@ -47,6 +47,15 @@ export const publicRoutes = [
   ...providerFitPaths,
   ...countries.map((c) => '/markets/' + c.id),
 ];
+/* Search results show about sixty characters of a title, and the site name already appears above
+   it there. So the brand shortens, then steps aside, before the page's own words get cut. */
+export const titleLimit = 60;
+export function brandTitle(title: string) {
+  for (const brand of [' — VlaDDoS Network', ' — VlaDDoS']) {
+    if (title.length + brand.length <= titleLimit) return title + brand;
+  }
+  return title;
+}
 export function networkMeta(path: string, language: Language = 'en') {
   path = path.replace(/\/+$/, '') || '/';
   const ru = language === 'ru';
@@ -100,7 +109,12 @@ export function networkMeta(path: string, language: Language = 'en') {
           (ru ? `${country.ru}: локальные методы оплаты` : `${country.en} Local Payment Methods`);
   return {
     countryName: country && label(country, language),
-    title: `${countryTitle || fitReview?.title[language] || titles[path]?.[ru ? 1 : 0] || (ru ? 'Страница не найдена' : 'Page not found')} — VlaDDoS Network`,
+    title: brandTitle(
+      countryTitle ||
+        fitReview?.title[language] ||
+        titles[path]?.[ru ? 1 : 0] ||
+        (ru ? 'Страница не найдена' : 'Page not found'),
+    ),
     description:
       path === mozambique.path
         ? mozambique.description[language]
@@ -149,7 +163,7 @@ export function networkMeta(path: string, language: Language = 'en') {
                   : 'What VlaDDoS Network receives in a partnership message, why, where it is stored, and how sending through Telegram differs from a message on the site.',
                 '/terms': ru
                   ? 'Условия обращений и знакомств VlaDDoS Network: что делает сеть, чего не делает, как рассматриваются запросы и когда нужно отдельное письменное соглашение.'
-                  : 'Terms for requests and introductions at VlaDDoS Network: what the network does and does not do, how requests are reviewed and when a written agreement is needed.',
+                  : 'Terms for requests and introductions: what VlaDDoS Network does and does not do, how requests are reviewed and when a written agreement is needed.',
                 [paymentCostPath]: ru
                   ? 'Рассчитайте эффективную комиссию по выписке, сравните стоимость двух тарифов и узнайте предельную ставку для альтернативного платёжного провайдера.'
                   : 'Calculate your effective payment processing rate from a statement. Compare a PSP quote on the same volume and find the break-even percentage.',

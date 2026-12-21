@@ -70,7 +70,7 @@ test('public research is SSR in both languages; canonical, schema, RSS and sitem
   const html = await response.text();
   assert.match(
     html,
-    /<title>How to Evaluate a Payment Service Provider \(PSP\) — VlaDDoS Network<\/title>/,
+    /<title>How to Evaluate a Payment Service Provider \(PSP\) — VlaDDoS<\/title>/,
   );
   assert.doesNotMatch(html, /Evaluating a payment partner/);
   assert.match(html, /href="\/knowledge\/payment-reconciliation-checklist"/);

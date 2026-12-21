@@ -160,7 +160,7 @@ export const catalog = [
   ),
   base(
     'affiliate-introduction-brief',
-    'A useful affiliate introduction: prepare a brief both sides can act on',
+    'Affiliate introductions: a brief both sides can act on',
     'Рекомендация аффилиата: бриф, с которым можно работать',
     'What to collect before introducing a PSP, payment team or merchant, and how to separate contact ownership from commercial outcomes.',
     'Что собрать до знакомства с PSP, командой или мерчантом и как согласовать авторство рекомендации и коммерческий результат.',
@@ -220,7 +220,7 @@ export const catalog = [
   ),
   base(
     'payment-reconciliation-checklist',
-    'Merchant Payment Reconciliation: Checklist and Payout Calculator',
+    'Payment Reconciliation: Checklist and Payout Calculator',
     'Сверка платежей мерчанта: чек-лист и калькулятор выплат',
     'Match merchant orders to PSP payouts and bank deposits. Use a worked example and calculator to isolate fees, refunds, adjustments and payout differences.',
     'Сопоставьте заказы, выплаты PSP и банковскую выписку. На примере и в калькуляторе проверьте комиссии, возвраты, корректировки и расхождения.',

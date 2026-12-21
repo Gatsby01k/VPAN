@@ -1,7 +1,61 @@
 import type { Guide, ResearchSource } from './growth';
-import { label, networkMeta, type Language } from './network';
+import {
+  brandTitle,
+  label,
+  networkMeta,
+  paymentCostPath,
+  providerFitPaths,
+  type Language,
+} from './network';
 import { paymentRfpPath, rfpTitle } from './paymentRfp';
 import mozambique from '../shared/mozambique.json';
+
+/* A page with a drawn cover shares a card cut from that plate, signed on its paper like the home
+   card. Previews crop to 1.91 : 1, so every card is 1200 × 630. */
+const shareCards = {
+  network: {
+    en: 'a boy joins two gold clasps on a pink cord',
+    ru: 'мальчик соединяет две золотые застёжки на розовом шнуре',
+  },
+  markets: {
+    en: 'a boy turns a brass globe crossed by a pink cord',
+    ru: 'мальчик крутит латунный глобус, через который натянут розовый шнур',
+  },
+  about: {
+    en: 'a boy pins notes and photos to a board linked with pink thread',
+    ru: 'мальчик прикалывает записки и фото к доске, связанные розовой нитью',
+  },
+  industries: {
+    en: 'a boy with a spray can fixes blank badges of different shapes',
+    ru: 'мальчик с баллончиком закрепляет пустые знаки разной формы',
+  },
+  knowledge: {
+    en: 'a boy reads a ledger with a magnifying glass under a desk lamp',
+    ru: 'мальчик читает журнал с лупой под настольной лампой',
+  },
+  'provider-fit': {
+    en: 'a boy turns a key in a brass padlock marked V',
+    ru: 'мальчик поворачивает ключ в латунном замке с буквой V',
+  },
+  fees: {
+    en: 'a boy weighs coins against a note on brass scales',
+    ru: 'мальчик взвешивает монеты и записку на латунных весах',
+  },
+  rfp: {
+    en: 'a boy holds up two envelopes sealed with pink wax',
+    ru: 'мальчик держит два конверта с розовыми сургучными печатями',
+  },
+};
+function shareCard(path: string): keyof typeof shareCards | undefined {
+  if (path === '/network' || path === '/about' || path === '/industries') {
+    return path.slice(1) as 'network' | 'about' | 'industries';
+  }
+  if (path === '/markets' || path.startsWith('/markets/')) return 'markets';
+  if (path === '/knowledge' || path.startsWith('/knowledge/')) return 'knowledge';
+  if (providerFitPaths.includes(path)) return 'provider-fit';
+  if (path === paymentCostPath) return 'fees';
+  if (path === paymentRfpPath) return 'rfp';
+}
 
 export function pageSeo(
   pathname: string,
@@ -15,9 +69,9 @@ export function pageSeo(
   const article = articles.find((guide) => path === '/knowledge/' + guide.slug);
   const articleTitle = article && label({ en: article.title, ru: article.titleRu }, baseLanguage);
   const title = portuguese
-    ? `${mozambique.title.pt} — VlaDDoS Network`
+    ? brandTitle(mozambique.title.pt)
     : articleTitle
-      ? `${articleTitle} — VlaDDoS Network`
+      ? brandTitle(articleTitle)
       : metadata.title;
   const description = portuguese
     ? mozambique.description.pt
@@ -35,21 +89,20 @@ export function pageSeo(
   const ptUrl = path === mozambique.path ? english + '?lang=pt' : undefined;
   const canonical = portuguese ? ptUrl! : language === 'ru' ? russian : english;
   const locale = portuguese ? 'pt_MZ' : language === 'ru' ? 'ru_RU' : 'en_US';
-  // Link previews crop to 1.91 : 1, so the cover ships as a card of that shape with the signature.
-  const notebook = Boolean(article || rfp || path === '/knowledge');
-  const image =
-    origin +
-    (notebook ? '/assets/editorial/field-notebook-960.webp' : '/assets/editorial/share-card.jpg');
-  const imageSize = notebook ? [960, 640] : [1200, 630];
-  const imageAlt = notebook
-    ? label({ en: 'An open field notebook', ru: 'Открытый полевой блокнот' }, baseLanguage)
-    : label(
-        {
-          en: 'VlaDDoS Network: a boy holds a pink cord that leads to a gold roulette wheel',
-          ru: 'VlaDDoS Network: мальчик держит розовый шнур, ведущий к золотой рулетке',
-        },
-        baseLanguage,
-      );
+  const card = shareCard(path);
+  const image = origin + (card ? `/assets/share/${card}.jpg` : '/assets/editorial/share-card.jpg');
+  const imageSize = [1200, 630];
+  const imageAlt =
+    'VlaDDoS Network: ' +
+    label(
+      card
+        ? shareCards[card]
+        : {
+            en: 'a boy holds a pink cord that leads to a gold roulette wheel',
+            ru: 'мальчик держит розовый шнур, ведущий к золотой рулетке',
+          },
+      baseLanguage,
+    );
   const organization = { '@id': origin + '/#organization' };
   const website = { '@id': origin + '/#website' };
   const webpage = { '@id': canonical + '#page' };
