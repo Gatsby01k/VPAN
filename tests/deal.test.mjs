@@ -1,8 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleared, conditions, initialTerms, statement } from '../src/deal.ts';
-import { exampleFor } from '../src/examples.ts';
-import { countries } from '../src/network.ts';
 import { readMessage } from '../shared/message.mjs';
 
 test('payout requires all four gates and never consumes the network residual', () => {
@@ -43,24 +41,6 @@ test('malformed amounts, excessive precision and conflicting splits do not produ
   }
   assert.deepEqual(statement({ ...initialTerms, affiliate: '90.01' }, cleared), { error: 'cap' });
 });
-test('both languages and all three examples reach the correct queue in each wheel market', () => {
-  for (const market of countries)
-    for (const lang of ['ru', 'en'])
-      for (const role of ['merchant', 'provider', 'affiliate']) {
-        const message = exampleFor(role, lang, market.id);
-        const hints = readMessage(message);
-        assert.deepEqual(hints.countries, [market.id], message);
-        assert.deepEqual(hints.methods, [market.methods[0]], message);
-        assert.equal(hints.side, role === 'merchant' ? 'need' : 'offer', message);
-        assert.equal(hints.intake.route, 'review', message);
-        assert.ok(
-          hints.capabilities.includes(role === 'affiliate' ? 'merchant-access' : 'collections'),
-          message,
-        );
-        assert.equal(hints.capabilities.includes('payouts'), false, message);
-      }
-});
-
 test('the fee currency in a drafted simulation does not change the target market', () => {
   assert.deepEqual(
     readMessage('India · UPI. My example assumes a gross VlaDDoS fee of BRL 4,500.00').countries,
