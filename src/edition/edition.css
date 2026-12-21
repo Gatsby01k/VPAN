@@ -430,7 +430,7 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
 .thread-under {
   position: relative;
 }
-:is(.cover-markets, .thread-under, .stitch-scene) > [data-thread='dive'] {
+:is(.cover-markets, .thread-under, .intro-scene) > [data-thread='dive'] {
   top: 0;
   left: var(--thread-x);
   --thread-bow: -34px;
@@ -452,7 +452,7 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
 .cover-markets > [data-thread='dive'] {
   --thread-bow: 0px;
 }
-:is(.cover-markets, .thread-under, .stitch-scene) > [data-thread='rise'] {
+:is(.cover-markets, .thread-under, .intro-scene) > [data-thread='rise'] {
   bottom: 0;
   left: var(--thread-x);
 }
@@ -506,16 +506,14 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
   stroke-width: calc(var(--pt-width) * 0.3);
   transform: translate(-1px, -1.1px);
 }
-.pt-eyelet-ring,
-.stitch-eyelet-ring {
+.pt-eyelet-ring {
   stroke: #4f2f12;
   stroke-width: 1;
 }
 .pt-eyelet-ring {
   fill: url(#pt-brass);
 }
-.pt-eyelet-hole,
-.stitch-eyelet-hole {
+.pt-eyelet-hole {
   fill: #1a0f0b;
 }
 .pt-eyelet-glint {
@@ -529,30 +527,24 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
   fill: #1a0f0b;
   opacity: 0.55;
 }
-.pt-needle,
-.stitch-needle {
+.pt-needle {
   transition: opacity 0.35s var(--ed-ease);
 }
-:is(.pt-needle, .stitch-needle)[data-off] {
+.pt-needle[data-off] {
   opacity: 0;
 }
-:is(.pt-needle, .stitch-needle) :is(.pt-needle-shadow, .stitch-needle-shadow) {
+.pt-needle .pt-needle-shadow {
   fill: #2b130d;
   opacity: 0.22;
 }
 .pt-needle-body {
   fill: url(#pt-steel);
 }
-.stitch-needle-body {
-  fill: url(#stitch-steel);
-}
-.pt-needle-body,
-.stitch-needle-body {
+.pt-needle-body {
   stroke: #5d544a;
   stroke-width: 0.6;
 }
-.pt-needle-eye,
-.stitch-needle-eye {
+.pt-needle-eye {
   fill: #2a1d17;
 }
 .pt-needle-glint {
@@ -563,309 +555,11 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
   opacity: 0.8;
 }
 
-/* ── How an introduction happens: two cards laced together ─────────────────── */
-.stitch-scene {
-  position: relative;
-  border-top: 1px solid #c4a06d59;
-}
-.stitch-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  grid-template-areas:
-    '. visual'
-    'head visual'
-    'steps visual'
-    'meter visual'
-    '. visual';
-  grid-template-rows: 1fr auto auto auto 1fr;
-  column-gap: clamp(28px, 6vw, 110px);
-  width: var(--counter-span);
-  margin-inline: auto;
-  padding-block: clamp(56px, 8vw, 120px) clamp(28px, 4vw, 56px);
-}
-.stitch-head {
-  grid-area: head;
-}
-.stitch-kicker {
-  margin: 0 0 clamp(12px, 1.4vw, 20px);
-  color: var(--counter-mark);
-  font: 650 var(--fs-body) / 1.3 var(--counter-sans);
-}
-.stitch-head h2 {
-  margin: 0;
-  font: 520 var(--fs-title) / 0.94 var(--counter-display);
-  letter-spacing: -0.052em;
-}
-.stitch-head h2 em {
-  display: block;
-  color: var(--counter-mark);
-  font-weight: 480;
-}
-.stitch-head h2:lang(ru) {
-  letter-spacing: -0.04em;
-}
-.stitch-steps {
-  grid-area: steps;
-  display: grid;
-  gap: clamp(30px, 3.6vw, 48px);
-  align-content: start;
-  margin: clamp(30px, 4.2vw, 64px) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.stitch-steps li {
-  display: grid;
-  grid-template-columns: clamp(42px, 4.4vw, 64px) minmax(0, 1fr);
-  align-content: start;
-}
-.stitch-n {
-  grid-row: span 3;
-  padding-top: 0.32em;
-  color: var(--counter-thread);
-  font: italic 500 var(--fs-heading) / 1 var(--counter-display);
-  font-variant-numeric: lining-nums;
-}
-.stitch-steps h3 {
-  margin: 0;
-  font: 520 var(--fs-heading) / 1 var(--counter-display);
-  letter-spacing: -0.04em;
-}
-.stitch-steps li > p {
-  margin: clamp(12px, 1.2vw, 18px) 0 0;
-  max-width: 33ch;
-  color: #3b2c21;
-  font: 500 var(--fs-heading) / 1.5 var(--counter-sans);
-  text-wrap: pretty;
-}
-.stitch-steps li > .stitch-price {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  max-width: none;
-  margin-top: clamp(16px, 1.8vw, 26px);
-}
-.stitch-price strong {
-  padding: 5px 16px 7px;
-  border: 1px solid #a46b2470;
-  border-radius: 999px;
-  background: #fff8eb;
-  color: var(--counter-ink);
-  font: italic 520 var(--fs-heading) / 1.1 var(--counter-display);
-  letter-spacing: -0.01em;
-}
-.stitch-price span {
-  color: #6b563f;
-  font: 560 var(--fs-body) / 1.4 var(--counter-sans);
-}
-.stitch-visual {
-  grid-area: visual;
-  position: relative;
-  align-self: center;
-  justify-self: center;
-  width: min(100%, 680px);
-  aspect-ratio: 520 / 440;
-}
-.stitch-lace {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.stitch-card {
-  position: absolute;
-  top: 6%;
-  bottom: 16%;
-  width: 38.5%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(16px, 1.8vw, 26px) 9% clamp(16px, 1.8vw, 26px) clamp(16px, 1.6vw, 24px);
-  border: 1px solid #a8804f;
-  outline: 1px solid #c9a46e70;
-  outline-offset: -8px;
-  background: #fbf1df url('/assets/editorial/paper.webp');
-  box-shadow:
-    3px 4px 0 #cbb18a,
-    4px 5px 0 #947452,
-    8px 14px 26px #43251126;
-}
-.stitch-you {
-  left: 0;
-}
-.stitch-partner {
-  right: 0;
-  padding-inline: 9% clamp(16px, 1.6vw, 24px);
-  text-align: right;
-}
-.stitch-card strong {
-  font: 520 var(--fs-heading) / 0.95 var(--counter-display);
-  letter-spacing: -0.035em;
-}
-.stitch-card span {
-  color: #6b563f;
-  font: 600 var(--fs-body) / 1.4 var(--counter-sans);
-}
-.stitch-eyelet-ring {
-  fill: url(#stitch-brass);
-}
-.stitch-lace :is(.stitch-lace-shade, .stitch-lace-cord, .stitch-lace-sheen) {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.stitch-lace-shade {
-  stroke: #4a1024;
-  stroke-opacity: 0.2;
-  stroke-width: 5.4;
-  transform: translate(1.8px, 2.8px);
-}
-.stitch-lace-cord {
-  stroke: #e1006c;
-  stroke-width: 4.2;
-}
-.stitch-lace-sheen {
-  stroke: #ff9ac6;
-  stroke-width: 1.3;
-  transform: translate(-0.8px, -1px);
-}
-.stitch-seal {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.stitch-seal-wax {
-  fill: url(#stitch-wax);
-  filter: drop-shadow(1px 3px 2px #3b0a1c55);
-}
-.stitch-seal-ring {
-  fill: none;
-  stroke: #ff8bbd;
-  stroke-opacity: 0.55;
-  stroke-width: 1.2;
-}
-.stitch-seal-v {
-  fill: none;
-  stroke: #ffd6e7;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.stitch-meter {
-  grid-area: meter;
-  display: none;
-  gap: 8px;
-  margin-top: clamp(24px, 3vw, 40px);
-}
-.stitch-meter i {
-  width: clamp(28px, 3.2vw, 46px);
-  height: 3px;
-  border-radius: 2px;
-  background: #a46b2440;
-  transition: background 0.4s;
-}
-.stitch-meter i[data-on] {
-  background: var(--counter-thread);
-}
-.stitch-note {
-  width: var(--counter-span);
-  margin: 0 auto;
-  padding: 0 0 clamp(40px, 5vw, 76px);
-  max-width: none;
-  color: #6b563f;
-  font: 520 var(--fs-body) / 1.55 var(--counter-sans);
-}
-.stitch-note a {
-  color: var(--counter-mark);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-/* Live: the stage is pinned and the steps take turns while the lace is sewn. */
-@media (prefers-reduced-motion: no-preference) {
-  .stitch-scene[data-live] .stitch-track {
-    height: 300svh;
-  }
-  .stitch-scene[data-live] .stitch-stage {
-    position: sticky;
-    top: 0;
-    box-sizing: border-box;
-    height: 100svh;
-    padding-block: calc(var(--counter-header-height) + clamp(18px, 4vh, 48px))
-      clamp(18px, 4vh, 44px);
-    align-content: center;
-  }
-  .stitch-scene[data-live] .stitch-visual {
-    width: min(100%, 680px, 74vh * 520 / 440);
-  }
-  .stitch-scene[data-live] .stitch-steps li {
-    grid-area: 1 / 1;
-    opacity: 0;
-    transform: translateY(28px);
-    transition:
-      opacity 0.45s var(--ed-ease),
-      transform 0.75s var(--ed-ease);
-  }
-  .stitch-scene[data-live] .stitch-steps li[data-active] {
-    opacity: 1;
-    transform: none;
-  }
-  .stitch-scene[data-live] .stitch-meter {
-    display: flex;
-  }
-  .stitch-scene[data-live] .stitch-seal {
-    opacity: 0;
-    transform: scale(1.8) rotate(-16deg);
-    transition:
-      opacity 0.3s,
-      transform 0.55s cubic-bezier(0.2, 1.5, 0.4, 1);
-  }
-  .stitch-scene[data-live] .stitch-seal[data-on] {
-    opacity: 1;
-    transform: none;
-  }
-}
+/* The page thread keeps to the right edge on a phone, as a thinner cord. */
 @media (max-width: 740px) {
   .thread-home {
     --thread-x: calc(100% - 11px);
-  }
-  .stitch-stage {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'head'
-      'visual'
-      'steps'
-      'meter';
-    grid-template-rows: auto auto auto auto;
-  }
-  .thread-home {
     --pt-width: 4px;
-  }
-  .stitch-visual {
-    width: min(100%, 420px);
-    margin-top: 22px;
-  }
-  .stitch-steps {
-    margin-top: 26px;
-  }
-  .stitch-steps h3 {
-    font-size: var(--fs-heading);
-  }
-  .stitch-scene[data-live] .stitch-stage {
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
-    align-content: stretch;
-  }
-  .stitch-scene[data-live] .stitch-visual {
-    width: min(100%, 420px, 34svh * 520 / 440);
-    margin-top: 14px;
-  }
-  .stitch-scene[data-live] .stitch-steps {
-    margin-top: 16px;
-  }
-  .stitch-scene[data-live] .stitch-head h2 {
-    font-size: var(--fs-title);
-  }
-  .stitch-scene[data-live] .stitch-meter {
-    margin-top: 14px;
   }
 }
 @media (forced-colors: active) {

@@ -1,0 +1,238 @@
+/* ── How an introduction happens: five stations, then what it costs ───────────────────────
+   The drawings are the stations a request passes in its own thread. They sit straight on the
+   paper: "darken" keeps the paper's grain where their cream ground would cover it. The prices
+   follow as a ruled ledger of their own, so no station reads as a charge. */
+.intro-scene {
+  position: relative;
+  border-top: 1px solid #c4a06d59;
+  padding-block: clamp(64px, 8vw, 128px);
+}
+.intro-head,
+.intro-stations,
+.intro-costs {
+  width: var(--counter-span);
+  margin-inline: auto;
+}
+.intro-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 25em);
+  column-gap: clamp(28px, 6vw, 110px);
+  align-items: end;
+}
+.intro-kicker {
+  grid-column: 1;
+  margin: 0 0 clamp(12px, 1.4vw, 20px);
+  color: var(--counter-mark);
+  font: 650 var(--fs-body) / 1.3 var(--counter-sans);
+}
+.intro-head h2 {
+  grid-column: 1;
+  margin: 0;
+  font: 520 var(--fs-title) / 0.94 var(--counter-display);
+  letter-spacing: -0.05em;
+}
+.intro-head h2 em {
+  display: block;
+  color: var(--counter-mark);
+  font-weight: 480;
+}
+.intro-head h2:lang(ru) {
+  letter-spacing: -0.04em;
+}
+.intro-lead {
+  grid-column: 2;
+  grid-row: 2;
+  margin: 0;
+  color: #564437;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* Five stations in a row, each a drawing, its numeral and name, and one line. The name scales
+   with the row, so the widest word always fits its column. */
+.intro-stations {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(3, auto);
+  column-gap: clamp(18px, 2.4vw, 40px);
+  margin-block: clamp(44px, 5.5vw, 84px) 0;
+  padding: 0;
+  list-style: none;
+}
+/* The five share their rows, so every line starts level even where a name takes two lines.
+   (A container query on the station itself would contain its layout and undo the subgrid.) */
+.intro-stations li {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  align-content: start;
+}
+.intro-stations img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: clamp(8px, 1vw, 16px);
+  mix-blend-mode: darken;
+}
+/* The handshake is drawn to the frame's edges; there the sleeves fade into the paper. */
+.intro-stations li:nth-child(4) img {
+  mask-image: linear-gradient(90deg, #0000, #000 12% 88%, #0000);
+}
+.intro-stations h3 {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.3em;
+  align-items: baseline;
+  margin: 0;
+  font: 520 clamp(1.25rem, 2.25cqi, var(--fs-heading)) / 1 var(--counter-display);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.intro-n {
+  color: var(--counter-thread);
+  font-style: italic;
+  font-weight: 480;
+}
+.intro-stations p {
+  margin: 12px 0 0;
+  color: #3b2c21;
+  font: 500 var(--fs-body) / 1.5 var(--counter-sans);
+  text-wrap: pretty;
+}
+
+/* What it costs: a ruled ledger under the stations, the free line in the mark's colour. */
+.intro-costs {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 2.2fr);
+  column-gap: clamp(28px, 5vw, 96px);
+  margin-top: clamp(56px, 7vw, 112px);
+  padding-top: clamp(24px, 2.6vw, 40px);
+  border-top: 2px solid var(--counter-ink);
+}
+.intro-costs h3 {
+  margin: 0;
+  font: 520 var(--fs-heading) / 1 var(--counter-display);
+  letter-spacing: -0.04em;
+}
+.intro-costs header p {
+  max-width: 22em;
+  margin: 14px 0 0;
+  color: #564437;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.intro-costs dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(18px, 2vw, 32px);
+  margin: 0;
+}
+.intro-costs dl > div {
+  container-type: inline-size;
+  padding-left: clamp(14px, 1.4vw, 22px);
+  border-left: 1px solid #c4a06d80;
+}
+.intro-costs dt {
+  color: var(--counter-ink);
+  font: italic 520 clamp(1.25rem, 12cqi, var(--fs-heading)) / 1.05 var(--counter-display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.intro-costs dl > div:first-child dt {
+  color: var(--counter-mark);
+}
+.intro-costs dd {
+  margin: 10px 0 0;
+  color: #564437;
+  font: 500 var(--fs-body) / 1.45 var(--counter-sans);
+  text-wrap: pretty;
+}
+.intro-note {
+  grid-column: 1 / -1;
+  max-width: 62em;
+  margin: clamp(28px, 3vw, 44px) 0 0;
+  color: #6b563f;
+  font: 500 var(--fs-small) / 1.55 var(--counter-sans);
+}
+.intro-note a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--counter-mark);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* On a narrower desk the ledger's heading goes above its four lines, so each keeps its width. */
+@media (max-width: 1200px) {
+  .intro-costs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intro-costs dl {
+    margin-top: clamp(24px, 3vw, 36px);
+  }
+}
+
+/* Below the width for five columns the stations become rows: the drawing beside its words. */
+@media (max-width: 960px) {
+  .intro-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intro-lead {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: clamp(16px, 2vw, 24px);
+  }
+  .intro-stations {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    row-gap: 22px;
+  }
+  .intro-stations li {
+    grid-row: auto;
+    grid-template-rows: auto auto;
+    grid-template-columns: 132px minmax(0, 1fr);
+    column-gap: 18px;
+    align-items: center;
+  }
+  .intro-stations img {
+    grid-row: span 2;
+    margin: 0;
+  }
+  .intro-stations h3 {
+    align-self: end;
+    font-size: var(--fs-heading);
+  }
+  .intro-stations p {
+    align-self: start;
+    margin-top: 8px;
+  }
+  .intro-costs dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 24px;
+  }
+  .intro-costs dl > div {
+    container-type: normal;
+    padding: 16px 0;
+    border-left: 0;
+    border-top: 1px solid #c4a06d80;
+  }
+  .intro-costs dt {
+    font-size: var(--fs-heading);
+  }
+}
+@media (max-width: 480px) {
+  .intro-stations li {
+    grid-template-columns: 104px minmax(0, 1fr);
+    column-gap: 14px;
+  }
+}
+@media (forced-colors: active) {
+  .intro-stations img {
+    mix-blend-mode: normal;
+  }
+}
