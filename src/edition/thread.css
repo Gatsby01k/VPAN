@@ -207,6 +207,8 @@
 
 .thread-stations {
   display: grid;
+  /* Safari makes a column left to itself as wide as the pictures ask, past the page's edge. */
+  grid-template-columns: minmax(0, 1fr);
   margin-top: clamp(30px, 3.6vw, 60px);
 }
 .thread-stations ol {

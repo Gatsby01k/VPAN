@@ -76,6 +76,8 @@
   position: relative;
   isolation: isolate;
   display: grid;
+  /* Safari sizes a column left to itself by the picture's height, and it outgrows the phone. */
+  grid-template-columns: minmax(0, 1fr);
   min-height: calc(100vw * 992 / 1586);
   overflow: clip;
   background: var(--ws-paper) url('/assets/editorial/paper.webp') repeat;

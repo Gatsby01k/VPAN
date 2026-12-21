@@ -1,6 +1,7 @@
 /* The workspace session: a random token from a sign-in by email code. It lives in this browser
    and reaches the server only in a request header, like a thread key. */
 import { isThreadKey, rememberThread, savedThreads, type ThreadView } from './threads';
+import { timeLimit } from './timeLimit';
 
 export type WorkspaceThread = { key: string; linkedAt?: string; view: ThreadView };
 export type Referral = {
@@ -66,7 +67,7 @@ async function call<T>(path: string, init: { method?: string; body?: unknown; se
     },
     body: init.body ? JSON.stringify(init.body) : undefined,
     cache: 'no-store',
-    signal: AbortSignal.timeout(15000),
+    signal: timeLimit(15000),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {

@@ -112,3 +112,10 @@ body {
   --btn-hover-text: var(--counter-ink);
   --btn-quiet: var(--counter-ivory);
 }
+
+/* Said when a page's scripts did not start: under the fixed header, above the page's own words. */
+.page-notice {
+  margin-block: calc(var(--counter-header-height, 78px) + 16px) 16px;
+  color: var(--counter-mark);
+  font: 650 var(--fs-body) / 1.45 var(--counter-sans);
+}

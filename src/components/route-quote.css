@@ -81,6 +81,7 @@
 .route-quote-form fieldset,
 .route-quote-outcome {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 11px;
 }
 .route-quote-form[hidden] {

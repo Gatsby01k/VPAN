@@ -36,14 +36,14 @@ const pageLoaders: { [K in keyof RoutePages]: () => Promise<{ default: RoutePage
   Tools: () => import('./pages/Tools'),
 };
 const loadError = {
-  en: 'Reload the page to retry loading the controls.',
-  ru: 'Перезагрузите страницу, чтобы повторить загрузку элементов управления.',
+  en: 'This page did not load completely. Reload it, or write to hello@vladdos.com.',
+  ru: 'Страница загрузилась не полностью. Перезагрузите её или напишите на hello@vladdos.com.',
 };
 
 function RouteLoadError() {
   const { language } = useLocale();
   return (
-    <p className="wrap" role="alert">
+    <p className="wrap page-notice" role="alert">
       {loadError[language]}
     </p>
   );
@@ -82,6 +82,33 @@ try {
 }
 const language = documentLanguage(window.location.pathname, window.location.search);
 
+function notice() {
+  const text = document.createElement('p');
+  text.className = 'wrap page-notice';
+  text.setAttribute('role', 'alert');
+  text.textContent =
+    loadError[documentLanguage(location.pathname, location.search) === 'ru' ? 'ru' : 'en'];
+  (root.querySelector('main') ?? root).prepend(text);
+}
+
+/* When a script fails, React clears the page. The words the server has for this address go back
+   in its place: they can be read, and their links work. */
+let restored = false;
+async function restore(error: unknown) {
+  console.error(error);
+  if (restored) return;
+  restored = true;
+  try {
+    const page = await (await fetch(location.href)).text();
+    const words = new DOMParser().parseFromString(page, 'text/html').getElementById('root');
+    root.innerHTML = words?.innerHTML ?? '';
+  } catch {
+    /* Offline: the notice alone. */
+  }
+  notice();
+}
+const onUncaughtError = (error: unknown) => void restore(error);
+
 function mount(routePages: RoutePages) {
   const app = (
     <StrictMode>
@@ -91,8 +118,9 @@ function mount(routePages: RoutePages) {
     </StrictMode>
   );
   // Static hosts can serve the English fallback document for an unknown Russian URL.
-  if (document.documentElement.lang === language && root.firstElementChild) hydrateRoot(root, app);
-  else createRoot(root).render(app);
+  if (document.documentElement.lang === language && root.firstElementChild)
+    hydrateRoot(root, app, { onUncaughtError });
+  else createRoot(root, { onUncaughtError }).render(app);
 }
 
 const initialPage = splitPage(window.location.pathname);
@@ -102,11 +130,7 @@ if (initialPage) {
     ({ default: Page }) => mount({ ...deferredPages, [initialPage]: Page }),
     (error: unknown) => {
       console.error(error);
-      const notice = document.createElement('p');
-      notice.className = 'wrap';
-      notice.setAttribute('role', 'alert');
-      notice.textContent = loadError[language === 'ru' ? 'ru' : 'en'];
-      (root.querySelector('main') ?? root).prepend(notice);
+      notice();
     },
   );
 } else {

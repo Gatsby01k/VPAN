@@ -46,9 +46,10 @@
   padding-block: 10px;
   border-block: 1px solid var(--counter-rule);
 }
+/* Not a grid: aligned to the baseline, it keeps the old column width in Safari when a sum grows. */
 .settlement-results dl > div {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  justify-content: space-between;
   align-items: baseline;
   gap: 12px;
 }
@@ -60,7 +61,8 @@
 }
 @media (max-width: 420px) {
   .settlement-results dl > div {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: stretch;
     gap: 3px;
   }
   .settlement-results dd {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { telegramBriefEnabled } from './telegram';
+import { timeLimit } from './timeLimit';
 
 // SSR starts with an honest, usable manual route. A healthy durable service upgrades intake.
 export function useTelegramDelivery() {
@@ -10,7 +11,7 @@ export function useTelegramDelivery() {
     const controller = new AbortController();
     void fetch('/health', {
       cache: 'no-store',
-      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(4000)]),
+      signal: timeLimit(4000, controller.signal),
     })
       .then(async (response) => {
         if (!response.ok) return;
