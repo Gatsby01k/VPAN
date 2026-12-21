@@ -7,6 +7,8 @@ import { PageThread, ThreadPoint } from '../edition/PageThread';
 import { FutureScene } from '../edition/FutureScene';
 import { PaymentChecks } from '../edition/PaymentChecks';
 import { DealSimulator } from '../edition/DealSimulator';
+import { ToolSuite } from '../edition/ToolSuite';
+import { paymentRouteId } from '../paymentRoute';
 import '../counterpart-home.css';
 import '../edition/tools.css';
 
@@ -16,47 +18,36 @@ export default function Tools() {
   const { t } = useLocale();
   const { hash, search } = useLocation();
   const draftRef = useRef<DraftHandle>(null);
-  const planner = useRef<HTMLDetailsElement>(null);
   const arrived = useRef(false);
   useEffect(() => {
-    if (
-      planner.current &&
-      (['#forge', '#exchange', '#route-quote'].includes(hash) ||
-        new URLSearchParams(search).has('routeMarket'))
-    )
-      planner.current.open = true;
     if (arrived.current) return;
     arrived.current = true;
-    // A link from another page arrives before this page has rendered: bring its section in.
-    const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
-    target?.scrollIntoView({ behavior: 'instant' });
+    // A link from another page arrives before this page has rendered: bring its section in. A
+    // planned route without an anchor opens on the planner.
+    const id = hash
+      ? decodeURIComponent(hash.slice(1))
+      : new URLSearchParams(search).has('routeMarket')
+        ? paymentRouteId
+        : '';
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
   }, [hash, search]);
-  const contents = [
-    ['#deal', t('Deal simulator', 'Расчёт сделки')],
-    ['#checks', t('Provider checks', 'Проверка PSP')],
-    ['#exchange', t('Route plan', 'План платежей')],
-    ['#future', t('Payments 2030', 'Платежи 2030')],
-  ];
   return (
     <div className="counterpart-home thread-home tools-page">
       <header className="tools-cover">
-        <p className="world-label">{t('Tools · free to use', 'Инструменты · бесплатно')}</p>
+        <p className="world-label">
+          {t('Tools · free, no sign-up', 'Инструменты · бесплатно, без регистрации')}
+        </p>
         <h1>
           {t('Do the maths', 'Посчитайте')} <em>{t('before the call.', 'до звонка.')}</em>
         </h1>
         <p className="tools-cover-lead">
           {t(
-            'Model a referral fee, check who can sign with your company, plan a payment route and see where payments are heading. Then send the result in one message.',
-            'Рассчитайте комиссию, проверьте, кто подпишет договор с вашей компанией, спланируйте платежи и посмотрите, куда они движутся. Результат отправьте одним сообщением.',
+            'Six tools for payment decisions, each built on your own figures and handing back a file you can forward. Your numbers stay in your browser; send the result in one message when you are ready.',
+            'Шесть инструментов для платёжных решений: каждый считает на ваших цифрах и отдаёт файл, который можно переслать. Цифры остаются в браузере, а результат можно отправить одним сообщением.',
           )}
         </p>
-        <nav className="tools-contents" aria-label={t('On this page', 'На этой странице')}>
-          {contents.map(([href, label], index) => (
-            <a key={href} href={href}>
-              <span>{String(index + 1).padStart(2, '0')}</span>
-              {label}
-            </a>
-          ))}
+        <nav className="tools-suite" aria-label={t('The tools', 'Инструменты')}>
+          <ToolSuite here />
         </nav>
         <ThreadPoint kind="origin" bare className="tools-origin" />
       </header>
@@ -64,10 +55,9 @@ export default function Tools() {
       <PaymentChecks />
       <div className="thread-under">
         <ThreadPoint kind="dive" />
-        <details ref={planner} id="exchange" className="vn-planner">
-          <summary>{t('Payment route planner', 'Планирование платежей')}</summary>
+        <div id="exchange" className="tools-route">
           <PaymentRoutePlanner />
-        </details>
+        </div>
         <FutureScene />
       </div>
       <section className="tools-write" id="write" aria-labelledby="tools-write-title">

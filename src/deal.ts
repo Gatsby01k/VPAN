@@ -45,3 +45,33 @@ export function statement(terms: typeof initialTerms, gates: Conditions) {
     blocked: conditions.filter((gate) => !gates[gate]),
   };
 }
+
+export const initialHorizon = { months: '12', growth: '0' };
+
+/** What a recurring fee pays each partner over the term agreed in writing: month by month the
+    network's fee grows by the monthly rate given, and each share rounds down on its own. */
+export function horizon(terms: typeof initialTerms, plan: typeof initialHorizon) {
+  const gross = hundredths(terms.gross);
+  const affiliate = hundredths(terms.affiliate);
+  const sub = hundredths(terms.subPartner);
+  const months = /^\d{1,2}$/.test(plan.months.trim()) ? Number(plan.months) : NaN;
+  const growthText = plan.growth.trim().replace(',', '.');
+  const growth = /^-?\d{1,2}(\.\d)?$/.test(growthText) ? Number(growthText) : NaN;
+  if (!gross || affiliate === null || sub === null || affiliate > 10000 || sub > 10000)
+    return { error: 'terms' } as const;
+  if (affiliate + sub > 10000) return { error: 'terms' } as const;
+  if (!(months >= 1 && months <= 36)) return { error: 'months' } as const;
+  if (!(growth >= -20 && growth <= 50)) return { error: 'growth' } as const;
+  const rows = Array.from({ length: months }, (_, index) => {
+    const fee = Math.round(gross * (1 + growth / 100) ** index);
+    return {
+      month: index + 1,
+      fee,
+      partner: feeShare(fee, affiliate),
+      subPartner: feeShare(fee, sub),
+    };
+  });
+  const sum = (key: 'fee' | 'partner' | 'subPartner') =>
+    rows.reduce((total, row) => total + row[key], 0);
+  return { rows, fee: sum('fee'), partner: sum('partner'), subPartner: sum('subPartner') };
+}

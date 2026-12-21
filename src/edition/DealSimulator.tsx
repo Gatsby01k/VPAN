@@ -11,7 +11,15 @@ import {
 import { useLocale } from '../locale';
 import { NLink } from '../components/NetworkLayout';
 import { Engraving } from '../components/CounterpartArt';
-import { cleared, conditions, currencies, initialTerms, statement } from '../deal';
+import {
+  cleared,
+  conditions,
+  currencies,
+  horizon,
+  initialHorizon,
+  initialTerms,
+  statement,
+} from '../deal';
 import './deal.css';
 
 function Dial({
@@ -111,9 +119,11 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
   const [terms, setTerms] = useState(initialTerms);
   const [gates, setGates] = useState(cleared);
   const [failed, setFailed] = useState(false);
+  const [plan, setPlan] = useState(initialHorizon);
   const reset = () => {
     setTerms(initialTerms);
     setGates(cleared);
+    setPlan(initialHorizon);
     setFailed(false);
   };
   const update = (name: keyof typeof terms, value: string) => {
@@ -135,6 +145,14 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
   const value = (minor?: number) => (minor === undefined ? '—' : money.format(minor / 100));
   const outcome = statement(terms, gates);
   const result = 'error' in outcome ? null : outcome;
+  const projection = horizon(terms, plan);
+  const projected = 'error' in projection ? null : projection;
+  const peak = projected
+    ? Math.max(...projected.rows.map((row) => row.partner + row.subPartner), 1)
+    : 1;
+  const termLabel = projected
+    ? t(`${projected.rows.length} months`, `${projected.rows.length} мес.`)
+    : '';
   const errors = {
     amount: t(
       'Enter a positive fee with up to nine digits and two decimals, without grouping.',
@@ -175,6 +193,20 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
     '',
     eligibleLabel + '  ' + value(result?.payable),
     heldLabel + '  ' + value(result?.held),
+    ...(projected
+      ? [
+          '',
+          t('If the fee recurs', 'Если комиссия повторяется') +
+            ': ' +
+            termLabel +
+            ', ' +
+            t('growth ', 'рост ') +
+            plan.growth +
+            t('% a month', '% в месяц'),
+          [labels.affiliate, terms.currency, value(projected.partner)].join('  '),
+          [labels.subPartner, terms.currency, value(projected.subPartner)].join('  '),
+        ]
+      : []),
   ].join('\n');
   const question = t(
     'I would like to discuss a merchant referral partnership. My example assumes a gross VlaDDoS fee of ' +
@@ -185,7 +217,16 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
       terms.affiliate +
       '% for the affiliate and ' +
       terms.subPartner +
-      '% for the sub-partner. How would we document attribution and the waiting period for commission?',
+      '% for the sub-partner. How would we document attribution and the waiting period for commission?' +
+      (projected
+        ? ' If the fee recurs for ' +
+          termLabel +
+          ', the affiliate share comes to ' +
+          terms.currency +
+          ' ' +
+          value(projected.partner) +
+          '.'
+        : ''),
     'Хочу обсудить реферальное партнёрство. Пример расчёта при комиссии VlaDDoS ' +
       value(result?.gross) +
       ' ' +
@@ -194,7 +235,16 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
       terms.affiliate +
       '% аффилиату и ' +
       terms.subPartner +
-      '% субпартнёру. Как закрепить клиента и согласовать срок удержания?',
+      '% субпартнёру. Как закрепить клиента и согласовать срок удержания?' +
+      (projected
+        ? ' Если комиссия повторяется ' +
+          termLabel +
+          ', доля аффилиата составит ' +
+          value(projected.partner) +
+          ' ' +
+          terms.currency +
+          '.'
+        : ''),
   );
   return (
     <section className="deal" id="deal" aria-labelledby="deal-title">
@@ -402,6 +452,90 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
         <p className="deal-note">
           {note} <NLink to="/network#commercial-model">{t('Full terms', 'Условия работы')}</NLink>
         </p>
+      </div>
+      <div className="deal-horizon" role="group" aria-labelledby="deal-horizon-title">
+        <div className="deal-horizon-head">
+          <h3 id="deal-horizon-title">
+            {t('If the fee ', 'Если комиссия ')}
+            <em>{t('recurs.', 'повторяется.')}</em>
+          </h3>
+          <p>
+            {t(
+              'A revenue share pays each month for the term agreed in writing. Set the term and how the fee grows.',
+              'Revenue share платится каждый месяц в течение срока из договора. Задайте срок и рост комиссии.',
+            )}
+          </p>
+          <div className="deal-horizon-fields">
+            <label>
+              {t('Term, months', 'Срок, мес.')}
+              <input
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={2}
+                value={plan.months}
+                aria-invalid={projection.error === 'months' || undefined}
+                onChange={(e) => setPlan((current) => ({ ...current, months: e.target.value }))}
+              />
+            </label>
+            <label>
+              {t('Fee growth a month, %', 'Рост комиссии в месяц, %')}
+              <input
+                inputMode="decimal"
+                autoComplete="off"
+                maxLength={5}
+                value={plan.growth}
+                aria-invalid={projection.error === 'growth' || undefined}
+                onChange={(e) => setPlan((current) => ({ ...current, growth: e.target.value }))}
+              />
+            </label>
+          </div>
+          {projection.error === 'months' && (
+            <p className="deal-warning" role="alert">
+              {t('Use a term from 1 to 36 months.', 'Укажите срок от 1 до 36 месяцев.')}
+            </p>
+          )}
+          {projection.error === 'growth' && (
+            <p className="deal-warning" role="alert">
+              {t(
+                'Use growth from −20 to 50% a month, with one decimal at most.',
+                'Укажите рост от −20 до 50% в месяц, не больше одного знака после запятой.',
+              )}
+            </p>
+          )}
+        </div>
+        <figure className="deal-horizon-chart">
+          <ol className="deal-bars" aria-hidden="true">
+            {projected?.rows.map((row) => (
+              <li key={row.month}>
+                <span
+                  className="deal-bar-sub"
+                  style={{ height: (row.subPartner / peak) * 100 + '%' }}
+                />
+                <span
+                  className="deal-bar-main"
+                  style={{ height: (row.partner / peak) * 100 + '%' }}
+                />
+              </li>
+            ))}
+          </ol>
+          <figcaption aria-live="polite">
+            {projected ? (
+              <>
+                <span>
+                  {labels.affiliate} · {termLabel}
+                </span>
+                <strong>
+                  {terms.currency} {value(projected.partner)}
+                </strong>
+                <span>
+                  {labels.subPartner} · {terms.currency} {value(projected.subPartner)}
+                </span>
+              </>
+            ) : (
+              <span>{t('Check the terms above.', 'Проверьте условия выше.')}</span>
+            )}
+          </figcaption>
+        </figure>
       </div>
     </section>
   );

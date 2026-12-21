@@ -7,7 +7,8 @@ function decimalUnits(value: string, digits: number) {
   return Number(match[1]) * 10 ** digits + Number((match[2] ?? '').padEnd(digits, '0'));
 }
 
-function amount(value: string, digits: number) {
+/** A money amount typed in any common style (1,000.50 · 1.000,50 · 1 000,50), in minor units. */
+export function amount(value: string, digits: number) {
   let normalized = value.trim().replace(/[ \u00a0\u202f]+/g, ' ');
   if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(normalized)) normalized = normalized.replaceAll(',', '');
   if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(normalized)) normalized = normalized.replaceAll('.', '');

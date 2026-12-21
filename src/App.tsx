@@ -84,6 +84,7 @@ function Pages({ routePages }: { routePages: RoutePages }) {
             '/workspace',
             '/tools',
             paymentCostPath,
+            paymentRfpPath,
             ...providerFitPaths,
           ].includes(pagePath) || countryPage
             ? ''

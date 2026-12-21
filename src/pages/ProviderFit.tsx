@@ -15,6 +15,14 @@ import {
 } from '../network';
 import { paymentRouteLink, readPaymentRoute } from '../paymentRoute';
 import { compareProviders, providerEvidence, readFitSetup, type FitSetup } from '../providerFit';
+import {
+  emptyProvider,
+  emptyScorecard,
+  maxProviders,
+  paymentRfpPath,
+  writeScorecard,
+} from '../paymentRfp';
+import { csvText, saveCsv } from '../csv';
 
 type Market = (typeof countries)[number];
 const marketGroups = regions.map((region) => ({
@@ -300,6 +308,43 @@ function ProviderReview({
       ...provider.sources.map(({ url }) => url),
     ]),
   ].join('\n');
+  // The same review as a table to keep, and as a scorecard with these providers already named.
+  const saveTable = () =>
+    saveCsv(
+      csvText(
+        [
+          [t('Provider check', 'Проверка PSP'), scope],
+          [context.replace('\n', ' · ')],
+          [t('Sources reviewed', 'Источники проверены'), reviewed ?? ''],
+          [],
+          [
+            t('Provider', 'Провайдер'),
+            t('Status for this setup', 'Статус для вашей схемы'),
+            t('Company', 'Юрлицо'),
+            t('Settlement', 'Зачисление'),
+            t('Ask first', 'Спросите сначала'),
+            t('Sources', 'Источники'),
+          ],
+          ...providers.map((provider) => [
+            provider.name,
+            fitLabels[provider.fit],
+            provider.entity[language],
+            provider.settlement[language],
+            provider.firstQuestion[language],
+            provider.sources.map(({ url }) => url).join(' '),
+          ]),
+        ],
+        language,
+      ),
+      `${pix ? 'pix' : market.id}-providers-${language}.csv`,
+    );
+  const scorecard = emptyScorecard();
+  scorecard.country = market.id;
+  scorecard.method = market.methods.includes(method) ? method : '';
+  if (providers.length)
+    scorecard.providers = providers
+      .slice(0, maxProviders)
+      .map((provider) => ({ ...emptyProvider(), name: provider.name }));
   const openRequest = () => {
     setRequestOpen(true);
     requestAnimationFrame(() => {
@@ -414,6 +459,17 @@ function ProviderReview({
               </li>
             ))}
           </ol>
+          <div className="fit-evidence-actions">
+            <NLink to={paymentRfpPath + '#' + writeScorecard(scorecard)}>
+              {t(
+                'Score their replies in the PSP scorecard',
+                'Оценить их ответы в карте оценки PSP',
+              )}
+            </NLink>
+            <button type="button" onClick={saveTable}>
+              {t('Download the table (CSV)', 'Скачать таблицу (CSV)')}
+            </button>
+          </div>
         </section>
       ) : (
         <section className="fit-research" aria-labelledby="fit-research-title">
