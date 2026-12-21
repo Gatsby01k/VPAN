@@ -1130,7 +1130,7 @@ test('one mixed message stays intact, has one receipt and needs explicit scope b
   assert.equal(updated.verification, 'unverified');
 });
 
-test('missing context is kept without interrupting the owner, complete messages still notify', async (t) => {
+test('missing context is marked, and the owner hears of every message', async (t) => {
   const f = await fixture(t);
   const message = (text, more = {}) =>
     send(f, {
@@ -1152,14 +1152,14 @@ test('missing context is kept without interrupting the owner, complete messages 
   await message('Would like to connect.');
   const desk = await report(f);
   assert.equal(desk.opportunities[0].profile.intake.route, 'context');
-  assert.equal(desk.notifications.pending, 0);
+  assert.equal(desk.notifications.pending, 1);
   await message('Нужен PSP для выплат в Бразилии через Pix', {
     language: 'ru',
     attribution: { entry: 'payment-atlas' },
   });
   await message('We provide payouts in Kenya via M-Pesa');
   const active = await report(f);
-  assert.equal(active.notifications.pending, 2);
+  assert.equal(active.notifications.pending, 3);
   const need = active.opportunities.find((o) => o.side === 'need');
   assert.deepEqual(need.profile.countries, ['brazil']);
   assert.deepEqual(need.profile.methods, ['Pix']);

@@ -10,6 +10,7 @@ import { renderHead } from './growth/seo.mjs';
 import { staticContent } from './growth/static.mjs';
 import mozambique from './shared/mozambique.json' with { type: 'json' };
 import { createDesk } from './operations/desk.mjs';
+import { createDeskAccess } from './operations/desk-access.mjs';
 import { createAccounts } from './operations/accounts.mjs';
 import { createMailer } from './operations/mailer.mjs';
 
@@ -216,6 +217,15 @@ export function createApp({
     aiModel: process.env.AI_GATEWAY_MODEL || '',
     ...deskOptions,
   });
+  const access = createDeskAccess(db, {
+    initialize,
+    key: adminToken,
+    telegram: desk.telegram,
+    site: publicSiteUrl || 'https://www.vladdos.com',
+  });
+  const credentialOf = (req) => String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  const isOperator = (credential) =>
+    secureCompare(credential, adminToken) || access.allows(credential);
   // Sign-in codes go out by email only where a provider is configured; a development server
   // prints them to its console instead.
   const accounts = createAccounts(db, {
@@ -482,15 +492,22 @@ export function createApp({
       )
         return reply(res, 403, { error: 'This request origin is not allowed.' });
       if (pathname.startsWith('/api/admin/desk')) {
-        if (
-          !secureCompare(
-            String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''),
-            adminToken,
-          )
-        )
-          return reply(res, 401, { error: 'Unauthorized' });
+        // Two doors need no key: one sends a code to the paired Telegram chat, the other takes it.
+        if (req.method === 'POST' && pathname === '/api/admin/desk/enter/code') {
+          // Fewer than the chat takes from everyone, so one stranger cannot use them all up.
+          throttle('desk-code', address(), 8);
+          return reply(res, 200, await access.sendCode(await jsonBody(req)));
+        }
+        if (req.method === 'POST' && pathname === '/api/admin/desk/enter') {
+          throttle('desk-enter', address(), 30);
+          return reply(res, 201, access.open(await jsonBody(req)));
+        }
+        const credential = credentialOf(req);
+        if (!isOperator(credential)) return reply(res, 401, { error: 'Unauthorized' });
+        if (req.method === 'POST' && pathname === '/api/admin/desk/leave')
+          return reply(res, 200, access.close(credential, (await jsonBody(req)).others === true));
         if (req.method === 'GET' && pathname === '/api/admin/desk')
-          return reply(res, 200, desk.report());
+          return reply(res, 200, { ...desk.report(), otherSessions: access.others(credential) });
         const commercialItem = pathname.match(
           /^\/api\/admin\/desk\/commercial\/(claims|prospects|drafts)\/([a-f0-9-]{36})$/i,
         );
@@ -552,9 +569,9 @@ export function createApp({
           if (pathname === '/api/admin/desk/notifications/telegram/confirm')
             return reply(res, 200, await desk.telegram.confirm(body.code));
           if (pathname === '/api/admin/desk/notifications/telegram/test')
-            return reply(res, 200, await desk.telegram.send(desk.telegram.chat()));
+            return reply(res, 200, await desk.testAlert());
           if (pathname === '/api/admin/desk/notifications/retry') {
-            await desk.flush();
+            await desk.retryAlerts();
             return reply(res, 200, desk.report().notifications);
           }
         }
@@ -727,13 +744,7 @@ export function createApp({
         return reply(res, 201, { reference });
       }
       if (pathname.startsWith('/api/admin/')) {
-        if (
-          !secureCompare(
-            String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''),
-            adminToken,
-          )
-        )
-          return reply(res, 401, { error: 'Unauthorized' });
+        if (!isOperator(credentialOf(req))) return reply(res, 401, { error: 'Unauthorized' });
         if (req.method === 'GET' && pathname === '/api/admin/applications') {
           const items = db
             .prepare(

@@ -128,6 +128,13 @@
   "Open the connection link and press Start in Telegram, then retry.": "Откройте ссылку, нажмите Start в Telegram и повторите.",
   "Multiple chats used this link. Create a new one.": "По ссылке перешли из нескольких чатов. Создайте новую.",
   "Connect your private Telegram chat in Deal Desk first.": "Сначала подключите свой чат Telegram.",
+  "Delivery unavailable; retry scheduled.": "Не дошло: получатель не ответил.",
+  "The delivery was not confirmed. The alert may still have arrived.": "Доставка не подтверждена, но уведомление могло прийти.",
+  "Telegram is not connected to this desk. Use the operations key.": "К столу не подключён Telegram. Войдите по ключу.",
+  "Wait half a minute before asking for another code.": "Код только что ушёл. Новый можно попросить через полминуты.",
+  "Too many codes within an hour. Use the operations key or try later.": "За час было слишком много кодов. Войдите по ключу или попробуйте позже.",
+  "This code did not work. Check the digits: it works once, within 10 minutes.": "Код не подошёл. Проверьте цифры: он срабатывает один раз и живёт 10 минут.",
+  "Too many requests. Please try again later.": "Слишком много попыток. Попробуйте позже.",
   "Request is too large": "Слишком много текста сразу. Сократите его и сохраните ещё раз.",
   "This request origin is not allowed.": "Стол открыт не на том адресе. Откройте его на основном домене сайта.",
   "Not found": "Такой записи нет. Обновите стол."

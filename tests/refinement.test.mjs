@@ -224,7 +224,7 @@ test('consent revocation or a changed scope blocks an actual introduction after 
     );
 });
 
-test('Telegram alerts bind one private chat through the authenticated desk and deliver reference-only messages', async (t) => {
+test('Telegram alerts bind one private chat through the authenticated desk and deliver each request once', async (t) => {
   const updates = [],
     deliveries = [];
   let botUsername = 'wrong_alert_bot';
@@ -275,15 +275,15 @@ test('Telegram alerts bind one private chat through the authenticated desk and d
   assert.ok(result.data.jobs[0].delivered_at);
   await f.request(outbox, 'POST', {});
   assert.equal(deliveries.length, 2);
-  assert.deepEqual(deliveries[1], {
-    chat_id: '42',
-    text: 'Новая заявка ' + saved.data.reference,
-    reply_markup: {
-      inline_keyboard: [
-        [{ text: 'Открыть заявку', url: origin + '/admin#' + saved.data.reference }],
-      ],
-    },
-  });
+  assert.equal(deliveries[1].chat_id, '42');
+  assert.ok(
+    deliveries[1].text.startsWith(
+      `Новая заявка ${saved.data.reference}\nКонтакт: ${brief.contact}\n`,
+    ),
+  );
+  assert.deepEqual(deliveries[1].reply_markup.inline_keyboard, [
+    [{ text: 'Открыть заявку', url: origin + '/admin?lang=ru#' + saved.data.reference }],
+  ]);
 });
 
 test('a real local notification receiver gets one durable event after failure and restart', async (t) => {

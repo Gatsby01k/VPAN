@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import taxonomy from '../shared/taxonomy.json' with { type: 'json' };
 import { messageLimit, readMessage } from '../shared/message.mjs';
 import { createCommercial } from './commercial.mjs';
+import { emptyAlert, requestAlert } from './request-alert.mjs';
 import { createTelegramAlerts } from './telegram-alerts.mjs';
 
 const error = (message, status = 422) => Object.assign(new Error(message), { status });
@@ -40,6 +41,12 @@ const notifyReal = `NOT EXISTS (
   SELECT 1 FROM opportunities o
   WHERE o.id=notification_outbox.opportunity_id AND o.owner='deployment-verification'
 )`;
+// Written down before an alert goes out and replaced by the outcome: whatever interrupts the
+// sending, the next attempt knows that this one may have arrived.
+const unconfirmed = 'The delivery was not confirmed. The alert may still have arrived.';
+const requestRows = `SELECT o.*,c.name AS company_name,
+  (SELECT group_concat(contact) FROM network_contacts WHERE company_id=o.company_id) AS contacts
+  FROM opportunities o JOIN network_companies c ON c.id=o.company_id`;
 const validDate = (value) =>
   /^\d{4}-\d{2}-\d{2}$/.test(value || '') &&
   Number.isFinite(Date.parse(value)) &&
@@ -93,7 +100,7 @@ function messageProfile(body) {
     settlementCurrencies: [],
     attribution: attributionFor(body),
     language: ['pt', 'ru'].includes(body.language) ? body.language : 'en',
-    consentVersion: '2026-12-14',
+    consentVersion: '2026-12-21',
   };
 }
 export function validateOpportunity(body) {
@@ -147,7 +154,7 @@ export function validateOpportunity(body) {
     ),
     attribution: attributionFor(body),
     language: ['pt', 'ru'].includes(body.language) ? body.language : 'en',
-    consentVersion: '2026-10-27',
+    consentVersion: '2026-12-21',
     ...optional,
   };
 }
@@ -362,7 +369,6 @@ export function createDesk(
   const telegram = createTelegramAlerts(db, {
     token: telegramBotToken,
     username: telegramBotUsername,
-    publicSiteUrl,
     fetcher,
   });
   const event = (id, kind, detail) =>
@@ -466,10 +472,9 @@ export function createDesk(
         db.prepare(
           'INSERT INTO thread_access(opportunity_id,key_digest,created_at) VALUES(?,?,?)',
         ).run(id, keyDigest, at);
-      if (profile.intake?.route !== 'context')
-        db.prepare(
-          'INSERT INTO notification_outbox(id,opportunity_id,reference,next_at) VALUES(?,?,?,?)',
-        ).run(crypto.randomUUID(), id, reference, at);
+      db.prepare(
+        'INSERT INTO notification_outbox(id,opportunity_id,reference,next_at) VALUES(?,?,?,?)',
+      ).run(crypto.randomUUID(), id, reference, at);
       return { reference, replay: false, thread: !!keyDigest };
     });
     if (background) queueMicrotask(() => void flush());
@@ -1004,6 +1009,53 @@ export function createDesk(
     });
     return { ok: true };
   }
+  async function deliver(job, chatId) {
+    if (chatId)
+      return telegram.send(
+        chatId,
+        requestAlert(record(db.prepare(requestRows + ' WHERE o.id=?').get(job.opportunity_id)), {
+          site: publicSiteUrl,
+          occasion: job.last_error === unconfirmed ? 'repeated' : 'new',
+        }),
+      );
+    const response = await send(notificationUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + notificationSecret,
+        'Idempotency-Key': job.id,
+      },
+      body: JSON.stringify({
+        event: 'opportunity.received',
+        id: job.id,
+        reference: job.reference,
+        deskPath: '/admin',
+      }),
+      signal: AbortSignal.timeout(10000),
+      redirect: 'error',
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+  }
+  /* The outcome is written apart from the sending: a delivered alert whose record failed must not
+     go out again, so only the record is tried once more. */
+  async function settle(job, failure) {
+    for (const wait of [0, 250, 1500]) {
+      if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+      try {
+        db.prepare(
+          "UPDATE notification_outbox SET delivered_at=?,lease_until='',last_error=? WHERE id=?",
+        ).run(failure ? '' : now(), failure, job.id);
+        return true;
+      } catch (e) {
+        console.error('alert_outcome_not_recorded', {
+          reference: job.reference,
+          delivered: !failure,
+          code: e.code || e.name,
+        });
+      }
+    }
+    return false;
+  }
   async function flush() {
     if (sending || stopped) return;
     const chatId = telegram.chat();
@@ -1018,50 +1070,37 @@ export function createDesk(
                AND next_at<=? AND lease_until<? ORDER BY next_at LIMIT 1`,
             )
             .get(now(), now());
-          if (job)
-            db.prepare('UPDATE notification_outbox SET lease_until=? WHERE id=?').run(
-              new Date(Date.now() + 60000).toISOString(),
+          if (job) {
+            const later = (ms) => new Date(Date.now() + ms).toISOString();
+            db.prepare(
+              'UPDATE notification_outbox SET attempts=attempts+1,next_at=?,lease_until=?,last_error=? WHERE id=?',
+            ).run(
+              later(Math.min(6 * 3600000, 30000 * 2 ** Math.min(job.attempts, 10))),
+              later(60000),
+              unconfirmed,
               job.id,
             );
+          }
           return job;
         });
         if (!job) break;
+        let failure = '';
         try {
-          if (chatId) {
-            await telegram.send(chatId, job.reference);
-          } else {
-            const response = await send(notificationUrl, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: 'Bearer ' + notificationSecret,
-                'Idempotency-Key': job.id,
-              },
-              body: JSON.stringify({
-                event: 'opportunity.received',
-                id: job.id,
-                reference: job.reference,
-                deskPath: '/admin',
-              }),
-              signal: AbortSignal.timeout(10000),
-              redirect: 'error',
-            });
-            if (!response.ok) throw new Error('HTTP ' + response.status);
-          }
-          db.prepare(
-            "UPDATE notification_outbox SET delivered_at=?,lease_until='',last_error='' WHERE id=?",
-          ).run(now(), job.id);
+          await deliver(job, chatId);
         } catch (e) {
-          const delay = Math.min(6 * 3600000, 30000 * 2 ** Math.min(job.attempts, 10));
-          db.prepare(
-            "UPDATE notification_outbox SET attempts=attempts+1,next_at=?,lease_until='',last_error=? WHERE id=?",
-          ).run(
-            new Date(Date.now() + delay).toISOString(),
-            /^HTTP \d{3}$/.test(e.message) ? e.message : 'Delivery unavailable; retry scheduled.',
-            job.id,
-          );
+          // Once an alert may have arrived, a later refusal does not undo that.
+          failure =
+            e.uncertain || job.last_error === unconfirmed
+              ? unconfirmed
+              : e.status || /^HTTP \d{3}$/.test(e.message)
+                ? e.message
+                : 'Delivery unavailable; retry scheduled.';
         }
+        if (!(await settle(job, failure))) break;
       }
+    } catch (e) {
+      // Nothing waits for this run, so it reports the trouble itself. The queue keeps its jobs.
+      console.error('alerts_interrupted', { code: e.code || e.name });
     } finally {
       sending = false;
     }
@@ -1098,6 +1137,30 @@ export function createDesk(
         );
         event(id, 'legacy-status', status);
       }
+    },
+    /* The operator asks now, so nothing waits for its own time. */
+    async retryAlerts() {
+      db.prepare(
+        "UPDATE notification_outbox SET next_at=? WHERE delivered_at='' AND lease_until<?",
+      ).run(now(), now());
+      await flush();
+    },
+    /* A check shows what an alert looks like on the latest request, if there is one. */
+    async testAlert() {
+      const latest = record(
+        db
+          .prepare(
+            requestRows +
+              " WHERE o.owner<>'deployment-verification' ORDER BY o.created_at DESC LIMIT 1",
+          )
+          .get(),
+      );
+      return telegram.send(
+        telegram.chat(),
+        latest
+          ? requestAlert(latest, { site: publicSiteUrl, occasion: 'check' })
+          : emptyAlert(publicSiteUrl),
+      );
     },
     legacyReceived(id) {
       migrateDesk(db);
@@ -1201,9 +1264,7 @@ export function createDesk(
     },
     report() {
       const opportunities = db
-        .prepare(
-          'SELECT o.*,c.name AS company_name,(SELECT group_concat(contact) FROM network_contacts WHERE company_id=o.company_id) AS contacts FROM opportunities o JOIN network_companies c ON c.id=o.company_id ORDER BY o.created_at DESC LIMIT 1000',
-        )
+        .prepare(requestRows + ' ORDER BY o.created_at DESC LIMIT 1000')
         .all()
         .map(record);
       const introductions = db
@@ -1247,9 +1308,10 @@ export function createDesk(
             .get().count,
           failed: db
             .prepare(
-              `SELECT COUNT(*) AS count FROM notification_outbox WHERE delivered_at='' AND attempts>0 AND ${notifyReal}`,
+              `SELECT COUNT(*) AS count FROM notification_outbox
+               WHERE delivered_at='' AND attempts>0 AND lease_until<? AND ${notifyReal}`,
             )
-            .get().count,
+            .get(now()).count,
         },
       };
     },

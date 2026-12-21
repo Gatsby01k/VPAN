@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 const digest = (value) => crypto.createHash('sha256').update(value).digest('hex');
 const error = (message, status = 422) => Object.assign(new Error(message), { status });
 
-export function createTelegramAlerts(db, { token, username, publicSiteUrl, fetcher = fetch }) {
+export function createTelegramAlerts(db, { token, username, fetcher = fetch }) {
   const available = /^\d{1,20}:[A-Za-z0-9_-]{20,100}$/.test(token);
   const tokenDigest = digest(token);
   const read = () =>
@@ -25,7 +25,10 @@ export function createTelegramAlerts(db, { token, username, publicSiteUrl, fetch
       });
       data = await response.json();
     } catch {
-      throw error('Telegram is temporarily unavailable. Try again shortly.', 502);
+      // Without an answer nobody knows whether the message went through.
+      throw Object.assign(error('Telegram is temporarily unavailable. Try again shortly.', 502), {
+        uncertain: true,
+      });
     }
     if (!response.ok || data?.ok !== true) {
       if (method === 'getUpdates' && response.status === 409)
@@ -35,10 +38,24 @@ export function createTelegramAlerts(db, { token, username, publicSiteUrl, fetch
         );
       if (response.status === 401 || response.status === 404)
         throw error('Telegram rejected the bot token. Check the Production variable.', 409);
-      throw error('Telegram did not accept the request. Check the bot chat and try again.', 502);
+      throw Object.assign(
+        error('Telegram did not accept the request. Check the bot chat and try again.', 502),
+        // A server's own trouble says nothing about the message; a 400 is about what it says.
+        { uncertain: response.status >= 500, refused: response.status === 400 },
+      );
     }
     return data.result;
   }
+
+  const post = (chatId, { text, entities, buttons, silent }) =>
+    call('sendMessage', {
+      chat_id: chatId,
+      text,
+      // A preview of a link the sender mentioned would push the request itself off the screen.
+      ...(entities ? { entities, link_preview_options: { is_disabled: true } } : {}),
+      ...(silent ? { disable_notification: true } : {}),
+      ...(buttons ? { reply_markup: { inline_keyboard: buttons } } : {}),
+    });
 
   return {
     status: () => ({ available, connected: !!chat(), username }),
@@ -100,23 +117,27 @@ export function createTelegramAlerts(db, { token, username, publicSiteUrl, fetch
       if (!updated.changes) throw error('This connection link expired. Create a new one.', 409);
       return { connected: true };
     },
-    async send(chatId, reference) {
+    /* Sends one or more messages in order. If Telegram refuses what they say, the shorter fallback
+       goes instead. */
+    async send(chatId, { messages, fallback }) {
       if (!chatId) throw error('Connect your private Telegram chat in Deal Desk first.', 409);
-      await call('sendMessage', {
-        chat_id: chatId,
-        text: reference ? `Новая заявка ${reference}` : 'Тестовое уведомление Deal Desk',
-        reply_markup: {
-          inline_keyboard: [
-            [
-              {
-                text: reference ? 'Открыть заявку' : 'Открыть Deal Desk',
-                // After sign-in the desk opens the request named after the #.
-                url: new URL('/admin' + (reference ? '#' + reference : ''), publicSiteUrl).href,
-              },
-            ],
-          ],
-        },
-      });
+      let arrived = false;
+      const next = async (message) => {
+        try {
+          await post(chatId, message);
+          arrived = true;
+        } catch (e) {
+          // With a part of it in the chat already, another try has to say it repeats itself.
+          if (arrived) e.uncertain = true;
+          throw e;
+        }
+      };
+      try {
+        for (const message of messages) await next(message);
+      } catch (e) {
+        if (!e.refused || !fallback) throw e;
+        await next(fallback);
+      }
       return { delivered: true };
     },
   };

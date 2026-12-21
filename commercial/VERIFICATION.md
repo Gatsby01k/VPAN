@@ -15,7 +15,7 @@ Verified 10–12 November 2026 on `Gatsby01k/VPAN` and the Vercel `vpan` project
 
 ## Operator handoff
 
-- Open `/admin` with the production `ADMIN_TOKEN`. The deployment used a generated Secret variable. For operator access, set a key you control in the Vercel production environment and redeploy. [Vercel environment settings](https://vercel.com/vbms-projects-f484b1c6/vpan/settings/environment-variables).
+- Open `/admin` and sign in with a one-time code from the paired Telegram chat. The production `ADMIN_TOKEN` is a generated Secret variable that Vercel does not show again. To hold a key of your own, set a new one in the Vercel production environment and redeploy; this ends every session. [Vercel environment settings](https://vercel.com/vbms-projects-f484b1c6/vpan/settings/environment-variables).
 - For Telegram, pair the intended private chat in **Deal Desk → Alerts** and send a test. The automated pairing and delivery test uses a simulated Bot API. For webhook delivery, configure the authenticated receiver and its secret. Pending submissions are already accessible in Deal Desk.
 - AI drafting requires the configured AI Gateway credentials and a tested model. Evidence-based drafts work without credentials. An operator reviews each outreach and sends it through an approved channel.
 - The commercial ledger starts with actual counterparties, signed schedules and documented collections. The cloud database is newly provisioned. Historical Telegram messages and any historical volume require an identified source and a deliberate import.

@@ -68,6 +68,9 @@
 .desk-login form {
   max-width: 480px;
 }
+.desk-login > .btn {
+  justify-self: start;
+}
 
 /* Head and sections */
 .desk-heading {
