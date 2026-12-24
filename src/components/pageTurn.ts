@@ -7,7 +7,7 @@ type PageTurn = {
   navigate: () => void;
   navigated: boolean;
   opening: boolean;
-  panels: HTMLElement[];
+  stroke: HTMLElement;
   animations: Animation[];
   listeners: AbortController;
   watchdog: number;
@@ -83,21 +83,20 @@ function navigate(turn: PageTurn) {
   turn.navigate();
 }
 
+/* The stroke's three places: before the window, over it and past it (page-turn.css). */
+const place = (share: -1 | 0 | 1) => ({
+  transform: `rotate(-28deg) translateX(calc(var(--away) * ${share}))`,
+});
+const draw = (stroke: HTMLElement, from: -1 | 0, duration: number, easing: string) =>
+  stroke.animate([place(from), place(from ? 0 : 1)], { duration, easing, fill: 'both' });
+
 function open(turn: PageTurn) {
   if (active !== turn || turn.opening) return;
   turn.opening = true;
   document.documentElement.dataset.pageTurn = 'opening';
-  const animations = turn.panels.map((panel, index) =>
-    panel.animate(
-      [
-        { transform: 'translateX(0)' },
-        { transform: `translateX(${index === 0 ? '-101%' : '101%'})` },
-      ],
-      { duration: 350, easing: 'cubic-bezier(.44, 0, .20, 1)', fill: 'both' },
-    ),
-  );
-  turn.animations.push(...animations);
-  void Promise.all(animations.map((animation) => animation.finished)).then(
+  const animation = draw(turn.stroke, 0, 520, 'cubic-bezier(.5, 0, .3, 1)');
+  turn.animations.push(animation);
+  void animation.finished.then(
     () => clear(turn),
     () => {},
   );
@@ -106,14 +105,14 @@ function open(turn: PageTurn) {
 export function startPageTurn(pathname: string, action: () => void) {
   const path = routePath(pathname);
   const from = routePath(location.pathname);
-  const panels = [...document.querySelectorAll<HTMLElement>('.page-turn-panel')];
+  const stroke = document.querySelector<HTMLElement>('.page-turn-stroke');
   if (
     !canMove() ||
     !publicRoute(from) ||
     !publicRoute(path) ||
     providerFitPaths.includes(path) ||
     from === path ||
-    panels.length !== 2
+    !stroke
   )
     return false;
 
@@ -134,7 +133,7 @@ export function startPageTurn(pathname: string, action: () => void) {
     navigate: action,
     navigated: false,
     opening: false,
-    panels,
+    stroke,
     animations: [],
     listeners: new AbortController(),
     watchdog: 0,
@@ -152,19 +151,11 @@ export function startPageTurn(pathname: string, action: () => void) {
   window.addEventListener('popstate', () => clear(turn), { signal });
   window.matchMedia(motionPreference).addEventListener('change', finish, { signal });
   document.addEventListener('visibilitychange', finish, { signal });
-  turn.watchdog = window.setTimeout(finish, 1000);
+  turn.watchdog = window.setTimeout(finish, 1600);
 
-  const animations = panels.map((panel, index) =>
-    panel.animate(
-      [
-        { transform: `translateX(${index === 0 ? '-101%' : '101%'})` },
-        { transform: 'translateX(0)' },
-      ],
-      { duration: 150, easing: 'cubic-bezier(.36, 0, .25, 1)', fill: 'both' },
-    ),
-  );
-  turn.animations.push(...animations);
-  void Promise.all(animations.map((animation) => animation.finished)).then(
+  const animation = draw(stroke, -1, 380, 'cubic-bezier(.6, .05, .4, 1)');
+  turn.animations.push(animation);
+  void animation.finished.then(
     () => navigate(turn),
     () => {},
   );
@@ -181,10 +172,10 @@ export function completePageNavigation(from: string, pathname: string) {
   }
 
   // Reveal a committed page after the fonts and the visible artwork have settled.
-  const timeout = window.setTimeout(() => open(turn), 240);
+  const timeout = window.setTimeout(() => open(turn), 420);
   void Promise.all([
     readyArtwork(),
-    new Promise<void>((resolve) => window.setTimeout(resolve, 85)),
+    new Promise<void>((resolve) => window.setTimeout(resolve, 90)),
   ]).then(() => {
     window.clearTimeout(timeout);
     open(turn);

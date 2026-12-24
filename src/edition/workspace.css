@@ -8,7 +8,7 @@
   --ws-muted: #cdbb9d;
   --ws-gold: #e3b866;
   --ws-pink: #ff3d8b;
-  --ws-cloth: radial-gradient(92% 62% at 50% 47%, #2c211b 0%, #1b1411 52%, #0f0b0a 100%);
+  --ws-cloth: var(--cloth);
   --ws-title: var(--fs-title);
   --ws-read: var(--fs-body);
   --ws-small: var(--fs-small);
@@ -382,8 +382,9 @@
 .ws-threads {
   position: relative;
   isolation: isolate;
-  padding-block: clamp(72px, 8.4vw, 136px);
-  overflow: clip;
+  z-index: 1;
+  padding-block: clamp(116px, 12.4vw, 206px);
+  overflow-x: clip;
   background: var(--ws-cloth);
   color: var(--ws-cream);
 }
@@ -391,13 +392,11 @@
   content: '';
   position: absolute;
   z-index: -1;
-  top: 0;
-  right: 0;
-  width: min(62vw, 960px);
-  aspect-ratio: 760 / 270;
-  background: var(--art-brush) no-repeat 0 0 / 100% 100%;
-  transform: scale(-1, 1);
-  opacity: 0.5;
+  top: clamp(18px, 3vw, 56px);
+  right: -13vw;
+  width: 32vw;
+  aspect-ratio: 1400 / 701;
+  background: url('/assets/film/brush-b.webp') 0 0 / 100% 100% no-repeat;
   pointer-events: none;
 }
 .ws-threads .ws-section-head > p:last-child {
@@ -643,7 +642,7 @@
 
 .ws-deck {
   overflow-x: clip;
-  padding-block: clamp(72px, 8.4vw, 136px);
+  padding-block: clamp(104px, 10.4vw, 172px);
   background: var(--ws-paper) url('/assets/editorial/paper.webp') repeat;
 }
 .ws-deck .ws-section-head > p:last-child {
@@ -853,8 +852,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
   gap: clamp(36px, 5vw, 96px);
-  padding: clamp(80px, 9vw, 150px) max(var(--counter-gutter), (100% - 1512px) / 2);
-  overflow: clip;
+  z-index: 1;
+  padding: clamp(116px, 12vw, 200px) max(var(--counter-gutter), (100% - 1512px) / 2)
+    clamp(80px, 9vw, 150px);
+  overflow-x: clip;
   background: var(--ws-cloth);
   color: var(--ws-cream);
 }

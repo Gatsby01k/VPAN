@@ -1,13 +1,18 @@
 /* The foot of every page: one line, two ways to write, four short lists and the tag. */
 .counter-footer {
-  position: relative;
-  overflow: clip;
-  background: #0b0b09;
-  color: #f4e8d4;
+  z-index: 0;
+  padding-top: clamp(24px, 4vw, 70px);
   font: 500 var(--fs-body) / 1.4 var(--counter-sans);
-  --protocol-accent: #ff3d8b;
-  --btn-hover: var(--counter-ivory);
-  --btn-hover-text: var(--counter-ink);
+}
+/* A page that ends on the cloth runs straight into it. */
+#main:has([data-end='cloth']) + .counter-footer {
+  padding-top: 0;
+}
+#main:has([data-end='cloth']) + .counter-footer > .torn {
+  display: none;
+}
+.counter-footer-inner {
+  position: relative;
 }
 .counter-footer a:not(.btn) {
   color: inherit;
@@ -106,19 +111,6 @@
 .foot-base button:is(:hover, :focus-visible) {
   color: #ff9abe;
 }
-/* The tag bleeds off both edges and the foot of the page; only its last drips are lost. */
-.foot-tag {
-  height: 43vw;
-  margin-top: clamp(4px, 0.8vw, 12px);
-  pointer-events: none;
-}
-.foot-tag img {
-  display: block;
-  width: 101%;
-  max-width: none;
-  height: auto;
-  margin-left: -0.5%;
-}
 @media (max-width: 900px) {
   .foot-top {
     grid-template-columns: minmax(0, 1fr);
@@ -135,10 +127,5 @@
   }
   .foot-base > * {
     min-height: 48px;
-  }
-}
-@media (forced-colors: active) {
-  .foot-tag {
-    display: none;
   }
 }

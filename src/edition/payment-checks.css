@@ -1,155 +1,115 @@
 .payment-checks {
-  display: grid;
-  grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr);
-  gap: clamp(75px, 10vw, 160px);
-  align-items: center;
   width: var(--counter-span);
-  margin: auto;
-  padding: clamp(42px, 4.7vw, 78px) 0;
+  margin-inline: auto;
+  padding-block: clamp(110px, 12vw, 210px) clamp(56px, 6vw, 110px);
 }
-.payment-checks .world-label {
-  display: flex;
+.payment-checks .choice {
+  margin-top: clamp(40px, 5.4vw, 96px);
+}
+.checks-list {
+  margin-top: clamp(26px, 3vw, 54px);
+  border-bottom: 1px solid var(--counter-rule);
+}
+.checks-list a {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) auto;
+  gap: 6px clamp(24px, 4vw, 80px);
   align-items: center;
-  gap: 13px;
-  margin-bottom: 20px;
+  padding-block: clamp(20px, 2.1vw, 36px) clamp(22px, 2.4vw, 42px);
+  border-top: 1px solid var(--counter-rule);
+  color: inherit;
+  text-decoration: none;
 }
-.payment-checks .world-label::before {
-  width: 40px;
-  height: 4px;
-  margin: 0;
-  border-width: 1px 0;
-  border-radius: 0;
-}
-.counterpart-home .payment-checks h2 {
-  font-size: var(--fs-title);
-}
-.checks-lead {
-  margin: 17px 0 22px;
-  color: #493628;
-  font-size: var(--fs-body);
-  max-width: 55ch;
-}
-.payment-checks fieldset {
-  display: flex;
-}
-.payment-checks legend {
-  margin-bottom: 10px;
-  font-weight: 680;
-  font-size: var(--fs-body);
-}
-.payment-checks label {
-  display: flex;
-  max-width: 65%;
+.checks-list strong {
   position: relative;
-  cursor: pointer;
+  justify-self: start;
+  font: 440 clamp(2.6rem, 6vw, 7.2rem) / 0.96 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.045em;
 }
-.payment-checks label input {
+.checks-list strong:lang(ru) {
+  font-size: clamp(2.4rem, 5.2vw, 6.4rem);
+  font-weight: 540;
+  letter-spacing: -0.035em;
+}
+/* The cord runs under the market the reader is about to open. */
+.checks-list strong::after {
+  content: '';
   position: absolute;
-  opacity: 0;
+  right: 0;
+  bottom: -0.13em;
+  left: 0;
+  height: max(8px, 0.1em);
+  background: url('/assets/film/cord.webp') 0 50% / auto 100% repeat-x;
+  clip-path: inset(-6px 100% -6px 0);
+  transition: clip-path 0.7s var(--counter-tension);
 }
-.payment-checks label span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 46px;
-  border: 1px solid #9b7147a6;
-  padding: 8px clamp(15px, 1.75vw, 26px);
-  font-size: var(--fs-body);
-  font-weight: 680;
-  line-height: 1.25;
-  text-align: center;
+.checks-list a:is(:hover, :focus-visible) strong::after {
+  clip-path: inset(-6px 0 -6px 0);
 }
-.payment-checks input:checked + span {
-  background: #251b15;
-  color: #fff2de;
-  border-color: #251b15;
+.checks-list em {
+  color: var(--counter-mark);
+  font-weight: 400;
 }
-.payment-checks input:focus-visible + span {
-  outline: 2px solid var(--counter-mark);
-  outline-offset: 3px;
+.checks-list span {
+  color: #6b563f;
+  font: 560 clamp(1.06rem, 1.4vw, 1.6rem) / 1.35 var(--counter-sans);
+  text-wrap: balance;
+  animation: checks-turn 0.42s var(--counter-tension) both;
+}
+.checks-list span[data-found] {
+  color: var(--counter-ink);
+}
+@keyframes checks-turn {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+}
+.checks-list svg {
+  width: clamp(26px, 3vw, 46px);
+  height: auto;
+  color: var(--counter-mark);
+  stroke-width: 1.4;
 }
 .checks-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 22px;
-  margin-top: 14px;
+  gap: 0 30px;
+  margin-top: 16px;
 }
 .checks-links a {
   display: flex;
+  gap: 6px;
   align-items: center;
-  gap: 4px;
-  font-size: var(--fs-body);
-  font-weight: 660;
-  color: var(--counter-mark);
   min-height: 44px;
+  color: var(--counter-mark);
+  font-weight: 650;
 }
 .checks-links a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.checks-list a {
-  display: grid;
-  grid-template-columns: 24% 1fr auto;
-  align-items: center;
-  gap: clamp(8px, 1.1vw, 18px);
-  border-block-start: 1px solid #90603b77;
-  padding: 6px 6px 6px 0;
-}
-.checks-list a:last-child {
-  border-bottom: 1px solid #90603b77;
-}
-.checks-list .country-impression {
-  height: auto;
-  transition: transform 0.5s var(--ed-ease);
-}
-.checks-list strong {
-  font: 540 var(--fs-heading)/1.3 var(--counter-display);
-  letter-spacing: -0.04em;
-}
-.checks-list em,
-.checks-list a > svg:last-child {
-  color: var(--counter-mark);
-}
-.checks-list span {
-  display: block;
-  margin: 4px 0;
-  font-size: var(--fs-body);
-  color: #564437;
-}
-.checks-list a:is(:hover, :focus-visible) .country-impression {
-  transform: scale(1.065) rotate(-6deg);
-}
-.checks-list a:is(:hover, :focus-visible) strong {
-  color: var(--counter-mark);
-}
-@media (max-width: 960px) {
-  .payment-checks {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 610px;
-    gap: 18px;
+@media (max-width: 740px) {
+  .checks-list a {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
-}
-@media (max-width: 540px) {
-  .payment-checks label {
-    flex: auto;
+  .checks-list strong,
+  .checks-list strong:lang(ru) {
+    font-size: 11.6vw;
   }
-  .payment-checks label span {
-    width: 100%;
-    padding: 7px 10px;
-  }
-  .checks-links {
-    gap: 0 12px;
-    margin-top: 9px;
-  }
-  .checks-list strong {
-    font-size: var(--fs-heading);
+  .checks-list strong:lang(ru) {
+    font-size: 10vw;
   }
   .checks-list span {
-    font-size: var(--fs-body);
+    grid-row: 2;
+    margin-top: 10px;
   }
 }
-@media (forced-colors: active) {
-  .payment-checks input:checked + span {
-    outline: 2px solid Highlight;
+@media (prefers-reduced-motion: reduce) {
+  .checks-list strong::after,
+  .checks-list span {
+    animation: none;
+    transition: none;
   }
 }

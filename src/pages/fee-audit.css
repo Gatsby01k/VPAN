@@ -1,10 +1,11 @@
-/* ── Fee audit: a month on paper beside the dark ticket that prices it ───────────────────────
-   The inputs are cards on the paper, the result is the ink ticket the deal simulator also uses,
-   held in view while the fields scroll by on a wide screen. Figures always use lining digits:
-   the display face in Russian draws old-style ones otherwise. */
+/* ── Fee audit: a month written on paper beside the window that prices it ─────────────────────
+   A number is written on a ruled line, the way the deal simulator takes one, and the result shows
+   through the torn window, held in view while the fields scroll by on a wide screen. Figures
+   always use lining digits: the display face in Russian draws old-style ones otherwise. */
 .audit {
   --audit-line: #b08a5c66;
-  padding-block: clamp(40px, 6vw, 96px) clamp(56px, 7vw, 112px);
+  --control-radius: 0;
+  padding-block: clamp(64px, 7.4vw, 136px) clamp(40px, 4vw, 72px);
 }
 .audit-inner {
   width: var(--counter-span);
@@ -12,39 +13,39 @@
 }
 .audit-console {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: clamp(24px, 4vw, 64px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+  gap: clamp(48px, 6.4vw, 124px);
   align-items: start;
 }
 
 /* Inputs */
-.audit-card {
-  padding: clamp(20px, 2.4vw, 36px);
-  border: 1px solid var(--audit-line);
-  background: #fff8eb99;
-}
 .audit-card + .audit-card {
-  margin-top: clamp(16px, 1.6vw, 24px);
+  margin-top: clamp(64px, 6.6vw, 120px);
 }
 .audit-card-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 16px;
 }
 .audit-card h2 {
   display: flex;
   align-items: baseline;
-  gap: 0.45em;
+  gap: 0.3em;
   margin: 0;
-  font: 520 var(--fs-heading) / 1 var(--counter-display);
+  font: 440 clamp(2.7rem, 4.7vw, 5.5rem) / 0.94 var(--counter-display);
   font-variant-numeric: lining-nums;
+  letter-spacing: -0.045em;
+}
+.audit-card h2:lang(ru) {
+  font-size: clamp(2.4rem, 4vw, 4.8rem);
+  font-weight: 540;
   letter-spacing: -0.035em;
 }
 .audit-step {
   color: var(--counter-mark);
   font-style: italic;
-  font-weight: 480;
+  font-weight: 400;
 }
 .audit-currency {
   display: flex;
@@ -58,58 +59,69 @@
   font: 650 var(--fs-small) / 1 var(--counter-sans);
 }
 .audit-hint {
-  max-width: 46em;
-  margin: 10px 0 0;
-  color: var(--counter-dim);
-  font: 500 var(--fs-small) / 1.5 var(--counter-sans);
+  max-width: 34em;
+  margin: 16px 0 0;
+  color: #4b3a2c;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 .audit-fields {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px 16px;
-  margin-top: 18px;
+  gap: 22px clamp(18px, 2vw, 34px);
+  margin-top: clamp(24px, 2.4vw, 40px);
 }
 .audit-field {
   display: grid;
-  align-content: start;
-  gap: 6px;
+  grid-template-rows: 1fr auto;
+  align-items: end;
+  gap: 2px;
   min-width: 0;
   color: var(--counter-dim);
   font: 650 var(--fs-small) / 1.3 var(--counter-sans);
 }
 .audit-input {
+  position: relative;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   min-width: 0;
-  min-height: 48px;
-  overflow: hidden;
-  border: 1px solid var(--control-line);
-  border-radius: var(--control-radius);
-  background: var(--surface);
+  min-height: 52px;
+  border-bottom: 1px solid #a6937a;
 }
-.audit-input:focus-within {
-  outline: 2px solid var(--counter-thread);
-  outline-offset: 1px;
+/* The cord runs under the figure being written. */
+.audit-input::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  left: 0;
+  height: 11px;
+  background: url('/assets/film/cord.webp') 0 50% / auto 100% repeat-x;
+  clip-path: inset(-4px 100% -4px 0);
+  transition: clip-path 0.5s var(--counter-tension);
+}
+.audit-input:focus-within::after {
+  clip-path: inset(-4px 0 -4px 0);
 }
 .audit-input input {
   flex: 1;
   width: 0;
   min-width: 0;
-  align-self: stretch;
-  padding: 0 12px;
+  height: 52px;
+  padding: 0;
   border: 0;
   outline: 0;
   background: transparent;
   color: var(--counter-ink);
-  font: 650 var(--fs-body) / 1 var(--counter-sans);
+  font: 460 clamp(1.55rem, 1.9vw, 2.2rem) / 1 var(--counter-display);
   font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.03em;
 }
 .audit-input input::placeholder {
-  color: #75664f;
-  font-weight: 500;
+  color: #85745d;
 }
 .audit-input i {
-  padding-right: 12px;
+  padding-left: 8px;
   color: var(--counter-dim);
   font: 600 var(--fs-small) / 1 var(--counter-sans);
   font-style: normal;
@@ -117,15 +129,14 @@
 }
 .audit-field[data-problem] .audit-input {
   border-color: var(--counter-mark);
-  box-shadow: inset 0 0 0 1px var(--counter-mark);
+  box-shadow: inset 0 -1px 0 var(--counter-mark);
 }
 .audit-field small {
   color: var(--counter-mark);
   font: 650 var(--fs-small) / 1.3 var(--counter-sans);
 }
 .audit-more {
-  margin-top: 14px;
-  border-top: 1px solid var(--audit-line);
+  margin-top: 18px;
 }
 .audit-more summary {
   display: flex;
@@ -155,30 +166,29 @@
   content: '−';
 }
 .audit-more > .audit-fields {
-  margin-top: 4px;
+  margin-top: 10px;
 }
 
-/* Offers: each a lettered strip under the month. */
+/* Offers: each opens with its letter, large, and its name on the line beside it. */
 .audit-offer-list {
   display: grid;
-  gap: 14px;
-  margin: 18px 0 0;
+  gap: clamp(36px, 3.6vw, 60px);
+  margin: clamp(26px, 2.8vw, 46px) 0 0;
   padding: 0;
   list-style: none;
 }
 .audit-offer {
-  padding: 16px 16px 4px;
-  border-left: 3px solid var(--counter-thread);
-  background: #f4ead980;
+  padding-top: clamp(18px, 1.8vw, 28px);
+  border-top: 1px solid var(--audit-line);
 }
 .audit-offer-head {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: clamp(14px, 1.4vw, 24px);
 }
 .audit-offer-letter {
   color: var(--counter-mark);
-  font: italic 520 var(--fs-heading) / 1 var(--counter-display);
+  font: italic 400 clamp(2.8rem, 4.2vw, 4.8rem) / 0.8 var(--counter-display);
   font-variant-numeric: lining-nums;
 }
 .audit-offer-name {
@@ -187,59 +197,59 @@
 }
 .audit-offer-name input {
   width: 100%;
-  min-height: 44px;
+  min-height: 52px;
   padding: 0;
   border: 0;
-  border-bottom: 1px dashed #92623573;
+  border-bottom: 1px dashed #9262359e;
   background: transparent;
   color: var(--counter-ink);
-  font: 520 clamp(1.125rem, 1rem + 0.5vw, 1.375rem) / 1 var(--counter-display);
+  font: 460 clamp(1.55rem, 2.1vw, 2.5rem) / 1 var(--counter-display);
   font-variant-numeric: lining-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 .audit-offer-name input:focus-visible {
-  outline: 2px solid var(--counter-thread);
-  outline-offset: 2px;
+  outline: 0;
+  border-bottom: 2px solid var(--counter-thread);
 }
 .audit-offer .audit-fields {
-  margin-top: 12px;
+  margin-top: 20px;
 }
 .audit-add {
-  margin-top: 16px;
+  margin-top: 28px;
 }
 
-/* The ticket */
+/* The window */
 .audit-output {
   position: sticky;
-  top: calc(var(--counter-header-height) + 16px);
+  top: calc(var(--counter-header-height) + 28px);
 }
 .audit-rate {
-  margin: 20px 0 0;
-  color: #fff3df;
-  font: 500 clamp(3.5rem, 1.8rem + 4.6vw, 6.25rem) / 0.9 var(--counter-display);
+  margin: 0.03em 0 0 -0.045em;
+  font: 440 min(35cqi, 104cqi / (var(--digits) * 0.52)) / 0.92 var(--counter-display);
   font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
 }
 .audit-rate-note {
-  margin: 12px 0 0;
-  color: #e9d6b8;
-  font: 500 var(--fs-body) / 1.45 var(--counter-sans);
+  margin-top: 6px;
+  color: #e7d6bd;
+  line-height: 1.45;
 }
 .audit-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px 24px;
-  margin: 24px 0 0;
-  padding-top: 20px;
-  border-top: 1px solid #e6bb7852;
+  margin: clamp(22px, 5cqi, 40px) 0 0;
+  padding-top: clamp(18px, 4cqi, 32px);
+  border-top: 1px solid rgb(248 239 225 / 0.24);
 }
 .audit-stats dt {
-  color: #d8bf98;
+  color: #d9c9b2;
   font: 600 var(--fs-small) / 1.3 var(--counter-sans);
 }
 .audit-stats dd {
   margin: 4px 0 0;
-  font: 520 clamp(1.25rem, 1rem + 1vw, 1.875rem) / 1.05 var(--counter-display);
+  font: 450 clamp(1.45rem, 5.8cqi, 2.4rem) / 1.05 var(--counter-display);
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
@@ -260,8 +270,8 @@
   margin: 0 0 0 auto;
 }
 .audit-threshold {
-  margin: 18px 0 0;
-  color: #e3cfae;
+  margin-top: 22px;
+  color: #d9c9b2;
   font: 500 var(--fs-small) / 1.5 var(--counter-sans);
 }
 .audit-threshold b {
@@ -271,15 +281,30 @@
 .audit-threshold[data-over] b {
   color: #ff8fbc;
 }
-.audit-ranking {
-  margin-top: 26px;
-  padding-top: 20px;
-  border-top: 1px solid #e6bb7852;
+.audit-ranking,
+.audit-levers {
+  margin-top: clamp(26px, 6cqi, 48px);
+  padding-top: clamp(22px, 5cqi, 40px);
+  border-top: 1px solid rgb(248 239 225 / 0.24);
+}
+.audit-mark {
+  margin-top: 10px;
+  color: #d9c9b2;
+  font: 500 var(--fs-small) / 1.4 var(--counter-sans);
+}
+.audit-mark::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 14px;
+  margin-right: 9px;
+  background: #f8efe1;
+  vertical-align: -2px;
 }
 .audit-ranking ol {
   display: grid;
-  gap: 16px;
-  margin: 14px 0 0;
+  gap: 26px;
+  margin: 22px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -298,13 +323,13 @@
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
-  font: 520 clamp(1.125rem, 1rem + 0.5vw, 1.375rem) / 1.1 var(--counter-display);
+  font: 450 clamp(1.3rem, 4.8cqi, 2rem) / 1.15 var(--counter-display);
   font-variant-numeric: lining-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .audit-ranking strong {
-  font: 520 clamp(1.25rem, 1rem + 0.8vw, 1.75rem) / 1 var(--counter-display);
+  font: 450 clamp(1.7rem, 7cqi, 2.9rem) / 1 var(--counter-display);
   font-variant-numeric: lining-nums tabular-nums;
 }
 .audit-delta {
@@ -317,47 +342,40 @@
 .audit-ranking li[data-direction='costs'] .audit-delta {
   color: #ff8fbc;
 }
-.audit-ranking li[data-direction='costs'] .ink-bar > span:first-child {
-  background: linear-gradient(90deg, #c2185b, #ff4c96);
-}
 .audit-ranking small {
-  color: #cdb592;
+  color: #d9c9b2;
   font: 500 var(--fs-small) / 1.4 var(--counter-sans);
-}
-.audit-levers {
-  margin-top: 26px;
-  padding-top: 20px;
-  border-top: 1px solid #e6bb7852;
 }
 .audit-levers ol {
   display: grid;
-  gap: 12px;
-  margin: 14px 0 0;
+  gap: 16px;
+  margin: 22px 0 0;
   padding: 0;
   list-style: none;
   counter-reset: lever;
 }
 .audit-levers li {
   position: relative;
-  padding-left: 30px;
-  color: #f3e3c9;
-  font: 500 var(--fs-small) / 1.55 var(--counter-sans);
+  padding-left: 40px;
+  color: #f0e3cf;
+  line-height: 1.5;
+  text-wrap: pretty;
   counter-increment: lever;
 }
 .audit-levers li::before {
   content: counter(lever);
   position: absolute;
   left: 0;
-  top: -0.1em;
-  color: #ff4c96;
-  font: italic 520 1.25rem / 1.2 var(--counter-display);
+  top: -0.02em;
+  color: #ff5c9f;
+  font: italic 440 2rem / 0.85 var(--counter-display);
   font-variant-numeric: lining-nums;
 }
 .audit-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 18px;
+  margin-top: clamp(44px, 4.4vw, 76px);
 }
 .audit-privacy {
   flex-basis: 100%;
@@ -368,55 +386,81 @@
 
 /* Paid sourcing, method and the related tools under the console. */
 .audit-offer-block {
-  margin-top: clamp(48px, 6vw, 96px);
-  border: 1px solid var(--audit-line);
-  background: linear-gradient(#e8d6b8e6, #e8d6b8e6), url('/assets/editorial/paper.webp');
+  position: relative;
+  margin-top: clamp(84px, 9vw, 168px);
+  padding-top: clamp(48px, 5.4vw, 96px);
+}
+.audit-offer-block > .cord {
+  position: absolute;
+  top: 0;
+  right: calc(50% - 50vw);
+  left: calc(50% - 50vw);
 }
 .audit-offer-block-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 16px clamp(18px, 3vw, 48px);
-  padding: clamp(22px, 3vw, 42px);
+  align-items: end;
+  gap: 24px clamp(24px, 5vw, 96px);
 }
 .audit-offer-block h2 {
   margin: 0;
-  font: 520 var(--fs-heading) / 1.05 var(--counter-display);
-  font-variant-numeric: lining-nums;
+  font: 440 clamp(2.8rem, 6vw, 7rem) / 0.92 var(--counter-display);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.audit-offer-block h2:lang(ru) {
+  font-size: clamp(2.5rem, 5vw, 6rem);
+  font-weight: 540;
   letter-spacing: -0.035em;
 }
-.audit-offer-block p {
-  max-width: 68ch;
-  margin: 10px 0 0;
-  color: #4d3d2f;
-  line-height: 1.6;
+.audit-offer-block h2 em {
+  color: var(--counter-mark);
+  font-weight: 400;
+}
+.audit-offer-block-head p {
+  max-width: 38em;
+  margin: clamp(16px, 1.8vw, 28px) 0 0;
+  color: #4b3a2c;
+  text-wrap: pretty;
 }
 .fee-request[hidden] {
   display: none;
 }
 .fee-request:not([hidden]) {
-  padding: clamp(18px, 3vw, 42px);
+  margin-top: clamp(28px, 3vw, 48px);
+  padding: 0;
   border: 0;
-  border-top: 1px solid var(--audit-line);
-  border-radius: 0;
-  background: #fff8eb8c;
+  background: none;
 }
 .fee-request .route-input-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .audit-method {
-  margin-top: clamp(28px, 3vw, 44px);
+  margin-top: clamp(56px, 6vw, 104px);
   border-top: 1px solid var(--audit-line);
   border-bottom: 1px solid var(--audit-line);
 }
 .audit-method summary {
   display: flex;
   align-items: center;
-  min-height: 56px;
+  justify-content: space-between;
+  min-height: 76px;
   cursor: pointer;
   font: 520 var(--fs-heading) / 1.1 var(--counter-display);
   font-variant-numeric: lining-nums;
   letter-spacing: -0.03em;
+  list-style: none;
+}
+.audit-method summary::-webkit-details-marker {
+  display: none;
+}
+.audit-method summary::after {
+  content: '+';
+  color: var(--counter-mark);
+  font: 400 2.4rem / 1 var(--counter-display);
+}
+.audit-method[open] summary::after {
+  content: '−';
 }
 .audit-method > :is(ul, p) {
   max-width: 78ch;
@@ -476,6 +520,11 @@
     flex-wrap: wrap;
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .audit-input::after {
+    transition: none;
+  }
+}
 @media (max-width: 330px) {
   .audit-fields {
     grid-template-columns: minmax(0, 1fr);
@@ -511,11 +560,9 @@
     font: 600 12px / 1.4 var(--counter-sans);
   }
   body[data-print-audit] .ink-ticket {
-    max-width: 640px;
     margin: auto;
-    break-inside: avoid;
-    box-shadow: none;
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
+  }
+  body[data-print-audit] .audit-rate {
+    font-size: 6.4rem;
   }
 }

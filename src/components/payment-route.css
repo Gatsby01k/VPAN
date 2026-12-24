@@ -1,94 +1,47 @@
+/* ── The route planner ─────────────────────────────────────────────────────────
+   The choices are written on the page; the plan shows through a window torn in it. */
 .payment-route-planner {
-  --control-radius: 4px;
+  --control-radius: 0;
   --surface: #fffdf7;
-  --surface-soft: #f2ecdf;
+  --surface-soft: transparent;
   --control-line: #a6937a;
-  background: linear-gradient(#fcf8ef4a, #f9f4e94a);
-  border-bottom: 1px solid var(--counter-rule);
-  padding-block: clamp(36px, 6.5vw, 100px);
+  padding-block: clamp(56px, 6vw, 110px) clamp(120px, 13vw, 230px);
 }
 .route-planner-inner {
   width: var(--counter-span);
-  max-width: 1380px;
-  display: grid;
-  gap: clamp(16px, 2.4vw, 30px);
-}
-.route-planner-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 14px clamp(20px, 5vw, 80px);
-}
-.route-planner-heading .world-label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.route-planner-heading .world-label::before {
-  display: none;
-}
-.route-planner-heading > p {
-  max-width: 43ch;
-  margin: 0;
-  color: var(--counter-dim);
+  margin-inline: auto;
 }
 .route-console {
   display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
-  border: 1px solid var(--counter-rule);
-  background: #faf0de;
-  border-radius: 3px;
-  box-shadow: 0 12px 40px #3c28150c;
-  overflow: hidden;
-}
-.route-inputs,
-.route-result {
-  min-width: 0;
-  padding: clamp(15px, 3vw, 42px);
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: clamp(44px, 6vw, 116px);
+  align-items: start;
+  margin-top: clamp(44px, 5.4vw, 96px);
 }
 .route-inputs {
+  position: sticky;
+  top: calc(var(--counter-header-height) + 24px);
   display: grid;
-  grid-template-rows: repeat(4, auto) 1fr;
-  align-items: start;
-  gap: clamp(18px, 2vw, 29px);
+  gap: clamp(22px, 2.2vw, 36px);
+  min-width: 0;
   font-size: var(--fs-body);
 }
-.route-regions {
-  display: flex;
-  align-self: end;
-  flex-wrap: wrap;
-  gap: 0 clamp(13px, 1.5vw, 28px);
-  padding-top: 10px;
-  border-top: 1px solid var(--counter-rule);
-}
-.route-regions a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  font: 680 var(--fs-small)/1.3 var(--counter-sans);
-  color: var(--counter-mark);
-}
-.route-regions a:is(:hover, :focus-visible) {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.route-presets {
+.route-presets,
+.route-flow {
+  min-width: 0;
+  margin: 0;
   padding: 0;
   border: 0;
-  margin: 0;
-  min-width: 0;
 }
-.route-presets legend {
-  margin: 0 0 9px;
+:is(.route-presets, .route-flow) legend {
+  margin: 0 0 10px;
   padding: 0;
   font-weight: 680;
 }
 .route-examples {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 .route-examples button {
   text-align: start;
@@ -96,43 +49,34 @@
 .route-examples button span {
   color: var(--counter-mark);
 }
+.route-examples button[aria-pressed='true'] span {
+  color: inherit;
+}
 .route-inputs .route-input-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 22px;
 }
 .route-select-label {
   display: grid;
-  align-content: start;
   gap: 8px;
+  align-content: start;
   min-width: 0;
   font-weight: 680;
 }
 .route-inputs select {
   width: 100%;
   min-width: 0;
-  min-height: 44px;
+  min-height: 52px;
   padding-block: 8px;
   color: var(--counter-ink);
   font: inherit;
   font-weight: 500;
 }
-.route-flow {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.route-flow legend {
-  margin-bottom: 6px;
-  font-weight: 680;
-}
+/* Three ways the money goes, on one ruled line; the cord marks the chosen one. */
 .route-flow > div {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 3px;
-  padding: 3px;
-  border: 1px solid var(--control-line);
-  border-radius: var(--control-radius);
-  background: var(--surface-soft);
+  border-bottom: 1px solid var(--control-line);
 }
 .route-flow label {
   position: relative;
@@ -149,24 +93,37 @@
   cursor: pointer;
 }
 .route-flow span {
+  position: relative;
   display: grid;
-  place-content: center;
-  min-height: 44px;
-  padding: 6px 4px;
-  border-radius: 5px;
-  color: var(--counter-ink);
-  font: 690 var(--fs-small)/1.25 var(--counter-sans);
-  text-align: center;
+  align-content: center;
+  min-height: 56px;
+  padding: 6px 8px 10px 0;
+  color: #6b563f;
+  font: 600 var(--fs-body) / 1.25 var(--counter-sans);
   text-wrap: balance;
+  transition: color 0.3s;
+}
+.route-flow span::after {
+  content: '';
+  position: absolute;
+  right: 10px;
+  bottom: -6px;
+  left: 0;
+  height: 11px;
+  background: url('/assets/film/cord.webp') 0 50% / auto 100% repeat-x;
+  clip-path: inset(-4px 100% -4px 0);
+  transition: clip-path 0.5s var(--counter-tension);
+}
+.route-flow input:checked + span {
+  color: var(--counter-ink);
+}
+.route-flow input:checked + span::after {
+  clip-path: inset(-4px 0 -4px 0);
 }
 @media (hover: hover) {
   .route-flow input:not(:checked):hover + span {
-    background: var(--surface);
+    color: var(--counter-mark);
   }
-}
-.route-flow input:checked + span {
-  background: var(--counter-ink);
-  color: #fff9ef;
 }
 .route-flow input:focus-visible + span {
   outline: 2px solid var(--counter-mark);
@@ -178,23 +135,19 @@
     outline-offset: -2px;
   }
 }
+
+/* The plan. */
 .route-result {
+  container-type: inline-size;
   display: grid;
+  gap: clamp(22px, 2.4vw, 38px);
   align-content: start;
   justify-items: start;
-  gap: 21px;
-  --protocol-accent: #ffc0d2;
-  background: #231b18;
-  color: #fcf2df;
+  min-width: 0;
+  padding: clamp(34px, 4.2vw, 76px) clamp(24px, 4.2vw, 76px) clamp(28px, 3.4vw, 62px);
 }
 .route-result-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(86px, 26%);
-  gap: 10px;
-  align-items: center;
   width: 100%;
-  padding-bottom: 19px;
-  border-bottom: 1px solid #efd2a857;
 }
 .route-result-header p,
 .route-result h3,
@@ -202,143 +155,117 @@
   margin: 0;
 }
 .route-result-label {
-  color: #f1c889;
-  font: 600 var(--fs-small)/1.4 var(--counter-meta);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
+  color: #ff9abe;
+  font: 650 var(--fs-body) / 1.3 var(--counter-sans);
 }
 .route-result h3 {
-  margin-block: 8px;
-  font: 530 var(--fs-heading)/1.06 var(--counter-display);
-  letter-spacing: -0.02em;
+  margin: 0.08em 0 0.16em -0.03em;
+  font: 440 min(21cqi, 88cqi / (var(--letters) * 0.5)) / 0.92 var(--counter-display);
+  letter-spacing: -0.045em;
+  animation: route-turn 0.6s var(--counter-tension) both;
 }
-.route-result h3 span {
-  color: #f1c889;
-  font: 670 var(--fs-small)/1.28 var(--counter-meta);
-  letter-spacing: 0.11em;
-  white-space: nowrap;
+.route-result h3:lang(ru) {
+  font-weight: 540;
+  letter-spacing: -0.035em;
+}
+@keyframes route-turn {
+  from {
+    opacity: 0;
+    transform: translateY(0.18em);
+  }
 }
 .route-result-scope {
-  color: #f2d8b2;
-  font-weight: 650;
+  color: #e7d6bd;
+  font-weight: 600;
 }
-.route-imprint {
+.route-checks {
+  counter-reset: check;
+  display: grid;
+  gap: clamp(18px, 2vw, 30px);
   width: 100%;
-  justify-self: end;
+  margin: 0;
+  padding: clamp(18px, 2vw, 30px) 0 0;
+  border-top: 1px solid rgb(248 239 225 / 0.24);
+  list-style: none;
 }
-.route-imprint .country-impression {
-  display: block;
-  margin-left: auto;
-  max-height: 129px;
+.route-checks li {
+  counter-increment: check;
+  display: grid;
+  grid-template-columns: clamp(38px, 9cqi, 62px) minmax(0, 1fr);
+  align-items: baseline;
 }
-.route-imprint .country-impression-rules {
-  stroke: #d2a86d;
+.route-checks li::before {
+  content: counter(check);
+  grid-row: 1 / span 2;
+  color: #ff5c9f;
+  font: italic 460 clamp(2rem, 6.4cqi, 2.9rem) / 0.8 var(--counter-display);
+  font-variant-numeric: lining-nums;
 }
-.route-imprint .country-impression-thread {
-  stroke: #ff95b9;
+.route-checks h4 {
+  font: 700 var(--fs-body) / 1.35 var(--counter-sans);
+}
+.route-checks p {
+  grid-column: 2;
+  max-width: 36em;
+  margin-top: 4px;
+  color: #d9c9b2;
+  text-wrap: pretty;
 }
 .route-market-check {
   margin: 0;
-  color: #f5e7d4;
+  color: #f0e3cf;
 }
 .route-market-check summary {
-  min-height: 44px;
   align-content: center;
-  color: #f1c889;
+  min-height: 44px;
+  color: #ff9abe;
+  font-weight: 650;
   cursor: pointer;
-  font-weight: 680;
-  font-size: var(--fs-small);
 }
 .route-market-check p {
+  max-width: 40em;
   margin: 0;
-  font-size: var(--fs-small);
-}
-.route-checks {
-  display: grid;
-  gap: 19px;
-  padding: 0 0 0 23px;
-  margin: 0 0 0 4px;
-  list-style: none;
-  border-inline-start: 1px solid #f1c88983;
-}
-.route-checks li {
-  position: relative;
-}
-.route-checks li::before {
-  position: absolute;
-  top: 7px;
-  inset-inline-start: -28px;
-  width: 9px;
-  height: 9px;
-  border: 1px solid #f1c889;
-  background: #231b18;
-  transform: rotate(45deg);
-  content: '';
-}
-.route-checks h4 {
-  font: 700 var(--fs-body)/1.35 var(--counter-sans);
-}
-.route-checks p {
-  color: #cdc9c1;
-  font-size: var(--fs-body);
-  margin-top: 4px;
 }
 .route-result-actions {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px 22px;
   align-items: center;
-  gap: 8px 14px;
 }
 .route-profile,
 .route-small-link {
   display: inline-flex;
-  align-items: center;
   gap: 6px;
+  align-items: center;
   min-height: 44px;
-  font: 700 var(--fs-small)/1.4 var(--counter-sans);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  font: 650 var(--fs-body) / 1.4 var(--counter-sans);
+  text-decoration: underline 1px var(--counter-thread);
+  text-underline-offset: 0.3em;
 }
 .route-result :is(.route-profile, .route-small-link) {
-  color: #f1c889;
+  color: #f8efe1;
 }
-.route-result :is(a, button):focus-visible {
-  outline-color: #f1c889;
+.route-result :is(.route-profile, .route-small-link):hover {
+  color: #ff9abe;
 }
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .route-console {
     grid-template-columns: minmax(0, 1fr);
+    gap: 64px;
   }
-}
-@media (max-width: 740px) {
-  .route-planner-heading {
-    grid-template-columns: minmax(0, 1fr);
+  .route-inputs {
+    position: static;
   }
 }
 @media (max-width: 520px) {
-  .route-result,
-  .route-inputs {
-    padding: 22px 17px;
-  }
-  .route-result {
-    gap: 15px;
-  }
   .route-flow span {
-    font-size: var(--fs-small);
-    overflow-wrap: anywhere;
-  }
-  .route-checks {
-    padding-left: 18px;
-  }
-  .route-checks li::before {
-    inset-inline-start: -23px;
+    font-size: 0.95rem;
   }
 }
-@media (max-width: 425px) {
-  .route-result-header {
-    grid-template-columns: minmax(0, 1fr) 29%;
-  }
-  .route-result h3 span {
-    display: inline-block;
+@media (prefers-reduced-motion: reduce) {
+  .route-result h3,
+  .route-flow span::after {
+    animation: none;
+    transition: none;
   }
 }

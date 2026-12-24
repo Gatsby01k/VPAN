@@ -2,12 +2,14 @@ import { CounterSeal } from '../components/CounterpartArt';
 import { PartnerMessage } from '../components/PartnerMessage';
 import { ContactAddress } from '../components/ContactAddress';
 import { SignatureArrow } from '../components/ConnectionProtocol';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { initialAnswer, withMarket, withRole, type AnswerRole } from '../partnerSentence';
 import { useLocale } from '../locale';
 import { industries, label } from '../network';
 import { NLink, Arrow } from '../components/NetworkLayout';
 import { ChapterHead, PageCover } from '../edition/PageCover';
+import { TornEdges } from '../edition/TornEdges';
+import { useLivingPlate } from '../edition/living-plate';
 import { telegramUsername, telegramUrl } from '../telegram';
 import { ParticipantEconomics } from '../components/CommercialOffer';
 
@@ -67,7 +69,7 @@ const sectorMarks: Record<string, string> = {
   other: 'M16 7v22M5 18h22m-18-7 14 14m0-14L9 25',
 };
 
-// The five sticker shapes on the industries cover, one per sector.
+// The five sticker shapes on the industries cover, one for each sector.
 const burst =
   'M' +
   Array.from({ length: 24 }, (_, i) => {
@@ -87,9 +89,9 @@ const sectorBadges: Record<string, string> = {
 export function IndustryList() {
   const { language, t } = useLocale();
   return (
-    <ul className="pg-stickers">
+    <ul className="pg-index">
       {industries.map((item) => (
-        <li key={item.id} className="pg-sticker">
+        <li key={item.id}>
           <svg className="pg-badge" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
             <path className="pg-badge-shape" d={sectorBadges[item.id]} />
             <path className="pg-badge-mark" d={sectorMarks[item.id]} transform="translate(16 14)" />
@@ -219,6 +221,7 @@ export function Network() {
         </NLink>
       </PageCover>
       <section className="pg-band pg-cloth" aria-labelledby="network-path">
+        <TornEdges />
         <ChapterHead
           n="01"
           label={t('From message to introduction', 'От сообщения до знакомства')}
@@ -256,6 +259,7 @@ export function Network() {
         id="commercial-model"
         aria-labelledby="commercial-title"
       >
+        <TornEdges />
         <ChapterHead
           n="03"
           label={t('How our work is funded', 'Как оплачивается наша работа')}
@@ -300,6 +304,8 @@ export function Network() {
 export function Contact() {
   const { t } = useLocale();
   const artwork = '/assets/editorial/contact.webp';
+  const image = useRef<HTMLImageElement>(null);
+  useLivingPlate(image, 'contact', 2);
   return (
     <div className="contact-edition">
       <section className="contact-postcard" aria-labelledby="contact-title">
@@ -307,7 +313,7 @@ export function Contact() {
           <picture>
             <source media="(max-width: 740px)" srcSet="/assets/editorial/contact-720.webp" />
             <source srcSet="/assets/editorial/contact-1254.webp" />
-            <img src={artwork} alt="" width="1586" height="992" fetchPriority="high" />
+            <img ref={image} src={artwork} alt="" width="1586" height="992" fetchPriority="high" />
           </picture>
         </div>
         <div className="contact-heading">

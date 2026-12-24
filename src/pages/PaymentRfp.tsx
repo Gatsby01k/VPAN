@@ -613,7 +613,7 @@ export function PaymentRfp() {
 
             <div className="rfp-output">
               <section
-                className="ink-ticket rfp-ticket"
+                className="ink-ticket rfp-ticket window"
                 id="rfp-result"
                 aria-labelledby="rfp-result-title"
               >

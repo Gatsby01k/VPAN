@@ -76,8 +76,8 @@
     --pink: #f52688;
     --paper: #ece9e0;
     --paper-ink: #232321;
-    --body: 'Manrope Variable', sans-serif;
-    --display: 'Manrope Variable', sans-serif;
+    --body: 'Manrope Variable', 'Manrope Stand-in', 'Manrope Stand-in Android', sans-serif;
+    --display: 'Manrope Variable', 'Manrope Stand-in', 'Manrope Stand-in Android', sans-serif;
   }
   html {
     scroll-behavior: smooth;

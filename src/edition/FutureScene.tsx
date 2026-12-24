@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { countries, paymentMethodLabel } from '../network';
 import { useLocale } from '../locale';
 import type { WheelPick } from './wheel-pick';
+import { TornEdges } from './TornEdges';
 import { eras, frames, hands, pathOf, presenceOf, weave, type Hand } from './future-route';
 
 /* Where payments are heading, told as one thread: a card deposit to an operator abroad passes
@@ -200,12 +201,19 @@ export function FutureScene() {
     [t('Player', 'Игрок'), ...eras[index].hands.map(name), t('Operator', 'Оператор')].join(' → ');
 
   return (
-    <section ref={scene} className="future-scene" id="future" aria-labelledby="future-title">
-      <header className="future-head">
-        <p className="future-kicker">{t('Payments, 2030', 'Платежи, 2030')}</p>
+    <section ref={scene} className="future-scene cloth" id="future" aria-labelledby="future-title">
+      <TornEdges />
+      <header className="tool-head">
+        <p className="world-label">{t('Payments 2030', 'Платежи 2030')}</p>
         <h2 id="future-title">
-          {t('The route gets', 'Путь денег')} <em>{t('shorter.', 'короче.')}</em>
+          {t('The route', 'Путь денег')} <em>{t('gets shorter.', 'короче.')}</em>
         </h2>
+        <p className="tool-lead">
+          {t(
+            'One deposit, four routes: from a card today to an AI agent by 2030.',
+            'Один депозит, четыре маршрута: от карты сегодня до ИИ-агента к 2030 году.',
+          )}
+        </p>
       </header>
 
       <div className="future-stage" aria-hidden="true">

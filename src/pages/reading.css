@@ -40,16 +40,25 @@
 
 /* ——— The head of a guide or a notice ——— */
 .pg-cover.note-cover .pg-masthead {
-  max-width: 14em;
-  font-size: min(var(--fs-title), (100vw - var(--counter-gutter) * 2) / var(--note-word, 6) / 1.16);
-  line-height: 0.98;
+  max-width: 12.5em;
+  font-size: min(
+    clamp(2.7rem, 5.9vw, 6.8rem),
+    (100vw - var(--counter-gutter) * 2) / var(--note-word, 6) / 1.16
+  );
+  font-weight: 440;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+.pg-cover.note-cover .pg-masthead:lang(ru) {
+  font-weight: 540;
+  letter-spacing: -0.03em;
 }
 .note-cover .pg-dateline a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   margin-block: -12px;
-  color: var(--counter-mark);
+  color: #ff9abe;
   text-underline-offset: 0.3em;
 }
 .note-cover .pg-dateline a + b::before {
@@ -61,9 +70,6 @@
   border-radius: 50%;
   background: var(--counter-thread);
   vertical-align: middle;
-}
-.note-cover .pg-cover-page {
-  padding: clamp(36px, 5vw, 84px) 0 clamp(30px, 3.4vw, 52px);
 }
 .note-facts {
   display: flex;
@@ -80,15 +86,15 @@
   padding-left: 0;
 }
 .note-facts > div + div {
-  border-left: 1px solid var(--counter-rule);
+  border-left: 1px solid rgb(248 239 225 / 0.24);
 }
 .note-facts dt {
   max-width: 8em;
-  color: var(--counter-dim);
+  color: #cdbb9d;
   font: 600 var(--fs-small) / 1.25 var(--counter-sans);
 }
 .note-facts dd {
-  color: var(--counter-mark);
+  color: #f8efe1;
   font: italic 500 var(--fs-title) / 0.76 var(--counter-display);
   font-variant-numeric: lining-nums;
 }
@@ -105,7 +111,7 @@
 
 /* ——— A guide ——— */
 .note.pg-band {
-  padding-top: clamp(32px, 4vw, 64px);
+  padding-top: clamp(88px, 8.6vw, 146px);
 }
 .note-page {
   display: grid;
@@ -620,7 +626,7 @@
 
 /* ——— Notices ——— */
 .notice.pg-band {
-  padding-top: clamp(32px, 4vw, 60px);
+  padding-top: clamp(92px, 9vw, 152px);
 }
 .notice > * {
   width: var(--counter-span);

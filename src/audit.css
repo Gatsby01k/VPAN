@@ -34,52 +34,6 @@ button:disabled {
   font-size: var(--fs-small);
   letter-spacing: 0.08em;
 }
-.region-picker {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  margin-bottom: 32px;
-}
-.region-picker > button {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  gap: 14px;
-  min-width: 0;
-  min-height: 210px;
-  position: relative;
-  padding: 26px;
-  border: 1px solid var(--line);
-  background: #fff4;
-}
-.region-picker > button[aria-pressed='true'] {
-  border-color: var(--pink);
-  background: #ff006d08;
-  box-shadow: inset 0 -3px var(--pink);
-}
-.region-picker > button:hover {
-  background: #fff8;
-}
-.region-picker strong {
-  font: 500 var(--fs-heading)/1.1 var(--serif);
-  letter-spacing: -0.04em;
-  max-width: 100%;
-  overflow-wrap: normal;
-}
-.region-picker > button > span:last-of-type {
-  color: var(--muted);
-  font-size: var(--fs-small);
-}
-.region-picker > button > svg {
-  color: var(--pink);
-  position: absolute;
-  right: 22px;
-  top: 24px;
-}
-.region-picker .folio {
-  padding-right: 24px;
-}
 .country-search {
   display: flex;
   align-items: center;
@@ -127,55 +81,11 @@ select[aria-invalid='true'] {
   border-color: #a51b43;
 }
 @media (max-width: 900px) {
-  .region-picker {
-    gap: 12px;
-  }
-  .region-picker > button {
-    padding: 18px;
-    min-height: 185px;
-  }
-  .region-picker strong {
-    font-size: var(--fs-heading);
-  }
-  .region-picker .folio {
-    font-size: var(--fs-small);
-  }
-  .region-picker > button > svg {
-    top: 15px;
-    right: 14px;
-    width: 18px;
-    height: 18px;
-  }
   .country-result-count {
     font-size: var(--fs-small);
   }
 }
 @media (max-width: 540px) {
-  .region-picker {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    margin-bottom: 25px;
-  }
-  .region-picker > button {
-    min-height: 0;
-    padding: 19px 21px;
-    gap: 8px;
-  }
-  .region-picker strong {
-    font-size: var(--fs-heading);
-  }
-  .region-picker .folio {
-    font-size: var(--fs-small);
-  }
-  .region-picker > button > svg {
-    top: 27px;
-    right: 21px;
-    width: 22px;
-    height: 22px;
-  }
-  .region-picker > button > span:last-of-type {
-    font-size: var(--fs-small);
-  }
   .region-reset {
     width: fit-content;
   }

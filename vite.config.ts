@@ -52,6 +52,23 @@ function evidence() {
   return { sources: urls.size, reviewed: dates.sort().at(-1) ?? '', checks };
 }
 
+// The dial on the home page shows one verified figure for each market. Only those figures and their
+// sources go to the page; the rest of the payment-rail research stays with the pages that use it.
+type Figure = {
+  n: { en: string; ru: string };
+  what: { en: string; ru: string };
+  source: { name: string; url?: string; press?: string };
+};
+function dial() {
+  const sheets: Record<string, { figure: Figure }> = paymentRails.countries;
+  return Object.fromEntries(
+    Object.entries(sheets).map(([id, { figure }]) => {
+      const { name, url, press } = figure.source;
+      return [id, { n: figure.n, what: figure.what, source: { name, href: url ?? press } }];
+    }),
+  );
+}
+
 // The cover headline and body copy use these faces above the fold. Preloading them removes the late
 // font request that otherwise waits for the stylesheet to be parsed. Each language preloads its own
 // set: the head renderer keeps the tags marked for the page's language and drops the others.
@@ -109,7 +126,10 @@ function orderFirstLoad(): Plugin {
 
 export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), orderFirstLoad()],
-  define: { __EVIDENCE__: JSON.stringify(evidence()) },
+  define: {
+    __EVIDENCE__: JSON.stringify(evidence()),
+    __DIAL__: JSON.stringify(dial()),
+  },
   // Vercel ships the SSR artifact separately from the function's traced dependencies.
   ssr: { noExternal: true },
   server: {

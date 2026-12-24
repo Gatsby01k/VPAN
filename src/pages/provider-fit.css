@@ -288,69 +288,17 @@ button.pg-link {
   color: var(--pg-gold);
 }
 .fit-request:not([hidden]) {
-  --btn-hover: var(--counter-ink);
-  --btn-hover-text: var(--counter-ivory);
   width: var(--counter-span);
-  margin: clamp(26px, 2.8vw, 44px) auto 0;
-  background: #fbf1df url('/assets/editorial/paper.webp');
-  color: var(--counter-ink);
+  margin: clamp(60px, 6vw, 110px) auto 0;
+  padding: clamp(26px, 3.6vw, 64px) clamp(22px, 3.6vw, 64px);
+  border: 0;
+  background: none;
   scroll-margin-top: calc(var(--counter-header-height) + 20px);
 }
 .fit-request p a {
   color: var(--counter-mark);
 }
 
-/* ——— The three ready checks, strung in a row ——— */
-.fit-ready {
-  --eye: 28px;
-}
-.fit-ready .proof-tags {
-  position: relative;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-column: auto;
-  grid-row: auto;
-  width: var(--counter-span);
-  margin: 0 auto;
-}
-.fit-ready .proof-where {
-  margin-bottom: 14px;
-}
-.fit-ready .proof-count span {
-  margin-top: 10px;
-}
-.fit-ready .proof-fits {
-  margin-top: 18px;
-}
-.fit-ready .proof-foot {
-  margin-top: 8px;
-}
-
-@media (min-width: 961px) {
-  /* The cord goes behind the tags and comes out through each eyelet. */
-  .fit-ready .proof-tags::before,
-  .fit-ready .proof-tag::before {
-    content: '';
-    position: absolute;
-    top: calc(50% - 2px);
-    height: 4px;
-    background: linear-gradient(var(--counter-thread) 60%, var(--counter-mark));
-  }
-  .fit-ready .proof-tags::before {
-    left: calc(50% - 50vw);
-    width: 100vw;
-  }
-  .fit-ready .proof-tag::before {
-    z-index: 1;
-    left: -2px;
-    width: calc(var(--eye) + 2px);
-    border-radius: 0 3px 3px 0;
-  }
-}
-@media (max-width: 960px) {
-  .fit-ready .proof-tags {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 @media (max-width: 900px) {
   .fit-cards {
     grid-template-columns: minmax(0, 1fr);
@@ -368,12 +316,6 @@ button.pg-link {
   .fit-asks li {
     grid-template-columns: 1.6em minmax(0, 1fr);
     gap: 8px 14px;
-  }
-}
-@media (max-width: 740px) {
-  .fit-ready .proof-tags {
-    grid-template-columns: none;
-    width: 100%;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

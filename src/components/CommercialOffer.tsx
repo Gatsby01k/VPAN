@@ -76,10 +76,10 @@ export function ParticipantEconomics() {
         title={t('Your place in', 'Ваше место')}
         accent={t('the relationship.', 'в партнёрстве.')}
       />
-      <ul className="pg-roles">
+      <ul className="pg-index">
         {relationships.map(([id, en, ru, result, resultRu, copy, copyRu], index) => (
-          <li className="pg-role" key={id}>
-            <span>0{index + 1}</span>
+          <li key={id}>
+            <span className="pg-numeral">{index + 1}</span>
             <h3>
               <Kept>{t(en, ru)}</Kept>
             </h3>

@@ -4,6 +4,7 @@ import { SignatureArrow } from '../components/ConnectionProtocol';
 import { NLink } from '../components/NetworkLayout';
 import { WorkspaceDeck } from '../components/WorkspaceDeck';
 import { useLocale } from '../locale';
+import { TornEdges } from '../edition/TornEdges';
 import { countries, label } from '../network';
 import {
   becomePartner,
@@ -151,7 +152,9 @@ export default function Workspace() {
   useEffect(() => {
     let gone = false;
     const saved = savedSession();
-    setState((shown) => ({ ...shown, status: shown.status === 'ready' ? 'ready' : 'loading' }));
+    // A first visit has nothing to look for: the page stays as the server printed it.
+    if (saved || savedThreads().length)
+      setState((shown) => ({ ...shown, status: shown.status === 'ready' ? 'ready' : 'loading' }));
     const local = async () => {
       const views = await Promise.allSettled(
         savedThreads().map(async (thread) => ({
@@ -199,7 +202,7 @@ export default function Workspace() {
 
   const { threads, email, session, partner } = state;
   const signedIn = !!session;
-  const loading = state.status !== 'ready';
+  const loading = state.status === 'loading';
   const live = threads.filter((item) => item.view.state === 'open');
   const markets = [...new Set(threads.flatMap((item) => item.view.brief.countries))];
   const date = (iso: string, long = false) => {
@@ -340,6 +343,7 @@ export default function Workspace() {
 
       {count > 0 && (
         <section className="ws-threads" id="ws-threads" aria-labelledby="ws-threads-title">
+          <TornEdges />
           <header className="ws-section-head">
             <p className="ws-folio">
               <i>01</i>
@@ -373,6 +377,7 @@ export default function Workspace() {
           that tie its tag, then the five stations it passes. */}
       {count === 0 && !loading && (
         <section className="ws-threads ws-first" aria-labelledby="ws-first-title">
+          <TornEdges />
           <div className="ws-first-grid">
             <p className="ws-folio">
               <i>01</i>
@@ -805,7 +810,8 @@ function PartnerDesk({
     }
   };
   return (
-    <section className="ws-partner" aria-labelledby="ws-partner-title">
+    <section className="ws-partner" aria-labelledby="ws-partner-title" data-end="cloth">
+      <i className="torn" data-at="head" aria-hidden="true" />
       <div className="ws-partner-words">
         <p className="ws-folio">
           <i>{number}</i>

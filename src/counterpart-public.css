@@ -175,6 +175,8 @@ html:has(#main[data-public-page]) {
   outline-offset: 3px;
 }
 #main[data-public-page] {
+  /* Frayed edges reach past the page's sides; Safari would let the reader drag it by that much. */
+  overflow-x: clip;
   color: var(--counter-ink);
   background: var(--counter-paper) url('/assets/editorial/paper.webp') repeat;
   font-family: var(--counter-sans);
@@ -188,13 +190,10 @@ html:has(#main[data-public-page]) {
   outline: 2px solid var(--protocol-accent, var(--counter-mark));
   outline-offset: 3px;
 }
-#main[data-public-page] :is(.page-standfirst, .section-description, .country-intro) {
-  color: var(--counter-dim);
-}
-#main[data-public-page] :is(.counter-page-intro, .page-heading, .connection-engine) > .eyebrow {
+#main[data-public-page] :is(.page-heading) > .eyebrow {
   color: #785018;
 }
-#main[data-public-page] :is(.page-heading, .country-hero) h1 {
+#main[data-public-page] :is(.page-heading) h1 {
   margin: 0;
   color: inherit;
   font: 520 var(--fs-display) / 0.94 var(--counter-display);
@@ -228,55 +227,6 @@ html:has(#main[data-public-page]) {
   line-height: 1.5;
   font-size: var(--fs-body);
 }
-#main[data-public-page='network'] :is(.participant-economics, .commercial-section) {
-  padding: clamp(26px, 5vw, 75px) 0;
-  margin-block: 0;
-  border-radius: 0;
-  background: none;
-}
-#main[data-public-page='markets'] .region-picker {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
-  border-block: 1px solid var(--counter-rule);
-}
-#main[data-public-page='markets'] .region-picker button {
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  min-height: 115px;
-  padding: clamp(10px, 2vw, 24px);
-  border: 0;
-  border-right: 1px solid var(--counter-rule);
-  border-radius: 0;
-  background: none;
-  color: var(--counter-ink);
-  transform: none;
-}
-#main[data-public-page='markets'] .region-picker button:first-child {
-  border-left: 1px solid var(--counter-rule);
-}
-#main[data-public-page='markets'] .region-picker button[aria-pressed='true'] {
-  background: #a0004510;
-  box-shadow: inset 0 -2px var(--counter-mark);
-}
-#main[data-public-page='markets'] .region-picker button::before,
-#main[data-public-page='markets'] .region-picker button::after {
-  content: none;
-}
-#main[data-public-page='markets'] .region-picker button strong {
-  color: inherit;
-  font: 520 var(--fs-heading) / 1.05 var(--counter-display);
-  letter-spacing: -0.04em;
-}
-#main[data-public-page='markets'] .region-picker button .folio {
-  color: #785018;
-}
-#main[data-public-page='markets'] .region-picker button .signature-arrow {
-  position: static;
-  color: var(--counter-mark);
-  margin-top: 9px;
-}
 #main[data-public-page='markets'] .country-search {
   border-radius: 0;
   border-color: var(--counter-rule);
@@ -297,9 +247,6 @@ html:has(#main[data-public-page]) {
   padding-block: clamp(30px, 6vw, 80px);
   background: #e5d4b84d;
   border-block: 1px solid var(--counter-rule);
-}
-#main[data-public-page='country'] :is(.country-coverage, .country-partners) {
-  border-radius: 0;
 }
 
 @media (max-width: 1100px) {
@@ -370,15 +317,6 @@ html:has(#main[data-public-page]) {
   }
   .counter-header-tools button {
     min-width: 44px;
-  }
-  #main[data-public-page='markets'] .region-picker button {
-    min-height: 93px;
-  }
-  #main[data-public-page='markets'] .region-picker button strong {
-    font-size: var(--fs-heading);
-  }
-  #main[data-public-page='markets'] .region-picker button > span:not(.folio) {
-    font-size: var(--fs-small);
   }
 }
 @media (max-width: 355px) {

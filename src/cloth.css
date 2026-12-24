@@ -1,0 +1,139 @@
+/* The site is made of two sheets: cream paper and black cloth. The stage draws the cloth alive on
+   the covers; everywhere else this is the same cloth in print, with its weave, a few folds of
+   light and the frayed edge where the paper begins. */
+:root {
+  --torn: clamp(84px, 11.5vw, 190px);
+  --cloth:
+    radial-gradient(70% 50% at 82% 6%, rgb(255 238 222 / 0.075), transparent 72%),
+    linear-gradient(
+      152deg,
+      transparent 9%,
+      rgb(255 238 222 / 0.05) 15%,
+      transparent 23% 38%,
+      rgb(255 238 222 / 0.035) 46%,
+      transparent 55% 71%,
+      rgb(255 238 222 / 0.05) 78%,
+      transparent 87%
+    ),
+    url('/assets/film/weave.webp'), #0b090a;
+}
+.cloth {
+  --protocol-accent: #ff3d8b;
+  --btn-hover: var(--counter-ivory);
+  --btn-hover-text: var(--counter-ink);
+  --btn-quiet: var(--counter-ivory);
+  position: relative;
+  background: var(--cloth);
+  color: #f8efe1;
+}
+/* The torn edge lies over both sheets: three fifths of it on the cloth, the rest on the paper. */
+.torn {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  left: 0;
+  height: var(--torn);
+  background: url('/assets/film/edge.webp') 0 0 / auto 100% repeat-x;
+  pointer-events: none;
+}
+@media (max-width: 740px) {
+  .torn {
+    background-image: url('/assets/film/edge-s.webp');
+  }
+}
+.torn[data-at='foot'] {
+  bottom: calc(var(--torn) * -0.412);
+}
+.torn[data-at='head'] {
+  top: calc(var(--torn) * -0.412);
+  background-position-x: 38vw;
+  transform: scaleY(-1);
+}
+/* A torn sheet of paper that lies on the cloth, and a window torn in the paper that shows the cloth
+   under it: the same frayed edge led round all four sides. */
+:is(.sheet, .window) {
+  --fray: clamp(0.36px, 0.045vw, 0.62px);
+  position: relative;
+  isolation: isolate;
+}
+.sheet {
+  --ring: 190;
+  --line: 106;
+  --protocol-accent: var(--counter-mark);
+  --btn-hover: var(--counter-ink);
+  --btn-hover-text: var(--counter-ivory);
+  --btn-quiet: var(--counter-ink);
+  color: var(--counter-ink);
+}
+.window {
+  --ring: 160;
+  --line: 76;
+  --protocol-accent: #ff3d8b;
+  --btn-hover: var(--counter-ivory);
+  --btn-hover-text: var(--counter-ink);
+  --btn-quiet: var(--counter-ivory);
+  color: #f8efe1;
+}
+:is(.sheet, .window)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: calc(78 * var(--fray));
+}
+.sheet::before {
+  background: var(--counter-paper) url('/assets/editorial/paper.webp');
+}
+.window::before {
+  background: var(--cloth);
+}
+:is(.sheet, .window)::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--line) * var(--fray) * -1);
+  border: calc(var(--ring) * var(--fray)) solid transparent;
+  border-image: url('/assets/film/sheet.webp') 190 round;
+  pointer-events: none;
+}
+.window::after {
+  border-image: url('/assets/film/window.webp') 160 round;
+}
+/* Pink paint on the cloth. */
+.brush {
+  position: absolute;
+  z-index: 0;
+  aspect-ratio: 1400 / 701;
+  background: url('/assets/film/brush-b.webp') 50% / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.brush[data-shape='a'] {
+  aspect-ratio: 1400 / 770;
+  background-image: url('/assets/film/brush-a.webp');
+}
+/* The cord, pulled straight. */
+.cord {
+  --cord: clamp(13px, 1.25vw, 22px);
+  height: var(--cord);
+  background: url('/assets/film/cord.webp') 0 50% / auto 100% repeat-x;
+}
+/* The cover comes first: edges and paint further down are fetched when the page has loaded or the
+   reader sets off, whichever is sooner (main.tsx). Without scripts they come at once. */
+@media (scripting: enabled) {
+  :root:not([data-settled]) :is(.torn, .brush):not(.pg-cover *, .tools-index[data-here] *),
+  :root:not([data-settled]) .pg-cloth:not(.pg-cover)::before {
+    background-image: none;
+  }
+  :root:not([data-settled]) :is(.sheet, .window)::after {
+    border-image: none;
+  }
+}
+@media (forced-colors: active) {
+  .torn,
+  .brush {
+    display: none;
+  }
+  :is(.sheet, .window) {
+    border: 1px solid;
+  }
+}

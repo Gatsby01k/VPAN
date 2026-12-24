@@ -561,21 +561,22 @@ test('the localized RFP is linked, indexable and delivers the worksheet in the i
 test('public editorial pages prerender provider checks, route planner and partner entries', async (t) => {
   const f = await fixture(t);
   const html = await (await fetch(f.base + '/')).text();
-  assert.match(html, /assets\/editorial\/hero.webp/);
-  assert.match(html, /<h1 id="hero-title">/);
+  // The cover is printed before the stage draws it: the boy at his wheel over the cloth.
+  assert.match(html, /assets\/film\/cover-group.webp/);
+  assert.match(html, /<h1 id="hero-title"/);
   assert.match(html, /Who would you/);
   assert.match(html, /class="vn-letter"/);
   assert.match(html, /href="\/payment-provider-fit"/);
   assert.match(html, /href="\/tools#forge"/);
   assert.match(html, /class="tools-index"/);
-  // The home page shows the six tools as cards; the tools themselves stay on their pages.
+  // The home page lists the six tools; the tools themselves stay on their pages.
   assert.equal(html.match(/class="suite-card"/g)?.length, 6);
   assert.doesNotMatch(html, /id="deal"|class="tools-route"/);
   assert.doesNotMatch(html, /home-intention|data-intent=|I NEED|I OFFER/);
   const tools = await (await fetch(f.base + '/tools')).text();
   assert.match(tools, /href="\/payment-provider-fit\/india-upi"/);
   assert.match(tools, /href="\/payment-provider-fit\/kenya-mpesa"/);
-  // The route planner is open on the page, under the same six cards that open it.
+  // The route planner is open on the page, under the same list of six that opens it.
   assert.equal(tools.match(/class="suite-card"/g)?.length, 6);
   assert.match(tools, /href="#forge"/);
   assert.match(tools, /<div id="exchange" class="tools-route">/);
@@ -644,13 +645,23 @@ test('pages arrive styled, preload the faces of their language and share a 1.91:
   assert.doesNotMatch(read('ru', '') + read('en', ''), /data-font-lang/);
   // Phones get a lighter cover plate; wider screens keep the full one.
   const home = read('en', '');
-  assert.match(home, /<source media="\(max-width: 740px\)" srcSet="[^"]*hero-1000\.webp 1000w"/);
-  assert.match(home, /<link rel="preload" as="image"[^>]*media="\(max-width: 740px\)"/);
-  assert.match(home, /<link rel="preload" as="image"[^>]*media="\(min-width: 741px\)"/);
+  assert.match(home, /<source media="\(max-width: 740px\)" srcSet="[^"]*cover-tall-s\.webp"/);
+  const plates = [...home.matchAll(/<link rel="preload"[^>]*as="image"[^>]*>/g)].map(
+    ([tag]) => tag,
+  );
+  assert.ok(plates.length > 0);
+  // Every plate is asked for only by the window that prints it.
+  for (const tag of plates) assert.match(tag, /media="\((?:max-width: 740px|min-width: 741px)\)/);
+  assert.equal(plates.filter((tag) => tag.includes('media="(max-width: 740px)"')).length, 1);
+  assert.ok(
+    fs.statSync('public/assets/film/cover-tall-s.webp').size <
+      fs.statSync('public/assets/film/cover-tall.webp').size,
+  );
   // Link previews use a card of the shape they crop to, with its size and a description. A page with
-  // a drawn cover shares a card cut from that plate; the rest share the home card.
+  // a drawn cover shares a card cut from that plate; the rest share the home card, whose headline is
+  // in the reader's language.
   const cards = {
-    '': 'editorial/share-card',
+    '': 'share/home',
     network: 'share/network',
     markets: 'share/markets',
     'markets/brazil': 'share/markets',
@@ -661,12 +672,13 @@ test('pages arrive styled, preload the faces of their language and share a 1.91:
     'payment-provider-rfp': 'share/rfp',
     'payment-fee-calculator': 'share/fees',
     'payment-provider-fit': 'share/provider-fit',
-    contact: 'editorial/share-card',
+    contact: 'share/home',
   };
   for (const lang of ['en', 'ru']) {
     for (const [route, card] of Object.entries(cards)) {
       const html = read(lang, route);
-      const image = `https://www.vladdos.com/assets/${card}.jpg`;
+      const own = lang === 'ru' && card === 'share/home' ? 'share/home-ru' : card;
+      const image = `https://www.vladdos.com/assets/${own}.jpg`;
       assert.ok(html.includes(`<meta property="og:image" content="${image}"/>`), route);
       assert.ok(html.includes(`<meta name="twitter:image" content="${image}"/>`), route);
       assert.match(
@@ -676,7 +688,7 @@ test('pages arrive styled, preload the faces of their language and share a 1.91:
       assert.match(html, /<meta property="og:image:alt" content="VlaDDoS Network: [^"]+"\/>/);
     }
   }
-  for (const card of new Set(Object.values(cards))) {
+  for (const card of new Set([...Object.values(cards), 'share/home-ru'])) {
     assert.ok(fs.existsSync(path.join('dist', 'assets', card + '.jpg')), card);
   }
 });
@@ -838,8 +850,9 @@ test('the home page sums up every provider check as a company from abroad reads 
       const published = providers.filter(({ fit }) => fit === 'documented').length;
       assert.ok(tag.includes(`<strong>${published}</strong>`), `${id} counts ${published}`);
       for (const { name, fit } of providers)
-        assert.ok(
-          tag.includes(`data-fit="${fit}"><span>${name}</span>`),
+        assert.match(
+          tag,
+          new RegExp(`<li data-fit="${fit}"[^>]*><span>${name}</span>`),
           `${id}: ${name} is ${fit}`,
         );
       const sources = new Set(providers.flatMap(({ sources }) => sources.map(({ url }) => url)));
@@ -874,7 +887,7 @@ test('one composer replaces the old entry paths and keeps the payment tools disc
     assert.ok(page.includes(`download="vladdos-example-${lang}.txt"`));
     assert.ok(tools.includes(`href="/tools${suffix}#future"`));
     assert.ok(tools.includes(`href="/tools${suffix}#forge"`));
-    assert.match(cover, /<img[^>]*src="\/assets\/editorial\/hero\.webp"/);
+    assert.match(cover, /<img[^>]*src="\/assets\/film\/cover-group\.webp"/);
     assert.match(cover, /<textarea[^>]*name="message"/);
     assert.doesNotMatch(cover, /data-intent|thread-ticket|vn-examples/);
     assert.ok(tools.includes(`href="/payment-provider-fit${suffix}"`));
@@ -911,7 +924,10 @@ test('the fee audit is indexable in both languages, opens on a worked example an
       lang === 'ru' ? /Подставить пример в\sполя/ : /Open the example in the fields/,
     );
     // The worked example is priced on the server: fees 3.80% plus cash held makes 4.50%.
-    assert.match(html, lang === 'ru' ? /class="audit-rate">4,50\s%/ : /class="audit-rate">4\.50%/);
+    assert.match(
+      html,
+      lang === 'ru' ? /class="audit-rate"[^>]*>4,50\s%/ : /class="audit-rate"[^>]*>4\.50%/,
+    );
     const suffix = lang === 'ru' ? '\\?lang=ru' : '';
     assert.match(html, new RegExp('rel="canonical" href="https://[^"]+' + route + suffix + '"'));
     const staticHtml = fs.readFileSync(

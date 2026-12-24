@@ -60,7 +60,11 @@ export function GrowthProvider({
   useEffect(() => {
     const controller = new AbortController();
     const pathname = location.pathname;
-    setRequest({ pathname, phase: 'loading' });
+    // What came with the document is refreshed in silence: an address without a guide keeps its
+    // "not found" page instead of trading it for a loading line and back.
+    setRequest((last) =>
+      last.pathname === pathname && last.phase === 'ready' ? last : { pathname, phase: 'loading' },
+    );
     const article = location.pathname.startsWith('/knowledge/')
       ? location.pathname.slice('/knowledge/'.length)
       : '';

@@ -10,6 +10,7 @@ import { paymentRfpPath } from '../paymentRfp';
 import { Kept } from '../edition/Kept';
 import { NextSteps } from '../edition/NextSteps';
 import { ChapterHead, PageCover } from '../edition/PageCover';
+import { TornEdges } from '../edition/TornEdges';
 import { railNames } from '../edition/railData';
 import { telegramUrl, telegramUsername } from '../telegram';
 import { bound, counted, longDate, plain } from '../wording';
@@ -110,6 +111,7 @@ function Library() {
       </section>
       {checks.length > 0 && (
         <section className="pg-band pg-cloth" aria-labelledby="library-checks">
+          <TornEdges />
           <ChapterHead
             n="02"
             label={t('Provider checks', 'Разборы провайдеров')}
@@ -360,6 +362,8 @@ function Note({ note }: { note: Guide }) {
   return (
     <>
       <header className="pg-cover pg-cover-plain note-cover">
+        <i className="brush" data-shape="a" aria-hidden="true" />
+        <i className="torn" data-at="foot" aria-hidden="true" />
         <div className="pg-cover-page">
           <p className="pg-dateline">
             <Link to="/knowledge">{t('Field notes', 'Материалы')}</Link>
@@ -590,6 +594,8 @@ function Notice({ type }: { type: 'privacy' | 'terms' }) {
   return (
     <>
       <header className="pg-cover pg-cover-plain note-cover">
+        <i className="brush" data-shape="a" aria-hidden="true" />
+        <i className="torn" data-at="foot" aria-hidden="true" />
         <div className="pg-cover-page">
           <p className="pg-dateline">
             <b>{isPrivacy ? t('Privacy', 'Конфиденциальность') : t('Terms', 'Условия')}</b>

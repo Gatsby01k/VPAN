@@ -1,5 +1,7 @@
 # The Counterpart
 
+This is a record of the edition of 14 December 2026. The home page has since become a film: see [The film](../BRAND_ASSETS.md#the-film).
+
 The VlaDDoS artwork supplies the shapes and connection points for the interface. The ink, paper, brass and fuchsia palette follows the original plates.
 
 - The original character and brass wheel extend to the left and bottom of the cover. On phones the scene runs above the headline with a torn paper edge. The illustration, headline and both tickets stay independent at every size.

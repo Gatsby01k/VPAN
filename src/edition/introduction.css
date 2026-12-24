@@ -1,11 +1,15 @@
-/* ── How an introduction happens: five stations, then what it costs ───────────────────────
-   The drawings are the stations a request passes in its own thread. They sit straight on the
-   paper: "darken" keeps the paper's grain where their cream ground would cover it. The prices
-   follow as a ruled ledger of their own, so no station reads as a charge. */
+/* ── How an introduction happens: five stations along one cord, then what it costs ───────────
+   Printed, the stations are a row of drawings with their words. When the film plays, the reader
+   comes out of the wheel onto this paper and walks along the cord past each of them. */
 .intro-scene {
   position: relative;
-  border-top: 1px solid #c4a06d59;
-  padding-block: clamp(64px, 8vw, 128px);
+}
+.intro-frame {
+  padding-top: clamp(64px, 8vw, 128px);
+}
+.intro-anchor {
+  position: absolute;
+  top: 0;
 }
 .intro-head,
 .intro-stations,
@@ -13,143 +17,350 @@
   width: var(--counter-span);
   margin-inline: auto;
 }
-.intro-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 25em);
-  column-gap: clamp(28px, 6vw, 110px);
-  align-items: end;
-}
 .intro-kicker {
-  grid-column: 1;
   margin: 0 0 clamp(12px, 1.4vw, 20px);
   color: var(--counter-mark);
   font: 650 var(--fs-body) / 1.3 var(--counter-sans);
 }
 .intro-head h2 {
-  grid-column: 1;
   margin: 0;
-  font: 520 var(--fs-title) / 0.94 var(--counter-display);
-  letter-spacing: -0.05em;
+  font: 450 clamp(3.4rem, 11.4vw, 12rem) / 0.86 var(--counter-display);
+  letter-spacing: -0.045em;
 }
 .intro-head h2 em {
   display: block;
   color: var(--counter-mark);
-  font-weight: 480;
+  font-weight: 400;
 }
 .intro-head h2:lang(ru) {
-  letter-spacing: -0.04em;
+  font-weight: 560;
+  letter-spacing: -0.035em;
 }
 .intro-lead {
-  grid-column: 2;
-  grid-row: 2;
-  margin: 0;
-  color: #564437;
+  max-width: 27em;
+  margin: clamp(20px, 3vw, 44px) 0 0;
+  color: #4b3a2c;
   line-height: 1.55;
   text-wrap: pretty;
 }
-
-/* Five stations in a row, each a drawing, its numeral and name, and one line. The name scales
-   with the row, so the widest word always fits its column. */
 .intro-stations {
-  container-type: inline-size;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-template-rows: repeat(3, auto);
-  column-gap: clamp(18px, 2.4vw, 40px);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: clamp(36px, 4vw, 64px) clamp(20px, 3vw, 48px);
   margin-block: clamp(44px, 5.5vw, 84px) 0;
   padding: 0;
   list-style: none;
-}
-/* The five share their rows, so every line starts level even where a name takes two lines.
-   (A container query on the station itself would contain its layout and undo the subgrid.) */
-.intro-stations li {
-  display: grid;
-  grid-row: span 3;
-  grid-template-rows: subgrid;
-  align-content: start;
 }
 .intro-stations img {
   display: block;
   width: 100%;
   height: auto;
   margin-bottom: clamp(8px, 1vw, 16px);
-  mix-blend-mode: darken;
-}
-/* The handshake is drawn to the frame's edges; there the sleeves fade into the paper. */
-.intro-stations li:nth-child(4) img {
-  mask-image: linear-gradient(90deg, #0000, #000 12% 88%, #0000);
 }
 .intro-stations h3 {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 0.3em;
+  display: flex;
+  gap: 0.3em;
   align-items: baseline;
   margin: 0;
-  font: 520 clamp(1.25rem, 2.25cqi, var(--fs-heading)) / 1 var(--counter-display);
+  font: 480 var(--fs-heading) / 1 var(--counter-display);
   letter-spacing: -0.035em;
-  text-wrap: balance;
 }
 .intro-n {
   color: var(--counter-mark);
   font-style: italic;
-  font-weight: 480;
 }
 .intro-stations p {
+  max-width: 24em;
   margin: 12px 0 0;
   color: #3b2c21;
-  font: 500 var(--fs-body) / 1.5 var(--counter-sans);
+  line-height: 1.5;
   text-wrap: pretty;
 }
 
-/* What it costs: a ruled ledger under the stations, the free line in the mark's colour. */
-.intro-costs {
+@media (min-width: 1180px) {
+  .intro-stations {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .intro-stations h3 {
+    font-size: clamp(1.4rem, 1.8vw, 1.9rem);
+  }
+}
+
+/* The film: one frame holds the window. It opens as the eyelet at the end of the fall comes
+   nearer, and then the strip is walked along. */
+.film[data-film] .intro-film {
+  --walk: 150lvh;
+  position: relative;
+  height: calc(190lvh + var(--walk));
+}
+.film[data-film] .intro-anchor {
+  top: 90lvh;
+}
+.film[data-film] .intro-frame {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  height: 100lvh;
+  padding: 0;
+  overflow: clip;
+}
+.film[data-film='on'] .intro-frame {
+  clip-path: circle(var(--hole, 0px) at 50% 50%);
+}
+.film[data-film] .intro-track {
+  --picture: min(37vw, 60vh);
+  display: flex;
+  width: max-content;
+  height: 100%;
+  will-change: transform;
+}
+.film[data-film] .intro-head {
+  align-self: start;
+  width: 65vw;
+  margin: 0;
+  padding: 21vh 0 0 var(--counter-gutter);
+}
+.film[data-film] .intro-head h2 {
+  width: fit-content;
+  font-size: min(11.4vw, 21vh);
+  white-space: nowrap;
+}
+.film[data-film] .intro-lead {
+  margin-top: 13vh;
+}
+.film[data-film] .intro-stations {
+  display: flex;
+  gap: 0;
+  width: auto;
+  height: 100%;
+  margin: 0;
+}
+.film[data-film] .intro-stations li {
+  flex: none;
+  width: calc(var(--picture) + 3vw);
+  padding-top: 12vh;
+}
+.film[data-film] .intro-stations img {
+  width: var(--picture);
+  height: var(--picture);
+  margin-bottom: 1.6vh;
+}
+.film[data-film='on'] [data-drawn] .intro-stations img {
+  opacity: 0;
+}
+.film[data-film] .intro-stations h3 {
+  font-size: clamp(1.7rem, min(2.7vw, 5vh), 3.4rem);
+}
+.film[data-film] .intro-stations p {
+  font-size: clamp(1.05rem, 1.2vw, 1.35rem);
+}
+.film[data-film] .intro-stations li > :is(h3, p) {
+  margin-left: 8%;
+}
+/* Two hands pull the cord tight across the window; the word stands on it. */
+.film[data-film] .intro-stations li:nth-child(4) {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 2.2fr);
-  column-gap: clamp(28px, 5vw, 96px);
-  margin-top: clamp(56px, 7vw, 112px);
-  padding-top: clamp(24px, 2.6vw, 40px);
-  border-top: 2px solid var(--counter-ink);
+  grid-template-rows: 50% 50%;
+  justify-items: center;
+  width: 100vw;
+  padding: 0;
+  text-align: center;
+}
+.film[data-film] .intro-stations li:nth-child(4) img {
+  position: absolute;
+  width: 60vw;
+  height: auto;
+  margin: 0;
+}
+.film[data-film] .intro-stations li:nth-child(4) h3 {
+  display: block;
+  align-self: end;
+  margin: 0 0 max(12px, 1.7vh);
+  font-size: min(7.3vw, 15vh);
+  line-height: 0.9;
+}
+.film[data-film] .intro-stations li:nth-child(4) h3:lang(ru) {
+  font-size: min(8.4vw, 15vh);
+}
+.film[data-film] .intro-stations li:nth-child(4) .intro-n {
+  display: block;
+  font-size: 0.42em;
+  line-height: 1.1;
+}
+.film[data-film] .intro-stations li:nth-child(4) p {
+  max-width: 17em;
+  margin: max(24px, 4vh) 0 0;
+}
+.film[data-film] .intro-stations li:nth-child(5) {
+  display: grid;
+  grid-template-columns: var(--picture) minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: 3vw;
+  width: calc(var(--picture) + 34vw);
+  padding: 0 var(--counter-gutter) 0 0;
+}
+.film[data-film] .intro-stations li:nth-child(5) img {
+  grid-row: 1 / -1;
+  align-self: center;
+  margin: 0;
+}
+.film[data-film] .intro-stations li:nth-child(5) > :is(h3, p) {
+  grid-column: 2;
+  margin-left: 0;
+}
+.film[data-film] .intro-stations li:nth-child(5) h3 {
+  grid-row: 2;
+  font-size: min(5vw, 10vh);
+}
+.film[data-film] .intro-stations li:nth-child(5) p {
+  grid-row: 3;
+}
+
+.film[data-film] .intro-head h2:lang(ru) {
+  font-size: min(10.6vw, 20vh);
+}
+
+/* On a tall window the drawings take its width and the words stand clear of the hands. */
+@media (max-width: 740px), (max-aspect-ratio: 1/1) {
+  .film[data-film] .intro-film {
+    --walk: 200lvh;
+  }
+  .film[data-film] .intro-track {
+    --picture: min(94vw, 54vh);
+  }
+  .film[data-film] .intro-head {
+    width: 100vw;
+    padding: 22vh var(--counter-gutter) 0;
+  }
+  .film[data-film] .intro-head h2 {
+    font-size: min(17.6vw, 14vh);
+  }
+  .film[data-film] .intro-head h2:lang(ru) {
+    font-size: min(16.4vw, 13vh);
+  }
+  .film[data-film] .intro-lead {
+    margin-top: 13vh;
+  }
+  .film[data-film] .intro-stations li {
+    width: calc(var(--picture) + 2vw);
+    padding-top: 20vh;
+  }
+  .film[data-film] .intro-stations h3 {
+    font-size: clamp(1.9rem, 8vw, 4rem);
+  }
+  .film[data-film] .intro-stations li > :is(h3, p) {
+    margin-left: 5%;
+  }
+  .film[data-film] .intro-stations li:nth-child(4) {
+    grid-template-rows: 50% 50%;
+  }
+  .film[data-film] .intro-stations li:nth-child(4) :is(h3, h3:lang(ru)) {
+    margin-bottom: 15vh;
+    font-size: min(17vw, 13vh);
+  }
+  .film[data-film] .intro-stations li:nth-child(4) p {
+    margin-top: 14vh;
+  }
+  .film[data-film] .intro-stations li:nth-child(5) {
+    display: block;
+    width: calc(var(--picture) + 6vw);
+    padding: 20vh 0 0 3vw;
+  }
+  .film[data-film] .intro-stations li:nth-child(5) h3 {
+    margin-top: 3vh;
+    font-size: clamp(1.9rem, 8vw, 4rem);
+  }
+}
+
+/* What it costs: four lines of type between four lengths of the cord, the free one the loudest. */
+.intro-costs {
+  padding-block: clamp(40px, 6vw, 110px) clamp(84px, 11vw, 190px);
+}
+.intro-costs header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(30vw, 27rem);
+  gap: 14px clamp(28px, 5vw, 96px);
+  align-items: end;
+  margin-bottom: clamp(20px, 2.4vw, 40px);
 }
 .intro-costs h3 {
   margin: 0;
-  font: 520 var(--fs-heading) / 1 var(--counter-display);
-  letter-spacing: -0.04em;
+  color: var(--counter-mark);
+  font: 650 var(--fs-body) / 1.3 var(--counter-sans);
+  letter-spacing: 0;
 }
 .intro-costs header p {
-  max-width: 22em;
-  margin: 14px 0 0;
-  color: #564437;
+  margin: 0;
+  color: #4b3a2c;
   line-height: 1.5;
   text-wrap: pretty;
 }
 .intro-costs dl {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(18px, 2vw, 32px);
   margin: 0;
 }
 .intro-costs dl > div {
-  container-type: inline-size;
-  padding-left: clamp(14px, 1.4vw, 22px);
-  border-left: 1px solid #c4a06d80;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(30vw, 27rem);
+  column-gap: clamp(28px, 5vw, 96px);
+  align-items: end;
+  padding: clamp(30px, 3.5vw, 62px) 0 clamp(16px, 1.7vw, 30px);
+}
+/* Each length of cord is pulled through from the left as its line comes up. */
+.intro-costs dl > div::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: calc(var(--counter-gutter) * -1);
+  left: calc(var(--counter-gutter) * -1);
+  height: clamp(11px, 0.95vw, 17px);
+  background: url('/assets/film/cord.webp') 0 50% / auto 100% repeat-x;
+  filter: drop-shadow(0 7px 5px #43251130);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='on'] .intro-costs dl > div::before {
+    clip-path: inset(-20px 0 -20px 0);
+    transition: clip-path 1.5s var(--counter-tension) 0.1s;
+  }
+  html[data-motion='on'] .intro-costs dl > div:not([data-revealed])::before {
+    clip-path: inset(-20px 100% -20px 0);
+  }
 }
 .intro-costs dt {
+  margin-left: -0.035em;
   color: var(--counter-ink);
-  font: italic 520 clamp(1.25rem, 12cqi, var(--fs-heading)) / 1.05 var(--counter-display);
-  letter-spacing: -0.01em;
+  font: 440 clamp(2.5rem, 5.5vw, 6.8rem) / 0.94 var(--counter-display);
+  letter-spacing: -0.045em;
   text-wrap: balance;
+}
+.intro-costs dt:lang(ru) {
+  font-size: clamp(2.3rem, 4.9vw, 6rem);
+  font-weight: 540;
+  letter-spacing: -0.035em;
 }
 .intro-costs dl > div:first-child dt {
   color: var(--counter-mark);
+  font-size: clamp(7rem, 24vw, 27rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 0.74;
+}
+/* «Бесплатно» is 3.8 em long and stops short of the note beside it. */
+.intro-costs dl > div:first-child dt:lang(ru) {
+  font-size: clamp(4.6rem, 14.4vw, 16.8rem);
+  font-weight: 480;
+  line-height: 0.8;
+}
+.intro-costs dl > div:first-child {
+  padding-block: clamp(44px, 6vw, 108px) clamp(26px, 3.4vw, 60px);
 }
 .intro-costs dd {
-  margin: 10px 0 0;
-  color: #564437;
-  font: 500 var(--fs-body) / 1.45 var(--counter-sans);
+  margin: 0 0 0.35em;
+  color: #4b3a2c;
+  font: 520 clamp(1.06rem, 1.25vw, 1.4rem) / 1.42 var(--counter-sans);
   text-wrap: pretty;
 }
 .intro-note {
-  grid-column: 1 / -1;
   max-width: 62em;
   margin: clamp(28px, 3vw, 44px) 0 0;
   color: #6b563f;
@@ -165,74 +376,23 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-
-/* On a narrower desk the ledger's heading goes above its four lines, so each keeps its width. */
-@media (max-width: 1200px) {
-  .intro-costs {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .intro-costs dl {
-    margin-top: clamp(24px, 3vw, 36px);
-  }
-}
-
-/* Below the width for five columns the stations become rows: the drawing beside its words. */
-@media (max-width: 960px) {
-  .intro-head {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .intro-lead {
-    grid-column: 1;
-    grid-row: auto;
-    margin-top: clamp(16px, 2vw, 24px);
-  }
-  .intro-stations {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    row-gap: 22px;
-  }
-  .intro-stations li {
-    grid-row: auto;
-    grid-template-rows: auto auto;
-    grid-template-columns: 132px minmax(0, 1fr);
-    column-gap: 18px;
-    align-items: center;
-  }
-  .intro-stations img {
-    grid-row: span 2;
-    margin: 0;
-  }
-  .intro-stations h3 {
-    align-self: end;
-    font-size: var(--fs-heading);
-  }
-  .intro-stations p {
-    align-self: start;
-    margin-top: 8px;
-  }
-  .intro-costs dl {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    margin-top: 24px;
-  }
+@media (max-width: 740px) {
+  .intro-costs header,
   .intro-costs dl > div {
-    container-type: normal;
-    padding: 16px 0;
-    border-left: 0;
-    border-top: 1px solid #c4a06d80;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .intro-costs dt {
-    font-size: var(--fs-heading);
+  .intro-costs dt,
+  .intro-costs dt:lang(ru) {
+    font-size: 12vw;
   }
-}
-@media (max-width: 480px) {
-  .intro-stations li {
-    grid-template-columns: 104px minmax(0, 1fr);
-    column-gap: 14px;
+  .intro-costs dl > div:first-child dt {
+    font-size: 41vw;
   }
-}
-@media (forced-colors: active) {
-  .intro-stations img {
-    mix-blend-mode: normal;
+  .intro-costs dl > div:first-child dt:lang(ru) {
+    font-size: 24.5vw;
+  }
+  .intro-costs dd {
+    max-width: 24em;
+    margin: 14px 0 6px;
   }
 }

@@ -335,6 +335,7 @@ export function PartnerMessage({
       );
       formHeight.current = form.offsetHeight;
       setReceipt(reference);
+      window.dispatchEvent(new CustomEvent('vn:message-sent'));
       retry.current = { payload: '', id: '', key: '' };
       lastTerms.current = '';
       setMessage('');

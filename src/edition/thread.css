@@ -15,20 +15,6 @@
 .thread-tag[data-drawn] canvas {
   opacity: 1;
 }
-/* Where the page's own thread holds the tag, its point sits on the tag's hole and joins the
-   thread once the tag is ready to be painted. Kept in step with thread-tag.ts. */
-.thread-tag[data-hung] {
-  aspect-ratio: 420 / 236;
-}
-.thread-tag > .thread-at {
-  display: none;
-  top: calc(100% * 78 / 236);
-  left: 50%;
-}
-.thread-tag[data-tied] > .thread-at {
-  display: block;
-}
-
 /* In the receipt the tag hangs from the letter's own brass rule. */
 .vn-letter.vn-sent[data-tagged] {
   padding-top: 0;
@@ -40,39 +26,6 @@
 .vn-sent .thread-tag {
   width: min(100%, 372px);
   margin-bottom: -22px;
-}
-/* The room above a hung tag is where the cord turns in from the seam. */
-.vn-sent .thread-tag[data-hung] {
-  margin-top: 40px;
-  margin-bottom: -6px;
-}
-/* Beside the cover's picture the receipt stays about as tall as the form it replaces, so the
-   cover does not move: the tag hangs at the seam and the text keeps to its right. */
-@media (min-width: 1280px) {
-  .vn-letter.vn-sent[data-tagged]:has(> .thread-tag[data-hung]) {
-    --tag-stage: clamp(256px, 20.15vw, 290px);
-    --tag-over: clamp(35px, 2.78vw, 40px);
-    position: relative;
-    gap: 10px;
-    padding: 18px 0 18px calc(var(--tag-stage) - var(--tag-over) + 18px);
-  }
-  .vn-sent .thread-tag[data-hung] {
-    position: absolute;
-    top: 0;
-    left: calc(0px - var(--tag-over));
-    width: var(--tag-stage);
-    margin: 48px 0 0;
-  }
-}
-/* A narrower column has no room for the tag beside the text, and above it the cover would
-   grow under the picture: there the receipt keeps to its text. */
-@media (min-width: 741px) and (max-width: 1279px) {
-  .vn-letter.vn-sent[data-tagged]:has(> .thread-tag[data-hung]) {
-    padding-top: 18px;
-  }
-  .vn-sent .thread-tag[data-hung] {
-    display: none;
-  }
 }
 .route-quote-outcome .thread-tag {
   width: min(100%, 340px);
@@ -89,24 +42,23 @@
 .thread-cloth {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  z-index: 1;
+  overflow-x: clip;
   /* The site's header is fixed over the top of the cloth. */
   padding-block: calc(var(--counter-header-height, 78px) + var(--thread-top))
-    clamp(52px, 6.4vw, 100px);
+    clamp(84px, 9vw, 150px);
   color: var(--thread-cream);
-  background: radial-gradient(92% 62% at 50% 47%, #2c211b 0%, #1b1411 52%, #0f0b0a 100%);
+  background: var(--cloth);
 }
 .thread-cloth::before {
   content: '';
   position: absolute;
   z-index: -1;
-  right: 0;
-  bottom: 0;
-  width: min(66vw, 1020px);
-  aspect-ratio: 760 / 270;
-  background: var(--art-brush) no-repeat 0 0 / 100% 100%;
-  transform: scale(-1, -1);
-  opacity: 0.9;
+  top: clamp(60px, 7vw, 120px);
+  right: -15vw;
+  width: 46vw;
+  aspect-ratio: 1400 / 701;
+  background: url('/assets/film/brush-b.webp') 0 0 / 100% 100% no-repeat;
   pointer-events: none;
 }
 .thread-head,
@@ -144,6 +96,13 @@
   color: var(--thread-cream);
   font: inherit;
   letter-spacing: 0.1em;
+}
+/* The stations come out where they will stand, once it is known what is written above them. */
+@media (scripting: enabled) {
+  .thread-view:is([data-state='idle'], [data-state='loading']) .thread-stations {
+    visibility: hidden;
+    opacity: 0;
+  }
 }
 .thread-head h1 {
   margin: 0;
@@ -210,6 +169,7 @@
   /* Safari makes a column left to itself as wide as the pictures ask, past the page's edge. */
   grid-template-columns: minmax(0, 1fr);
   margin-top: clamp(30px, 3.6vw, 60px);
+  transition: opacity 0.5s ease;
 }
 .thread-stations ol {
   order: -1;
@@ -299,7 +259,7 @@
 }
 
 .thread-paper {
-  padding-block: clamp(48px, 6vw, 96px) clamp(56px, 7vw, 110px);
+  padding-block: clamp(96px, 9.6vw, 160px) clamp(56px, 7vw, 110px);
   background: var(--counter-paper) url('/assets/editorial/paper.webp') repeat;
   color: #271c16;
 }

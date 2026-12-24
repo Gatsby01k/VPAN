@@ -35,7 +35,7 @@
   border-right: 1px dashed #a18a67;
   background: var(--counter-paper);
 }
-.contact-plate img {
+.contact-plate :is(img, canvas) {
   position: absolute;
   inset: 0;
   width: 100%;

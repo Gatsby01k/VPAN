@@ -14,3 +14,13 @@ declare const __EVIDENCE__: {
     providers: { name: string; fit: ProviderAnswer; local: ProviderAnswer }[];
   }[];
 };
+/* One figure for each market, by its id. */
+declare const __DIAL__: Record<
+  string,
+  | {
+      n: { en: string; ru: string };
+      what: { en: string; ru: string };
+      source: { name: string; href: string };
+    }
+  | undefined
+>;

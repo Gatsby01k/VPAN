@@ -1,12 +1,11 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { NLink as Link } from '../components/NetworkLayout';
 import { useLocale } from '../locale';
 import { countries, label, paymentMethodLabel, type Language } from '../network';
 import type { FitEntity } from '../providerFit';
 import { counted, longDate } from '../wording';
-import { ThreadPoint } from './PageThread';
-import { SentenceSlot } from './SentenceSlot';
+import { EntityChoice } from './EntityChoice';
 import './proof.css';
 
 const sourceNoun = (count: number, language: Language) =>
@@ -24,14 +23,12 @@ const readAs = (check: Check, entity: FitEntity) =>
 const publishedFor = (check: Check, entity: FitEntity) =>
   readAs(check, entity).filter(({ fit }) => fit === 'documented').length;
 
-/* Each check is a brass-eyed tag with the count that matters, every provider's status and the
-   sources behind it. On the home page the page's thread runs through all three. */
+/* Each check carries the count that matters, every provider's status and the sources behind it,
+   with the names set large. It stands on the cloth. */
 export function CheckTags({
-  threaded,
   entity = 'foreign',
   turned,
 }: {
-  threaded?: boolean;
   entity?: FitEntity;
   /** The reader has changed the company, so the figures turn over instead of just standing. */
   turned?: boolean;
@@ -47,8 +44,7 @@ export function CheckTags({
       {__EVIDENCE__.checks.map((check) => {
         const country = countries.find(({ id }) => id === check.country);
         return (
-          <li key={check.id} className="proof-tag">
-            {threaded && <ThreadPoint kind="pass" />}
+          <li key={check.id}>
             <article className="proof-card" aria-labelledby={'proof-' + check.id}>
               <h3 id={'proof-' + check.id} className="proof-where">
                 {label(country, language)} · {paymentMethodLabel(check.method, language)}
@@ -69,8 +65,8 @@ export function CheckTags({
                 </span>
               </p>
               <ul className="proof-fits">
-                {readAs(check, entity).map(({ name, fit }) => (
-                  <li key={name} data-fit={fit}>
+                {readAs(check, entity).map(({ name, fit }, i) => (
+                  <li key={name} data-fit={fit} style={{ '--i': i } as CSSProperties}>
                     <span>{name}</span>
                     <span key={fit}>{fits[fit]}</span>
                   </li>
@@ -94,9 +90,10 @@ export function CheckTags({
   );
 }
 
-/* What the site already knows before anyone talks: three provider checks from the catalogue. The
-   reader says where the company is registered and the tags answer for it. The figures are counted
-   at build time from the research data, so they move with it and cannot be overstated. */
+/* What the site already knows before anyone talks: three provider checks from the catalogue, their
+   names across the black cloth. The reader says where the company is registered; a published model
+   stands in full, one to confirm in outline, and the cord strikes out who will not sign. The
+   figures are counted at build time from the research data, so they cannot be overstated. */
 export function ProofTags() {
   const { t, language } = useLocale();
   const [entity, setEntity] = useState<FitEntity>('foreign');
@@ -104,38 +101,27 @@ export function ProofTags() {
   const { checks, sources, reviewed } = __EVIDENCE__;
   if (!checks.length) return null;
   return (
-    <section className="proof" aria-labelledby="proof-title">
+    <section className="proof cloth" data-act="proof" aria-labelledby="proof-title">
+      <i className="torn" data-at="head" aria-hidden="true" />
+      <i className="brush proof-brush" aria-hidden="true" />
       <header className="proof-head">
         <p className="proof-kicker">{t('Provider checks', 'Разборы провайдеров')}</p>
         <h2 id="proof-title">
           {t('Checked', 'Проверено')} <em>{t('at the source.', 'по первоисточникам.')}</em>
         </h2>
+        <EntityChoice
+          name="proof-entity"
+          entity={entity}
+          onChange={(where) => {
+            setEntity(where);
+            setTurned(true);
+          }}
+        />
         <p className="proof-lead">
           {t(
             'Which providers can take you on? We answer from their own documentation, with a link behind every finding.',
             'Какие провайдеры вас подключат? Отвечаем по их собственной документации, со ссылкой на каждый вывод.',
           )}
-        </p>
-        <p className="answer-sentence proof-setup">
-          {t('My company is registered ', 'Моя компания зарегистрирована ')}
-          <SentenceSlot
-            slot="entity"
-            name={t('Where is your company registered?', 'Где зарегистрирована компания?')}
-            text={
-              entity === 'local'
-                ? t('in that country', 'в той же стране')
-                : t('abroad', 'за рубежом')
-            }
-            value={entity}
-            onChange={(value) => {
-              setEntity(value as FitEntity);
-              setTurned(true);
-            }}
-            end="."
-          >
-            <option value="foreign">{t('Abroad', 'За рубежом')}</option>
-            <option value="local">{t('In that country', 'В той же стране')}</option>
-          </SentenceSlot>
         </p>
         <p className="sr-only" role="status">
           {turned &&
@@ -150,7 +136,7 @@ export function ProofTags() {
               .join(', ')}
         </p>
       </header>
-      <CheckTags threaded entity={entity} turned={turned} />
+      <CheckTags entity={entity} turned={turned} />
       {sources > 0 && reviewed && (
         <p className="proof-total">
           <Link to="/markets">
@@ -165,7 +151,7 @@ export function ProofTags() {
           </span>
         </p>
       )}
-      <ThreadPoint kind="rise" className="proof-rise" />
+      <i className="torn" data-at="foot" aria-hidden="true" />
     </section>
   );
 }

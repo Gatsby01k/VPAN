@@ -1,0 +1,285 @@
+/* ── Home: the tools as an index in large type ─────────────────────────────────
+   The black cloth of the section above runs on into the plate of the chosen tool, which stands on
+   the left while the list goes by; the words are on the sheet of paper torn away from it. */
+.tools-index {
+  --plate: 150svh;
+  --plate-left: -8svh;
+  --words: calc(86svh + 1.5vw);
+  position: relative;
+  background: linear-gradient(#0b090a, #0b090a) 0 0 / 40svh 100svh no-repeat;
+}
+.tools-stage {
+  position: sticky;
+  z-index: 0;
+  top: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+}
+.tools-plate :is(img, canvas) {
+  position: absolute;
+  top: 0;
+  left: var(--plate-left);
+  width: var(--plate);
+  max-width: none;
+  height: 100svh;
+  object-fit: cover;
+  object-position: 0 0;
+}
+.tools-plate img {
+  opacity: 0;
+  -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent 65%);
+  mask-image: linear-gradient(90deg, #000 60%, transparent 65%);
+}
+.tools-plate img[data-active] {
+  opacity: 1;
+}
+.tools-plate:has(canvas) img {
+  visibility: hidden;
+}
+.tools-stage > .torn {
+  display: none;
+}
+.tools-words {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  margin-left: var(--words);
+  padding: clamp(110px, 13vw, 210px) var(--counter-gutter) clamp(120px, 14vw, 230px) 0;
+}
+.tools-kicker {
+  margin: 0 0 clamp(12px, 1.2vw, 18px);
+  color: var(--counter-mark);
+  font: 650 var(--fs-body) / 1.3 var(--counter-sans);
+}
+.tools-index-head :is(h1, h2) {
+  margin: 0;
+  font: 450 clamp(2.5rem, 4.6vw, 5.4rem) / 0.94 var(--counter-display);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.tools-index-head :is(h1, h2):lang(ru) {
+  font-weight: 560;
+  letter-spacing: -0.035em;
+}
+.tools-index-head em {
+  color: var(--counter-mark);
+  font-weight: 400;
+}
+/* On its own page the index is the cover: the plate stands below the header at first. */
+.tools-index[data-here] {
+  padding-top: var(--counter-header-height);
+}
+.tools-index[data-here] h1 {
+  font-size: clamp(2.8rem, 5.4vw, 6.4rem);
+}
+.tools-index[data-here] h1 em {
+  display: block;
+}
+.tools-index-lead {
+  max-width: 27em;
+  margin: clamp(16px, 1.6vw, 26px) 0 0;
+  color: #4b3a2c;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.tools-list {
+  margin: clamp(36px, 4.4vw, 76px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tools-list > li {
+  border-top: 1px solid #b08a5c59;
+}
+.tools-list .suite-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name arrow'
+    'question question'
+    'gives gives';
+  gap: 0;
+  height: auto;
+  padding: clamp(18px, 2.5vh, 32px) 0 clamp(16px, 2.2vh, 28px);
+  border: 0;
+  background: none;
+  color: var(--counter-ink);
+  text-decoration: none;
+}
+.tools-list .suite-card:is(:hover, :focus-visible) {
+  transform: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.tools-list .suite-name {
+  position: relative;
+  grid-area: name;
+  justify-self: start;
+  color: #8d8174;
+  font: 440 clamp(2.6rem, 4.9vw, 6.2rem) / 0.98 var(--counter-display);
+  letter-spacing: -0.045em;
+  transition:
+    color 0.4s ease,
+    transform 0.6s var(--counter-tension);
+}
+.tools-list .suite-name:lang(ru) {
+  font-size: clamp(2.2rem, 3.9vw, 5rem);
+  font-weight: 560;
+  letter-spacing: -0.035em;
+}
+.tools-list > li[data-active] .suite-name {
+  color: var(--counter-mark);
+}
+/* The cord underlines the tool in question. */
+.tools-list .suite-name::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -0.12em;
+  left: 0.02em;
+  height: max(8px, 0.105em);
+  background: url('/assets/film/cord.webp') 0 50% / auto 100% repeat-x;
+  clip-path: inset(-6px 100% -6px 0);
+  transition: clip-path 0.7s var(--counter-tension);
+}
+.tools-list > li[data-active] .suite-name::after {
+  clip-path: inset(-6px 0 -6px 0);
+}
+.tools-list .suite-arrow {
+  grid-area: arrow;
+  align-self: center;
+  width: clamp(24px, 2.6vw, 42px);
+  height: auto;
+  margin: 0;
+  color: #b39a7d;
+  stroke-width: 1.4;
+  transition: color 0.4s ease;
+}
+.tools-list > li[data-active] .suite-arrow {
+  color: var(--counter-mark);
+}
+.tools-list .suite-question {
+  grid-area: question;
+  max-width: 30em;
+  margin-top: clamp(14px, 1.3vw, 22px);
+  padding: 0;
+  color: #64513e;
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  transition: color 0.4s ease;
+}
+.tools-list > li[data-active] .suite-question {
+  color: #2f2218;
+}
+.tools-list .suite-gives {
+  grid-area: gives;
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+  color: #64513e;
+  font: 560 var(--fs-small) / 1.45 var(--counter-sans);
+}
+/* The notes follow the tools as a plain list in the same column. */
+.tools-words > .pg-next {
+  width: 100%;
+  margin: clamp(60px, 7vw, 120px) 0 0;
+}
+.tools-words > .pg-next header {
+  border: 0;
+}
+.tools-words > .pg-next ul {
+  display: block;
+  border: 0;
+}
+.tools-words > .pg-next li {
+  border: 0;
+  border-top: 1px solid #b08a5c59;
+}
+.tools-words > .pg-next li a {
+  display: grid;
+  grid-template-columns: minmax(9rem, 0.8fr) minmax(0, 1fr) auto;
+  gap: 4px 20px;
+  align-items: baseline;
+  min-height: 0;
+  padding: 16px 0;
+}
+.tools-words > .pg-next li strong {
+  font-size: clamp(1.3rem, 1.55vw, 1.8rem);
+}
+
+/* The foot of the wall above is torn only where the paper begins. */
+.film .proof > .torn[data-at='foot'] {
+  left: calc(85svh - 30px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 90px);
+  mask-image: linear-gradient(90deg, transparent, #000 90px);
+}
+
+/* On a window with no room beside the plate it stands at the top, close to the boy's face, and the
+   list goes up behind its torn foot. */
+@media (max-aspect-ratio: 5/4), (max-width: 860px) {
+  .tools-index {
+    --plate: 200vw;
+    --plate-left: 0px;
+    --words: var(--counter-gutter);
+    background: none;
+  }
+  .tools-stage {
+    z-index: 2;
+    height: 74vw;
+    max-height: 46svh;
+    margin-bottom: 0;
+    background: #0b090a;
+  }
+  .tools-plate {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .tools-plate :is(img, canvas) {
+    top: -7vw;
+    height: calc(200vw * 2 / 3);
+  }
+  .tools-plate img {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .tools-stage > .torn {
+    display: block;
+    --torn: clamp(84px, 14vw, 150px);
+  }
+  .tools-words {
+    min-height: 0;
+    padding-top: clamp(90px, 16vw, 150px);
+  }
+  .tools-list .suite-name,
+  .tools-list .suite-name:lang(ru) {
+    font-size: 11.4vw;
+  }
+  .tools-list .suite-name:lang(ru) {
+    font-size: 9.6vw;
+  }
+  .tools-index-head :is(h1, h2),
+  .tools-index-head :is(h1, h2):lang(ru) {
+    font-size: 11vw;
+  }
+  .tools-index[data-here] h1 {
+    font-size: 12.6vw;
+  }
+  .film .proof > .torn[data-at='foot'] {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .tools-words > .pg-next li a {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .tools-words > .pg-next li a > span {
+    grid-column: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tools-list .suite-card,
+  .tools-list .suite-name,
+  .tools-list .suite-name::after {
+    transition: none;
+  }
+}

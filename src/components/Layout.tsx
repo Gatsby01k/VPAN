@@ -15,6 +15,7 @@ import { PageTurnArt } from './PageTurnArt';
 import { completePageNavigation } from './pageTurn';
 import { InstrumentGlyph } from '../edition/Glyphs';
 import { Kept } from '../edition/Kept';
+import { Wall } from '../edition/Wall';
 import { startEditionMotion } from '../edition/motion';
 import { savedThreads, threadsChanged } from '../threads';
 import { toolPath, toolSuite } from '../toolSuite';
@@ -227,12 +228,13 @@ export function Header() {
   );
 }
 
-/* The page ends signed: where to go next in four short lists, then the network's tag across the
-   whole width, running off the foot of the page. */
+/* The page ends on the black cloth: where to go next in four short lists, then the wall with the
+   network's tag. */
 export function Footer() {
   const { language, t } = useLocale();
   return (
-    <footer className="counter-footer">
+    <footer className="counter-footer cloth">
+      <i className="torn" data-at="head" aria-hidden="true" />
       <div className="counter-footer-inner">
         <div className="foot-top">
           <p className="foot-line">
@@ -323,16 +325,7 @@ export function Footer() {
           </button>
         </div>
       </div>
-      <div className="foot-tag" aria-hidden="true">
-        <img
-          src="/assets/vladdos-tag.svg"
-          alt=""
-          width={1000}
-          height={519}
-          loading="lazy"
-          decoding="async"
-        />
-      </div>
+      <Wall />
     </footer>
   );
 }

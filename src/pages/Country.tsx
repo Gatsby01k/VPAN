@@ -5,6 +5,7 @@ import { CountryImpression } from '../components/MarketImpression';
 import { NLink as Link } from '../components/NetworkLayout';
 import { Kept } from '../edition/Kept';
 import { ChapterHead } from '../edition/PageCover';
+import { TornEdges } from '../edition/TornEdges';
 import { RailFigure, RailSheet } from '../edition/RailSheet';
 import { railNames, railSheets, say } from '../edition/railData';
 import { useGrowth } from '../growth';
@@ -31,6 +32,7 @@ function Providers({ market }: { market: Market }) {
   if (!check)
     return (
       <section className="pg-band pg-cloth" aria-labelledby="country-providers">
+        <TornEdges />
         <ChapterHead
           n="02"
           label={t('Providers', 'Провайдеры')}
@@ -57,6 +59,7 @@ function Providers({ market }: { market: Market }) {
   };
   return (
     <section className="pg-band pg-cloth" aria-labelledby="country-providers">
+      <TornEdges />
       <ChapterHead
         n="02"
         label={t('Providers', 'Провайдеры')}
@@ -119,6 +122,7 @@ function CountryPage() {
   return (
     <>
       <header className="pg-country">
+        <i className="torn" data-at="foot" aria-hidden="true" />
         <nav className="breadcrumbs" aria-label={t('Breadcrumb', 'Навигационная цепочка')}>
           <Link to="/markets">{t('Markets', 'Рынки')}</Link>
           <span aria-hidden="true">/</span>
