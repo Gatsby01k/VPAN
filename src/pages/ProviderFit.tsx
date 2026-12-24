@@ -5,6 +5,7 @@ import { NLink } from '../components/NetworkLayout';
 import { RouteQuoteRequest } from '../components/RouteQuoteRequest';
 import { Kept } from '../edition/Kept';
 import { ChapterHead, PageCover } from '../edition/PageCover';
+import { TornEdges } from '../edition/TornEdges';
 import { MarketOptions } from '../edition/MarketOptions';
 import { NextSteps } from '../edition/NextSteps';
 import { CheckTags } from '../edition/ProofTags';
@@ -277,15 +278,24 @@ export function ProviderFit() {
           setup={setup}
         />
       ) : (
-        <section className="pg-band fit-ready" id="fit-ready" aria-labelledby="fit-ready-title">
+        <section
+          className="pg-band pg-cloth fit-ready"
+          id="fit-ready"
+          aria-labelledby="fit-ready-title"
+        >
+          <TornEdges />
           <ChapterHead
             n="01"
             label={t('Ready checks', 'Готовые разборы')}
             id="fit-ready-title"
             title={t('Who takes', 'Кто подключает')}
-            accent={t('a foreign company?', 'иностранную компанию?')}
+            accent={
+              setup.entity === 'local'
+                ? t('a local company?', 'местную компанию?')
+                : t('a foreign company?', 'иностранную компанию?')
+            }
           />
-          <CheckTags />
+          <CheckTags entity={setup.entity} turned={setup.entity === 'local'} />
         </section>
       )}
 
@@ -543,6 +553,7 @@ function ProviderReview({
       )}
 
       <section className="pg-band pg-cloth fit-offer" aria-labelledby="fit-offer-title">
+        <TornEdges />
         <ChapterHead
           n="02"
           label={t('Written check', 'Письменная проверка')}
@@ -572,7 +583,7 @@ function ProviderReview({
           </a>
         </ChapterHead>
         <section
-          className="route-quote fit-request"
+          className="route-quote fit-request sheet"
           id="fit-request"
           ref={requestPanel}
           tabIndex={-1}

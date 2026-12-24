@@ -44,16 +44,14 @@
 }
 .route-quote-offer,
 .route-quote {
-  padding: clamp(14px, 2.6vw, 32px);
+  padding: clamp(18px, 2.8vw, 40px);
   border: 1px solid var(--counter-rule);
-  background: #fffbf2;
-  border-radius: 3px;
 }
 .route-quote-offer {
   display: flex;
   border: none;
   background: none;
-  padding: 10px 0 0;
+  padding: clamp(40px, 4.6vw, 84px) 0 0;
   justify-content: space-between;
   flex-wrap: wrap;
   align-items: center;
@@ -73,7 +71,7 @@
 }
 .route-quote {
   --control-line: #a6937a;
-  --control-radius: 4px;
+  --control-radius: 0;
   --surface: #fffdf7;
   scroll-margin-top: 12px;
 }

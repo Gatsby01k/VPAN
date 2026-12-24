@@ -1,4 +1,12 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { useLocation } from 'react-router-dom';
 import { PageCover } from '../edition/PageCover';
 import { NextSteps } from '../edition/NextSteps';
@@ -699,7 +707,7 @@ export function PaymentFeeCheck() {
 
             <div className="audit-output">
               <section
-                className="ink-ticket"
+                className="ink-ticket window"
                 id="audit-result"
                 aria-labelledby="audit-result-title"
               >
@@ -710,7 +718,12 @@ export function PaymentFeeCheck() {
                 <div aria-live="polite">
                   {today ? (
                     <>
-                      <p className="audit-rate">{formats.percent(today.allIn)}</p>
+                      <p
+                        className="audit-rate"
+                        style={{ '--digits': formats.percent(today.allIn).length } as CSSProperties}
+                      >
+                        {formats.percent(today.allIn)}
+                      </p>
                       <p className="audit-rate-note">
                         {today.capitalCost !== null && today.capitalCost > 0
                           ? t(
@@ -758,6 +771,9 @@ export function PaymentFeeCheck() {
                       {ranked.length > 0 && (
                         <div className="audit-ranking">
                           <h3>{t('On your month', 'На вашем месяце')}</h3>
+                          <p className="audit-mark">
+                            {t('What you pay today', 'Столько вы платите сейчас')}
+                          </p>
                           <ol>
                             {ranked.map((row) => {
                               const direction =
@@ -871,10 +887,11 @@ export function PaymentFeeCheck() {
           </div>
 
           <section className="audit-offer-block" aria-labelledby="audit-sourcing-title">
+            <i className="cord" aria-hidden="true" />
             <div className="audit-offer-block-head">
               <div>
                 <h2 id="audit-sourcing-title">
-                  {t('Find an alternative PSP', 'Подберите альтернативу PSP')}
+                  {t('Find an', 'Подберите')} <em>{t('alternative PSP.', 'другого PSP.')}</em>
                 </h2>
                 <p>
                   {t(

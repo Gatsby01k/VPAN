@@ -90,7 +90,9 @@ export function pageSeo(
   const canonical = portuguese ? ptUrl! : language === 'ru' ? russian : english;
   const locale = portuguese ? 'pt_MZ' : language === 'ru' ? 'ru_RU' : 'en_US';
   const card = shareCard(path);
-  const image = origin + (card ? `/assets/share/${card}.jpg` : '/assets/editorial/share-card.jpg');
+  // The home card is the cover with its headline, so there is one in each language.
+  const home = baseLanguage === 'ru' ? 'home-ru' : 'home';
+  const image = `${origin}/assets/share/${card ?? home}.jpg`;
   const imageSize = [1200, 630];
   const imageAlt =
     'VlaDDoS Network: ' +
@@ -98,8 +100,8 @@ export function pageSeo(
       card
         ? shareCards[card]
         : {
-            en: 'a boy holds a pink cord that leads to a gold roulette wheel',
-            ru: 'мальчик держит розовый шнур, ведущий к золотой рулетке',
+            en: '“Who would you like to meet?” A boy holds a pink cord that leads to a gold roulette wheel',
+            ru: '«С кем вас познакомить?» Мальчик держит розовый шнур, ведущий к золотой рулетке',
           },
       baseLanguage,
     );

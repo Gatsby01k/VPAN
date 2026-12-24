@@ -1,36 +1,7 @@
 import { useId } from 'react';
-import { countries } from '../network';
 import geography from './atlas-geography.json';
-import landFile from './atlas-land.svg';
 
 const shapes = new Map(Object.entries(geography));
-const views: Record<string, string> = {
-  asia: '755 131 238 160',
-  latam: '212 148 257 174',
-  africa: '488 151 246 190',
-};
-
-export function RegionImpression({ region }: { region: string }) {
-  return (
-    <svg className="region-impression" viewBox={views[region]} aria-hidden="true" focusable="false">
-      <image href={landFile} width="1120" height="425" />
-      {countries
-        .filter((country) => country.region === region)
-        .map(({ code }) => {
-          const geography = shapes.get(code);
-          return (
-            geography && (
-              <g key={code}>
-                <path d={geography.shape} fillRule="evenodd" />
-                <circle cx={geography.point[0]} cy={geography.point[1]} r="2.2" />
-              </g>
-            )
-          );
-        })}
-    </svg>
-  );
-}
-
 export function CountryImpression({ code }: { code: string }) {
   const hatch = useId();
   const shape = shapes.get(code);

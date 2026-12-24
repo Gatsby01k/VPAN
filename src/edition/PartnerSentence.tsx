@@ -14,7 +14,7 @@ import {
   type Answer,
   type AnswerRole,
 } from '../partnerSentence';
-import { bound } from '../wording';
+import { bound, longDate } from '../wording';
 import { MarketOptions } from './MarketOptions';
 import { SentenceSlot } from './SentenceSlot';
 import './partner-sentence.css';
@@ -106,16 +106,6 @@ export function PartnerSentence({
   );
 }
 
-const day = (iso: string, language: Language) =>
-  new Intl.DateTimeFormat(language === 'ru' ? 'ru-RU' : 'en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
-    .format(new Date(iso + 'T12:00:00Z'))
-    .replace(/\s*г\.$/, '');
-
 /* What we already know about the place the reader picked: a provider review where we have one,
    the market brief where we do not, the whole catalogue while no market is picked. */
 function AnswerProof({ answer, language }: { answer: Answer; language: Language }) {
@@ -131,8 +121,8 @@ function AnswerProof({ answer, language }: { answer: Answer; language: Language 
       ? [
           review.path,
           ru
-            ? `${answer.method} ${marketPhrase(answer.market, 'ru')}: ${checked} ${ruPlural(checked, ['провайдер проверен', 'провайдера проверены', 'провайдеров проверены'])} ${day(evidence.reviewed, 'ru')}`
-            : `${answer.method} ${marketPhrase(answer.market, 'en')}: ${checked} providers checked on ${day(evidence.reviewed, 'en')}`,
+            ? `${answer.method} ${marketPhrase(answer.market, 'ru')}: ${checked} ${ruPlural(checked, ['провайдер проверен', 'провайдера проверены', 'провайдеров проверены'])} ${longDate(evidence.reviewed, 'ru')}`
+            : `${answer.method} ${marketPhrase(answer.market, 'en')}: ${checked} providers checked on ${longDate(evidence.reviewed, 'en')}`,
         ]
       : country
         ? [

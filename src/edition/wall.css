@@ -1,0 +1,206 @@
+/* ── The wall at the foot of every page ────────────────────────────────────────
+   One unit is a hundredth of the wall's width; the boy stands on the end of the page. */
+.wall {
+  position: relative;
+  height: clamp(420px, 53vw, 1080px);
+  margin-top: clamp(8px, 2vw, 40px);
+  overflow: clip;
+  user-select: none;
+}
+.wall-brush {
+  top: 6%;
+  left: -14%;
+  width: 78%;
+  opacity: 0.92;
+}
+.wall-tag {
+  position: absolute;
+  top: 5%;
+  right: 1.4%;
+  width: 62.5%;
+  height: auto;
+  filter: drop-shadow(0 0 0.5vw #ff006d5c);
+}
+/* The tag is sprayed on when the wall comes up. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='on'] .wall-tag[data-reveal] {
+    -webkit-mask: linear-gradient(103deg, #000 42%, transparent 58%) 0 0 / 260% 100% no-repeat;
+    mask: linear-gradient(103deg, #000 42%, transparent 58%) 0 0 / 260% 100% no-repeat;
+    transition:
+      -webkit-mask-position 1.7s cubic-bezier(0.5, 0.1, 0.3, 1) 0.15s,
+      mask-position 1.7s cubic-bezier(0.5, 0.1, 0.3, 1) 0.15s;
+  }
+  html[data-motion='on'] .wall-tag[data-reveal]:not([data-revealed]) {
+    opacity: 1;
+    transform: none;
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+}
+.wall-boy {
+  position: absolute;
+  bottom: -0.6vw;
+  left: max(1.5vw, (100% - 1512px) / 2 - 3vw);
+  height: 94%;
+  aspect-ratio: 918 / 1288;
+}
+.wall-boy :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.wall-boy:has(canvas) img {
+  visibility: hidden;
+}
+.wall-paint {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.wall-play {
+  position: absolute;
+  z-index: 2;
+  right: max(var(--counter-gutter), (100% - 1512px) / 2);
+  bottom: clamp(20px, 3.4vw, 56px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px clamp(12px, 1.4vw, 22px);
+  align-items: center;
+  justify-content: flex-end;
+  max-width: 62%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+.wall[data-ready] .wall-play {
+  opacity: 1;
+}
+.wall[data-ready] .wall-play > :is(button, div) {
+  pointer-events: auto;
+}
+.wall-play p {
+  margin: 0;
+  font: 480 clamp(1.4rem, 1.9vw, 2.2rem) / 1.1 var(--counter-display);
+  letter-spacing: -0.02em;
+}
+.wall-play p strong {
+  color: #ff5c9f;
+  font-style: italic;
+  font-weight: inherit;
+}
+.wall-play .btn {
+  background: #0b090a;
+  color: #f8efe1;
+}
+.wall-play .btn:is(:hover, :focus-visible) {
+  border-color: #f8efe1;
+  background: #f8efe1;
+  color: var(--counter-ink);
+}
+.wall-cans {
+  display: flex;
+}
+.wall-cans button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.wall-cans button::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px #0b090a;
+  transition: transform 0.3s var(--counter-tension);
+}
+.wall-cans button[aria-pressed='true']::before {
+  box-shadow:
+    0 0 0 3px #0b090a,
+    0 0 0 5px currentColor;
+  transform: scale(1.12);
+}
+.wall-wipe {
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: #f8efe1;
+  font: 650 var(--fs-small) / 1 var(--counter-sans);
+  text-decoration: underline 1px var(--counter-thread);
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+}
+.wall-play .wall-take {
+  display: none;
+}
+/* A finger scrolls the page until the reader takes the can. */
+@media (pointer: coarse) {
+  .wall-play .wall-take {
+    display: inline-flex;
+  }
+  .wall-hint {
+    display: none;
+  }
+  .wall-paint {
+    pointer-events: none;
+  }
+  .wall[data-holding] .wall-paint {
+    pointer-events: auto;
+    touch-action: none;
+  }
+}
+@media (max-width: 740px) {
+  .wall {
+    height: 158vw;
+    max-height: none;
+  }
+  .wall-tag {
+    top: 1%;
+    right: 2%;
+    width: 96%;
+  }
+  .wall-brush {
+    top: 18%;
+    left: -30%;
+    width: 150%;
+  }
+  .wall-boy {
+    left: -4vw;
+    height: 104vw;
+  }
+  /* The words stand in the free corner under the boy's hand, clear of his shoe. */
+  .wall-play {
+    right: var(--counter-gutter);
+    bottom: 17vw;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+    max-width: 44vw;
+    text-align: right;
+  }
+  .wall-cans {
+    margin-right: -10px;
+  }
+}
+@media (forced-colors: active) {
+  .wall {
+    display: none;
+  }
+}
+@media print {
+  .wall {
+    display: none;
+  }
+}

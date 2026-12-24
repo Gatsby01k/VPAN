@@ -1,0 +1,625 @@
+/* The film: a page of paper, one canvas under the text, and sections that share one drawing.
+   Sections make no stacking context of their own, so their pictures lie under the canvas and
+   their words over it. */
+.film {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.film-canvas {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+}
+.film-canvas[data-pinned='yes'] {
+  position: fixed;
+}
+
+/* ── The cover ─────────────────────────────────────────────────────────────── */
+.world-cover {
+  --cover-size: min(12.4vw, 20.6vh);
+  --cover-top: calc(var(--counter-header-height) + 1.2vh);
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: max(100svh, 600px);
+}
+.cover-scene,
+.cover-play {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+}
+.cover-scene {
+  z-index: 0;
+}
+.cover-play {
+  z-index: 3;
+}
+.cover-scene img,
+.cover-play > * {
+  /* One unit of the drawing, as the stage measures it. */
+  --u: min(100cqw / 1440, 100cqh / 900);
+  --x: calc(52.2cqw - 752 * var(--u));
+}
+.cover-cloth {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cover-group {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--x) - 40 * var(--u));
+  width: calc(1110 * var(--u));
+  height: auto;
+}
+.film[data-film='on'] .cover-scene {
+  visibility: hidden;
+}
+.cover-headline {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  margin: 0;
+  padding: var(--cover-top) var(--counter-gutter) 0;
+  color: #100c0a;
+  font: 450 var(--cover-size) / 0.9 var(--counter-display);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  pointer-events: none;
+  clip-path: var(--tear-paper);
+}
+.cover-headline > * {
+  display: block;
+}
+.cover-headline > :first-child {
+  margin-left: -0.05em;
+}
+.cover-headline em {
+  color: var(--counter-mark);
+  font-weight: 400;
+  text-align: right;
+}
+.cover-headline[data-side='cloth'] {
+  color: #f8efe1;
+  user-select: none;
+  clip-path: var(--tear-cloth);
+}
+.cover-headline[data-side='cloth'] em {
+  color: #ff2a83;
+}
+.cover-headline:lang(ru) {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.cover-headline:lang(ru) em {
+  font-weight: 500;
+}
+
+/* The note stands beside the torn edge, each paragraph a step closer to it. */
+.cover-note {
+  position: relative;
+  z-index: 2;
+  width: min(43.5vw, 53rem);
+  margin: calc(var(--cover-top) + 1.8 * var(--cover-size) + 1rem) 0 0 auto;
+  padding: 0 var(--counter-gutter) max(56px, 9.4vh) 0;
+}
+.film .cover-note > p {
+  max-width: 36rem;
+  margin: 0 0 clamp(10px, 2vh, 22px) 4.6vw;
+  color: #3b2c20;
+  font: 500 clamp(0.92rem, 1.06vw, 1.12rem) / 1.45 var(--counter-sans);
+  text-wrap: pretty;
+}
+.film .cover-note .cover-answer {
+  margin: 0 0 clamp(8px, 1.4vh, 16px) 2.6vw;
+}
+.film .cover-note .answer-sentence {
+  max-width: none;
+  font-size: clamp(1.5rem, min(2.75vw, 4.9vh), 3.3rem);
+  line-height: 1.2;
+}
+.film .cover-note .vn-letter {
+  max-width: none;
+}
+.film .cover-note .vn-disclosure {
+  /* Two lines either way, so the note stands still when the server says how it is delivered. */
+  min-height: 2lh;
+  margin-top: 20px;
+  /* It lies on the engraving, so it is inked darker than on plain paper. */
+  color: #43352a;
+  text-wrap: balance;
+}
+.film .cover-note .vn-letter textarea {
+  min-height: calc(1.7rem + 10px);
+  margin-left: 1.2vw;
+  width: calc(100% - 1.2vw);
+}
+/* The button is printed before the page knows how a request travels: in English it keeps the room
+   of the longer word. The two Russian words are of a length. */
+.film .cover-note .vn-send:not(:lang(ru)) {
+  min-width: 10.875rem;
+  justify-content: space-between;
+}
+/* The receipt is taller than the form and stretches the tear, so the words step back from it. */
+@media (min-width: 741px) and (min-aspect-ratio: 1/1) {
+  .film .cover-note:has(.vn-sent) > p {
+    margin-left: 6.6vw;
+  }
+  .film .cover-note .vn-letter.vn-sent {
+    margin-left: 3.2vw;
+  }
+}
+@media (max-width: 740px), (max-aspect-ratio: 1/1) {
+  .cover-cloth {
+    height: auto;
+  }
+  .cover-group {
+    display: none;
+  }
+}
+/* A tall window hangs the cloth over the picture: the headline crosses the tear on its last line and
+   the note follows on the paper. Everything above the note is a share of the width. */
+@media (max-width: 740px), (max-aspect-ratio: 1/1) {
+  .world-cover {
+    --cover-size: 17.7vw;
+    --cover-top: max(18vw, 70px);
+    display: block;
+    min-height: 0;
+  }
+  .world-cover:lang(ru) {
+    --cover-top: max(25vw, 70px);
+  }
+  .cover-headline {
+    padding-inline: var(--counter-gutter);
+    line-height: 0.92;
+    white-space: normal;
+    clip-path: var(--tear-paper-tall);
+  }
+  .cover-headline[data-side='cloth'] {
+    clip-path: var(--tear-cloth-tall);
+  }
+  .cover-headline > * {
+    display: inline;
+  }
+  .cover-headline > :first-child {
+    margin-left: -0.04em;
+  }
+  .cover-note {
+    width: auto;
+    margin: 0;
+    padding: 158vw var(--counter-gutter) 15vw;
+  }
+  .film .cover-note > p,
+  .film .cover-note .cover-answer {
+    margin-left: 0;
+  }
+  .film .cover-note > p {
+    margin-bottom: 20px;
+    font-size: var(--fs-body);
+  }
+  .film .cover-note .answer-sentence {
+    font-size: clamp(1.7rem, 8vw, 3.6rem);
+  }
+  .film .cover-note .vn-letter textarea {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+/* The hand's hold on the drawn wheel: its rim as the window sees it (stage.ts, `wide`, `tall`). */
+.cover-play {
+  overflow: clip;
+}
+.cover-wheel {
+  position: absolute;
+  left: calc(var(--x) + 600 * var(--u));
+  top: calc(100cqh - 50 * var(--u));
+  width: calc(584 * var(--u));
+  height: calc(276 * var(--u));
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: pan-y;
+  transform: translate(-50%, -50%) rotate(34.8deg);
+}
+.cover-wheel[data-held] {
+  cursor: grabbing;
+}
+.film[data-film='on'] .cover-wheel {
+  pointer-events: auto;
+}
+
+/* A round sticker on the wheel's rim: press it and the pearl runs. */
+.cover-spin {
+  position: absolute;
+  left: calc(var(--x) + 352 * var(--u));
+  top: calc(100cqh - 82 * var(--u));
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.15em;
+  width: max(84px, 112 * var(--u));
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  border: 3px solid var(--counter-thread);
+  border-radius: 50%;
+  outline-offset: 5px;
+  background: #fff8eb;
+  color: #100c0a;
+  box-shadow:
+    0 0 0 4px #fff8eb,
+    0 10px 22px #000b;
+  font: 700 clamp(0.62rem, 0.76vw, 0.8rem) / 1.15 var(--counter-sans);
+  text-align: center;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) rotate(-13deg);
+  transition: transform 0.6s var(--counter-tension);
+}
+.cover-spin b {
+  display: block;
+  color: var(--counter-mark);
+  font: italic 560 2.75em / 0.82 var(--counter-display);
+  letter-spacing: -0.03em;
+}
+.cover-spin span {
+  max-width: 7.5em;
+}
+.cover-spin:hover {
+  transform: translate(-50%, -50%) rotate(9deg) scale(1.06);
+}
+.cover-spin:active {
+  transform: translate(-50%, -50%) rotate(24deg) scale(0.97);
+}
+.film .cover-spin:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 7px;
+}
+
+@media (max-width: 740px), (max-aspect-ratio: 1/1) {
+  /* Below the torn edge the note begins, and the wheel is under the paper. */
+  .cover-play {
+    clip-path: inset(0 0 calc(100% - 145vw) 0);
+  }
+  .cover-wheel {
+    left: calc(268vw / 3.9);
+    top: calc(556vw / 3.9);
+    width: calc(304vw / 3.9);
+    height: calc(158vw / 3.9);
+    transform: translate(-50%, -50%) rotate(29.6deg);
+  }
+  .cover-spin {
+    left: 13.5vw;
+    top: 128vw;
+    width: 21vw;
+    font-size: 2.55vw;
+  }
+}
+
+/* ── The dial ──────────────────────────────────────────────────────────────── */
+.dial {
+  position: relative;
+  background: #0b090a;
+  color: #f8efe1;
+}
+.dial-frame {
+  padding: clamp(80px, 12vh, 140px) var(--counter-gutter);
+}
+.film .dial h2 {
+  max-width: 12em;
+  color: inherit;
+}
+.film .dial h2 em {
+  color: #ff2a83;
+}
+.dial-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: clamp(34px, 5vw, 72px) clamp(24px, 4vw, 64px);
+  margin: clamp(40px, 7vh, 80px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dial-list h3 {
+  margin: 0 0 10px;
+  font: 450 var(--fs-heading) / 1 var(--counter-display);
+  letter-spacing: -0.03em;
+}
+.dial-figure p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.dial-figure strong {
+  display: block;
+  color: #ff2a83;
+  font: 480 var(--fs-title) / 1 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.dial-figure a,
+.dial-acts > a {
+  color: inherit;
+}
+.dial-figure a {
+  display: inline-flex;
+  gap: 5px;
+  align-items: baseline;
+  padding: 10px 0;
+  color: #d9c6a8;
+  font-size: var(--fs-small);
+  line-height: 1.35;
+}
+.dial-figure a svg {
+  flex: none;
+  align-self: center;
+}
+.dial-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  align-items: center;
+}
+.dial-acts > a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+  text-decoration-color: var(--counter-thread);
+  text-underline-offset: 6px;
+}
+.dial-codes {
+  display: none;
+}
+/* Printed, the dial is a black sheet with all fifteen markets on it. */
+.film:not([data-film]) .dial {
+  z-index: 1;
+  overflow-x: clip;
+  background: var(--cloth);
+}
+.film:not([data-film]) .dial-frame {
+  position: relative;
+  z-index: 1;
+  padding-bottom: calc(var(--torn) * 0.75);
+}
+.film[data-film] .dial > :is(.torn[data-at='foot'], .brush),
+.film[data-film='on'] .dial > .torn {
+  display: none;
+}
+.dial > .torn[data-at='head'] {
+  display: none;
+}
+.dial > .brush {
+  top: -1vw;
+  right: -9vw;
+  width: min(44vw, 780px);
+}
+.film:not([data-film]) .dial-acts .btn {
+  --btn-bg: transparent;
+  padding-inline: 0;
+  border-color: transparent;
+  background: none;
+  color: #ff8fbd;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+/* The film pins the dial: one market in the window, the wheel at its foot on the right. */
+.film[data-film] .dial {
+  height: calc(100lvh + 14 * 76px);
+}
+.film[data-film] .dial-frame {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  height: 100lvh;
+  padding: 0;
+  overflow: clip;
+}
+.film[data-film] .dial h2 {
+  position: absolute;
+  top: calc(var(--counter-header-height) + 1.4vh);
+  left: var(--counter-gutter);
+  max-width: none;
+  font-size: clamp(1.4rem, 1.75vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+.film[data-film] .dial-list {
+  --dial-size: min(23vw, 37vh);
+  display: block;
+  margin: 0;
+}
+.film[data-film] .dial-list h3 {
+  position: absolute;
+  top: calc(33.5vh - var(--dial-size) / 2);
+  left: calc(var(--counter-gutter) - 0.03 * var(--dial-size));
+  margin: 0;
+  /* --wide is the name's rough width in em; the face runs a little wider than that. */
+  font-size: min(var(--dial-size), (100vw - 2 * var(--counter-gutter)) / var(--wide) / 1.06);
+  line-height: var(--dial-size);
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.film[data-film] .dial-list h3:lang(ru) {
+  font-size: min(var(--dial-size), (100vw - 2 * var(--counter-gutter)) / var(--wide) / 0.93);
+}
+.film[data-film] [data-market]:not([data-on='yes']) {
+  visibility: hidden;
+}
+.film[data-film='on'] .dial-list h3 {
+  opacity: 0;
+}
+.film[data-film] .dial-figure {
+  position: absolute;
+  top: 53vh;
+  left: var(--counter-gutter);
+  width: min(25rem, 28vw);
+}
+.film[data-film] .dial-figure p {
+  font-size: clamp(1.06rem, 1.25vw, 1.5rem);
+  line-height: 1.4;
+}
+.film[data-film] .dial-figure strong {
+  margin-bottom: 0.12em;
+  font-size: clamp(3rem, min(6.2vw, 11vh), 6.6rem);
+  line-height: 0.95;
+}
+.film[data-film] .dial-acts {
+  position: absolute;
+  left: var(--counter-gutter);
+  bottom: 3.6vh;
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+}
+.film[data-film] .dial-figure {
+  opacity: var(--rest, 1);
+}
+/* The top line is set once the wheel of the cover has passed it. */
+.film[data-film='on'] .dial :is(h2, .dial-codes) {
+  opacity: var(--set, 1);
+}
+
+.film[data-film] .dial-codes {
+  position: absolute;
+  top: calc(var(--counter-header-height) + 0.7vh);
+  right: calc(var(--counter-gutter) - 7px);
+  display: flex;
+}
+.dial-codes a {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 40px;
+  color: #cdb898;
+  font: 650 0.8rem / 1 var(--counter-sans);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+.dial-codes a > span:first-child {
+  padding: 5px 1px;
+  border-bottom: 2px solid transparent;
+}
+.dial-codes a:is(:hover, [aria-current]) > span:first-child {
+  border-color: var(--counter-thread);
+  color: #fff8eb;
+}
+
+@media (max-width: 740px), (max-aspect-ratio: 1/1) {
+  /* The foot of a tall cover is torn here; a wide one has it in its picture. */
+  .dial > .torn[data-at='head'] {
+    display: block;
+  }
+  .film[data-film] .dial-list {
+    --dial-size: min(30vw, 22vh);
+  }
+  .film[data-film] .dial h2 {
+    right: var(--counter-gutter);
+    font-size: clamp(1.25rem, 5.4vw, 2.4rem);
+  }
+  .film[data-film] .dial-codes {
+    display: none;
+  }
+  .film[data-film] .dial-list h3 {
+    top: calc(24vh - var(--dial-size) / 2);
+  }
+  .film[data-film] .dial-figure {
+    top: 33vh;
+    width: 66vw;
+  }
+  .film[data-film] .dial-figure strong {
+    font-size: clamp(2.8rem, 15vw, 7rem);
+  }
+  .film[data-film] .dial-acts {
+    right: var(--counter-gutter);
+    bottom: max(24px, 4vh);
+    grid-template-columns: 1.25fr 1fr;
+    gap: 10px;
+    justify-items: stretch;
+  }
+  .film[data-film] .dial-acts .btn {
+    padding-inline: 10px;
+  }
+  .film[data-film] .dial-acts > a {
+    justify-content: center;
+    min-height: 48px;
+    background: #0b090a;
+    font-size: var(--fs-small);
+    text-decoration: none;
+  }
+}
+
+/* ── The header lies on the same sheet until the page moves ─────────────────── */
+@media (min-width: 961px) {
+  .counter-header .counter-header-inner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: clamp(18px, 2.6vw, 44px);
+  }
+  .counter-nav {
+    justify-self: start;
+  }
+}
+@media (max-width: 1300px) {
+  .counter-header-tools .counter-thread {
+    display: none;
+  }
+}
+html:has(.film):is([data-scrolled='no'], [data-cloth]) .counter-header-inner {
+  width: calc(100% - 2 * var(--counter-gutter));
+}
+html:has(.film):is([data-scrolled='no'], [data-cloth]) .counter-header:not(:has(details[open])) {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+html:has(.film):is([data-scrolled='no'], [data-cloth])
+  .counter-header:not(:has(details[open]))::after {
+  display: none;
+}
+html:has(.film):is([data-scrolled='no'], [data-cloth]) .counter-header:not(:has(details[open])) {
+  .editorial-brand-mark {
+    background: var(--counter-thread);
+  }
+  .editorial-brand-caption {
+    color: #f3d9b4;
+  }
+  .counter-nav > a,
+  .counter-tools summary {
+    color: #f8efe1;
+  }
+  .counter-nav > a::before {
+    background: var(--counter-thread);
+  }
+  .counter-nav > a:is(:hover, :focus-visible),
+  .counter-tools summary:is(:hover, :focus-visible) {
+    color: #ff8fbd;
+  }
+}
+/* Over the dial the whole header hangs on the cloth. */
+html:has(.film)[data-cloth] .counter-header:not(:has(details[open])) {
+  .counter-quick,
+  .counter-thread,
+  .counter-language,
+  .counter-menu-toggle {
+    color: #f8efe1;
+  }
+}
+/* On a tall window the header's words hang on the cloth and its menu lies on the paper. */
+@media (max-width: 740px), (max-aspect-ratio: 1/1) {
+  html:has(.film):is([data-scrolled='no'], [data-cloth])
+    .counter-header:not(:has(details[open]))
+    .counter-language {
+    color: #f8efe1;
+  }
+}

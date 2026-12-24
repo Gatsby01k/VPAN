@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import { useLocale } from '../locale';
 import { NLink } from '../components/NetworkLayout';
-import { Engraving } from '../components/CounterpartArt';
 import {
   cleared,
   conditions,
@@ -21,6 +20,7 @@ import {
   statement,
 } from '../deal';
 import { plain } from '../wording';
+import { TornEdges } from './TornEdges';
 import './deal.css';
 
 function Dial({
@@ -248,19 +248,22 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
         : ''),
   );
   return (
-    <section className="deal" id="deal" aria-labelledby="deal-title">
-      <div className="deal-controls">
+    <section className="deal cloth" id="deal" aria-labelledby="deal-title">
+      <TornEdges />
+      <i className="brush" data-shape="a" aria-hidden="true" />
+      <header className="tool-head">
         <p className="world-label">{t('Deal simulator', 'Расчёт сделки')}</p>
         <h2 id="deal-title">
-          {t('Follow the ', 'Как делится ')}
-          <em>{t('fee.', 'комиссия?')}</em>
+          {t('Follow', 'Как делится')} <em>{t('the fee.', 'комиссия?')}</em>
         </h2>
-        <p className="deal-lead">
+        <p className="tool-lead">
           {t(
             'Split one referral fee between partners. Shares apply to the network’s fee only. Merchant turnover stays out of the calculation.',
             'Распределите комиссию сети между партнёрами. Оборот мерчанта в расчёт не входит.',
           )}
         </p>
+      </header>
+      <div className="deal-controls sheet">
         <div className="deal-gross">
           <label htmlFor="deal-gross">{grossLabel}</label>
           <div>
@@ -299,7 +302,7 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
                 aria-label={labels[k] + t(' share slider', ' — ползунок доли')}
                 aria-valuetext={slider + '%'}
                 onChange={(e) => update(k, e.target.value)}
-                style={{ backgroundSize: slider + '% 4px' }}
+                style={{ '--share': slider / 100 } as CSSProperties}
               />
               <div>
                 <input
@@ -359,29 +362,21 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
             {terms.subPartner}%
           </p>
         </div>
-        <div className="deal-ticket">
-          <Engraving className="deal-etch" />
-          <div className="deal-heading">
-            <span>
-              VlaDDoS <i>Network</i>
-            </span>
-            <b>
-              {t('Simulation', 'Модель')} · {terms.currency}
-            </b>
-          </div>
+        <div
+          className="deal-ticket"
+          style={
+            {
+              '--digits': Math.max(...rows.map(([, amount]) => value(amount).length)),
+            } as CSSProperties
+          }
+        >
           <div className="deal-split">
             <Dial
               gross={result?.gross ?? 0}
               partner={result?.partner ?? 0}
               subPartner={result?.subPartner ?? 0}
             />
-            <dl
-              style={
-                {
-                  '--digits': Math.max(...rows.map(([, amount]) => value(amount).length)),
-                } as CSSProperties
-              }
-            >
+            <dl>
               {rows.map(([name, amount, color]) => (
                 <div key={color}>
                   <dt>
@@ -395,7 +390,9 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
           </div>
           <div className="deal-total" role="status" aria-atomic="true">
             <div>
-              <span>{eligibleLabel}</span>
+              <span>
+                {eligibleLabel}, {terms.currency}
+              </span>
               <strong>{value(result?.payable)}</strong>
             </div>
             <div>
@@ -461,10 +458,10 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
         </p>
       </div>
       <div className="deal-horizon" role="group" aria-labelledby="deal-horizon-title">
+        <i className="cord" aria-hidden="true" />
         <div className="deal-horizon-head">
           <h3 id="deal-horizon-title">
-            {t('If the fee ', 'Если комиссия ')}
-            <em>{t('recurs.', 'повторяется.')}</em>
+            {t('If the fee', 'Если комиссия')} <em>{t('recurs.', 'повторяется.')}</em>
           </h3>
           <p>
             {t(

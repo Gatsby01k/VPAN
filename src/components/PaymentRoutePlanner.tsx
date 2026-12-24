@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowDown, ArrowRight, ArrowUpRight, Download, Route } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Download } from 'lucide-react';
 import marketContext from '../../shared/market-context.json';
 import { label, countries, regions, paymentMethodLabel, providerFitLink } from '../network';
 import { paymentRfpPath, rfpFlows } from '../paymentRfp';
@@ -11,7 +11,6 @@ import {
   routeChecks,
 } from '../paymentRoute';
 import { useLocale } from '../locale';
-import { CountryImpression } from './MarketImpression';
 import { NLink } from './NetworkLayout';
 import { RouteQuoteRequest } from './RouteQuoteRequest';
 import { plain } from '../wording';
@@ -122,23 +121,19 @@ export function PaymentRoutePlanner() {
       id={paymentRouteId}
       aria-labelledby="payment-route-title"
     >
-      <div className="wrap route-planner-inner">
-        <div className="route-planner-heading">
-          <div>
-            <p className="world-label">
-              <Route size={16} aria-hidden="true" /> {t('Route planner', 'Планировщик')}
-            </p>
-            <h2 id="payment-route-title">
-              {t('Plan your', 'Платёжный')} <em>{t('payments.', 'маршрут.')}</em>
-            </h2>
-          </div>
-          <p>
+      <div className="route-planner-inner">
+        <header className="tool-head">
+          <p className="world-label">{t('Route planner', 'Планировщик маршрута')}</p>
+          <h2 id="payment-route-title">
+            {t('Plan your', 'Платёжный')} <em>{t('payments.', 'маршрут.')}</em>
+          </h2>
+          <p className="tool-lead">
             {t(
               'Choose a market and payment method to get a checklist for your first conversation with a provider.',
               'Укажите страну и способ оплаты, чтобы получить список вопросов для первого разговора с провайдером.',
             )}
           </p>
-        </div>
+        </header>
         <div className="route-console">
           <div className="route-inputs">
             <fieldset className="route-presets">
@@ -228,34 +223,22 @@ export function PaymentRoutePlanner() {
                 </select>
               </label>
             </div>
-            <nav
-              className="route-regions"
-              aria-label={t('Browse markets by region', 'Рынки по регионам')}
-            >
-              {regions.map((region) => (
-                <NLink key={region.id} to={`/markets?region=${region.id}`}>
-                  {label(region, language)}
-                  <ArrowUpRight size={14} aria-hidden="true" />
-                </NLink>
-              ))}
-            </nav>
           </div>
-          <div className="route-result" aria-labelledby="route-destination">
-            <div className="route-result-header">
-              <div aria-live="polite">
-                <p className="route-result-label">
-                  {preview ? t('Example route', 'Пример маршрута') : t('Your route', 'Ваш маршрут')}
-                </p>
-                <h3 id="route-destination">
-                  {name} <span>{destination.currency}</span>
-                </h3>
-                <p className="route-result-scope">
-                  {method} · {flow}
-                </p>
-              </div>
-              <div className="route-imprint" key={destination.id} aria-hidden="true">
-                <CountryImpression code={destination.code} />
-              </div>
+          <div className="route-result window" aria-labelledby="route-destination">
+            <div className="route-result-header" aria-live="polite">
+              <p className="route-result-label">
+                {preview ? t('Example route', 'Пример маршрута') : t('Your route', 'Ваш маршрут')}
+              </p>
+              <h3
+                id="route-destination"
+                key={destination.id}
+                style={{ '--letters': name.length } as CSSProperties}
+              >
+                {name}
+              </h3>
+              <p className="route-result-scope">
+                {method} · {flow} · {destination.currency}
+              </p>
             </div>
             <ol className="route-checks">
               {checks.map((check) => (

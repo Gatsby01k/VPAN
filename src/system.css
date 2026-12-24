@@ -9,14 +9,8 @@
   --fs-title: clamp(2.25rem, 0.9rem + 4.6vw, 5.25rem);
   --fs-display: clamp(2.75rem, 1rem + 8vw, 8.5rem);
   /* Artwork the stylesheets paint: a lighter copy for phones. */
-  --art-brush: url('/assets/editorial/future-brush-480.webp');
   --art-card-face: url('/assets/workspace/card-face-400.webp');
   --art-card-back: url('/assets/workspace/card-back-400.webp');
-}
-@media (min-width: 741px) {
-  :root {
-    --art-brush: url('/assets/editorial/future-brush.webp');
-  }
 }
 /* A market card is up to 250 px wide: only a sharp, wide screen needs the full engraving. */
 @media (min-width: 741px) and (min-resolution: 1.5dppx) {

@@ -255,7 +255,13 @@ export default function Thread() {
 
   return (
     <div className="thread-view" data-state={view.status} data-closed={closed || undefined}>
-      <section className="thread-cloth">
+      <section
+        className="thread-cloth"
+        data-end={data && view.status === 'ready' ? undefined : 'cloth'}
+      >
+        {data && view.status === 'ready' && (
+          <i className="torn" data-at="foot" aria-hidden="true" />
+        )}
         <div className="thread-head">
           <div className="thread-words">
             <p className="thread-kicker">

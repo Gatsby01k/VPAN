@@ -9,7 +9,6 @@
   --pg-muted: #cdbb9d;
   --pg-gold: #e3b866;
   --pg-pink: #ff3d8b;
-  --pg-cloth: radial-gradient(92% 62% at 50% 47%, #2c211b 0%, #1b1411 52%, #0f0b0a 100%);
 }
 #main[data-public-page]:has(> .pg-cover:first-child) {
   padding-top: 0;
@@ -49,15 +48,35 @@
   background: var(--counter-paper) url('/assets/editorial/paper.webp') repeat;
   color: var(--counter-ink);
 }
+/* The plate is a window in the page: its foot is torn like every other edge between the cloth and
+   the paper. On the right the plate is paper already, so there it only fades into the page. */
 .pg-cover-art {
   position: absolute;
   z-index: -1;
-  inset: var(--counter-header-height) 0 0;
+  inset: var(--counter-header-height) 0 calc(var(--torn) * 0.4);
   overflow: clip;
-  -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent);
-  mask-image: linear-gradient(to bottom, #000 86%, transparent);
+  -webkit-mask-image:
+    linear-gradient(to right, #000 var(--pg-tear, 48%), transparent calc(var(--pg-tear, 48%) + 9%)),
+    linear-gradient(to bottom, #000 84%, transparent 98%);
+  mask-image:
+    linear-gradient(to right, #000 var(--pg-tear, 48%), transparent calc(var(--pg-tear, 48%) + 9%)),
+    linear-gradient(to bottom, #000 84%, transparent 98%);
 }
-.pg-cover-art img {
+.pg-cover > .torn {
+  z-index: -1;
+  bottom: 0;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 var(--pg-tear, 48%),
+    transparent calc(var(--pg-tear, 48%) + 9%)
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 var(--pg-tear, 48%),
+    transparent calc(var(--pg-tear, 48%) + 9%)
+  );
+}
+.pg-cover-art :is(img, canvas) {
   display: block;
   width: 100%;
   height: 100%;
@@ -66,6 +85,12 @@
   transform-origin: 28% 38%;
   transform: scale(calc(1 + var(--push, 0) * 0.08)) translateY(calc(var(--push, 0) * 5%));
   animation: pg-plate-in 1.7s var(--counter-tension) both;
+}
+/* The living copy lies exactly over the printed plate (stage/plate.ts). */
+.pg-cover-art canvas {
+  position: absolute;
+  inset: 0;
+  animation: none;
 }
 @keyframes pg-plate-in {
   from {
@@ -187,17 +212,40 @@
 .pg-link:hover {
   color: var(--counter-mark);
 }
-/* A cover without a plate: the title alone on paper, for documents and notes. */
+/* A cover without a plate: the title alone on the cloth, for documents and notes. */
 .pg-cover-plain {
+  z-index: 1;
   min-height: 0;
   padding-bottom: 0;
+  overflow: visible;
+  overflow-x: clip;
+  background: var(--cloth);
+  color: var(--pg-cream);
+}
+.pg-cover-plain > .brush {
+  z-index: -1;
+  top: calc(var(--counter-header-height) - 3vw);
+  right: -11vw;
+  width: 40vw;
+}
+.pg-cover-plain > .torn {
+  z-index: 0;
+  bottom: calc(var(--torn) * -0.412);
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 .pg-cover-plain .pg-cover-page {
+  position: relative;
   width: var(--counter-span);
   margin: 0 auto;
-  padding: clamp(48px, 7vw, 120px) 0 clamp(36px, 4.4vw, 64px);
-  border-bottom: 2px solid var(--counter-ink);
+  padding: clamp(48px, 7vw, 120px) 0 clamp(84px, 9vw, 150px);
   transform: none;
+}
+.pg-cover-plain :is(.pg-dateline, .pg-lead) {
+  color: var(--pg-muted);
+}
+.pg-cover-plain h1 em {
+  color: var(--pg-pink);
 }
 .pg-cover-plain .pg-masthead {
   max-width: 13em;
@@ -209,10 +257,8 @@
 .pg-cover-plain .pg-lead {
   max-width: 38em;
 }
-
-/* A tool page keeps its own surface under the cover, without the room for the header. */
-.pg-cover + .fee-page {
-  padding-top: clamp(40px, 5vw, 72px);
+.pg-cover-plain + .pg-band {
+  padding-top: clamp(104px, 10.4vw, 172px);
 }
 
 /* ——— Chapters ——— */
@@ -226,12 +272,19 @@
 .pg-band + .pg-band:not(.pg-cloth) {
   padding-top: 0;
 }
-.pg-cloth + .pg-band:not(.pg-cloth) {
-  padding-top: clamp(72px, 8.4vw, 136px);
+:is(.pg-cloth, .pg-country) + .pg-band:not(.pg-cloth) {
+  padding-top: clamp(104px, 10.4vw, 172px);
 }
+.pg-cloth + .pg-end {
+  margin-top: calc(var(--torn) * 0.42);
+}
+/* A chapter on the black cloth, torn along both edges (cloth.css). It lies over its neighbours, so
+   the threads hang onto their paper. */
 .pg-cloth {
-  overflow: clip;
-  background: var(--pg-cloth);
+  z-index: 1;
+  overflow-x: clip;
+  padding-block: clamp(116px, 12.4vw, 206px);
+  background: var(--cloth);
   color: var(--pg-cream);
   --btn-hover: var(--counter-ivory);
   --btn-hover-text: var(--counter-ink);
@@ -241,13 +294,11 @@
   content: '';
   position: absolute;
   z-index: -1;
-  top: 0;
-  right: 0;
-  width: min(62vw, 960px);
-  aspect-ratio: 760 / 270;
-  background: var(--art-brush) no-repeat 0 0 / 100% 100%;
-  transform: scale(-1, 1);
-  opacity: 0.45;
+  top: clamp(18px, 3vw, 56px);
+  right: -13vw;
+  width: 32vw;
+  aspect-ratio: 1400 / 701;
+  background: url('/assets/film/brush-b.webp') 0 0 / 100% 100% no-repeat;
   pointer-events: none;
 }
 .pg-head {
@@ -270,10 +321,15 @@
   font-variant-numeric: lining-nums;
 }
 .pg-head h2 {
-  font: 520 var(--fs-title) / 0.96 var(--counter-display);
+  font: 460 clamp(2.6rem, 6.5vw, 7.4rem) / 0.92 var(--counter-display);
   font-variant-numeric: lining-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
   text-wrap: balance;
+}
+.pg-head h2:lang(ru) {
+  font-size: clamp(2.5rem, 6vw, 6.8rem);
+  font-weight: 560;
+  letter-spacing: -0.03em;
 }
 .pg-head-lead {
   grid-column: 2;
@@ -448,46 +504,92 @@
   text-wrap: pretty;
 }
 
-/* ——— Network: six roles ——— */
-.pg-roles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+/* ——— An index in large type: six roles, five sectors ——— */
+.pg-index {
   width: var(--counter-span);
   margin: 0 auto;
-  border-top: 2px solid var(--counter-ink);
-}
-.pg-role {
-  display: grid;
-  grid-template-rows: auto auto auto 1fr auto;
-  gap: 12px;
-  padding: clamp(24px, 2.6vw, 40px) clamp(18px, 2vw, 34px) clamp(28px, 3vw, 44px);
   border-bottom: 1px solid var(--counter-rule);
 }
-.pg-role:not(:nth-child(3n + 1)) {
-  border-left: 1px solid var(--counter-rule);
+.pg-index > li {
+  display: grid;
+  grid-template-columns: clamp(64px, 8.6vw, 142px) minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 10px clamp(20px, 2.6vw, 48px);
+  align-items: start;
+  padding-block: clamp(26px, 2.9vw, 48px) clamp(22px, 2.5vw, 42px);
+  border-top: 1px solid var(--counter-rule);
 }
-.pg-role > span {
-  color: var(--counter-mark);
-  font: italic 500 var(--fs-heading) / 1 var(--counter-display);
-  font-variant-numeric: lining-nums;
+.pg-index > li > :first-child {
+  grid-row: 1 / span 3;
 }
-.pg-role h3 {
-  font: 560 var(--fs-heading) / 1.02 var(--counter-display);
+.pg-index > li > :is(h2, h3) {
+  position: relative;
+  grid-row: 1 / span 3;
+  grid-column: 2;
+  justify-self: start;
+  font: 440 clamp(2.1rem, 4.5vw, 5.4rem) / 0.96 var(--counter-display);
   font-variant-numeric: lining-nums;
+  letter-spacing: -0.045em;
   text-wrap: balance;
+  transition: color 0.4s ease;
 }
-.pg-role strong {
+.pg-index > li > :is(h2, h3):lang(ru) {
+  font-size: clamp(1.9rem, 3.8vw, 4.6rem);
+  font-weight: 560;
+  letter-spacing: -0.03em;
+}
+.pg-index > li > :is(strong, p, a) {
+  grid-column: 3;
+}
+.pg-index > li:is(:hover, :focus-within) > :is(h2, h3) {
+  color: var(--counter-mark);
+}
+.pg-index .pg-numeral {
+  color: var(--counter-mark);
+  font: italic 460 clamp(2.1rem, 4.5vw, 5.4rem) / 0.96 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.04em;
+}
+.pg-index strong {
   font-weight: 700;
   line-height: 1.35;
 }
-.pg-role p {
+.pg-index p {
+  max-width: 34em;
   color: var(--counter-dim);
   text-wrap: pretty;
 }
-.pg-role .pg-link {
+.pg-index .pg-link {
   justify-self: start;
 }
-.pg-roles + .pg-span {
+/* The sector's sticker is slapped straight when the reader comes to its row. */
+.pg-badge {
+  width: clamp(64px, 8.2vw, 132px);
+  height: auto;
+  overflow: visible;
+  transform: rotate(-9deg);
+  transition: transform 0.5s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.pg-index > li:nth-child(2n) .pg-badge {
+  transform: rotate(7deg);
+}
+.pg-index > li:is(:hover, :focus-within) .pg-badge {
+  transform: rotate(0) scale(1.08);
+}
+.pg-badge-shape {
+  fill: var(--counter-thread);
+  stroke: #fffaf0;
+  stroke-width: 3.4;
+  paint-order: stroke;
+  filter: drop-shadow(0 2px 2.4px rgb(40 14 20 / 0.42));
+}
+.pg-badge-mark {
+  fill: none;
+  stroke: #fffaf0;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pg-index + .pg-span {
   margin-top: clamp(22px, 2.6vw, 36px);
 }
 
@@ -512,7 +614,8 @@
   font-variant-numeric: lining-nums;
 }
 .pg-terms h3 {
-  font: 560 var(--fs-heading) / 1.02 var(--counter-display);
+  font: 480 clamp(1.7rem, 2.7vw, 3.1rem) / 0.98 var(--counter-display);
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 .pg-terms p {
@@ -543,93 +646,6 @@
   margin-top: 18px;
 }
 
-/* ——— Industries: five stickers ——— */
-.pg-stickers {
-  --wide: 'sign name' auto 'sign text' 1fr 'sign link' auto / auto minmax(0, 1fr);
-  display: grid;
-  gap: clamp(22px, 2.6vw, 40px);
-  width: var(--counter-span);
-  margin: 0 auto;
-}
-.pg-sticker {
-  --tilt: -1.2deg;
-  position: relative;
-  display: grid;
-  grid: 'sign' auto 'name' auto 'text' 1fr 'link' auto / minmax(0, 1fr);
-  gap: 14px clamp(20px, 2.2vw, 36px);
-  padding: clamp(26px, 2.6vw, 40px);
-  border: 1.5px solid #b98a45;
-  border-radius: 22px;
-  background: #fbf2e2 url('/assets/editorial/paper.webp') repeat;
-  box-shadow:
-    0 0 0 6px #fbf2e2,
-    0 0 0 7.5px #b98a4588,
-    0 24px 36px -22px rgb(40 24 12 / 0.6);
-  transform: rotate(var(--tilt));
-  transition: transform 0.5s var(--counter-tension);
-}
-.pg-sticker:nth-child(2n) {
-  --tilt: 1deg;
-}
-.pg-sticker:nth-child(3n) {
-  --tilt: -0.5deg;
-}
-.pg-sticker:is(:hover, :focus-within) {
-  transform: translateY(-6px) rotate(0deg);
-}
-/* Five cards never fill even rows, so the last ones run wide, their sign beside the words. */
-@media (min-width: 761px) {
-  .pg-stickers {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .pg-sticker {
-    grid-column: span 3;
-  }
-  .pg-sticker:last-child {
-    --tilt: 0.4deg;
-    grid: var(--wide);
-    grid-column: 1 / -1;
-  }
-}
-@media (min-width: 1100px) {
-  .pg-sticker {
-    grid-column: span 2;
-  }
-  .pg-sticker:nth-last-child(-n + 2) {
-    grid: var(--wide);
-    grid-column: span 3;
-  }
-}
-.pg-badge {
-  grid-area: sign;
-  width: 76px;
-  height: 76px;
-  overflow: visible;
-}
-.pg-badge-shape {
-  fill: #ff006d1c;
-  stroke: #a46b24;
-  stroke-width: 2.2;
-}
-.pg-badge-mark {
-  fill: none;
-  stroke: var(--counter-ink);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.pg-sticker h2 {
-  font: 560 var(--fs-heading) / 1.02 var(--counter-display);
-  font-variant-numeric: lining-nums;
-}
-.pg-sticker p {
-  color: var(--counter-dim);
-  text-wrap: pretty;
-}
-.pg-sticker .pg-link {
-  justify-self: start;
-}
-
 /* ——— About ——— */
 .pg-statement {
   display: grid;
@@ -656,10 +672,14 @@
   margin: 0;
 }
 .pg-statement blockquote p {
-  max-width: 19em;
-  font: 500 var(--fs-title) / 1 var(--counter-display);
-  letter-spacing: -0.02em;
+  font: 440 clamp(2.4rem, 5.7vw, 6.6rem) / 0.96 var(--counter-display);
+  letter-spacing: -0.04em;
   text-wrap: balance;
+}
+.pg-statement blockquote p:lang(ru) {
+  font-size: clamp(2.2rem, 5vw, 5.8rem);
+  font-weight: 560;
+  letter-spacing: -0.03em;
 }
 .pg-statement blockquote .pg-link {
   justify-self: start;
@@ -685,7 +705,8 @@
   font: italic 500 1em / 1.05 var(--counter-display);
 }
 .pg-principles h3 {
-  font: 560 1em / 1.05 var(--counter-display);
+  font: 480 clamp(1.7rem, 3.1vw, 3.6rem) / 1 var(--counter-display);
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 .pg-principles p {
@@ -813,65 +834,57 @@
 }
 /* ——— Markets: the deck ——— */
 .pg-region-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(12px, 1.6vw, 24px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(8px, 1vw, 16px) clamp(28px, 5vw, 92px);
   width: var(--counter-span);
   margin: 0 auto;
 }
 .pg-region-tabs button {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 10px;
-  min-height: clamp(110px, 10vw, 150px);
-  padding: 20px 22px;
-  overflow: clip;
-  border: 1px solid #a46b2488;
-  background: transparent;
+  display: flex;
+  gap: 0.6em;
+  align-items: flex-start;
+  min-height: 48px;
+  padding: 0 0 0.3em;
+  border: 0;
+  background: none;
   color: var(--counter-ink);
   text-align: left;
   cursor: pointer;
-  transition:
-    background-color 0.25s,
-    color 0.25s,
-    border-color 0.25s;
-}
-.pg-region-tabs button:hover {
-  border-color: var(--counter-ink);
-}
-.pg-region-tabs button[aria-pressed='true'] {
-  border-color: var(--counter-ink);
-  background: var(--counter-ink);
-  color: var(--counter-ivory);
-}
-.pg-region-tabs .region-impression {
-  position: absolute;
-  z-index: 0;
-  top: 8px;
-  right: 8px;
-  width: 58%;
-  height: calc(100% - 16px);
-  opacity: 0.5;
-}
-.pg-region-tabs button[aria-pressed='true'] .region-impression {
-  opacity: 0.35;
 }
 .pg-region-tabs strong {
   position: relative;
-  font: 560 var(--fs-heading) / 1 var(--counter-display);
+  font: 440 clamp(2.4rem, 6.1vw, 7rem) / 1 var(--counter-display);
+  letter-spacing: -0.045em;
+  transition: color 0.3s ease;
+}
+.pg-region-tabs strong:lang(ru) {
+  font-size: clamp(2.1rem, 5vw, 5.8rem);
+  font-weight: 560;
+  letter-spacing: -0.03em;
+}
+.pg-region-tabs strong::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -0.14em;
+  left: 0.02em;
+  height: max(8px, 0.1em);
+  background: url('/assets/film/cord.webp') 0 50% / auto 100% repeat-x;
+  clip-path: inset(-6px 100% -6px 0);
+  transition: clip-path 0.7s var(--counter-tension);
+}
+.pg-region-tabs button:is(:hover, [aria-pressed='true']) strong {
+  color: var(--counter-mark);
+}
+.pg-region-tabs button[aria-pressed='true'] strong::after {
+  clip-path: inset(-6px 0 -6px 0);
 }
 .pg-region-tabs span {
-  position: relative;
+  padding-top: 0.5em;
+  color: var(--counter-dim);
   font: 650 var(--fs-small) / 1.2 var(--counter-sans);
-}
-@media (max-width: 960px) {
-  .pg-region-tabs button {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: end;
-    gap: 6px;
-  }
 }
 .pg-toolbar {
   display: flex;
@@ -1068,9 +1081,10 @@
 .pg-country {
   position: relative;
   isolation: isolate;
-  padding: calc(var(--counter-header-height) + clamp(20px, 2.4vw, 36px)) 0 clamp(64px, 7vw, 112px);
-  overflow: clip;
-  background: var(--pg-cloth);
+  z-index: 1;
+  padding: calc(var(--counter-header-height) + clamp(20px, 2.4vw, 36px)) 0 clamp(84px, 9vw, 150px);
+  overflow-x: clip;
+  background: var(--cloth);
   color: var(--pg-cream);
   --btn-hover: var(--counter-ivory);
   --btn-hover-text: var(--counter-ink);
@@ -1080,12 +1094,12 @@
   content: '';
   position: absolute;
   z-index: -1;
-  top: var(--counter-header-height);
-  left: 0;
-  width: min(70vw, 1080px);
-  aspect-ratio: 760 / 270;
-  background: var(--art-brush) no-repeat 0 0 / 100% 100%;
-  opacity: 0.55;
+  /* The market's card is slapped down on the stroke. */
+  top: calc(var(--counter-header-height) + 1vw);
+  right: -12vw;
+  width: 62vw;
+  aspect-ratio: 1400 / 770;
+  background: url('/assets/film/brush-a.webp') 0 0 / 100% 100% no-repeat;
   pointer-events: none;
 }
 .pg-country .breadcrumbs {
@@ -1208,7 +1222,7 @@
   color: transparent;
   font: italic 700 clamp(9rem, 26vw, 25rem) / 0.8 var(--counter-display);
   letter-spacing: -0.04em;
-  -webkit-text-stroke: 2px rgb(255 61 139 / 0.55);
+  -webkit-text-stroke: 2px rgb(248 239 225 / 0.5);
   transform: rotate(-7deg);
   pointer-events: none;
   user-select: none;
@@ -1270,14 +1284,6 @@
   margin-top: clamp(40px, 4.6vw, 72px);
 }
 
-/* Standalone links in the older blocks these pages keep get a full tap height too. */
-.mz-providers li > a,
-.mz-workbench > section > a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-
 /* ——— Phones and narrow windows ——— */
 @media (max-width: 1179px) {
   .pg-cover {
@@ -1286,21 +1292,33 @@
     min-height: 0;
   }
   /* A wide band of the plate, so the title still opens the first screen of a tablet. */
+  .pg-cover {
+    --pg-ratio: 2;
+  }
   .pg-cover-art {
     position: relative;
     inset: auto;
-    aspect-ratio: 2;
-    -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent);
-    mask-image: linear-gradient(to bottom, #000 80%, transparent);
+    aspect-ratio: var(--pg-ratio);
   }
-  .pg-cover-art img {
+  .pg-cover > .torn {
+    top: calc(var(--counter-header-height) + 100vw / var(--pg-ratio) - var(--torn) * 0.62);
+    bottom: auto;
+  }
+  .pg-cover-art :is(img, canvas) {
     object-position: 0 45%;
   }
   .pg-cover-page {
     width: min(var(--pg-column), 720px);
     margin: 0 auto;
-    padding: 8px 0 clamp(48px, 7vw, 80px);
+    padding: 16px 0 clamp(48px, 7vw, 80px);
     transform: none;
+  }
+  .pg-cover-plain > .torn {
+    top: auto;
+    bottom: calc(var(--torn) * -0.412);
+  }
+  .pg-cover-plain .pg-cover-page {
+    padding: clamp(36px, 6vw, 72px) 0 clamp(72px, 10vw, 110px);
   }
   :is(.pg-cover, :lang(ru) .pg-cover) .pg-masthead {
     font-size: min(
@@ -1315,15 +1333,6 @@
   }
   .pg-stations::before {
     display: none;
-  }
-  .pg-roles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .pg-role:not(:nth-child(3n + 1)) {
-    border-left: 0;
-  }
-  .pg-role:nth-child(2n) {
-    border-left: 1px solid var(--counter-rule);
   }
   .pg-terms {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1342,6 +1351,31 @@
   }
 }
 @media (max-width: 900px) {
+  .pg-index > li {
+    grid-template-columns: clamp(52px, 13vw, 96px) minmax(0, 1fr);
+    gap: 12px 18px;
+  }
+  .pg-index > li > :first-child {
+    grid-row: 1;
+  }
+  .pg-index > li > :is(h2, h3) {
+    grid-row: 1;
+    align-self: center;
+  }
+  .pg-index > li > :is(h2, h3),
+  .pg-index > li > :is(h2, h3):lang(ru),
+  .pg-index .pg-numeral {
+    font-size: clamp(1.95rem, 8.4vw, 3.6rem);
+  }
+  .pg-index > li > :is(h2, h3):lang(ru) {
+    font-size: clamp(1.7rem, 7.4vw, 3.2rem);
+  }
+  .pg-index > li > :is(strong, p, a) {
+    grid-column: 1 / -1;
+  }
+  .pg-badge {
+    width: clamp(52px, 13vw, 96px);
+  }
   .pg-contents > a {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
@@ -1420,10 +1454,11 @@
 }
 @media (max-width: 759px) {
   /* On a phone the frame keeps the boy and lets the paper run off its right edge. */
-  .pg-cover-art {
-    aspect-ratio: 1.05;
+  .pg-cover {
+    --pg-ratio: 1.05;
+    --pg-tear: 74%;
   }
-  .pg-cover-art img {
+  .pg-cover-art :is(img, canvas) {
     position: absolute;
     inset: 0 auto 0 0;
     width: auto;
@@ -1444,31 +1479,8 @@
   .pg-stations img {
     grid-row: span 3;
   }
-  .pg-roles,
   .pg-terms {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .pg-role:nth-child(2n) {
-    border-left: 0;
-  }
-  .pg-role {
-    padding-inline: 0;
-  }
-  .pg-region-tabs {
-    gap: 8px;
-  }
-  .pg-region-tabs button {
-    min-height: 92px;
-    padding: 12px;
-  }
-  .pg-region-tabs strong {
-    font-size: clamp(1.125rem, 5vw, 1.5rem);
-  }
-  .pg-region-tabs .region-impression {
-    top: 6px;
-    right: 6px;
-    width: 62%;
-    height: 46px;
   }
   .pg-deck {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1481,9 +1493,6 @@
   .pg-market-open {
     gap: 8px;
     padding: 16% 15% 18%;
-  }
-  .pg-sticker {
-    transform: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

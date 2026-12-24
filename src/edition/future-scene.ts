@@ -29,20 +29,6 @@ function load(src: string) {
   });
 }
 
-// The cover has already loaded its plate; borrow it rather than fetch the boy again.
-async function coverPlate() {
-  const printed = document.querySelector<HTMLImageElement>('.hero-impression img');
-  if (printed) {
-    try {
-      await printed.decode();
-      if (printed.naturalWidth) return printed;
-    } catch {
-      // Fall through to a copy of our own.
-    }
-  }
-  return load('/assets/editorial/hero-900.webp');
-}
-
 export function mountFutureScene(root: HTMLElement, initialEra: number) {
   const stage = root.querySelector<HTMLElement>('.future-stage');
   const canvas = stage?.querySelector<HTMLCanvasElement>('.future-canvas');
@@ -352,7 +338,7 @@ export function mountFutureScene(root: HTMLElement, initialEra: number) {
   reduced.addEventListener('change', live);
   live();
   let gone = false;
-  Promise.all([coverPlate(), load('/assets/editorial/rope-strip.webp')])
+  Promise.all([load('/assets/editorial/hero-900.webp'), load('/assets/editorial/rope-strip.webp')])
     .then(([plate, strip]) => {
       if (gone) return;
       cover = plate;

@@ -12,16 +12,18 @@
   --counter-gutter: clamp(20px, 4.6vw, 86px);
   --counter-span: min(100% - var(--counter-gutter) * 2, 1512px);
   --counter-column: clamp(12px, 1.65vw, 28px);
-  --counter-display: 'Bodoni Moda', 'Cormorant', Georgia, serif;
-  --counter-sans: 'Manrope Variable', Arial, sans-serif;
-  --counter-meta: 'Manrope Variable', Arial, sans-serif;
+  --counter-display: 'Bodoni Moda', 'Cormorant', 'Bodoni Stand-in', Georgia, serif;
+  --counter-sans:
+    'Manrope Variable', 'Manrope Stand-in', 'Manrope Stand-in Android', Arial, sans-serif;
+  --counter-meta:
+    'Manrope Variable', 'Manrope Stand-in', 'Manrope Stand-in Android', Arial, sans-serif;
   --counter-tension: cubic-bezier(0.22, 1, 0.36, 1);
   --counter-response: 180ms;
   --counter-stitch: 340ms;
 }
 
 :lang(ru) {
-  --counter-display: 'Cormorant', 'Bodoni Moda', Georgia, serif;
+  --counter-display: 'Cormorant', 'Bodoni Moda', 'Cormorant Stand-in', Georgia, serif;
 }
 
 .signature-arrow {

@@ -1,14 +1,15 @@
 import type { Language } from './network';
 
 /* Dates, counted words and line breaks, put the way both languages set them. */
+const months = {
+  en: 'January February March April May June July August September October November December',
+  ru: 'января февраля марта апреля мая июня июля августа сентября октября ноября декабря',
+};
 /** "21 December 2026" and «21 декабря 2026», on one line. */
 export function longDate(value: string, language: Language) {
-  const day = new Intl.DateTimeFormat(language === 'ru' ? 'ru-RU' : 'en-GB', {
-    day: 'numeric',
-    month: 'long',
-    timeZone: 'UTC',
-  }).format(new Date(value.slice(0, 10) + 'T00:00:00Z'));
-  return `${day} ${value.slice(0, 4)}`.replace(/ /g, '\u00a0');
+  const [year, month, day] = value.slice(0, 10).split('-');
+  const name = months[language === 'ru' ? 'ru' : 'en'].split(' ')[Number(month) - 1];
+  return `${Number(day)}\u00a0${name}\u00a0${year}`;
 }
 
 const forms = { one: 0, few: 1, many: 2, other: 2, zero: 2, two: 1 } as const;

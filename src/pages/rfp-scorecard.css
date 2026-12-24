@@ -1,42 +1,48 @@
-/* ── PSP scorecard: the request on paper, every answer in one weighted grid, and the standing on
-   the ink ticket beside it. Figures use lining digits: the Russian display face draws old-style
+/* ── PSP scorecard: the request on paper, every answer in one weighted grid, and the standing in
+   the torn window beside it. Figures use lining digits: the Russian display face draws old-style
    ones otherwise. */
 .rfp {
   --rfp-line: #b08a5c66;
-  padding-block: clamp(40px, 6vw, 96px) clamp(56px, 7vw, 112px);
+  --control-radius: 0;
+  --control-line: #a6937a;
+  padding-block: clamp(64px, 7.4vw, 136px) clamp(40px, 4vw, 72px);
 }
 .rfp-inner {
   display: grid;
-  gap: clamp(24px, 3vw, 44px);
+  gap: clamp(72px, 7.4vw, 136px);
   width: var(--counter-span);
   margin-inline: auto;
 }
 .rfp-card {
   min-width: 0;
-  padding: clamp(20px, 2.4vw, 36px);
-  border: 1px solid var(--rfp-line);
-  background: #fff8eb99;
 }
 .rfp-card h2,
 .rfp-example h2 {
   display: flex;
   align-items: baseline;
-  gap: 0.45em;
+  gap: 0.3em;
   margin: 0;
-  font: 520 var(--fs-heading) / 1.05 var(--counter-display);
+  font: 440 clamp(2.7rem, 4.7vw, 5.5rem) / 0.94 var(--counter-display);
   font-variant-numeric: lining-nums;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+:is(.rfp-card, .rfp-example) h2:lang(ru) {
+  font-size: clamp(2.4rem, 4vw, 4.8rem);
+  font-weight: 540;
   letter-spacing: -0.035em;
 }
 .rfp-step {
   color: var(--counter-mark);
   font-style: italic;
-  font-weight: 480;
+  font-weight: 400;
 }
 .rfp-hint {
-  max-width: 62em;
-  margin: 10px 0 0;
-  color: var(--counter-dim);
-  font: 500 var(--fs-small) / 1.5 var(--counter-sans);
+  max-width: 40em;
+  margin: 16px 0 0;
+  color: #4b3a2c;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 .rfp-hint a,
 .rfp-reading a {
@@ -59,8 +65,8 @@
 .rfp-scope-fields {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px 16px;
-  margin-top: 18px;
+  gap: 22px clamp(18px, 2vw, 34px);
+  margin-top: clamp(24px, 2.6vw, 44px);
 }
 .rfp-scope-fields label,
 .rfp-answer > label,
@@ -96,7 +102,7 @@ label.rfp-answer {
   gap: 6px;
   margin-top: 16px;
   padding-left: 14px;
-  border-left: 2px solid var(--counter-gold);
+  border-left: 2px solid var(--counter-thread);
 }
 .rfp-context p {
   max-width: 70ch;
@@ -109,7 +115,10 @@ label.rfp-answer {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 18px;
+  margin-top: 26px;
+}
+.rfp-actions {
+  margin-top: clamp(44px, 4vw, 68px);
 }
 .rfp-request-actions .btn svg {
   margin-left: 8px;
@@ -118,13 +127,13 @@ label.rfp-answer {
 /* The board: answers on the left, the standing held in view on the right. */
 .rfp-board {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
-  gap: clamp(24px, 3.4vw, 56px);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  gap: clamp(44px, 5vw, 96px);
   align-items: start;
 }
 .rfp-output {
   position: sticky;
-  top: calc(var(--counter-header-height) + 16px);
+  top: calc(var(--counter-header-height) + 28px);
 }
 .rfp-print-head {
   display: none;
@@ -132,50 +141,51 @@ label.rfp-answer {
 .rfp-providers {
   display: grid;
   grid-template-columns: repeat(var(--providers), minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 20px;
+  gap: 12px clamp(18px, 2.4vw, 40px);
+  margin-top: clamp(26px, 2.8vw, 46px);
 }
 .rfp-provider-name {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   min-width: 0;
-  padding: 8px 10px 8px 14px;
-  border-left: 3px solid var(--counter-thread);
-  background: #f4ead980;
 }
 .rfp-letter {
   color: var(--counter-mark);
-  font: italic 520 var(--fs-heading) / 1 var(--counter-display);
+  font: italic 400 clamp(2.8rem, 4.2vw, 4.8rem) / 0.8 var(--counter-display);
   font-variant-numeric: lining-nums;
 }
 .rfp-provider-name input {
   flex: 1;
   width: 0;
   min-width: 0;
-  min-height: 44px;
+  min-height: 52px;
   padding: 0;
   border: 0;
-  border-bottom: 1px dashed #92623573;
+  border-bottom: 1px dashed #9262359e;
   background: transparent;
   color: var(--counter-ink);
-  font: 520 clamp(1.0625rem, 1rem + 0.4vw, 1.25rem) / 1 var(--counter-display);
+  font: 460 clamp(1.45rem, 1.9vw, 2.2rem) / 1 var(--counter-display);
   font-variant-numeric: lining-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+}
+.rfp .rfp-provider-name input:focus-visible {
+  border-bottom: 2px solid var(--counter-thread);
+  outline: 0;
 }
 .rfp-add {
-  margin-top: 12px;
+  margin-top: 22px;
 }
 .rfp-criteria {
   display: grid;
-  margin: 22px 0 0;
+  margin: clamp(30px, 3.4vw, 58px) 0 0;
   padding: 0;
   list-style: none;
 }
 .rfp-criterion {
   display: grid;
-  gap: 10px;
-  padding-block: 18px;
+  gap: 12px;
+  padding-block: clamp(22px, 2.2vw, 36px);
   border-top: 1px solid var(--rfp-line);
 }
 .rfp-criterion-head {
@@ -185,16 +195,21 @@ label.rfp-answer {
   gap: 8px 14px;
 }
 .rfp-number {
-  min-width: 1.6em;
+  min-width: 1.15em;
   color: var(--counter-mark);
-  font: italic 520 1.25rem / 1 var(--counter-display);
+  font: italic 440 clamp(1.9rem, 2.6vw, 3rem) / 0.9 var(--counter-display);
   font-variant-numeric: lining-nums;
 }
 .rfp-criterion h3 {
   flex: 1 1 12em;
   margin: 0;
-  font: 520 clamp(1.1875rem, 1rem + 0.6vw, 1.5rem) / 1.15 var(--counter-display);
+  font: 460 clamp(1.5rem, 2vw, 2.35rem) / 1.06 var(--counter-display);
   font-variant-numeric: lining-nums;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.rfp-criterion h3:lang(ru) {
+  font-weight: 560;
   letter-spacing: -0.02em;
 }
 .rfp-weight {
@@ -241,15 +256,17 @@ label.rfp-answer {
 .rfp-answers {
   display: grid;
   grid-template-columns: repeat(var(--providers), minmax(0, 1fr));
-  /* A name that takes two lines does not push its field below the others. */
-  align-items: end;
-  gap: 12px;
+  gap: 8px 12px;
 }
+/* Names, fields and notes keep to three lines across the providers, however long a name is. */
 .rfp-answer {
   display: grid;
-  align-content: start;
-  gap: 8px;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
   min-width: 0;
+}
+.rfp-answer > label {
+  align-self: end;
 }
 .rfp-answer > input {
   min-height: 44px;
@@ -300,8 +317,8 @@ label.rfp-answer {
 /* The standing */
 .rfp-ranking {
   display: grid;
-  gap: 18px;
-  margin: 18px 0 0;
+  gap: 30px;
+  margin: 24px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -316,24 +333,25 @@ label.rfp-answer {
 .rfp-ranking-name {
   flex: 1 1 0;
   min-width: 0;
-  font: 520 clamp(1.125rem, 1rem + 0.5vw, 1.375rem) / 1.1 var(--counter-display);
+  font: 450 clamp(1.4rem, 7.2cqi, 2rem) / 1.05 var(--counter-display);
   font-variant-numeric: lining-nums;
+  letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
 .rfp-ranking strong {
-  font: 500 clamp(2rem, 1.4rem + 1.6vw, 3rem) / 1 var(--counter-display);
+  font: 440 clamp(3.2rem, 24cqi, 6.4rem) / 0.86 var(--counter-display);
   font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.055em;
 }
 .rfp-ranking strong small {
   margin-left: 2px;
-  color: #cdb592;
-  font-size: max(0.875rem, 0.42em);
+  color: #d9c9b2;
+  font-size: max(0.875rem, 0.26em);
   letter-spacing: 0;
 }
 .rfp-ranking li > small {
   flex: 0 0 100%;
-  color: #e3cfae;
+  color: #d9c9b2;
   font: 500 var(--fs-small) / 1.45 var(--counter-sans);
 }
 .rfp-ranking .rfp-blocker {
@@ -344,20 +362,22 @@ label.rfp-answer {
   color: #ff8fbc;
 }
 .rfp-ranking li[data-blocked] .ink-bar > span:first-child {
-  background: linear-gradient(90deg, #c2185b, #ff4c96);
+  filter: saturate(0.2) brightness(0.8);
 }
 .rfp-verdict {
-  margin: 22px 0 0;
-  padding-top: 18px;
-  border-top: 1px solid #e6bb7852;
-  color: #fff3df;
-  font: 520 clamp(1.125rem, 1rem + 0.4vw, 1.3125rem) / 1.35 var(--counter-display);
+  margin-top: 32px;
+  padding-top: 26px;
+  border-top: 1px solid rgb(248 239 225 / 0.24);
+  font: 450 clamp(1.35rem, 6.6cqi, 1.9rem) / 1.22 var(--counter-display);
   font-variant-numeric: lining-nums;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
 }
 .rfp-empty {
-  margin: 18px 0 0;
-  color: #e9d6b8;
-  font: 500 var(--fs-body) / 1.5 var(--counter-sans);
+  margin-top: 14px;
+  font: 440 clamp(1.7rem, 9.4cqi, 2.8rem) / 1.08 var(--counter-display);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 .rfp-privacy {
   flex-basis: 100%;
@@ -414,6 +434,11 @@ label.rfp-answer {
   .rfp-answers {
     gap: 14px;
   }
+  .rfp-answer {
+    grid-row: auto;
+    grid-template-rows: none;
+    gap: 8px;
+  }
   /* The three weights as one segmented bar across the card. */
   .rfp-weight {
     flex-wrap: nowrap;
@@ -463,18 +488,34 @@ label.rfp-answer {
   body[data-print-rfp] .rfp-print-head p {
     margin: 0;
   }
-  body[data-print-rfp] .rfp-card {
-    border: 0;
-    padding: 0;
-  }
   body[data-print-rfp] .rfp-criterion {
+    gap: 6px;
+    padding-block: 12px;
     break-inside: avoid;
+  }
+  /* On paper a weight is a word, not a choice of three. */
+  body[data-print-rfp] .rfp-weight .chip:not([aria-pressed='true']) {
+    display: none;
+  }
+  body[data-print-rfp] .rfp-weight .chip {
+    padding: 0;
+    border: 0;
+    color: #2b1f19;
+    background: none;
   }
   body[data-print-rfp] .ink-ticket {
     margin-top: 16px;
     break-inside: avoid;
-    box-shadow: none;
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
+  }
+  body[data-print-rfp] .rfp-ranking {
+    gap: 18px;
+    margin-top: 12px;
+  }
+  body[data-print-rfp] .rfp-ranking strong {
+    font-size: 3.6rem;
+  }
+  body[data-print-rfp] .rfp-verdict {
+    margin-top: 20px;
+    padding-top: 16px;
   }
 }

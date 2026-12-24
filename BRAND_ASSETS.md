@@ -2,8 +2,25 @@
 
 The active website reframes the original editorial artwork in `public/assets/editorial/`: ivory paper, black torn fabric, engraved gold, fuchsia thread and the original character.
 
-- The cover uses the original character and gold roulette in `hero.webp`, with responsive copies at `hero-580.webp` and `hero-900.webp`. The SVG overlay anchors the cord to the original eyelet and the live ticket controls.
-- Three small canvas layers draw the portrait, wheel and chip over the cover. Keep the same crop across image sizes. The portrait and wheel sample the original 1586 × 992 plate, with the wheel centred at (903, 717). `hero-chip.ts` draws the striped chip, brass V and reverse star at (1010, 456).
+## The film
+
+The home page is one scene in six acts, drawn live by the stage in `src/stage/` (WebGL2, no library). Every picture it needs is in `public/assets/film/`, cut from the original plates; the same files dress the rest of the site in print. A `-s` copy is the phone's.
+
+- `cover-cloth.webp` and `cover-group.webp`: the cover in print, the cloth and the boy with his wheel, for wide windows. `cover-tall.webp` is the upright one. The page shows them first and keeps them wherever the stage cannot run. They are printed by the stage itself (`layer` in `src/stage/stage.ts`), so print them again when the drawing changes.
+- `boy-sit.webp`: the original character without his background. His head, eyes and arm move in `src/stage/figure.ts`.
+- `station-{1,2,3,5}.webp` and `arms.webp`: the five stations of an introduction along the cord.
+- `wall-boy.webp`: the character with a spray can on the footer wall.
+- `tear.webp`, `edge.webp`, `sheet.webp`, `window.webp`: the frayed edge where cream paper meets black cloth, as a strip for the stage, a repeating edge (`.torn`), and the frames of a torn sheet and a torn window (`src/cloth.css`).
+- `strokes.webp`, `bristles.webp` and `brush-{a,b}.webp`: the fuchsia paint, for the stage and for the stylesheets. The two brushes end in dry streaks, so a stroke can stop in the middle of a page.
+- `cord.webp`: one repeat of the braid. `weave.webp`: the cloth's weave.
+
+The roulette, the ball, the cord and the chip have no pictures: they are modelled and engraved in code (`roulette.ts`, `cord.ts`, `engrave.ts`).
+
+The link previews are the cover too: `public/assets/share/home.jpg` and `home-ru.jpg` are the stage at 1714 × 900 with the headline and the signature, reduced to 1200 × 630. `public/assets/editorial/share-card.jpg` is the English card at its former address, for previews that were cached before.
+
+## Plates
+
+- `hero.webp`: the original plate, 1586 × 992, with the character and the gold roulette. The film is cut from it. `hero-900.webp` gives the two medallions of the Payments 2030 scene their faces.
 - `connection.webp`: the physical connection scene; also retained on About.
 - `people.webp`: the knot and two-sided relationship composition.
 - `exchange.webp`: the engraved V and thread behind the brief and inside the country medallions.
@@ -17,9 +34,9 @@ The active website reframes the original editorial artwork in `public/assets/edi
 
 Text, controls and forms remain live HTML. The site serves resized copies of selected source artwork. Market coverage and introductions are never implied by artwork or selection. Other historical identity assets remain in `research/legacy-assets`. Historical notes record provenance, not current business claims.
 
-See `research/COUNTERPART.md` for current typography, materials and interactions. Original asset preparation is recorded in `research/VLADDOS_EDITORIAL_DESIGN.md`.
+Typography is set in `src/system.css`, the two sheets of paper and cloth in `src/cloth.css`, and the scene in `src/stage/`. `research/COUNTERPART.md` describes the December 2026 edition that came before the film. Original asset preparation is recorded in `research/VLADDOS_EDITORIAL_DESIGN.md`.
 
-The homepage connection scene uses the original braid texture on separate, constrained strand geometry. `connection-clean-v2.webp` supplies an ImageGen-edited clean plate only inside the narrow removal mask under the old cord; the surrounding composition comes from the unchanged original. The cord has bending stiffness, contact shadows and mouse dragging. The spool stays fixed and the circular endpoint links to the selected intake path. Reduced motion and unavailable graphics retain the source image. See `research/THREAD_MOTION.md` for the exact edit prompt, implementation and verification.
+An earlier homepage had a connection scene with the original braid texture on separate, constrained strand geometry. `connection-clean-v2.webp` supplies an ImageGen-edited clean plate only inside the narrow removal mask under the old cord; the surrounding composition comes from the unchanged original. The cord has bending stiffness, contact shadows and mouse dragging. The spool stays fixed and the circular endpoint links to the selected intake path. Reduced motion and unavailable graphics retain the source image. See `research/THREAD_MOTION.md` for the exact edit prompt, implementation and verification.
 
 ## Field notebook
 

@@ -13,7 +13,7 @@
   --accent: #ff006d;
   --paper: #f4ead9;
   --paper-ink: #0b0b09;
-  --body: 'Manrope Variable', Arial, sans-serif;
+  --body: 'Manrope Variable', 'Manrope Stand-in', 'Manrope Stand-in Android', Arial, sans-serif;
   --serif: var(--counter-display);
   --display: var(--serif);
   --font-display: var(--serif);

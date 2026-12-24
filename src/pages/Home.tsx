@@ -1,31 +1,59 @@
-import { useEffect, useState, type Ref } from 'react';
+import { Suspense, useEffect, useState, type CSSProperties, type Ref } from 'react';
+import { preload } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { useLocale } from '../locale';
 import { useGrowth } from '../growth';
 import { PartnerMessage, type DraftHandle } from '../components/PartnerMessage';
 import { NLink as Link } from '../components/NetworkLayout';
-import { Engraving, HeroImpression } from '../components/CounterpartArt';
-import { RegionImpression } from '../components/MarketImpression';
-import { regions } from '../network';
-import { paymentRouteLink } from '../paymentRoute';
 import { NextSteps } from '../edition/NextSteps';
-import { PageThread, ThreadPoint } from '../edition/PageThread';
 import { IntroductionScene } from '../edition/IntroductionScene';
 import { ProofTags } from '../edition/ProofTags';
-import { ToolSuite } from '../edition/ToolSuite';
+import { ToolIndex } from '../edition/ToolIndex';
+import { Film } from '../edition/Film';
+import { MarketDial } from '../edition/MarketDial';
+import { tearClip } from '../stage/tear';
 import { requestSpin, type WheelPick } from '../edition/wheel-pick';
 import '../counterpart-home.css';
-import '../edition/tools.css';
+import '../film.css';
 
-function RouletteMark() {
+/* The black cloth ends in one torn line; the headline is printed across it, cream on the cloth and
+   ink on the paper. */
+const tears = {
+  '--tear-cloth': tearClip('cloth', false),
+  '--tear-paper': tearClip('paper', false),
+  '--tear-cloth-tall': tearClip('cloth', true),
+  '--tear-paper-tall': tearClip('paper', true),
+} as CSSProperties;
+
+/* The printed cover: the same cloth, boy and wheel the stage draws, so the page is whole before the
+   stage arrives and stays whole without it. A tall window gets one picture; a wide one gets the
+   cloth, which stretches with the cover, and the group, which keeps its proportions. */
+const print = (name: string) => `/assets/film/cover-${name}.webp`;
+const phone = '(max-width: 740px)';
+const upright = '(max-aspect-ratio: 1/1)';
+const nothing = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+const covers = [
+  [print('tall-s'), phone],
+  [print('tall'), `(min-width: 741px) and ${upright}`],
+  [print('cloth'), '(min-width: 741px) and (min-aspect-ratio: 1001/1000)'],
+  [print('group'), '(min-width: 741px) and (min-aspect-ratio: 1001/1000)'],
+] as const;
+
+function CoverPrint() {
+  for (const [href, media] of covers) preload(href, { as: 'image', media, fetchPriority: 'high' });
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <circle cx="12" cy="12" r="10" />
-      <circle cx="12" cy="12" r="5.2" />
-      <path d="M12 2v4.8M12 17.2V22M2 12h4.8M17.2 12H22M4.9 4.9l3.4 3.4m7.4 7.4 3.4 3.4m0-14.2-3.4 3.4m-7.4 7.4-3.4 3.4" />
-      <circle cx="17.6" cy="8.1" r="1.6" className="cover-spin-ball" />
-    </svg>
+    <div className="cover-scene" aria-hidden="true">
+      <picture>
+        <source media={phone} srcSet={print('tall-s')} />
+        <source media={upright} srcSet={print('tall')} />
+        <img className="cover-cloth" src={print('cloth')} alt="" fetchPriority="high" />
+      </picture>
+      <picture>
+        <source media={`${phone}, ${upright}`} srcSet={nothing} />
+        <img className="cover-group" src={print('group')} alt="" fetchPriority="high" />
+      </picture>
+    </div>
   );
 }
 
@@ -37,42 +65,43 @@ export function MessageCover({ draftRef }: { draftRef?: Ref<DraftHandle> }) {
     window.addEventListener('vn:wheel-landed', landed);
     return () => window.removeEventListener('vn:wheel-landed', landed);
   }, []);
+  const headline = (
+    <>
+      <span>{t('Who would you', 'С кем вас')}</span> <em>{t('like to meet?', 'познакомить?')}</em>
+    </>
+  );
   return (
-    <section className="world-cover" aria-labelledby="hero-title">
-      <Engraving className="cover-engraving" />
-      <div className="world-cover-inner">
-        <div className="world-cover-title">
-          <p className="world-label">
-            {t('Private B2B introductions', 'Партнёрства в сфере платежей')}
-          </p>
-          <h1 id="hero-title">
-            <span>{t('Who would you', 'С кем вас')}</span>{' '}
-            <em>{t('like to meet?', 'познакомить?')}</em>
-          </h1>
-        </div>
-        <div className="cover-print">
-          <HeroImpression />
-          <button
-            type="button"
-            className="cover-spin"
-            onClick={requestSpin}
-            aria-label={t('Spin for a market', 'Выбрать случайный рынок')}
-          >
-            <RouletteMark />
-            <span aria-live="polite">
-              {picked?.label[language] ?? t('Spin for a market', 'Выбрать рынок')}
-            </span>
-          </button>
-        </div>
-        <div className="world-cover-invitation">
-          <p>
-            {t(
-              'We connect merchants, payment providers and affiliates across Asia, Latin America and Africa. Both sides approve each introduction.',
-              'Помогаем мерчантам, PSP и аффилиатам найти партнёров в Азии, Латинской Америке и Африке. Знакомим с согласия обеих сторон.',
-            )}
-          </p>
-          <PartnerMessage cover draftRef={draftRef} />
-        </div>
+    <section className="world-cover" data-act="cover" aria-labelledby="hero-title" style={tears}>
+      <CoverPrint />
+      <h1 id="hero-title" className="cover-headline">
+        {headline}
+      </h1>
+      <p className="cover-headline" data-side="cloth" aria-hidden="true">
+        {headline}
+      </p>
+      <div className="cover-note">
+        <p>
+          {t(
+            'We connect merchants, payment providers and affiliates across Asia, Latin America and Africa. Both sides approve each introduction.',
+            'Помогаем мерчантам, PSP и аффилиатам найти партнёров в Азии, Латинской Америке и Африке. Знакомим с согласия обеих сторон.',
+          )}
+        </p>
+        <PartnerMessage cover draftRef={draftRef} />
+      </div>
+      <div className="cover-play">
+        <i className="cover-wheel" aria-hidden="true" />
+        <button
+          type="button"
+          className="cover-spin"
+          onClick={requestSpin}
+          aria-label={t('Spin for a market', 'Выбрать случайный рынок')}
+        >
+          <b>{t('Spin', 'Крути')}</b>
+          <span>{t('for a market', 'выпадет рынок')}</span>
+        </button>
+        <span className="sr-only" aria-live="polite">
+          {picked?.label[language]}
+        </span>
       </div>
     </section>
   );
@@ -103,26 +132,12 @@ const briefly: Record<string, { title: [string, string]; text: [string, string] 
   },
 };
 
-/* The free tools, one line each. They live on their own pages; the home page only points. */
+/* The free tools, and the notes to read before writing to anyone. */
 function ToolsIndex() {
   const { t } = useLocale();
   const { data } = useGrowth();
   return (
-    <section className="tools-index" aria-labelledby="tools-index-title">
-      <ThreadPoint kind="end" className="tools-index-end" />
-      <header className="tools-index-head">
-        <p className="world-label">{t('Free, no sign-up', 'Бесплатно, без регистрации')}</p>
-        <h2 id="tools-index-title">
-          {t('Before the first', 'До первого')} <em>{t('conversation.', 'разговора.')}</em>
-        </h2>
-        <p className="tools-index-lead">
-          {t(
-            'Six tools that work on your own figures and hand back a file you can forward. Your numbers stay in your browser.',
-            'Шесть инструментов считают на ваших цифрах и отдают файл, который можно переслать. Цифры остаются в браузере.',
-          )}
-        </p>
-      </header>
-      <ToolSuite />
+    <ToolIndex>
       <NextSteps
         title={t('Field notes', 'Материалы')}
         all={{ to: '/knowledge', title: t('All field notes', 'Все материалы') }}
@@ -135,18 +150,16 @@ function ToolsIndex() {
           };
         })}
       />
-    </section>
+    </ToolIndex>
   );
 }
 
-/* One story: the question and the message, where the thread leads after it is sent and what
-   each step costs, what has already been checked, then the tools for anyone who wants to work it
-   out first. */
-/* The tools used to live on this page: links shared before they moved still find them. */
+/* One film: the question and the message, the markets on the wheel, the way an introduction goes and
+   what it costs, what has already been checked, then the tools for anyone who wants to work it out
+   first. The tools used to live on this page: links shared before they moved still find them. */
 const toolAnchors = ['#deal', '#checks', '#exchange', '#forge', '#route-quote', '#future'];
 
 export default function Home() {
-  const { t } = useLocale();
   const { hash, search } = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
@@ -154,32 +167,21 @@ export default function Home() {
       navigate('/tools' + search + hash, { replace: true });
   }, [hash, search, navigate]);
   return (
-    <div className="counterpart-home thread-home">
+    <Film>
       <MessageCover />
-      <nav className="cover-markets" aria-label={t('Market directory', 'Каталог рынков')}>
-        <ThreadPoint kind="dive" />
-        <div className="cover-market-inner">
-          <Link to="/markets" className="cover-market-index">
-            {t('Market directory', 'Каталог рынков')}
-            <ArrowUpRight size={17} aria-hidden="true" />
-          </Link>
-          {regions.map((region) => (
-            <Link key={region.id} to={'/markets?region=' + region.id} className="cover-market-stop">
-              <RegionImpression region={region.id} />
-              <span>{t(region.en, region.ru)}</span>
-            </Link>
-          ))}
-          <Link className="cover-planner" to={paymentRouteLink()}>
-            {t('Plan a route', 'Построить маршрут')}
-            <ArrowUpRight size={19} aria-hidden="true" />
-          </Link>
-        </div>
-        <ThreadPoint kind="rise" />
-      </nav>
-      <IntroductionScene />
-      <ProofTags />
-      <ToolsIndex />
-      <PageThread />
-    </div>
+      {/* Each section below the cover comes to life on its own, between two answers to the reader. */}
+      <Suspense>
+        <MarketDial />
+      </Suspense>
+      <Suspense>
+        <IntroductionScene />
+      </Suspense>
+      <Suspense>
+        <ProofTags />
+      </Suspense>
+      <Suspense>
+        <ToolsIndex />
+      </Suspense>
+    </Film>
   );
 }

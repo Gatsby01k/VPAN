@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import { NLink as Link } from '../components/NetworkLayout';
 import { useLocale } from '../locale';
-import { ThreadPoint } from './PageThread';
 import './introduction.css';
 
 /* How an introduction happens, told by the five stations every request passes: the same
@@ -77,44 +76,51 @@ const costs = [
 export function IntroductionScene() {
   const { t } = useLocale();
   return (
-    <section className="intro-scene" id="how-it-works" aria-labelledby="intro-title">
-      <header className="intro-head">
-        <p className="intro-kicker">
-          {t('How an introduction happens', 'Как проходит знакомство')}
-        </p>
-        <h2 id="intro-title">
-          {t('Two sides.', 'Две стороны.')} <em>{t('One thread.', 'Одна нить.')}</em>
-        </h2>
-        <p className="intro-lead">
-          {t(
-            'Every request passes the same five stations, and you can follow each one in your thread.',
-            'Каждая заявка проходит одни и те же пять станций, и за каждой можно следить в своей нити.',
-          )}
-        </p>
-      </header>
-      <ol className="intro-stations">
-        {stations.map((station, i) => (
-          <li key={station.name[0]} data-reveal style={{ '--i': i } as CSSProperties}>
-            <img
-              src={`/assets/workspace/station-${i + 1}-480.webp`}
-              srcSet={`/assets/workspace/station-${i + 1}-300.webp 300w, /assets/workspace/station-${i + 1}-480.webp 480w`}
-              sizes="(max-width: 960px) 100px, 18vw"
-              width={480}
-              height={480}
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-            <h3>
-              <span className="intro-n" aria-hidden="true">
-                {numerals[i]}
-              </span>
-              <span>{t(station.name[0], station.name[1])}</span>
-            </h3>
-            <p>{t(station.copy[0], station.copy[1])}</p>
-          </li>
-        ))}
-      </ol>
+    <section className="intro-scene" aria-labelledby="intro-title">
+      <div className="intro-film" data-act="passage">
+        <i className="intro-anchor" id="how-it-works" aria-hidden="true" />
+        <div className="intro-frame">
+          <div className="intro-track" data-track>
+            <header className="intro-head">
+              <p className="intro-kicker">
+                {t('How an introduction happens', 'Как проходит знакомство')}
+              </p>
+              <h2 id="intro-title">
+                {t('Two sides.', 'Две стороны.')} <em>{t('One thread.', 'Одна нить.')}</em>
+              </h2>
+              <p className="intro-lead">
+                {t(
+                  'Every request passes the same five stations, and you can follow each one in your thread.',
+                  'Каждая заявка проходит одни и те же пять станций, и за каждой можно следить в своей нити.',
+                )}
+              </p>
+            </header>
+            <ol className="intro-stations">
+              {stations.map((station, i) => (
+                <li key={station.name[0]}>
+                  <img
+                    src={`/assets/workspace/station-${i + 1}-480.webp`}
+                    srcSet={`/assets/workspace/station-${i + 1}-300.webp 300w, /assets/workspace/station-${i + 1}-480.webp 480w`}
+                    sizes="(max-width: 740px) 78vw, 30vw"
+                    width={480}
+                    height={480}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <h3>
+                    <span className="intro-n" aria-hidden="true">
+                      {numerals[i]}
+                    </span>
+                    <span>{t(station.name[0], station.name[1])}</span>
+                  </h3>
+                  <p>{t(station.copy[0], station.copy[1])}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </div>
       <div className="intro-costs">
         <header>
           <h3>{t('What it costs', 'Сколько это стоит')}</h3>
@@ -143,7 +149,6 @@ export function IntroductionScene() {
           </Link>
         </p>
       </div>
-      <ThreadPoint kind="rise" />
     </section>
   );
 }

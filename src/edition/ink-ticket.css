@@ -1,5 +1,6 @@
-/* ── The ink ticket: the dark card a tool prints its result on ─────────────────────────────────
-   Shared by the fee audit and the PSP scorecard; the deal simulator keeps its own. */
+/* ── The window a tool prints its result in ───────────────────────────────────────────────────
+   Shared by the fee audit and the PSP scorecard: the figures are written on the paper, and what
+   they come to shows through a hole torn in it (.window, cloth.css). */
 .ink-remove {
   display: grid;
   place-items: center;
@@ -18,64 +19,64 @@
   color: var(--counter-mark);
 }
 .ink-ticket {
-  position: relative;
-  isolation: isolate;
-  padding: clamp(24px, 3vw, 44px);
-  color: #fff3df;
-  background:
-    radial-gradient(ellipse at 25% 30%, #34251e, #17100e 85%), url('/assets/editorial/paper.webp');
-  background-blend-mode: multiply;
-  outline: 1px solid #d4a36799;
-  outline-offset: -9px;
-  box-shadow:
-    0 14px 30px -16px #351706a6,
-    0 2px 4px #46290454;
+  container-type: inline-size;
+  padding: clamp(34px, 3.8vw, 68px) clamp(24px, 3.8vw, 68px) clamp(30px, 3.4vw, 60px);
 }
-.ink-ticket header {
+/* Weighs nothing, so a page's own margins win whichever file the build puts first. */
+:where(.ink-ticket) :where(h2, h3, p) {
+  margin: 0;
+}
+.ink-ticket > header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid #e6bb7852;
+  font: 560 var(--fs-body) / 1.3 var(--counter-sans);
 }
 .ink-ticket h2 {
-  margin: 0;
-  font: 540 var(--fs-heading) / 1.1 var(--counter-display);
-  font-variant-numeric: lining-nums;
-  letter-spacing: -0.035em;
+  color: #ff9abe;
+  font: inherit;
+  font-weight: 650;
 }
-.ink-ticket header b {
-  color: #f5ca89;
-  font: 660 var(--fs-small) / 1.5 var(--counter-meta);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+.ink-ticket > header b {
+  color: #e7d6bd;
+  font-weight: inherit;
 }
 .ink-ticket h3 {
-  margin: 0;
-  color: #f5ca89;
-  font: 660 var(--fs-small) / 1.5 var(--counter-meta);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font: 440 clamp(1.75rem, 7cqi, 2.9rem) / 1 var(--counter-display);
+  letter-spacing: -0.035em;
 }
+.ink-ticket h3:lang(ru) {
+  font-weight: 540;
+  letter-spacing: -0.025em;
+}
+/* A measure is a length of the cord, laid along a hairline. */
 .ink-bar {
   position: relative;
   flex: 0 0 100%;
-  height: 6px;
-  background: #ffffff1c;
+  height: 13px;
+  margin-block: 5px 3px;
+  background: linear-gradient(rgb(248 239 225 / 0.26), rgb(248 239 225 / 0.26)) 0 50% / 100% 1px
+    no-repeat;
 }
 .ink-bar > span:first-child {
   position: absolute;
   inset: 0 auto 0 0;
-  background: linear-gradient(90deg, #d6a361, #f5ca89);
+  background: url('/assets/film/cord.webp') 0 50% / auto 100% repeat-x;
+  transition: width 0.6s var(--counter-tension);
 }
 .ink-bar-today {
   position: absolute;
-  top: -4px;
-  bottom: -4px;
-  width: 2px;
-  margin-left: -1px;
-  background: #fff3df;
+  top: -5px;
+  bottom: -5px;
+  width: 3px;
+  margin-left: -1.5px;
+  background: #f8efe1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink-bar > span:first-child {
+    transition: none;
+  }
 }
 .ink-peek {
   display: none;
@@ -86,21 +87,26 @@
      twice. */
   .ink-peek {
     position: sticky;
-    bottom: 12px;
+    bottom: 0;
     z-index: 2;
     display: flex;
     align-items: baseline;
     gap: 12px;
     min-height: 56px;
-    margin-block: 48px -104px;
-    padding: 12px 18px;
-    color: #fff3df;
-    background: #1d1411;
-    outline: 1px solid #d4a36799;
-    outline-offset: -5px;
-    box-shadow: 0 10px 24px -12px #351706b3;
+    margin-block: 76px -132px;
+    padding: 15px 18px 11px;
+    color: #f8efe1;
+    background: var(--cloth);
+    box-shadow: 0 -12px 26px -18px rgb(53 23 6 / 0.7);
     font: 650 var(--fs-small) / 1.2 var(--counter-sans);
     text-decoration: none;
+  }
+  .ink-peek::before {
+    content: '';
+    position: absolute;
+    inset: -4px 0 auto;
+    height: 9px;
+    background: url('/assets/film/cord.webp') 0 50% / auto 100% repeat-x;
   }
   .ink-peek:focus-visible {
     z-index: 4;
@@ -111,11 +117,32 @@
   }
   .ink-peek strong {
     margin-left: auto;
-    font: 520 1.75rem / 1 var(--counter-display);
+    font: 450 2rem / 1 var(--counter-display);
     font-variant-numeric: lining-nums tabular-nums;
   }
   .ink-peek span:last-child {
-    color: #ff4c96;
+    color: #ff3d8b;
     font-size: 1.25rem;
+  }
+}
+/* On paper the result is one dark block: a frayed edge would be cut where a page ends. */
+@media print {
+  .ink-ticket.window {
+    padding: 34px 36px;
+    background: #17100e;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .ink-ticket :is(li, dl > div, p) {
+    break-inside: avoid;
+  }
+  .ink-ticket :is(h2, h3) {
+    break-after: avoid;
+  }
+  .ink-ticket.window::before,
+  .ink-ticket.window::after {
+    content: none;
   }
 }

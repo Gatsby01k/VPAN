@@ -1,28 +1,35 @@
 import taxonomy from './taxonomy.json' with { type: 'json' };
 
 export const messageLimit = 4500;
-const markets = taxonomy.countries.map(({ id, en, ru, currency }) => {
-  const stem = ru.replace(/ия$/u, 'и').replace(/а$/u, '').replace(/ы$/u, '');
+// A pattern that knows the letters of every alphabet is slow to build, and there is one for each
+// market and method. It is built when one of its own words turns up in a text, not before.
+const whole = (id, words, source) => {
+  const low = words.map((word) => word.toLowerCase());
+  let pattern;
   return [
     id,
-    new RegExp(
-      '(?:^|[^\\p{L}])(?:' +
-        en +
-        '|' +
-        stem +
-        '(?:я|и|ю|й|ей|а|е|у|ы|ах|ам|ом|ск[а-яё]*)?|' +
-        currency +
-        (id === 'mexico'
-          ? '|México|Mexican|Мехико'
-          : id === 'brazil'
-            ? '|Brasil|Brazilian'
-            : id === 'mozambique'
-              ? '|Moçambique'
-              : '') +
-        ')(?!\\p{L})',
-      'iu',
-    ),
+    {
+      test(text, lowered) {
+        if (!low.some((word) => lowered.includes(word))) return false;
+        pattern ??= new RegExp('(?:^|[^\\p{L}])(?:' + source + ')(?!\\p{L})', 'iu');
+        return pattern.test(text);
+      },
+    },
   ];
+};
+const otherNames = {
+  mexico: ['México', 'Mexican', 'Мехико'],
+  brazil: ['Brasil', 'Brazilian'],
+  mozambique: ['Moçambique'],
+};
+const markets = taxonomy.countries.map(({ id, en, ru, currency }) => {
+  const stem = ru.replace(/ия$/u, 'и').replace(/а$/u, '').replace(/ы$/u, '');
+  const names = [en, currency, ...(otherNames[id] ?? [])];
+  return whole(
+    id,
+    [stem, ...names],
+    [stem + '(?:я|и|ю|й|ей|а|е|у|ы|ах|ам|ом|ск[а-яё]*)?', ...names].join('|'),
+  );
 });
 const topics = [
   ['igaming', /\bi?gaming\b|\bbetting\b|casino|казино|беттинг|ставок|apostas/iu],
@@ -52,12 +59,14 @@ const services = [
     /partnership|advertiser|distribution|дистрибуци|партн[её]рств|рекламодател|parceria/iu,
   ],
 ];
-const detect = (rules, text) => rules.filter(([, pattern]) => pattern.test(text)).map(([id]) => id);
+const detect = (rules, text) => {
+  const lowered = text.toLowerCase();
+  return rules.filter(([, pattern]) => pattern.test(text, lowered)).map(([id]) => id);
+};
 const methodNames = new Set(taxonomy.countries.flatMap((c) => c.methods));
-const methods = [...methodNames].map((m) => [
-  m,
-  new RegExp('(?:^|[^\\p{L}])' + m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!\\p{L})', 'iu'),
-]);
+const methods = [...methodNames].map((m) =>
+  whole(m, [m], m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+);
 // Schemes that run in one country only, so the name of the method names the market too.
 const national = new Set(
   (

@@ -3,11 +3,10 @@ import { useLocation } from 'react-router-dom';
 import { useLocale } from '../locale';
 import { PartnerMessage, type DraftHandle } from '../components/PartnerMessage';
 import { PaymentRoutePlanner } from '../components/PaymentRoutePlanner';
-import { PageThread, ThreadPoint } from '../edition/PageThread';
 import { FutureScene } from '../edition/FutureScene';
 import { PaymentChecks } from '../edition/PaymentChecks';
 import { DealSimulator } from '../edition/DealSimulator';
-import { ToolSuite } from '../edition/ToolSuite';
+import { ToolIndex } from '../edition/ToolIndex';
 import { paymentRouteId } from '../paymentRoute';
 import '../counterpart-home.css';
 import '../edition/tools.css';
@@ -32,34 +31,14 @@ export default function Tools() {
     if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
   }, [hash, search]);
   return (
-    <div className="counterpart-home thread-home tools-page">
-      <header className="tools-cover">
-        <p className="world-label">
-          {t('Tools · free, no sign-up', 'Инструменты · бесплатно, без регистрации')}
-        </p>
-        <h1>
-          {t('Do the maths', 'Посчитайте')} <em>{t('before the call.', 'до звонка.')}</em>
-        </h1>
-        <p className="tools-cover-lead">
-          {t(
-            'Six tools for payment decisions, each built on your own figures and handing back a file you can forward. Your numbers stay in your browser; send the result in one message when you are ready.',
-            'Шесть инструментов для платёжных решений: каждый считает на ваших цифрах и отдаёт файл, который можно переслать. Цифры остаются в браузере, а результат можно отправить одним сообщением.',
-          )}
-        </p>
-        <nav className="tools-suite" aria-label={t('The tools', 'Инструменты')}>
-          <ToolSuite here />
-        </nav>
-        <ThreadPoint kind="origin" bare className="tools-origin" />
-      </header>
+    <div className="counterpart-home tools-page">
+      <ToolIndex here />
       <DealSimulator addDraft={(line) => draftRef.current?.add(line) ?? false} />
       <PaymentChecks />
-      <div className="thread-under">
-        <ThreadPoint kind="dive" />
-        <div id="exchange" className="tools-route">
-          <PaymentRoutePlanner />
-        </div>
-        <FutureScene />
+      <div id="exchange" className="tools-route">
+        <PaymentRoutePlanner />
       </div>
+      <FutureScene />
       <section className="tools-write" id="write" aria-labelledby="tools-write-title">
         <div className="tools-write-head">
           <p className="world-label">{t('One message', 'Одно сообщение')}</p>
@@ -74,9 +53,7 @@ export default function Tools() {
           </p>
         </div>
         <PartnerMessage cover draftRef={draftRef} />
-        <ThreadPoint kind="end" className="tools-end" />
       </section>
-      <PageThread />
     </div>
   );
 }

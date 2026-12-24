@@ -12,7 +12,8 @@
   --ed-brass-light: #edc18a;
   --ed-section: clamp(76px, 10.5vw, 168px);
   --ed-title: var(--fs-title);
-  --counter-meta: 'Manrope Variable', Arial, sans-serif;
+  --counter-meta:
+    'Manrope Variable', 'Manrope Stand-in', 'Manrope Stand-in Android', Arial, sans-serif;
 }
 ::selection {
   color: var(--counter-ivory);
@@ -355,167 +356,6 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
   }
 }
 
-/* ── The page thread ─────────────────────────────────────────────────────── */
-/* Points are placed here, per breakpoint; page-thread.ts draws the cord through them.
-   The seam sits between the print and the invitation, clear of the wheel's rim. */
-.thread-home {
-  position: relative;
-  --thread-x: calc(55% - 40px);
-  --pt-width: 5.2px;
-}
-.thread-at {
-  position: absolute;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-.hero-anchors {
-  pointer-events: none;
-}
-/* Where a tall, narrow cover crops the eyelet away, the cord starts at the picture's edge, where
-   the painted rope leaves it. */
-.hero-anchors > [data-thread='origin'] {
-  left: min(100% * 1014 / 1586, 100% * 658 / 1586 + 50cqw - 6px);
-  top: calc(100% * 156 / 992);
-  --thread-dx: 0.5;
-  --thread-dy: 1;
-  --thread-lead: 0.46;
-  --thread-bow: 0;
-}
-/* Beside the text the cord leans towards the seam and never crosses it, however tall the
-   cover grows. On a phone it runs off the edge of the screen instead. */
-@media (min-width: 741px) {
-  .hero-anchors > [data-thread='origin'] {
-    --thread-hold: 1;
-  }
-}
-.cover-markets,
-.thread-under {
-  position: relative;
-}
-:is(.cover-markets, .thread-under, .intro-scene) > [data-thread='dive'] {
-  top: 0;
-  left: var(--thread-x);
-  --thread-bow: -34px;
-}
-.thread-home > .thread-under > [data-thread='dive'] {
-  --thread-bow: 0px;
-}
-@media (min-width: 741px) and (max-width: 960px) {
-  .thread-home .cover-markets > [data-thread='rise'],
-  .thread-home > .thread-under > [data-thread='dive'] {
-    --thread-x: calc(100% - 20px);
-  }
-}
-@media (min-width: 961px) {
-  .thread-home {
-    --thread-x: min(52%, 50% + 32px);
-  }
-}
-.cover-markets > [data-thread='dive'] {
-  --thread-bow: 0px;
-}
-:is(.cover-markets, .thread-under, .intro-scene) > [data-thread='rise'] {
-  bottom: 0;
-  left: var(--thread-x);
-}
-.page-thread {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  overflow: hidden;
-  pointer-events: none;
-}
-.page-thread-svg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  overflow: visible;
-}
-.pt-shade path,
-.pt-cord path,
-.pt-sheen path {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.pt-shade path {
-  stroke: #4a1024;
-  stroke-opacity: 0.2;
-  stroke-width: calc(var(--pt-width) + 1.4px);
-  transform: translate(2px, 3.2px);
-}
-.pt-cord path {
-  stroke: #e1006c;
-  stroke-width: var(--pt-width);
-}
-.pt-sheen path {
-  stroke: #ff9ac6;
-  stroke-width: calc(var(--pt-width) * 0.3);
-  transform: translate(-1px, -1.1px);
-}
-.pt-eyelet-ring {
-  stroke: #4f2f12;
-  stroke-width: 1;
-}
-.pt-eyelet-ring {
-  fill: url(#pt-brass);
-}
-.pt-eyelet-hole {
-  fill: #1a0f0b;
-}
-.pt-eyelet-glint {
-  fill: none;
-  stroke: #fff3d6;
-  stroke-width: 1.2;
-  stroke-linecap: round;
-  opacity: 0.8;
-}
-.pt-hole {
-  fill: #1a0f0b;
-  opacity: 0.55;
-}
-.pt-needle {
-  transition: opacity 0.35s var(--ed-ease);
-}
-.pt-needle[data-off] {
-  opacity: 0;
-}
-.pt-needle .pt-needle-shadow {
-  fill: #2b130d;
-  opacity: 0.22;
-}
-.pt-needle-body {
-  fill: url(#pt-steel);
-}
-.pt-needle-body {
-  stroke: #5d544a;
-  stroke-width: 0.6;
-}
-.pt-needle-eye {
-  fill: #2a1d17;
-}
-.pt-needle-glint {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 0.7;
-  stroke-linecap: round;
-  opacity: 0.8;
-}
-
-/* The page thread keeps to the right edge on a phone, as a thinner cord. */
-@media (max-width: 740px) {
-  .thread-home {
-    --thread-x: calc(100% - 11px);
-    --pt-width: 4px;
-  }
-}
-@media (forced-colors: active) {
-  .page-thread {
-    display: none;
-  }
-}
-
 /* Payments, 2030: the money route on the cover's black cloth, from the boy to the wheel. */
 .future-scene {
   --future-cream: #f4e8d4;
@@ -524,52 +364,32 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
   --future-pink: #ff3d8b;
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-  padding-block: clamp(72px, 9vw, 136px) clamp(64px, 8vw, 118px);
+  z-index: 1;
+  overflow-x: clip;
+  padding-block: clamp(116px, 12.4vw, 206px);
   color: var(--future-cream);
-  background: radial-gradient(92% 62% at 50% 47%, #2c211b 0%, #1b1411 52%, #0f0b0a 100%);
+  background: var(--cloth);
 }
 .future-scene::before {
   content: '';
   position: absolute;
   z-index: -1;
-  top: 0;
-  right: 0;
-  width: min(66vw, 1020px);
-  aspect-ratio: 760 / 270;
+  top: clamp(18px, 3vw, 56px);
+  right: -13vw;
+  width: 40vw;
+  aspect-ratio: 1400 / 701;
   background: no-repeat 0 0 / 100% 100%;
-  transform: scaleX(-1);
   pointer-events: none;
 }
 .future-scene[data-seen]::before {
-  background-image: var(--art-brush);
+  background-image: url('/assets/film/brush-b.webp');
 }
-.future-head,
+.future-scene > .tool-head,
 .future-stage,
 .future-eras,
 .future-panels {
   width: var(--counter-span);
   margin-inline: auto;
-}
-.future-kicker {
-  margin: 0 0 clamp(14px, 1.6vw, 22px);
-  color: var(--future-gold);
-  font: 700 var(--fs-small) / 1.3 var(--counter-sans);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.future-head h2 {
-  margin: 0;
-  color: var(--future-cream);
-  font: 520 var(--fs-title) / 0.94 var(--counter-display);
-  letter-spacing: -0.052em;
-}
-.future-head h2 em {
-  color: var(--future-pink);
-  font-weight: 480;
-}
-.future-head h2:lang(ru) {
-  letter-spacing: -0.04em;
 }
 .future-stage {
   position: relative;
@@ -818,8 +638,9 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
 }
 @media (max-width: 640px) {
   .future-scene::before {
-    width: 130vw;
-    opacity: 0.75;
+    top: -4vw;
+    right: -42vw;
+    width: 104vw;
   }
   .future-stage {
     max-width: 440px;

@@ -1,12 +1,12 @@
 import { Engraving } from '../components/CounterpartArt';
 import type { CSSProperties } from 'react';
-import { RegionImpression } from '../components/MarketImpression';
 import { SignatureArrow } from '../components/ConnectionProtocol';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { NLink as Link } from '../components/NetworkLayout';
 import { Search, X } from 'lucide-react';
 import { ChapterHead, PageCover } from '../edition/PageCover';
+import { TornEdges } from '../edition/TornEdges';
 import { useLocale } from '../locale';
 import { Invitation } from './NetworkPages';
 import { countries, paymentMethodLabel, regions, signatureMethods } from '../network';
@@ -107,7 +107,6 @@ export function Markets() {
               aria-pressed={region?.id === group.id}
               onClick={() => updateFilter('region', region?.id === group.id ? '' : group.id)}
             >
-              <RegionImpression region={group.id} />
               <strong>{t(group.name, group.ru)}</strong>
               <span>
                 {t(
@@ -335,6 +334,7 @@ export function About() {
         </div>
       </section>
       <section className="pg-band pg-cloth" aria-labelledby="about-principles">
+        <TornEdges />
         <ChapterHead
           n="01"
           label={t('What guides us', 'Наши ориентиры')}

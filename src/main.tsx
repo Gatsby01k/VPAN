@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App, { type RoutePages } from './App';
 import './fonts.css';
 import './system.css';
+import './cloth.css';
 import './styles.css';
 import './editorial.css';
 import './audit.css';
@@ -71,6 +72,13 @@ const deferredPages: RoutePages = {
   Workspace: lazyPage('Workspace'),
   Tools: lazyPage('Tools'),
 };
+
+// The cover comes first; the edges and the paint further down follow it (cloth.css).
+const settled = () => document.documentElement.setAttribute('data-settled', '');
+if (document.readyState === 'complete') settled();
+else
+  for (const sign of ['load', 'scroll', 'pointerdown', 'keydown'])
+    addEventListener(sign, settled, { once: true, passive: true });
 
 const root = document.getElementById('root')!;
 let initialGrowth: GrowthData = emptyGrowth;

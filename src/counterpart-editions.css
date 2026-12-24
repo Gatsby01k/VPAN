@@ -1,58 +1,4 @@
 /* Public browsing editions share the ink and paper without sharing a page template. */
-#main[data-public-page='markets'] .region-picker button {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  min-height: 94px;
-  padding: clamp(7px, 1.3vw, 16px);
-}
-#main[data-public-page='markets'] .region-picker button > .region-impression {
-  position: static;
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1.5;
-  border: 1px solid #a5825488;
-  background: #f8e8c8;
-  opacity: 1;
-}
-#main[data-public-page='markets'] .region-picker button {
-  align-content: center;
-}
-#main[data-public-page='markets'] .region-picker button:is(:hover, :focus-visible) {
-  background-color: #fff8e694;
-}
-#main[data-public-page='markets'] .region-picker button[aria-pressed='true'] {
-  box-shadow: inset 0 -3px var(--counter-mark);
-  background-color: #eacbd15e;
-}
-#main[data-public-page='markets']
-  .region-picker
-  button:is(:hover, :focus-visible, [aria-pressed='true'])
-  .region-impression
-  path {
-  fill: var(--counter-mark);
-}
-#main[data-public-page='markets']
-  .region-picker
-  button:is(:hover, :focus-visible, [aria-pressed='true'])
-  .region-impression
-  circle {
-  fill: #ffdb8e;
-}
-.region-impression path {
-  fill: #9c365237;
-  stroke: #8a3553;
-  stroke-width: 0.65;
-}
-.region-impression circle {
-  fill: #7d2047;
-}
-#main[data-public-page='markets'] .region-picker {
-  margin-bottom: 0;
-}
 #main[data-public-page='markets'] .country-search {
   min-height: 48px;
   padding-block: 0;
@@ -179,14 +125,6 @@
 }
 .country-method-link .signature-arrow {
   width: 20px;
-}
-
-@media (max-width: 750px) {
-  #main[data-public-page='markets'] .region-picker button {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    gap: 7px;
-  }
 }
 
 /* A bookplate for the library and its reading lists. */

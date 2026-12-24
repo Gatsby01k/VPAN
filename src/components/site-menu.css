@@ -38,7 +38,7 @@
   height: 100dvh;
   margin: 0;
   color: #f4e8d4;
-  background: #0f0b0a radial-gradient(92% 62% at 50% 47%, #2c211b 0%, #1b1411 52%, #0f0b0a 100%);
+  background: var(--cloth);
 }
 .menu-sheet .dialog-inner {
   position: relative;
@@ -54,8 +54,8 @@
   top: 0;
   right: 0;
   width: min(92vw, 540px);
-  aspect-ratio: 760 / 270;
-  background: var(--art-brush) no-repeat 0 0 / 100% 100%;
+  aspect-ratio: 1400 / 701;
+  background: url('/assets/film/brush-b.webp') no-repeat 0 0 / 100% 100%;
   opacity: 0.75;
 }
 .menu-sheet .dialog-close {

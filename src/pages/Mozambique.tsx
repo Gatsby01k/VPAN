@@ -4,6 +4,7 @@ import { CountryImpression } from '../components/MarketImpression';
 import { PartnerMessage } from '../components/PartnerMessage';
 import { Kept } from '../edition/Kept';
 import { ChapterHead } from '../edition/PageCover';
+import { TornEdges } from '../edition/TornEdges';
 import { bound } from '../wording';
 import '../edition/rails.css';
 import market from '../../shared/mozambique.json';
@@ -50,6 +51,7 @@ export function MozambiqueComparison({
       id="mozambique-providers"
       aria-labelledby="mozambique-compare-title"
     >
+      <TornEdges />
       <ChapterHead
         n={n}
         label={t('Providers', 'Провайдеры', 'Fornecedores')}
