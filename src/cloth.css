@@ -117,15 +117,17 @@
   height: var(--cord);
   background: url('/assets/film/cord.webp') 0 50% / auto 100% repeat-x;
 }
-/* The cover comes first: edges and paint further down are fetched when the page has loaded or the
-   reader sets off, whichever is sooner (main.tsx). Without scripts they come at once. */
+/* The cover comes first. Edges, frames and paint further down get their pictures when they are near
+   the window of a page at rest, or when the reader sets off (main.tsx); without scripts, at once. */
 @media (scripting: enabled) {
-  :root:not([data-settled]) :is(.torn, .brush):not(.pg-cover *, .tools-index[data-here] *),
-  :root:not([data-settled]) .pg-cloth:not(.pg-cover)::before {
+  :root:not([data-settled])
+    :is(.torn, .brush):not(.pg-cover *, .tools-index[data-here] *, [data-near]),
+  :root:not([data-settled]) .pg-cloth:not(.pg-cover, [data-near])::before {
     background-image: none;
   }
-  :root:not([data-settled]) :is(.sheet, .window)::after {
-    border-image: none;
+  /* Not the shorthand: the build shrinks "border-image: none" to nothing. */
+  :root:not([data-settled]) :is(.sheet, .window):not([data-near])::after {
+    border-image-source: none;
   }
 }
 @media (forced-colors: active) {

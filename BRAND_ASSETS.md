@@ -4,14 +4,14 @@ The active website reframes the original editorial artwork in `public/assets/edi
 
 ## The film
 
-The home page is one scene in six acts, drawn live by the stage in `src/stage/` (WebGL2, no library). Every picture it needs is in `public/assets/film/`, cut from the original plates; the same files dress the rest of the site in print. A `-s` copy is the phone's.
+The home page is one scene in six acts, drawn live by the stage in `src/stage/` (WebGL2, no library). Every picture it needs is in `public/assets/film/`, cut from the original plates; the same files dress the rest of the site in print. A `-s` copy is the light one: phones take it, and so do plain screens where the drawing stands no larger than the copy.
 
 - `cover-cloth.webp` and `cover-group.webp`: the cover in print, the cloth and the boy with his wheel, for wide windows. `cover-tall.webp` is the upright one. The page shows them first and keeps them wherever the stage cannot run. They are printed by the stage itself (`layer` in `src/stage/stage.ts`), so print them again when the drawing changes.
 - `boy-sit.webp`: the original character without his background. His head, eyes and arm move in `src/stage/figure.ts`.
-- `station-{1,2,3,5}.webp` and `arms.webp`: the five stations of an introduction along the cord.
+- `station-{1,2,3,5}.webp` and `arms.webp`: the five stations of an introduction along the cord. The page prints the same station files, so each is fetched once; the hands in print are `workspace/station-4-480.webp`.
 - `wall-boy.webp`: the character with a spray can on the footer wall.
 - `tear.webp`, `edge.webp`, `sheet.webp`, `window.webp`: the frayed edge where cream paper meets black cloth, as a strip for the stage, a repeating edge (`.torn`), and the frames of a torn sheet and a torn window (`src/cloth.css`).
-- `strokes.webp`, `bristles.webp` and `brush-{a,b}.webp`: the fuchsia paint, for the stage and for the stylesheets. The two brushes end in dry streaks, so a stroke can stop in the middle of a page.
+- `paint.webp`, `bristles.webp` and `brush-{a,b}.webp`: the fuchsia paint, for the stage and for the stylesheets. `paint.webp` is a mask, not a picture: its brightness is the paint, and what blue has over green is the gold dust, because WebP keeps brightness finer than colour (`cloth.ts` reads it back). The two brushes end in dry streaks, so a stroke can stop in the middle of a page.
 - `cord.webp`: one repeat of the braid. `weave.webp`: the cloth's weave.
 
 The roulette, the ball, the cord and the chip have no pictures: they are modelled and engraved in code (`roulette.ts`, `cord.ts`, `engrave.ts`).
@@ -20,6 +20,7 @@ The link previews are the cover too: `public/assets/share/home.jpg` and `home-ru
 
 ## Plates
 
+- `public/assets/pages/`: the drawn covers of the inner pages, 1536, 1100 and 800 wide. They are saved at WebP quality 55 and 50 with the colour of thin lines raised by 70 % first: WebP stores colour at half size, and without that the gold nets turn grey.
 - `hero.webp`: the original plate, 1586 × 992, with the character and the gold roulette. The film is cut from it. `hero-900.webp` gives the two medallions of the Payments 2030 scene their faces.
 - `connection.webp`: the physical connection scene; also retained on About.
 - `people.webp`: the knot and two-sided relationship composition.

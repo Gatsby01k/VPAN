@@ -73,6 +73,23 @@ const costs = [
   },
 ] as const;
 
+/* The stage draws the portraits from these same files (stage/strip.ts). The hands are one picture
+   in print and two arms on the stage. */
+const pictureOf = (n: number) =>
+  n === 4
+    ? {
+        src: '/assets/workspace/station-4-480.webp',
+        srcSet:
+          '/assets/workspace/station-4-300.webp 300w, /assets/workspace/station-4-480.webp 480w',
+        sizes: '(max-width: 740px) 78vw, 30vw',
+      }
+    : {
+        src: `/assets/film/station-${n}-s.webp`,
+        srcSet: `/assets/film/station-${n}-s.webp 600w, /assets/film/station-${n}.webp 960w`,
+        // Print shows them small, and the light copy is sharp enough even on a dense phone.
+        sizes: '(max-width: 740px) 50vw, 20vw',
+      };
+
 export function IntroductionScene() {
   const { t } = useLocale();
   return (
@@ -99,9 +116,7 @@ export function IntroductionScene() {
               {stations.map((station, i) => (
                 <li key={station.name[0]}>
                   <img
-                    src={`/assets/workspace/station-${i + 1}-480.webp`}
-                    srcSet={`/assets/workspace/station-${i + 1}-300.webp 300w, /assets/workspace/station-${i + 1}-480.webp 480w`}
-                    sizes="(max-width: 740px) 78vw, 30vw"
+                    {...pictureOf(i + 1)}
                     width={480}
                     height={480}
                     alt=""

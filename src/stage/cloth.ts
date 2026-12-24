@@ -82,9 +82,11 @@ void main() {
   float knot = smoothstep(.40, .14, length(inside * vec2(.72, 1.2)));
   c *= .8 + .32 * knot;
   c += vec3(.46, .44, .43) * knot * step(1. - .012 - .30 * lit * lit, luck) * (.22 + .5 * lit);
-  // Paint. The mask is soft; cutting it here keeps the edge of every drop sharp.
+  // Paint. The mask is soft; cutting it here keeps the edge of every drop sharp. It is the picture's
+  // brightness, which WebP keeps finer than colour; the gold is what blue has over green.
   vec2 s = (at - uShift) / (uScale * vec2(1700., 1062.5));
   vec3 mark = texture(uStrokes, s).rgb;
+  mark = vec3(mark.g, clamp((mark.b - mark.g) / max(1. - mark.g, .2), 0., 1.), 0.);
   float left = smoothstep(uDry, uDry - 520. * uScale, at.y + at.x * .35);
   float paint = cut(.46, mark.r * mix(.0, 1.12, left));
   vec3 pink = mix(vec3(.90, .0, .37), vec3(1., .0, .44), smoothstep(.45, .8, mark.r));

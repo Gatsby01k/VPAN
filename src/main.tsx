@@ -17,6 +17,7 @@ import './edition/edition.css';
 import './edition/thread.css';
 // The inner pages' cover and chapters come last, so they win over the older page rules.
 import './edition/pages.css';
+import { whenIdle } from './edition/living-plate';
 import { emptyGrowth, type GrowthData } from './growth';
 import { documentLanguage, useLocale } from './locale';
 import { splitPage } from './pageChunks';
@@ -73,12 +74,27 @@ const deferredPages: RoutePages = {
   Tools: lazyPage('Tools'),
 };
 
-// The cover comes first; the edges and the paint further down follow it (cloth.css).
-const settled = () => document.documentElement.setAttribute('data-settled', '');
-if (document.readyState === 'complete') settled();
-else
-  for (const sign of ['load', 'scroll', 'pointerdown', 'keydown'])
-    addEventListener(sign, settled, { once: true, passive: true });
+// The cover comes first. Of the edges, the frames and the paint further down (cloth.css), those near
+// the window get their pictures once the page rests, and all the others when the reader sets off.
+const underway = new AbortController();
+const { signal } = underway;
+const settle = () => {
+  underway.abort();
+  document.documentElement.setAttribute('data-settled', '');
+};
+const look = () => {
+  if (signal.aborted) return;
+  for (const part of document.querySelectorAll('.torn, .brush, .sheet, .window, .pg-cloth')) {
+    const { top, height } = part.getBoundingClientRect();
+    // On the film the stage draws the edge of the dial.
+    if (height && top < innerHeight * 1.5 && !part.closest('[data-film] .dial'))
+      part.setAttribute('data-near', '');
+  }
+};
+for (const sign of ['scroll', 'pointerdown', 'keydown', 'beforeprint'])
+  addEventListener(sign, settle, { passive: true, signal });
+whenIdle(look);
+addEventListener('resize', look, { signal });
 
 const root = document.getElementById('root')!;
 let initialGrowth: GrowthData = emptyGrowth;
