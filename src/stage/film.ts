@@ -181,10 +181,19 @@ export function startFilm(host: HTMLElement) {
     if (!stage) return;
 
     const tall = matchMedia(tallWindow).matches;
-    // The strip's drawings are fetched while the reader is still at the wheel.
-    if ((onDial || onPassage) && !asked) {
+    // A phone's screen is small and dense, so it gets more of its pixels.
+    const dense = Math.min(devicePixelRatio || 1, width < 700 ? 2.5 : 2);
+    // The strip's drawings are fetched when the reader is on the way to the wheel.
+    if (!asked && strip && (onPassage || (onDial && onDial.top < height / 2))) {
       asked = true;
-      void stage.prepare(tall && width < 700).then(ready);
+      const phone = tall && width < 700;
+      const portraits = phone || strip.pictures[1].width * dense <= 640;
+      // The printed drawings are the same files; this way both take the same copy, fetched once.
+      for (const image of track!.querySelectorAll<HTMLImageElement>('img[srcset*="/film/"]'))
+        image.sizes = portraits ? '1px' : '100vw';
+      // The hands are drawn on the stage only, so their printed picture is not fetched at all.
+      passage!.dataset.strip = 'asked';
+      void stage.prepare({ arms: phone, portraits }).then(ready);
     }
     // Where the page moves under the picture, the canvas travels with the page, so the cloth never
     // parts from the words printed on it; the pinned acts hold it still in the window.
@@ -194,8 +203,6 @@ export function startFilm(host: HTMLElement) {
       ? `translate3d(0, ${-host.getBoundingClientRect().top}px, 0)`
       : '';
     tune(gap);
-    // A phone's screen is small and dense, so it gets more of its pixels.
-    const dense = Math.min(devicePixelRatio || 1, width < 700 ? 2.5 : 2);
     stage.resize(width, height, (dense * pace.sharp) / 6);
     const seen = !!(onCover || onDial || onPassage);
     const moving = stage.draw({
@@ -233,9 +240,10 @@ export function startFilm(host: HTMLElement) {
     else last = 0;
   }
 
-  /** The stage has the strip's drawings: the printed ones step back. */
+  /** The stage has the strip's drawings: the printed ones step back. Without them they stay. */
   function ready() {
-    if (stage?.prepared) passage?.setAttribute('data-drawn', '');
+    if (stage?.prepared) passage!.dataset.strip = 'drawn';
+    else delete passage?.dataset.strip;
     wake();
   }
 
@@ -291,6 +299,12 @@ export function startFilm(host: HTMLElement) {
         motto: russian
           ? 'VLADDOS NETWORK · ДВЕ СТОРОНЫ · ОДНА НИТЬ · '
           : 'VLADDOS NETWORK · TWO SIDES · ONE THREAD · ',
+        window: {
+          width: root.clientWidth,
+          height: innerHeight,
+          tall: matchMedia(tallWindow).matches,
+          ratio: Math.min(devicePixelRatio || 1, 2),
+        },
       });
       pace.limit = Math.max(22, (await beat) * 1.3);
       if (signal.aborted || !stage) return;
@@ -397,7 +411,7 @@ export function startFilm(host: HTMLElement) {
     () => {
       // The printed words and pictures come back until the next visit.
       host.dataset.film = 'set';
-      passage?.removeAttribute('data-drawn');
+      delete passage?.dataset.strip;
       stage = null;
       canvas.remove();
     },
@@ -423,7 +437,7 @@ export function startFilm(host: HTMLElement) {
     canvas.remove();
     delete host.dataset.film;
     root.removeAttribute('data-cloth');
-    passage?.removeAttribute('data-drawn');
+    delete passage?.dataset.strip;
     track?.style.removeProperty('transform');
   };
 }

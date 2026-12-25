@@ -56,8 +56,8 @@
     width: var(--end);
     background: currentColor;
   }
-  /* PageTurnArt.tsx fetches both pictures once the page rests; nothing before the first turn
-     needs them. */
+  /* PageTurnArt.tsx fetches both pictures when the reader's hand first moves; nothing before the
+     first turn needs them. */
   :root[data-page-turn] :is(.page-turn-paint, .page-turn-cloth)::before,
   :root[data-page-turn] :is(.page-turn-paint, .page-turn-cloth)::after {
     -webkit-mask: url('/assets/film/bristles.webp') 0 0 / 100% 100%;

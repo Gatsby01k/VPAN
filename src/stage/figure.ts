@@ -83,7 +83,8 @@ vec4 portrait(vec2 at, vec4 part) {
   float held = smoothstep(1.25, .8, length(h));
   p = uPivot.xy + turn(-uPivot.z * held) * (p - uPivot.xy);
   vec2 q = glance(glance(p, uEyeA), uEyeB);
-  vec4 c = texture(uPicture, part.xy + q / uSize * part.zw);
+  // A little sharper than the card would choose: a drawing in ink must not go soft when it shrinks.
+  vec4 c = texture(uPicture, part.xy + q / uSize * part.zw, -.5);
   lid(c, p, uEyeA);
   lid(c, p, uEyeB);
   return c;

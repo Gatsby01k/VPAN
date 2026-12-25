@@ -69,14 +69,17 @@ export type StripShot = {
   top: number;
 };
 
-export async function createStrip(gl: Gl, figures: Figures, cords: Cords, small: boolean) {
-  const size = small ? '-s' : '';
+/** Which drawings come as light copies: the arms fill the window, the portraits a part of it. */
+export type StripCopies = { arms: boolean; portraits: boolean };
+
+export async function createStrip(gl: Gl, figures: Figures, cords: Cords, light: StripCopies) {
   const numbers = [1, 2, 3, 5] as const;
-  const [arms, ...drawings] = await Promise.all(
-    ['arms', ...numbers.map((n) => `station-${n}`)].map((name) =>
-      loadPicture(`/assets/film/${name}${size}.webp`),
-    ),
-  );
+  const load = (name: string, copy: boolean) =>
+    loadPicture(`/assets/film/${name}${copy ? '-s' : ''}.webp`);
+  const [arms, ...drawings] = await Promise.all([
+    load('arms', light.arms),
+    ...numbers.map((n) => load(`station-${n}`, light.portraits)),
+  ]);
   const hands = { texture: createTexture(gl, arms), anatomy: { size: [560, 700] } as Anatomy };
   const pictures = new Map(
     numbers.map((n, i) => [n, { texture: createTexture(gl, drawings[i]), anatomy: portraits[n] }]),

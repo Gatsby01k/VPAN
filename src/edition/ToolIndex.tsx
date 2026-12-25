@@ -24,14 +24,42 @@ export function ToolIndex({
 }) {
   const { t, language } = useLocale();
   const Title = here ? 'h1' : 'h2';
+  // The row in question, and the plate beside the list: the last one asked for that has come in.
   const [active, setActive] = useState(0);
-  // On the cover the first plate comes with the page and the other five after it.
-  const [all, setAll] = useState(!here);
+  const [shown, setShown] = useState(0);
+  // A plate is a heavy picture. At rest the page has one; each of the others is fetched when the
+  // reader stops at its row or comes to the row above it.
+  const [asked, setAsked] = useState<readonly number[]>([0]);
+  const [moved, setMoved] = useState(false);
   const list = useRef<HTMLOListElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const living = useRef<LivingPlate>(null);
 
-  useEffect(() => whenIdle(() => setAll(true)), []);
+  useEffect(() => {
+    const setOff = () => setMoved(!stillPage());
+    addEventListener('scroll', setOff, { once: true, passive: true });
+    return () => removeEventListener('scroll', setOff);
+  }, []);
+
+  useEffect(() => {
+    // A reader who flies past a row does not need its plate.
+    if (!asked.includes(active)) {
+      const rest = setTimeout(() => setAsked([...asked, active]), 120);
+      return () => clearTimeout(rest);
+    }
+    let gone = false;
+    const image = stage.current!.querySelectorAll('img')[active];
+    image.decode().then(
+      () => {
+        if (gone) return;
+        setShown(active);
+        const next = active + 1;
+        if (moved && next < toolSuite.length && !asked.includes(next)) setAsked([...asked, next]);
+      },
+      () => {},
+    );
+    return () => void (gone = true);
+  }, [active, asked, moved]);
 
   useEffect(() => {
     const rows = [...list.current!.children];
@@ -96,7 +124,7 @@ export function ToolIndex({
       gone = true;
       box.removeEventListener('vn:plate-ready', show);
     };
-  }, [active]);
+  }, [shown]);
 
   return (
     <section
@@ -110,10 +138,10 @@ export function ToolIndex({
             <img
               key={tool.id}
               data-plate={plateOf(tool.art)}
-              data-active={i === active ? '' : undefined}
-              src={all || !i ? tool.art : undefined}
+              data-active={i === shown ? '' : undefined}
+              src={asked.includes(i) ? tool.art : undefined}
               srcSet={
-                all || !i
+                asked.includes(i)
                   ? `${tool.art.replace('-800', '-1100')} 1100w, ${tool.art.replace('-800', '')} 1536w`
                   : undefined
               }
@@ -122,7 +150,7 @@ export function ToolIndex({
               width={1536}
               height={1024}
               alt=""
-              loading={here && !i ? 'eager' : 'lazy'}
+              loading={here || i ? 'eager' : 'lazy'}
               fetchPriority={here && !i ? 'high' : undefined}
               decoding="async"
             />

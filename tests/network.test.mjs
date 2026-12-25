@@ -578,6 +578,10 @@ test('public editorial pages prerender provider checks, route planner and partne
   assert.match(tools, /href="\/payment-provider-fit\/kenya-mpesa"/);
   // The route planner is open on the page, under the same list of six that opens it.
   assert.equal(tools.match(/class="suite-card"/g)?.length, 6);
+  // A drawn plate is heavy: the page comes with the first, and the list asks for the others.
+  const plates = tools.match(/<div class="tools-plate">[\s\S]*?<\/div>/)?.[0] ?? '';
+  assert.equal(plates.match(/<img /g)?.length, 6);
+  assert.equal(plates.match(/ src="/g)?.length, 1);
   assert.match(tools, /href="#forge"/);
   assert.match(tools, /<div id="exchange" class="tools-route">/);
   assert.match(tools, /id="forge"/);
@@ -826,8 +830,10 @@ test('the home page walks the five stations a request passes, and keeps the pric
     assert.ok(list.length > 0 && ledger.length > 0, `both parts are on the ${lang} home page`);
     stations[lang].forEach((name, i) => {
       assert.ok(list.includes(`<span>${name}</span>`), `${lang}: station ${name}`);
-      assert.ok(list.includes(`/assets/workspace/station-${i + 1}-480.webp`));
-      assert.ok(fs.existsSync(path.join('public/assets/workspace', `station-${i + 1}-480.webp`)));
+      // The stage draws the portraits from the same files; the hands have a picture for print.
+      const picture = i === 3 ? 'workspace/station-4-480.webp' : `film/station-${i + 1}-s.webp`;
+      assert.ok(list.includes(`src="/assets/${picture}"`), `${lang}: the drawing of ${name}`);
+      assert.ok(fs.existsSync(path.join('public/assets', picture)));
     });
     for (const price of prices[lang]) {
       assert.ok(ledger.includes(`<dt>${price}</dt>`), `${lang}: the ledger lists ${price}`);

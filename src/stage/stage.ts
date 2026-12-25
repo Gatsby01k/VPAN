@@ -25,7 +25,7 @@ import {
 import { createGrip } from './grip.ts';
 import { createProps } from './props.ts';
 import { createReel, type Lettering } from './reel.ts';
-import { createStrip, type Strip, type StripShot } from './strip.ts';
+import { createStrip, type Strip, type StripCopies, type StripShot } from './strip.ts';
 import { createRoulette, shortWay, type Pearl } from './roulette.ts';
 import { coverSheets, type Spot } from './tear.ts';
 import { passageAt } from './timing.ts';
@@ -94,9 +94,23 @@ const tall: Plan = {
 /** The wheel in the window: its middle and radius in CSS pixels. */
 type Pose = { x: number; y: number; r: number; normal: Vec3; turn: number; pearl: Pearl };
 
-type StageFonts = { face: Face; motto: string };
+type StageKit = {
+  face: Face;
+  motto: string;
+  /** The window it opens in, and how many screen pixels make a CSS pixel there. */
+  window: { width: number; height: number; tall: boolean; ratio: number };
+};
 
-export async function createStage(canvas: HTMLCanvasElement, { face, motto }: StageFonts) {
+/* The drawings have light copies for phones and for plain screens. The boy's is 900 pixels wide;
+   while he is no wider than that on the screen, the other copies are sharp enough too. */
+function copyFor({ width, height, tall: isTall, ratio }: StageKit['window']) {
+  const scale = isTall ? width / 390 : Math.min(width / 1440, height / 900);
+  const boy = (isTall ? tall : wide).boy.width * scale * ratio;
+  return width < 700 || boy <= 900 ? '-s' : '';
+}
+
+export async function createStage(canvas: HTMLCanvasElement, kit: StageKit) {
+  const { face, motto } = kit;
   const context = canvas.getContext('webgl2', {
     alpha: true,
     antialias: true,
@@ -105,8 +119,9 @@ export async function createStage(canvas: HTMLCanvasElement, { face, motto }: St
   }) as Gl | null;
   if (!context) return null;
   const gl = context;
+  const copy = copyFor(kit.window);
   const pictures = await Promise.all(
-    ['tear', 'strokes', 'boy-sit'].map((name) => loadPicture(`/assets/film/${name}.webp`)),
+    ['tear', 'paint', 'boy-sit'].map((name) => loadPicture(`/assets/film/${name}${copy}.webp`)),
   );
   await breathe();
   const materials = createMaterials(gl);
@@ -469,8 +484,8 @@ export async function createStage(canvas: HTMLCanvasElement, { face, motto }: St
     grip,
     resize,
     /** Fetches the drawings of the strip; the page calls it before the reader gets there. */
-    prepare(small: boolean) {
-      fetching ??= createStrip(gl, figures, cords, small).then(
+    prepare(copies: StripCopies) {
+      fetching ??= createStrip(gl, figures, cords, copies).then(
         (ready) => void (strip = ready),
         // Without them the page shows its own pictures.
         () => {},

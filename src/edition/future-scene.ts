@@ -323,12 +323,28 @@ export function mountFutureScene(root: HTMLElement, initialEra: number) {
     },
     { rootMargin: '160px 0px' },
   );
-  // The cloth's brush stroke loads only as the reader comes near.
+  let gone = false;
+  const paint = () =>
+    Promise.all([
+      load('/assets/editorial/hero-900.webp'),
+      load('/assets/editorial/rope-strip.webp'),
+    ])
+      .then(([plate, strip]) => {
+        if (gone) return;
+        cover = plate;
+        cord = strip;
+        wake();
+      })
+      .catch(() => {
+        // The printed route stays in place of the painted one.
+      });
+  // The boy, the cord and the cloth's brush stroke load only as the reader comes near.
   const near = new IntersectionObserver(
     ([entry]) => {
       if (!entry.isIntersecting) return;
       root.setAttribute('data-seen', '');
       near.disconnect();
+      void paint();
     },
     { rootMargin: '900px 0px' },
   );
@@ -337,17 +353,6 @@ export function mountFutureScene(root: HTMLElement, initialEra: number) {
   near.observe(root);
   reduced.addEventListener('change', live);
   live();
-  let gone = false;
-  Promise.all([load('/assets/editorial/hero-900.webp'), load('/assets/editorial/rope-strip.webp')])
-    .then(([plate, strip]) => {
-      if (gone) return;
-      cover = plate;
-      cord = strip;
-      wake();
-    })
-    .catch(() => {
-      // The printed route stays in place of the painted one.
-    });
 
   return {
     set(next: number) {
