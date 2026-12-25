@@ -3,7 +3,9 @@ import { Arrow } from './Ink';
 import { useLocale } from '../locale';
 import { countries, label, regions } from '../network';
 import { saveOpportunity, validOpportunityContact } from '../opportunitySubmission';
+import { PartnerOffer } from '../edition/PartnerOffer';
 import { ThreadTag, tagDay } from '../edition/ThreadTag';
+import { requestReader, type Reader } from '../partnerOffers';
 import { newThreadKey, rememberThread, threadPath } from '../threads';
 import { routeCapabilities, type PaymentRoute } from '../paymentRoute';
 import { telegramDraft } from '../telegram';
@@ -60,7 +62,14 @@ const businesses = [
 type Outcome =
   | { status: 'idle' | 'invalid' | 'sending' }
   | { status: 'unavailable' | 'draft'; text: string }
-  | { status: 'received'; reference: string; scope: string; thread: string; day: string };
+  | {
+      status: 'received';
+      reference: string;
+      scope: string;
+      thread: string;
+      day: string;
+      reader: Reader;
+    };
 
 type QuoteRequestProps =
   | {
@@ -69,14 +78,19 @@ type QuoteRequestProps =
       context: string;
       entry: 'payment-atlas' | 'payment-route' | 'pix-fit-check' | 'provider-fit-check';
     }
-  | { route?: undefined; costSummary?: string };
+  // Crypto has no country of its own, so the form asks for the market.
+  | { route?: undefined; entry: 'crypto-fit-check'; scope: string; context: string; named: boolean }
+  | { route?: undefined; entry?: undefined; costSummary?: string };
 
 export function RouteQuoteRequest(props: QuoteRequestProps) {
   const { t, language } = useLocale();
   const manualDelivery = useTelegramDelivery();
-  const entry = props.route ? props.entry : 'payment-fee-check';
-  const fitReview = entry === 'pix-fit-check' || entry === 'provider-fit-check';
-  const needsIncorporation = fitReview && props.route?.registration === 'foreign';
+  const entry = props.entry ?? 'payment-fee-check';
+  const coins = props.entry === 'crypto-fit-check';
+  const fitReview = coins || entry === 'pix-fit-check' || entry === 'provider-fit-check';
+  const costSummary = props.route || props.entry ? undefined : props.costSummary;
+  const needsIncorporation =
+    (coins && !props.named) || (fitReview && props.route?.registration === 'foreign');
   const [outcome, setOutcome] = useState<Outcome>({ status: 'idle' });
   const pending = useRef(false);
   const lastRequest = useRef<{ signature: string; id: string; key: string } | null>(null);
@@ -105,7 +119,9 @@ export function RouteQuoteRequest(props: QuoteRequestProps) {
     }
     const scope = props.route
       ? props.scope
-      : label(market, language) + ' · ' + t('Payment acceptance', 'Приём платежей');
+      : label(market, language) +
+        ' · ' +
+        (coins ? props.scope : t('Payment acceptance', 'Приём платежей'));
     const request = fitReview
       ? t(
           'Please quote a written onboarding and settlement review for my company.',
@@ -120,10 +136,10 @@ export function RouteQuoteRequest(props: QuoteRequestProps) {
             'Please quote a search for an alternative PSP and a comparison of its costs.',
             'Прошу оценить стоимость поиска альтернативного PSP и сравнения его комиссий.',
           );
-    const context = props.route
+    const context = props.entry
       ? props.context
       : fields.has('includeFees')
-        ? props.costSummary
+        ? costSummary
         : undefined;
     const origin = incorporation
       ? t('Country of incorporation', 'Страна регистрации компании') + ' · ' + incorporation
@@ -172,6 +188,7 @@ export function RouteQuoteRequest(props: QuoteRequestProps) {
         scope,
         thread: saved.thread ? key : '',
         day: tagDay(at, language),
+        reader: requestReader(payload),
       });
     } catch {
       setOutcome({ status: 'unavailable', text });
@@ -198,6 +215,7 @@ export function RouteQuoteRequest(props: QuoteRequestProps) {
             </NLink>
           </p>
         )}
+        <PartnerOffer place="receipt" small {...outcome.reader} />
       </div>
     );
   }
@@ -306,7 +324,7 @@ export function RouteQuoteRequest(props: QuoteRequestProps) {
             )}
             <textarea name="note" rows={2} maxLength={500} />
           </label>
-          {!props.route && props.costSummary && (
+          {costSummary && (
             <label className="route-consent">
               <input type="checkbox" name="includeFees" />
               <span>{t('Attach my fee calculation', 'Приложить мой расчёт комиссий')}</span>

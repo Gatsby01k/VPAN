@@ -11,6 +11,7 @@ import {
   routeChecks,
 } from '../paymentRoute';
 import { useLocale } from '../locale';
+import { PartnerOffer } from '../edition/PartnerOffer';
 import { NLink } from './NetworkLayout';
 import { RouteQuoteRequest } from './RouteQuoteRequest';
 import { plain } from '../wording';
@@ -294,6 +295,7 @@ export function PaymentRoutePlanner() {
             </div>
           </div>
         </div>
+        {!preview && <PartnerOffer place="route-plan" needs={['routing']} />}
         <div className="route-quote-offer">
           <div>
             <h3>{t('Want us to shortlist providers?', 'Подобрать для вас провайдеров?')}</h3>

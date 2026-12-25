@@ -3,6 +3,7 @@ import marketContext from '../shared/market-context.json' with { type: 'json' };
 import mozambique from '../shared/mozambique.json' with { type: 'json' };
 import { catalog, sources, staticRoutes } from './catalog.mjs';
 import { checkSource, generateGuide, searchConsoleConnector } from './connectors.mjs';
+import { outboundName, partnerPrograms } from './outbound.mjs';
 
 export const escapeHtml = (value) =>
   String(value).replace(
@@ -65,6 +66,10 @@ export function siteOrigin(value) {
     throw new Error('PUBLIC_SITE_URL must be an HTTPS origin, without a path or credentials');
   return url.origin;
 }
+// Visits and clicks are kept for as many days as the privacy page says.
+export const retentionDays = 90;
+// Rendered for the reader alone, so their visits are not counted, but an offer on them can be.
+const privatePages = new Set(['/thread', '/workspace']);
 const hash = (value) => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const editorialUpdates = new Map(
   catalog.filter((guide) => guide.editorialUpdatedAt).map((guide) => [guide.slug, guide]),
@@ -189,13 +194,18 @@ export function cleanAttribution(value) {
   return result;
 }
 
+// The daily run never starts at quite the same minute, so what it does once a day waits a little less
+// than that: after a full day it would be skipped every other time.
+const dailyGapMs = 20 * 3600000;
+
 export function createGrowth(
   db,
   {
     publicSiteUrl = '',
     enabled = true,
     intervalMs = 6 * 3600000,
-    publicationGapMs = 24 * 3600000,
+    // One guide a day.
+    publicationGapMs = dailyGapMs,
     aiKey = '',
     aiModel = '',
     aiAutoPublish = false,
@@ -206,6 +216,7 @@ export function createGrowth(
     check = checkSource,
     generate = generateGuide,
     readSearch,
+    programs = partnerPrograms,
     initialize = true,
   } = {},
 ) {
@@ -217,6 +228,9 @@ export function createGrowth(
     CREATE TABLE IF NOT EXISTS growth_runs (id TEXT PRIMARY KEY, started_at TEXT NOT NULL, finished_at TEXT, status TEXT NOT NULL, summary TEXT NOT NULL DEFAULT '{}');
     CREATE TABLE IF NOT EXISTS growth_sources (id TEXT PRIMARY KEY, checked_at TEXT, status TEXT NOT NULL DEFAULT 'pending', content_hash TEXT, excerpt TEXT, error TEXT);
     CREATE TABLE IF NOT EXISTS growth_views (day TEXT NOT NULL, path TEXT NOT NULL, source TEXT NOT NULL, views INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day,path,source));
+    CREATE TABLE IF NOT EXISTS growth_clicks (day TEXT NOT NULL, target TEXT NOT NULL, path TEXT NOT NULL, source TEXT NOT NULL, clicks INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day,target,path,source));
+    CREATE TABLE IF NOT EXISTS growth_partner_clicks (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, program TEXT NOT NULL, place TEXT NOT NULL, path TEXT NOT NULL, source TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS growth_referrals (day TEXT NOT NULL, code TEXT NOT NULL, visits INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day,code));
     CREATE TABLE IF NOT EXISTS growth_search (query TEXT NOT NULL, page TEXT NOT NULL, clicks REAL NOT NULL, impressions REAL NOT NULL, position REAL NOT NULL, observed_at TEXT NOT NULL, PRIMARY KEY(query,page));
     CREATE TABLE IF NOT EXISTS growth_revisions (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL, body TEXT NOT NULL, at TEXT NOT NULL, reason TEXT NOT NULL);`);
   const stamp = () => now().toISOString();
@@ -359,7 +373,8 @@ export function createGrowth(
       // Failures in research must not stop intake or replace a working article.
       for (const source of sources) {
         const prior = db.prepare('SELECT * FROM growth_sources WHERE id = ?').get(source.id);
-        if (!force && prior.checked_at && time - Date.parse(prior.checked_at) < 86400000) continue;
+        if (!force && prior.checked_at && time - Date.parse(prior.checked_at) < dailyGapMs)
+          continue;
         try {
           const checked = await check(source, fetcher, lifetime.signal);
           db.prepare(
@@ -557,10 +572,11 @@ export function createGrowth(
             );
         }
       } else summary.notes.push('Daily publication limit reached.');
-      // Aggregated analytics have a finite retention window; applications retain their source.
-      db.prepare('DELETE FROM growth_views WHERE day < ?').run(
-        new Date(time - 90 * 86400000).toISOString().slice(0, 10),
-      );
+      // Counts have a finite retention window; applications retain their source.
+      const oldest = new Date(time - retentionDays * 86400000).toISOString();
+      for (const counts of ['growth_views', 'growth_clicks', 'growth_referrals'])
+        db.prepare(`DELETE FROM ${counts} WHERE day < ?`).run(oldest.slice(0, 10));
+      db.prepare('DELETE FROM growth_partner_clicks WHERE at < ?').run(oldest);
       db.prepare('DELETE FROM growth_runs WHERE started_at < ? AND status != ?').run(
         new Date(time - 90 * 86400000).toISOString(),
         'running',
@@ -591,16 +607,97 @@ export function createGrowth(
       .finally(() => {
         running = null;
       }));
+  const published = (pathname) =>
+    staticRoutes.includes(pathname) ||
+    articles().some((guide) => '/knowledge/' + guide.slug === pathname);
+  const cameFrom = (attribution) => attribution.source || attribution.referrer || 'direct';
   const view = (pathname, attribution) => {
-    if (
-      !staticRoutes.includes(pathname) &&
-      !articles().some((g) => '/knowledge/' + g.slug === pathname)
-    )
-      return;
-    const source = attribution.source || attribution.referrer || 'direct';
+    if (!published(pathname)) return;
     db.prepare(
       'INSERT INTO growth_views(day,path,source,views) VALUES (?,?,?,1) ON CONFLICT(day,path,source) DO UPDATE SET views=views+1',
-    ).run(stamp().slice(0, 10), pathname, source);
+    ).run(stamp().slice(0, 10), pathname, cameFrom(attribution));
+  };
+  /** One visit that began at a partner's link. The caller has checked that the code exists. */
+  const referral = (code) =>
+    db
+      .prepare(
+        'INSERT INTO growth_referrals(day,code,visits) VALUES (?,?,1) ON CONFLICT(day,code) DO UPDATE SET visits=visits+1',
+      )
+      .run(stamp().slice(0, 10), code);
+  // A partner programme pays for accounts and seldom says whom it counted, so a click on one keeps
+  // its time, page and place, to set against the programme's own list. The rest are daily sums.
+  const linked = new Set(programs.filter((program) => program.link).map((program) => program.id));
+  const click = ({ path: pathname, url, program, place }, attribution) => {
+    if (!privatePages.has(pathname) && !published(pathname)) return;
+    if (program) {
+      if (linked.has(program) && /^[a-z][a-z-]{1,39}$/.test(place))
+        db.prepare(
+          'INSERT INTO growth_partner_clicks(at,program,place,path,source) VALUES (?,?,?,?,?)',
+        ).run(stamp(), program, place, pathname, cameFrom(attribution));
+      return;
+    }
+    const target = outboundName(url);
+    if (target)
+      db.prepare(
+        'INSERT INTO growth_clicks(day,target,path,source,clicks) VALUES (?,?,?,?,1) ON CONFLICT(day,target,path,source) DO UPDATE SET clicks=clicks+1',
+      ).run(stamp().slice(0, 10), target, pathname, cameFrom(attribution));
+  };
+  /** Who came, from where and where they went on to, over the last days (today included). */
+  const traffic = (days = 30) => {
+    const firstDay = (count) =>
+      new Date(now().getTime() - (count - 1) * 86400000).toISOString().slice(0, 10);
+    const since = firstDay(days);
+    const list = (query, ...values) => db.prepare(query).all(...values);
+    const total = (query) => list(query, since)[0].total;
+    return {
+      days,
+      since,
+      totals: {
+        views: total('SELECT COALESCE(SUM(views),0) AS total FROM growth_views WHERE day>=?'),
+        clicks: total('SELECT COALESCE(SUM(clicks),0) AS total FROM growth_clicks WHERE day>=?'),
+        partners: total('SELECT COUNT(*) AS total FROM growth_partner_clicks WHERE at>=?'),
+        referrals: total(
+          'SELECT COALESCE(SUM(visits),0) AS total FROM growth_referrals WHERE day>=?',
+        ),
+      },
+      daily: list(
+        'SELECT day,SUM(views) AS views FROM growth_views WHERE day>=? GROUP BY day ORDER BY day',
+        since,
+      ),
+      // The same number of days before that, as long as they are still kept.
+      before:
+        days * 2 > retentionDays
+          ? null
+          : db
+              .prepare(
+                'SELECT COALESCE(SUM(views),0) AS views FROM growth_views WHERE day>=? AND day<?',
+              )
+              .get(firstDay(days * 2), since).views,
+      sources: list(
+        'SELECT source,SUM(views) AS views FROM growth_views WHERE day>=? GROUP BY source ORDER BY views DESC,source LIMIT 12',
+        since,
+      ),
+      pages: list(
+        'SELECT path,SUM(views) AS views FROM growth_views WHERE day>=? GROUP BY path ORDER BY views DESC,path LIMIT 12',
+        since,
+      ),
+      clicks: list(
+        'SELECT target,path,SUM(clicks) AS clicks FROM growth_clicks WHERE day>=? GROUP BY target,path ORDER BY clicks DESC,target,path LIMIT 40',
+        since,
+      ),
+      partners: list(
+        'SELECT program,place,path,COUNT(*) AS clicks,MAX(at) AS latest FROM growth_partner_clicks WHERE at>=? GROUP BY program,place,path ORDER BY latest DESC LIMIT 40',
+        since,
+      ),
+      partnerLog: list(
+        'SELECT at,program,place,path,source FROM growth_partner_clicks WHERE at>=? ORDER BY id DESC LIMIT 200',
+        since,
+      ),
+      referrals: list(
+        'SELECT code,SUM(visits) AS visits,MAX(day) AS latest FROM growth_referrals WHERE day>=? GROUP BY code ORDER BY visits DESC,code LIMIT 40',
+        since,
+      ),
+    };
   };
   const report = () => {
     const cutoff = new Date(now().getTime() - 30 * 86400000).toISOString();
@@ -669,7 +766,10 @@ export function createGrowth(
     run,
     publish,
     report,
+    traffic,
     view,
+    click,
+    referral,
     sitemap,
     pause: (value) => setState('paused', value ? 1 : 0),
     start: () => {

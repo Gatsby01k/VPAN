@@ -2,9 +2,9 @@ import { pocketCodes } from '../components/wheel-pockets.ts';
 import { pickForPocket } from '../edition/wheel-pick.ts';
 import { clamp, damp, ramp } from './math.ts';
 import type { Lettering } from './reel.ts';
-import type { Box, Shot, Stage } from './stage.ts';
+import type { Box, Cover, Shot, Stage } from './stage.ts';
 import type { StripShot } from './strip.ts';
-import { dialAt, dive, marketsOnDial, passageAt, walkAt } from './timing.ts';
+import { coverAt, dialAt, dive, marketsOnDial, passageAt, walkAt } from './timing.ts';
 
 /* The film's projector. It is small and ships with the page: it decides whether the page may play,
    fetches the stage when the reader already has the text, and tells it where the sections stand.
@@ -87,6 +87,8 @@ function runFilm(host: HTMLElement) {
   let asked = false;
   let plan: Plan | null = null;
   let named: Plan | null = null;
+  /** Where the reader was when a long receipt was unrolled on the cover. */
+  let unrolled: number | null = null;
   let printing: ReturnType<typeof setTimeout> | undefined;
 
   const wake = () => {
@@ -164,6 +166,18 @@ function runFilm(host: HTMLElement) {
     const next = Math.abs(goal - from) < 2e-5 ? goal : damp(from, goal, 15, dt);
     reached[act] = next;
     return next;
+  }
+
+  /** The cover, and what a long receipt on it changes (edition/cover-hold.ts): the drawing stays
+      behind the page for a while, and the sticker on the wheel stays with it. */
+  function placeCover(box: Box, tall: boolean): Cover {
+    const { style } = cover!;
+    const rest = parseFloat(style.getPropertyValue('--cover-rest')) || undefined;
+    unrolled = rest ? (unrolled ?? -box.top) : null;
+    const late = unrolled === null || tall ? 0 : coverAt(box, rest, unrolled).late;
+    if (late) style.setProperty('--cover-late', late + 'px');
+    else style.removeProperty('--cover-late');
+    return { ...box, rest, late };
   }
 
   function play(now: number) {
@@ -260,7 +274,7 @@ function runFilm(host: HTMLElement) {
       dt,
       hand,
       // The cloth hangs from the cover, so its place is told for as long as the cloth is seen.
-      cover: seen ? coverBox : null,
+      cover: seen && coverBox ? placeCover(coverBox, tall) : null,
       field: onCover ? boxOf(cover!.querySelector('.vn-reply')) : null,
       pull,
       dial:

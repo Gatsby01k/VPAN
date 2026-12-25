@@ -41,9 +41,12 @@ export function inMarket(id: string, language: Language) {
 export const paymentCostPath = '/payment-fee-calculator';
 export const providerFitPath = providerFit.path;
 export const providerFitReviews = providerFit.reviews;
+/** The check of crypto providers: the same page family, without a market of its own. */
+export const cryptoFit = providerFit.crypto;
 export const providerFitPaths = [
   providerFitPath,
   ...providerFitReviews.map((review) => review.path),
+  cryptoFit.path,
 ];
 
 export function providerFitLink(marketId = '', method?: string) {
@@ -123,7 +126,7 @@ export function networkMeta(path: string, language: Language = 'en') {
     '/thread': ['Your thread', 'Ваша нить'],
     '/workspace': ['Workspace', 'Кабинет'],
   };
-  const fitReview = providerFitReviews.find((review) => review.path === path);
+  const fitReview = [...providerFitReviews, cryptoFit].find((review) => review.path === path);
   const country = countries.find((c) => path === '/markets/' + c.id);
   const context = country && marketContext[country.id as keyof typeof marketContext];
   const guide = context && 'merchantGuide' in context ? context.merchantGuide : undefined;

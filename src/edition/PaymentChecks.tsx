@@ -2,14 +2,21 @@ import { useState } from 'react';
 import { Arrow } from '../components/Ink';
 import { NLink } from '../components/NetworkLayout';
 import { useLocale } from '../locale';
-import { countries, label, paymentCostPath, providerFitPath, providerFitReviews } from '../network';
+import {
+  countries,
+  cryptoFit,
+  label,
+  paymentCostPath,
+  providerFitPath,
+  providerFitReviews,
+} from '../network';
 import { paymentRfpPath } from '../paymentRfp';
 import { compareProviders, providerEvidence, type FitEntity } from '../providerFit';
 import { EntityChoice } from './EntityChoice';
 import './payment-checks.css';
 
-/* Three markets the site has checked, a line of large type each: who describes a model for a company
-   like the reader's. */
+/* The markets the site has checked, a line of large type each: who describes a model for a company
+   like the reader's. Crypto closes the list, as it needs no market. */
 export function PaymentChecks() {
   const { language, t } = useLocale();
   const [entity, setEntity] = useState<FitEntity>('foreign');
@@ -55,6 +62,13 @@ export function PaymentChecks() {
             </NLink>
           );
         })}
+        <NLink to={cryptoFit.path} animate={false}>
+          <strong>
+            {t('Any market', 'Любой рынок')} <em>{t('crypto', 'крипто')}</em>
+          </strong>
+          <span data-found="">{__EVIDENCE__.crypto.join(' · ')}</span>
+          <Arrow />
+        </NLink>
       </nav>
       <div className="checks-links">
         <NLink to={providerFitPath + query}>

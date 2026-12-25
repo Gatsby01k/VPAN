@@ -24,12 +24,16 @@ import {
 import {
   answerFromScope,
   answerSentence,
+  companyOf,
   initialAnswer,
   joinAnswer,
   withMarket,
   type Answer,
 } from '../partnerSentence';
+import { requestReader, type Reader } from '../partnerOffers';
+import { PartnerOffer } from '../edition/PartnerOffer';
 import { PartnerSentence } from '../edition/PartnerSentence';
+import { holdCover } from '../edition/cover-hold';
 import type { WheelPick } from '../edition/wheel-pick';
 import { useLocale } from '../locale';
 import { contactIn, saveOpportunity, validOpportunityContact } from '../opportunitySubmission';
@@ -82,6 +86,7 @@ export function PartnerMessage({
   const [message, setMessage] = useState('');
   const [reply, setReply] = useState<string | null>(null);
   const [receipt, setReceipt] = useState('');
+  const [sender, setSender] = useState<Reader>({ needs: [] });
   // The key to this request's own page, once the server has tied it.
   const [thread, setThread] = useState({ key: '', day: '' });
   const [busy, setBusy] = useState(false);
@@ -117,15 +122,21 @@ export function PartnerMessage({
   useLayoutEffect(() => {
     const letter = confirmation.current;
     if (!receipt || !letter) return;
-    // In a small window the receipt can still be the taller of the two: the paper unrolls to it.
+    // The receipt can still be the taller of the two. It comes in at the form's height, so the page
+    // stands still, and then the paper unrolls.
     const from = formHeight.current;
     const to = letter.offsetHeight;
-    if (from && to > from + 2 && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    const longer = !!from && to > from + 2;
+    if (longer) letter.style.height = from + 'px';
+    const letGo = longer ? holdCover(letter) : undefined;
+    letter.focus();
+    letter.style.height = '';
+    if (longer && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       letter.animate([{ height: from + 'px' }, { height: to + 'px' }], {
         duration: 460,
         easing: 'cubic-bezier(0.22, 0.8, 0.24, 1)',
       });
-    letter.focus();
+    return letGo;
   }, [receipt]);
   const sentence = sentenceOn ? answerSentence(answer, words) : '';
   const details = message.trim();
@@ -344,6 +355,9 @@ export function PartnerMessage({
             ? '/markets/' + summary.countries[0]
             : ''),
       );
+      setSender(
+        requestReader({ ...summary, companyType: sentence ? companyOf[answer.role] : undefined }),
+      );
       formHeight.current = form.offsetHeight;
       setReceipt(reference);
       window.dispatchEvent(new CustomEvent('vn:message-sent'));
@@ -449,6 +463,7 @@ export function PartnerMessage({
             {t('Write another message', 'Написать ещё', 'Escrever outra mensagem')}
           </button>
         </div>
+        {language !== 'pt' && <PartnerOffer place="receipt" small {...sender} />}
       </div>
     );
   return (

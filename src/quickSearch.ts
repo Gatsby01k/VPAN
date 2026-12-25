@@ -1,4 +1,4 @@
-import { countries, providerFitReviews, regions, signatureMethods } from './network.ts';
+import { countries, cryptoFit, providerFitReviews, regions, signatureMethods } from './network.ts';
 import type { Language } from './network.ts';
 import { toolPath, toolSuite } from './toolSuite.ts';
 import { plain } from './wording.ts';
@@ -113,6 +113,15 @@ export function quickPlaces(
         words: both(market) + ' ' + market.currency,
       };
     }),
+    {
+      path: cryptoFit.path,
+      kind: 'check' as const,
+      title: cryptoFit.name[language],
+      note: ru ? 'Кто примет её для вашей компании' : 'Who takes it for your company',
+      words:
+        both(cryptoFit.name) +
+        ' crypto usdt bitcoin btc stablecoin oxapay nowpayments ccpayment крипта крипто биткоин стейблкоин',
+    },
     ...pages.map(([path, title, note, words]) => ({
       path,
       kind: 'page' as const,

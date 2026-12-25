@@ -43,5 +43,21 @@
         "ru": "Сравните Paystack, Flutterwave и dLocal по приёму M-Pesa в Кении, требованиям к мерчанту и счёту для зачисления средств."
       }
     }
-  ]
+  ],
+  "crypto": {
+    "id": "crypto",
+    "path": "/payment-provider-fit/crypto",
+    "name": {
+      "en": "Cryptocurrency",
+      "ru": "Криптовалюта"
+    },
+    "title": {
+      "en": "Accept Cryptocurrency as a Business – Provider Check",
+      "ru": "Приём криптовалюты для бизнеса: проверка PSP"
+    },
+    "description": {
+      "en": "Compare CCPayment, NOWPayments and OxaPay: which companies they accept, whether they take casinos, and if money goes to a wallet or a bank account.",
+      "ru": "Сравните CCPayment, NOWPayments и OxaPay: какие компании они берут, работают ли с казино и куда выводят деньги, на кошелёк или в банк."
+    }
+  }
 }

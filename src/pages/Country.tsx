@@ -5,12 +5,13 @@ import { CountryImpression } from '../components/MarketImpression';
 import { NLink as Link } from '../components/NetworkLayout';
 import { Kept } from '../edition/Kept';
 import { ChapterHead } from '../edition/PageCover';
+import { PartnerOffer } from '../edition/PartnerOffer';
 import { TornEdges } from '../edition/TornEdges';
 import { RailFigure, RailSheet } from '../edition/RailSheet';
 import { railNames, railSheets, say } from '../edition/railData';
 import { useGrowth } from '../growth';
 import { useLocale } from '../locale';
-import { countries, inMarket, label, providerFitLink, regions } from '../network';
+import { countries, cryptoFit, inMarket, label, providerFitLink, regions } from '../network';
 import { paymentRfpPath } from '../paymentRfp';
 import { paymentRouteLink } from '../paymentRoute';
 import { providerQuestions } from '../providerQuestions';
@@ -21,6 +22,34 @@ import { Invitation, NotFound } from './NetworkPages';
 
 type Market = (typeof countries)[number];
 
+/* What a company can start with before a local account is open: a checkout or an account where a
+   partner has one for this market, and cryptocurrency, which needs no local bank at all. */
+function FirstWays({ market }: { market: Market }) {
+  const { t, language } = useLocale();
+  const place = inMarket(market.id, language);
+  return (
+    <div className="pg-span country-ways">
+      <PartnerOffer place="country" needs={['local']} markets={[market.id]} />
+      <aside className="offer-line" aria-label={label(cryptoFit.name, language)}>
+        <p className="offer-line-text">
+          {t('Or take ', 'Или ')}
+          <em>{t('cryptocurrency', 'криптовалюта')}</em>
+          {t(
+            `: none of the three providers we checked turns away a company registered ${place}.`,
+            `: ни один из трёх проверенных провайдеров не отказывает компаниям, зарегистрированным ${place}.`,
+          )}
+        </p>
+        <div className="offer-line-way">
+          <Link className="btn btn-quiet" to={cryptoFit.path + '?company=' + market.id}>
+            {t('Compare crypto providers', 'Сравнить криптопровайдеров')}
+            <Arrow />
+          </Link>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
 /* Who can onboard a company here. Where the site has read the providers' documents, their names
    and what each one asks for; elsewhere, the way to get the same answer for this market. */
 function Providers({ market }: { market: Market }) {
@@ -28,7 +57,11 @@ function Providers({ market }: { market: Market }) {
   const check = __EVIDENCE__.checks.find(({ country }) => country === market.id);
   const place = inMarket(market.id, language);
   if (market.id === mozambique.path.split('/').pop())
-    return <MozambiqueComparison language={language} />;
+    return (
+      <MozambiqueComparison language={language}>
+        <FirstWays market={market} />
+      </MozambiqueComparison>
+    );
   if (!check)
     return (
       <section className="pg-band pg-cloth" aria-labelledby="country-providers">
@@ -51,6 +84,7 @@ function Providers({ market }: { market: Market }) {
           </Link>
           <p>{t('The price request is free.', 'Запрос стоимости бесплатный.')}</p>
         </div>
+        <FirstWays market={market} />
       </section>
     );
   const fits = {
@@ -89,6 +123,7 @@ function Providers({ market }: { market: Market }) {
           {t('Primary sources read:', 'Прочитано первоисточников:')} {check.sources}
         </p>
       </div>
+      <FirstWays market={market} />
     </section>
   );
 }

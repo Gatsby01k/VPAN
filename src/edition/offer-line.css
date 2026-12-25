@@ -1,0 +1,76 @@
+/* A way to start that stands beside a result: one large sentence between two rules and, next to
+   it, where it leads. It takes the width of whatever holds it: a page, a tool's panel, a receipt. */
+:where(.cloth, .pg-cloth) {
+  --offer-rule: rgb(227 184 102 / 0.5);
+  --offer-rule-soft: rgb(227 184 102 / 0.22);
+  --offer-name: #ff3d8b;
+  --offer-note: #cdbb9d;
+}
+/* A sheet of paper lying on the cloth. */
+:where(.sheet) {
+  --offer-rule: var(--counter-ink);
+  --offer-rule-soft: var(--counter-rule);
+  --offer-name: var(--counter-mark);
+  --offer-note: var(--counter-dim);
+}
+.offer-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 18px clamp(28px, 5vw, 88px);
+  margin-top: clamp(44px, 4.6vw, 80px);
+  padding-block: clamp(20px, 2.2vw, 34px) clamp(18px, 2vw, 30px);
+  border-top: 1px solid var(--offer-rule, var(--counter-ink));
+  border-bottom: 1px solid var(--offer-rule-soft, var(--counter-rule));
+  text-align: left;
+}
+.offer-line-text {
+  flex: 1 1 min(100%, 14em);
+  max-width: 25em;
+  margin: 0;
+  font: 480 var(--fs-heading) / 1.18 var(--counter-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.offer-line-text:lang(ru) {
+  font-weight: 560;
+}
+.offer-line :is(.offer-line-text em, .pg-link) {
+  color: var(--offer-name, var(--counter-mark));
+}
+.offer-line-way {
+  flex: 0 1 min(100%, 21rem);
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.reward-note {
+  max-width: 36em;
+  margin: 0;
+  color: var(--offer-note, var(--counter-dim));
+  font: 500 var(--fs-small) / 1.5 var(--counter-sans);
+  text-wrap: pretty;
+}
+/* On a receipt the message is the news, and this is an afterword. */
+.offer-small {
+  gap: 6px 24px;
+  margin-top: 16px;
+  padding-block: 14px 4px;
+  border-top-color: var(--offer-rule-soft, var(--counter-rule));
+  border-bottom: 0;
+}
+.offer-small .offer-line-text {
+  flex-basis: 100%;
+  font-size: 1.375rem;
+  line-height: 1.24;
+}
+.offer-small .offer-line-way {
+  flex-basis: 100%;
+  gap: 4px;
+}
+@media print {
+  .offer-line {
+    display: none;
+  }
+}

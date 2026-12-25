@@ -190,11 +190,13 @@ export function createCommercial(
     });
     return get('referral_claims', id);
   }
+  const partnerBy = (code) =>
+    db.prepare('SELECT * FROM affiliates WHERE code=?').get(text(code, 60).toLowerCase());
+  /** The code as it is registered, or nothing for a code nobody holds. */
+  const partnerCode = (code) => (code ? partnerBy(code)?.code : undefined);
   // Called inside the intake transaction; a URL code is evidence of source, never entitlement.
   function capture(opportunityId, code) {
-    const partner = db
-      .prepare('SELECT * FROM affiliates WHERE code=?')
-      .get(text(code, 60).toLowerCase());
+    const partner = partnerBy(code);
     if (!partner) return;
     const id = crypto.randomUUID(),
       at = stamp();
@@ -1095,6 +1097,7 @@ export function createCommercial(
     affiliate,
     claim,
     capture,
+    partnerCode,
     updateClaim,
     allocation,
     activate,

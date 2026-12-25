@@ -510,8 +510,14 @@ const privacy: Clause[] = [
   [
     'What stays in your browser',
     'Что остаётся в вашем браузере',
-    'The campaign or referral link that brought you and the number of your last receipt stay until you close the tab. Your scorecard, checklist ticks, private request links and workspace sign-in stay until you clear them. With Do Not Track or Global Privacy Control switched on, we record no visit and no source.',
-    'Ссылка кампании или рекомендации, по которой вы пришли, и номер последней квитанции хранятся до закрытия вкладки. Таблица оценки, отметки в чек-листах, личные ссылки на заявки и вход в кабинет хранятся, пока вы их не удалите. Если включён Do Not Track или Global Privacy Control, мы не записываем ни визит, ни источник.',
+    'The campaign or referral link that brought you and the number of your last receipt stay until you close the tab. Your scorecard, checklist ticks, private request links and workspace sign-in stay until you clear them.',
+    'Ссылка кампании или рекомендации, по которой вы пришли, и номер последней квитанции хранятся до закрытия вкладки. Таблица оценки, отметки в чек-листах, личные ссылки на заявки и вход в кабинет хранятся, пока вы их не удалите.',
+  ],
+  [
+    'What we count',
+    'Что мы считаем',
+    'How many times each page is opened, the site or campaign that brought the visit, visits that begin at a partner’s link, and clicks on links to providers and partners. For a partner’s offer we also keep the time of the click. No name, address or device is stored with any of it, and the counts are deleted after 90 days. With Do Not Track or Global Privacy Control switched on, we count nothing.',
+    'Сколько раз открыта каждая страница, с какого сайта или кампании пришли, визиты по ссылке партнёра и переходы по ссылкам к провайдерам и партнёрам. Для предложения партнёра сохраняем и время перехода. Имя, адрес и устройство при этом не записываются, а через 90 дней счётчики удаляются. Если включён Do Not Track или Global Privacy Control, мы не считаем ничего.',
   ],
   [
     'Storage and access',
@@ -598,7 +604,7 @@ function Notice({ type }: { type: 'privacy' | 'terms' }) {
         <div className="pg-cover-page">
           <p className="pg-dateline">
             <b>{isPrivacy ? t('Privacy', 'Конфиденциальность') : t('Terms', 'Условия')}</b>
-            <b>{longDate(isPrivacy ? '2026-12-21' : '2026-10-27', language)}</b>
+            <b>{longDate(isPrivacy ? '2026-12-25' : '2026-10-27', language)}</b>
           </p>
           <h1 className="pg-masthead">
             {isPrivacy ? t('Your information.', 'Ваша информация.') : t('A clear', 'Понятная')}{' '}

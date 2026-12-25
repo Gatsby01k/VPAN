@@ -6,13 +6,14 @@ import { Network, Industries, Contact, NotFound } from './pages/NetworkPages';
 import Home from './pages/Home';
 import { Markets, About } from './pages/RetainedExplore';
 import { GrowthProvider, type GrowthData } from './growth';
-import { paymentCostPath, providerFitPaths, publicRoutes } from './network';
+import { cryptoFit, paymentCostPath, providerFitPaths, publicRoutes } from './network';
 import { paymentRfpPath } from './paymentRfp';
 import type { ReadingPage } from './pages/Reading';
 
 export type RoutePages = {
   ConnectionEngine: ComponentType;
   Country: ComponentType<{ portuguese?: boolean }>;
+  CryptoFit: ComponentType;
   DealDesk: ComponentType;
   PaymentFeeCheck: ComponentType;
   PaymentRfp: ComponentType;
@@ -31,6 +32,7 @@ function Pages({ routePages }: { routePages: RoutePages }) {
   const {
     ConnectionEngine,
     Country,
+    CryptoFit,
     DealDesk,
     PaymentFeeCheck,
     PaymentRfp,
@@ -103,7 +105,11 @@ function Pages({ routePages }: { routePages: RoutePages }) {
             <Route path={paymentCostPath} element={<PaymentFeeCheck />} />
             <Route path={paymentRfpPath} element={<PaymentRfp />} />
             {providerFitPaths.map((path) => (
-              <Route key={path} path={path} element={<ProviderFit />} />
+              <Route
+                key={path}
+                path={path}
+                element={path === cryptoFit.path ? <CryptoFit /> : <ProviderFit />}
+              />
             ))}
             <Route path="/admin" element={<DealDesk />} />
             <Route path="/thread" element={<Thread />} />

@@ -1,5 +1,5 @@
 import type { RoutePages } from './App';
-import { countries, paymentCostPath, providerFitPaths } from './network';
+import { countries, cryptoFit, paymentCostPath, providerFitPaths } from './network';
 import { paymentRfpPath } from './paymentRfp';
 
 /* Pages whose code loads on demand, keyed by route, with the source file of each page. The
@@ -19,12 +19,14 @@ export const splitRoutes: Record<string, keyof RoutePages | undefined> = {
   [paymentCostPath]: 'PaymentFeeCheck',
   [paymentRfpPath]: 'PaymentRfp',
   ...Object.fromEntries(providerFitPaths.map((path) => [path, 'ProviderFit'] as const)),
+  [cryptoFit.path]: 'CryptoFit',
   ...Object.fromEntries(countries.map(({ id }) => ['/markets/' + id, 'Country'] as const)),
 };
 
 export const pageSources: Record<keyof RoutePages, string> = {
   ConnectionEngine: 'src/pages/ConnectionEngine.tsx',
   Country: 'src/pages/Country.tsx',
+  CryptoFit: 'src/pages/CryptoFit.tsx',
   DealDesk: 'src/pages/DealDesk.tsx',
   PaymentFeeCheck: 'src/pages/PaymentFeeCheck.tsx',
   PaymentRfp: 'src/pages/PaymentRfp.tsx',

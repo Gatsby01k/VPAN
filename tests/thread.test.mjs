@@ -105,6 +105,10 @@ test('a sent request opens its own thread, and only its key does', async (t) => 
   assert.deepEqual(view.data.brief.countries, ['mexico']);
   assert.deepEqual(view.data.brief.methods, ['SPEI']);
   assert.ok(view.data.brief.capabilities.includes('payouts'));
+  // What the page offers beside the brief is chosen from how the request is filed.
+  assert.equal(view.data.brief.side, 'need');
+  assert.equal(view.data.brief.industry, 'payments');
+  assert.equal(view.data.brief.companyType, '');
 
   // The view carries the request's standing and nothing the sender wrote or the desk noted.
   assert.deepEqual(Object.keys(view.data).sort(), [

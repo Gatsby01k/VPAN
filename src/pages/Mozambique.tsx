@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Arrow } from '../components/Ink';
 import { CountryImpression } from '../components/MarketImpression';
@@ -35,9 +36,11 @@ export function mozambiqueQuestions(language: MarketLanguage) {
 export function MozambiqueComparison({
   language,
   n = '02',
+  children,
 }: {
   language: MarketLanguage;
   n?: string;
+  children?: ReactNode;
 }) {
   const t = translate(language);
   const headings = [
@@ -103,6 +106,7 @@ export function MozambiqueComparison({
           <Arrow />
         </a>
       </div>
+      {children}
     </section>
   );
 }

@@ -12,7 +12,14 @@ export type ThreadView = {
   stations: { id: ThreadStation; at: string | null }[];
   receivedAt: string;
   closedAt: string | null;
-  brief: { countries: string[]; methods: string[]; capabilities: string[] };
+  brief: {
+    side: string;
+    industry: string;
+    companyType: string;
+    countries: string[];
+    methods: string[];
+    capabilities: string[];
+  };
   ask: string;
 };
 

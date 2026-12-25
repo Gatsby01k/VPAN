@@ -3,7 +3,9 @@ import react from '@vitejs/plugin-react';
 import marketContext from './shared/market-context.json' with { type: 'json' };
 import providerEvidence from './shared/provider-fit-evidence.json' with { type: 'json' };
 import pixFit from './shared/pix-fit.json' with { type: 'json' };
+import cryptoFit from './shared/crypto-fit.json' with { type: 'json' };
 import mozambique from './shared/mozambique.json' with { type: 'json' };
+import partners from './shared/partner-programs.json' with { type: 'json' };
 import paymentRails from './shared/payment-rails.json' with { type: 'json' };
 import providerCatalog from './shared/provider-fit-catalog.json' with { type: 'json' };
 import {
@@ -28,8 +30,8 @@ function evidence() {
     else if (value && typeof value === 'object')
       for (const [name, item] of Object.entries(value)) visit(item, name);
   };
-  for (const data of [marketContext, providerEvidence, pixFit, mozambique, paymentRails])
-    visit(data);
+  const research = [marketContext, providerEvidence, pixFit, cryptoFit, mozambique, paymentRails];
+  research.forEach((data) => visit(data));
   // The published provider checks, read by a company from abroad (`fit`) and by one registered in
   // the market itself (`local`): who documents a way to work with it, who needs a local entity and
   // who has to be asked.
@@ -49,7 +51,8 @@ function evidence() {
       providers: providers.map(({ name, fit }) => ({ name, fit, local: local.get(name) ?? fit })),
     };
   });
-  return { sources: urls.size, reviewed: dates.sort().at(-1) ?? '', checks };
+  const crypto = cryptoFit.providers.map(({ name }) => name);
+  return { sources: urls.size, reviewed: dates.sort().at(-1) ?? '', checks, crypto };
 }
 
 // The dial on the home page shows one verified figure for each market. Only those figures and their
@@ -68,6 +71,15 @@ function dial() {
     }),
   );
 }
+
+// A partner's programme goes to the pages once the owner has pasted in its link, and only with what
+// the offer itself needs. The owner's desk reads the whole list.
+const offeredPrograms = () =>
+  partners.programs
+    .filter(({ link }) => link)
+    .map(({ id, name, needs, markets, notFor, text, action, link }) => {
+      return { id, name, needs, markets, notFor, text, action, link };
+    });
 
 // The cover headline and body copy use these faces above the fold. Preloading them removes the late
 // font request that otherwise waits for the stylesheet to be parsed. Each language preloads its own
@@ -129,6 +141,7 @@ export default defineConfig(({ isSsrBuild }) => ({
   define: {
     __EVIDENCE__: JSON.stringify(evidence()),
     __DIAL__: JSON.stringify(dial()),
+    __PARTNERS__: JSON.stringify(offeredPrograms()),
   },
   // Vercel ships the SSR artifact separately from the function's traced dependencies.
   ssr: { noExternal: true },

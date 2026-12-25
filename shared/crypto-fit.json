@@ -1,0 +1,128 @@
+{
+  "reviewed": "2026-12-25",
+  "providers": [
+    {
+      "id": "ccpayment",
+      "name": "CCPayment",
+      "refuses": ["china"],
+      "asks": ["hong-kong", "russia"],
+      "gaming": "approval",
+      "payouts": ["wallet", "bank"],
+      "entity": {
+        "en": "Companies and sole traders, after a check of the business or the owner. It does not take merchants registered in or run from mainland China.",
+        "ru": "Компании и предприниматели, после проверки бизнеса или владельца. Не берёт мерчантов, которые зарегистрированы или работают в материковом Китае."
+      },
+      "settlement": {
+        "en": "To a crypto wallet. A USDT balance can also go out in dollars, by bank transfer to a company or personal account.",
+        "ru": "На криптокошелёк. Остаток в USDT можно вывести и в долларах, банковским переводом на счёт компании или человека."
+      },
+      "games": {
+        "en": "Needs express approval before you start.",
+        "ru": "Нужно прямое одобрение до начала работы."
+      },
+      "firstQuestion": {
+        "en": "Ask for written approval of your business and the full cost of a dollar withdrawal at your volume.",
+        "ru": "Попросите письменно одобрить ваш бизнес и назвать полную стоимость вывода в долларах при вашем объёме."
+      },
+      "sources": [
+        {
+          "url": "https://ccpayment.com/en/privacy-policy#ccpayment-service-agreement",
+          "en": "Merchant terms",
+          "ru": "Условия для мерчантов"
+        },
+        {
+          "url": "https://ccpayment.com/en/products/fiat-off-ramp",
+          "en": "Withdrawal to a bank account",
+          "ru": "Вывод на банковский счёт"
+        },
+        {
+          "url": "https://ccpayment.com/en/solutions/igaming-esports",
+          "en": "For online games",
+          "ru": "Для онлайн-игр"
+        }
+      ]
+    },
+    {
+      "id": "nowpayments",
+      "name": "NOWPayments",
+      "refuses": ["eu", "uk", "us", "uae", "russia"],
+      "asks": ["china"],
+      "gaming": "open",
+      "payouts": ["wallet", "bank"],
+      "entity": {
+        "en": "Not for residents or citizens of the EU, the UK, the US, the UAE or Russia, nor where the law restricts cryptocurrency services.",
+        "ru": "Не для резидентов и граждан ЕС, Великобритании, США, ОАЭ и России, а также стран, где закон ограничивает услуги с криптовалютой."
+      },
+      "settlement": {
+        "en": "To a crypto wallet. A separate provider, with its own check of your company, sends it on to a bank account.",
+        "ru": "На криптокошелёк. На банковский счёт деньги переводит отдельный провайдер, со своей проверкой компании."
+      },
+      "games": {
+        "en": "Has a product for casinos: a permanent address for each player and mass payouts.",
+        "ru": "Есть решение для казино: постоянный адрес для каждого игрока и массовые выплаты."
+      },
+      "firstQuestion": {
+        "en": "Ask who pays out to your bank, which documents it wants and in which currencies it can pay.",
+        "ru": "Спросите, кто переводит деньги в ваш банк, какие документы он запросит и в каких валютах платит."
+      },
+      "sources": [
+        {
+          "url": "https://nowpayments.io/doc/fd-tos.pdf",
+          "en": "Terms of service",
+          "ru": "Условия сервиса"
+        },
+        {
+          "url": "https://nowpayments.io/off-ramp",
+          "en": "Withdrawal to a bank account",
+          "ru": "Вывод на банковский счёт"
+        },
+        {
+          "url": "https://nowpayments.io/all-solutions/casinos",
+          "en": "For casinos",
+          "ru": "Для казино"
+        }
+      ]
+    },
+    {
+      "id": "oxapay",
+      "name": "OxaPay",
+      "refuses": ["us", "hong-kong"],
+      "asks": ["russia"],
+      "gaming": "open",
+      "payouts": ["wallet"],
+      "entity": {
+        "en": "Not for companies registered in the US, Hong Kong, Bangladesh, Bolivia or a sanctioned country.",
+        "ru": "Не для компаний, зарегистрированных в США, Гонконге, Бангладеш, Боливии и странах под санкциями."
+      },
+      "settlement": {
+        "en": "Only in cryptocurrency, on request or automatically to your own wallet. It can turn what you collect into USDT.",
+        "ru": "Только в криптовалюте: по запросу или автоматически на ваш кошелёк. Собранное может сразу менять на USDT."
+      },
+      "games": {
+        "en": "Describes deposits and withdrawals for casinos: a permanent address for each player and payouts by API.",
+        "ru": "Описывает депозиты и вывод для казино: постоянный адрес для каждого игрока и выплаты по API."
+      },
+      "firstQuestion": {
+        "en": "Ask which checks can hold a withdrawal and what documents release it.",
+        "ru": "Спросите, какая проверка может задержать вывод и какие документы её снимают."
+      },
+      "sources": [
+        {
+          "url": "https://oxapay.help/terms-of-use/",
+          "en": "Terms of use",
+          "ru": "Условия использования"
+        },
+        {
+          "url": "https://oxapay.help/can-i-receive-the-funds-in-my-personal-crypto-wallet/",
+          "en": "Withdrawal to your own wallet",
+          "ru": "Вывод на свой кошелёк"
+        },
+        {
+          "url": "https://oxapay.help/how-can-i-integrate-oxapay-into-my-online-casino-or-igaming-platform/",
+          "en": "For online casinos",
+          "ru": "Для онлайн-казино"
+        }
+      ]
+    }
+  ]
+}

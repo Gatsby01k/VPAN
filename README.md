@@ -48,11 +48,17 @@ npm test
 
 ## Commercial operations
 
-The private `/admin` desk has nine sections: Overview, Requests, Introductions, Agreements, Payments, Affiliates, New companies, Companies and Alerts. It speaks English and Russian, names records by their companies and takes ordinary sums and percentages; the ledgers still keep whole minor units and basis points (`src/desk.ts` translates both ways, `shared/desk-errors-ru.json` holds the Russian text of every refusal). [Operating model](commercial/OPERATING_MODEL.md), [agreement preparation schedule](commercial/AGREEMENT_SCHEDULE.md) and [verification evidence](commercial/VERIFICATION.md) explain the implemented flow and launch boundaries.
+The private `/admin` desk has ten sections: Overview, Traffic, Requests, Introductions, Agreements, Payments, Affiliates, New companies, Companies and Alerts. It speaks English and Russian, names records by their companies and takes ordinary sums and percentages; the ledgers still keep whole minor units and basis points (`src/desk.ts` translates both ways, `shared/desk-errors-ru.json` holds the Russian text of every refusal). [Operating model](commercial/OPERATING_MODEL.md), [agreement preparation schedule](commercial/AGREEMENT_SCHEDULE.md) and [verification evidence](commercial/VERIFICATION.md) explain the implemented flow and launch boundaries.
 
 Paid sourcing mandates can be signed against a verified client before an introduction. Other agreement models require an actual introduction. Record structured signed obligations and every beneficiary split before the first fee statement. Overview separates gross fees, collections, affiliate liabilities, payout reserves, paid costs, retained cash and collected net contribution. Payouts are evidence records for external payments, not transfers performed by this service.
 
+Traffic shows the page views, where readers come from, their clicks to providers and partners, visits by a partner code, and what each prepared guide waits for, over 7, 30 or 90 days.
+
 New companies stores source-backed company research, manual contact permission, draft approval, suppression and follow-up dates. Replied enquiries convert into the existing CRM without becoming verified automatically. LinkedIn positioning, editable post drafts, discovery questions and four clearly labelled prospect research starting points are included. Optional AI drafting reuses the existing AI Gateway variables and caps attempts at ten per UTC day; template drafts work without an AI key. No outreach is sent automatically.
+
+## Partner offers
+
+Eight places on the site can carry one offer of a partner programme beside a finished result, with a line about the reward under it. `shared/partner-programs.json` lists the programmes: who each suits, in which countries, for which industries, where its terms are and when they were read. To switch one on, paste the link the programme gives into its `link` and release the site. While `link` is empty, the build leaves the programme out of the pages and visitors see nothing about it. Where two programmes suit the same reader, the one that stands higher in the list is offered. The list never reaches a provider comparison, so it cannot change the order there.
 
 ## Product architecture
 
@@ -62,6 +68,9 @@ New companies stores source-backed company research, manual contact permission, 
 - `src/pages/RetainedExplore.tsx`: original market cards, country compositions and About layout, populated from the shared catalogue and new business copy.
 - `src/components/PaymentRoutePlanner.tsx`: a self-serve payment route plan backed by market research, with a prefilled RFP and an optional quote for paid sourcing.
 - `src/pages/ProviderFit.tsx`: checks provider onboarding by market, method, entity and settlement. Published comparisons for UPI, Pix and M-Pesa use source-linked evidence. Review requests go to the sourcing queue for any catalogue market.
+- `src/pages/CryptoFit.tsx`, `shared/crypto-fit.json`: the same check for accepting cryptocurrency, from the providers' own documents with the date each was read.
+- `shared/partner-programs.json`, `src/partnerOffers.ts`, `src/edition/PartnerOffer.tsx`: the partner programmes, the choice of one for a reader, and the offer itself.
+- `growth/outbound.mjs`, `src/components/TrafficDesk.tsx`: which outside links are counted and under what name, and the desk screen with the counters.
 - `src/pages/NetworkPages.tsx`: network, industries, contact, legal and field-note content.
 - `src/pages/ConnectionEngine.tsx`: both legacy URLs open the same message composer. See [message intake research and rollout](research/MESSAGE_INTAKE_RU.md).
 - `operations/desk.mjs`: validation, additive migration, CRM, qualifications, matching candidates, introductions, agreements, revenue records and notification outbox.
@@ -85,6 +94,8 @@ Routes: `/`, `/network`, `/industries`, `/markets`, `/markets/:country`, `/find-
 The contact can be a business email or valid Telegram handle. Capabilities remain self-declared and unverified at receipt. A referral code records a claimed source; it does not establish entitlement to remuneration. No credentials, financial accounts or identity documents should be submitted through this form.
 
 Database, WAL and shared-memory files are set to owner-only permissions. Admin API responses are no-store and require a Bearer credential: the operations key, which stays in browser memory, or a session opened with a one-time code from the paired Telegram chat. A session lasts up to 30 days; the browser keeps its token in local storage and the server keeps a digest. `/admin` is noindex. Public APIs and editorial bootstrap never expose applicant records. The Foundation access model is one authorised operator; individual identities and role permissions are required before expanding the operations team.
+
+Page views, clicks on links to providers and partners, and visits by a partner code are counted without cookies or visitor identifiers and kept for 90 days. Only addresses the site itself publishes count. A reader who sends Do Not Track or Global Privacy Control, a robot and another site are left out, in the browser and again on the server. A click on a partner's link keeps its time, page and source, to check against the partner's own report; everything else is a daily sum.
 
 The form reports success only after a valid durable API response. On an unavailable service it retains the text and offers a private Telegram handoff or copy action. The visitor sends that message manually.
 

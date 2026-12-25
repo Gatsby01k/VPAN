@@ -11,6 +11,7 @@ import { useLocation } from 'react-router-dom';
 import { Arrow, Plus, Sign } from '../components/Ink';
 import { PageCover } from '../edition/PageCover';
 import { NextSteps } from '../edition/NextSteps';
+import { PartnerOffer } from '../edition/PartnerOffer';
 import { RouteQuoteRequest } from '../components/RouteQuoteRequest';
 import { useLocale } from '../locale';
 import { countries, providerFitLink } from '../network';
@@ -898,6 +899,9 @@ export function PaymentFeeCheck() {
                   ))}
                 </ol>
               </section>
+            )}
+            {!blank && !!today?.disputeRatio && (
+              <PartnerOffer place="fee-audit" needs={['disputes']} />
             )}
           </div>
 

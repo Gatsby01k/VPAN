@@ -44,8 +44,9 @@
 }
 .cover-scene img,
 .cover-play > * {
-  /* One unit of the drawing, as the stage measures it. */
-  --u: min(100cqw / 1440, 100cqh / 900);
+  /* The drawing stands on the cover's foot. One unit of it, as the stage measures it. */
+  --foot: 100cqh;
+  --u: min(100cqw / 1440, var(--foot) / 900);
   --x: calc(52.2cqw - 752 * var(--u));
 }
 .cover-cloth {
@@ -76,6 +77,18 @@
   white-space: nowrap;
   pointer-events: none;
   clip-path: var(--tear-paper);
+}
+/* A long receipt makes the paper longer at its foot. The film leaves the tear, the words cut along it
+   and the drawing where they were, and scrolled on, the drawing waits for the new foot. The printed
+   drawing ends at the foot, so it goes down with it. */
+.film[data-film='on'] .cover-headline {
+  height: var(--cover-rest, auto);
+}
+.film[data-film='on'] .cover-play {
+  translate: 0 var(--cover-late, 0px);
+}
+.film[data-film='on'] .cover-play > * {
+  --foot: var(--cover-rest, 100cqh);
 }
 .cover-headline > * {
   display: block;
@@ -261,7 +274,7 @@
 .cover-wheel {
   position: absolute;
   left: calc(var(--x) + 600 * var(--u));
-  top: calc(100cqh - 50 * var(--u));
+  top: calc(var(--foot) - 50 * var(--u));
   width: calc(584 * var(--u));
   height: calc(276 * var(--u));
   border-radius: 50%;
@@ -280,7 +293,7 @@
 .cover-spin {
   position: absolute;
   left: calc(var(--x) + 352 * var(--u));
-  top: calc(100cqh - 82 * var(--u));
+  top: calc(var(--foot) - 82 * var(--u));
   display: grid;
   place-content: center;
   justify-items: center;
