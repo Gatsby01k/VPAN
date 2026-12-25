@@ -276,6 +276,10 @@
   color: var(--pg-muted);
   font-size: var(--fs-small);
 }
+/* A partner's offer and the way without a bank share the rule between them. */
+.country-ways .offer-line + .offer-line {
+  margin-top: -1px;
+}
 .pg-cloth .onboard-link {
   color: var(--pg-cream);
 }

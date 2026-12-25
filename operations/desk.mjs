@@ -100,7 +100,7 @@ function messageProfile(body) {
     settlementCurrencies: [],
     attribution: attributionFor(body),
     language: ['pt', 'ru'].includes(body.language) ? body.language : 'en',
-    consentVersion: '2026-12-21',
+    consentVersion: '2026-12-25',
   };
 }
 export function validateOpportunity(body) {
@@ -154,7 +154,7 @@ export function validateOpportunity(body) {
     ),
     attribution: attributionFor(body),
     language: ['pt', 'ru'].includes(body.language) ? body.language : 'en',
-    consentVersion: '2026-12-21',
+    consentVersion: '2026-12-25',
     ...optional,
   };
 }
@@ -170,6 +170,7 @@ function attributionFor(body) {
       'payment-fee-check',
       'pix-fit-check',
       'provider-fit-check',
+      'crypto-fit-check',
     ].includes(body.attribution?.entry)
       ? { entry: body.attribution.entry }
       : {}),
@@ -538,6 +539,9 @@ export function createDesk(
       receivedAt: item.created_at,
       closedAt: closed ? item.updated_at : null,
       brief: {
+        side: item.side,
+        industry: item.industry,
+        companyType: str(item.profile.companyType, 40),
         countries: tags(item.profile.countries),
         methods: tags(item.profile.methods),
         capabilities: tags(item.profile.capabilities),
@@ -1278,7 +1282,11 @@ export function createDesk(
         atlasPipeline: sourcingPipeline('payment-atlas'),
         feeCheckPipeline: sourcingPipeline('payment-fee-check'),
         pixFitPipeline: sourcingPipeline('pix-fit-check'),
-        providerFitPipeline: sourcingPipeline('provider-fit-check', 'pix-fit-check'),
+        providerFitPipeline: sourcingPipeline(
+          'provider-fit-check',
+          'pix-fit-check',
+          'crypto-fit-check',
+        ),
         companies: db
           .prepare(
             'SELECT c.*,(SELECT group_concat(contact) FROM network_contacts WHERE company_id=c.id) AS contacts FROM network_companies c ORDER BY c.created_at DESC',

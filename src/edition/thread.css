@@ -75,6 +75,7 @@
 .thread-head,
 .thread-stations,
 .thread-columns,
+.thread-offer,
 .thread-others,
 .thread-more {
   width: var(--counter-span);

@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Arrow, Sign } from '../components/Ink';
 import { NLink } from '../components/NetworkLayout';
+import { PartnerOffer } from '../edition/PartnerOffer';
 import { ThreadTag, tagDay } from '../edition/ThreadTag';
 import { useLocale } from '../locale';
 import { capabilities, countries, label } from '../network';
+import { requestReader } from '../partnerOffers';
 import {
   forgetThread,
   isThreadKey,
@@ -415,6 +417,9 @@ export default function Thread() {
               </div>
             </div>
           </div>
+          {!closed && (
+            <PartnerOffer place="thread" className="thread-offer" {...requestReader(data.brief)} />
+          )}
           {others.length > 0 && (
             <nav
               className="thread-others"

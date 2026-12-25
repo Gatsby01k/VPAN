@@ -24,10 +24,11 @@ export async function checkSource(source, fetcher = fetch, signal) {
     signal: AbortSignal.any([AbortSignal.timeout(12000), ...(signal ? [signal] : [])]),
     headers: {
       'User-Agent': 'VlaDDoS Network-Research/1.0 (+source-monitor; once-daily)',
-      Accept: 'text/html',
+      // Some official sites answer 406 to a client that takes nothing but HTML.
+      Accept: 'text/html, */*;q=0.1',
     },
   });
-  const html = await limitedText(response, 300000, signal);
+  const html = await limitedText(response, 1000000, signal);
   const text = html
     .replace(/<(script|style|nav|footer)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')

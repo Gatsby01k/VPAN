@@ -3,13 +3,14 @@ import providerFit from '../shared/provider-fit-catalog.json' with { type: 'json
 // Reviewed editorial inputs. These describe infrastructure and preparation, not VlaDDoS Network capacity.
 export const sources = [
   {
+    // NPCI's own site refuses automated readers, so the daily check reads the government's release.
     id: 'npci',
-    name: 'NPCI — UPI merchant FAQ',
-    url: 'https://www.npci.org.in/what-we-do/upi/faqs',
-    markers: ['upi', 'merchant'],
+    name: 'Press Information Bureau of India — UPI merchant payments',
+    url: 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2114335&reg=48&lang=2',
+    markers: ['upi', 'acquiring bank'],
     facts:
-      'UPI is developed by NPCI. Merchant acceptance involves an acquiring bank. Business category and merchant identifiers are part of onboarding.',
-    checked: '2026-10-09',
+      'A UPI merchant payment runs through the acquiring bank, which is the merchant’s bank, the customer’s issuer bank, a payment service provider bank that handles UPI onboarding and API integration, and app providers. Terms depend on the merchant category.',
+    checked: '2026-12-25',
   },
   {
     id: 'daraja',
@@ -27,7 +28,7 @@ export const sources = [
     markers: ['spei', 'banco'],
     facts:
       'Banco de México operates SPEI, an interbank electronic transfer system. Payment reference and transfer information are used when investigating a transfer.',
-    checked: '2026-10-09',
+    checked: '2026-12-25',
   },
   {
     id: 'adyen-settlement',
@@ -310,8 +311,8 @@ export const catalog = [
         'acquiring',
         'Identify the acquiring relationship',
         'Определите отношения с эквайером',
-        'NPCI’s merchant FAQ describes merchant acceptance through an acquiring bank. In a prospective partner discussion, ask which entity provides that relationship, who contracts with the merchant and who handles onboarding. Identify whether the proposed partner is the acquirer, an integration provider or an introducer. Request documents relevant to that actual role. The existence of UPI infrastructure does not confirm eligibility for a particular business category, and this guide does not establish VlaDDoS Network’s ability to process UPI payments.',
-        'В FAQ NPCI приём UPI мерчантом описан через банк-эквайер. У потенциального партнёра уточните, кто предоставляет эту связь, заключает договор и проводит подключение. Определите его роль: эквайер, интегратор или посредник знакомства. Запросите относящиеся к роли документы. Наличие инфраструктуры UPI не подтверждает допустимость конкретной категории бизнеса; руководство не устанавливает возможность VlaDDoS Network проводить такие платежи.',
+        'India’s Press Information Bureau names four parties to a UPI merchant payment: the acquiring bank, which is the merchant’s bank, the customer’s bank, the payment service provider bank that handles onboarding and the API, and the payment app. In a prospective partner discussion, ask which of these entities the partner represents, who contracts with the merchant and who handles onboarding. Identify whether the proposed partner is the acquirer, an integration provider or an introducer. Request documents relevant to that actual role. The existence of UPI infrastructure does not confirm eligibility for a particular business category, and this guide does not establish VlaDDoS Network’s ability to process UPI payments.',
+        'Бюро печати правительства Индии называет четыре стороны платежа мерчанту по UPI: банк-эквайер, то есть банк мерчанта, банк покупателя, банк-провайдер, который отвечает за подключение и API, и платёжное приложение. У потенциального партнёра уточните, кого из них он представляет, кто заключает договор и проводит подключение. Определите его роль: эквайер, интегратор или посредник знакомства. Запросите относящиеся к роли документы. Наличие инфраструктуры UPI не подтверждает допустимость конкретной категории бизнеса; руководство не устанавливает возможность VlaDDoS Network проводить такие платежи.',
       ),
       section(
         'category',
@@ -342,6 +343,8 @@ export const catalog = [
       'Запросите порядок тестирования и запуска.',
       'Согласуйте сверку платежей с заказами.',
     ],
+    false,
+    '2026-12-25',
   ),
   base(
     'mpesa-daraja-integration-brief',
@@ -457,5 +460,6 @@ export const staticRoutes = [
   '/payment-provider-rfp',
   providerFit.path,
   ...providerFit.reviews.map(({ path }) => path),
+  providerFit.crypto.path,
   ...taxonomy.countries.map((country) => '/markets/' + country.id),
 ];

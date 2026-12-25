@@ -1,20 +1,24 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Arrow, Onward, Sign } from '../components/Ink';
+import { Onward, Sign } from '../components/Ink';
 import { NLink } from '../components/NetworkLayout';
 import { RouteQuoteRequest } from '../components/RouteQuoteRequest';
+import { FitCards } from '../edition/FitCards';
 import { Kept } from '../edition/Kept';
 import { ChapterHead, PageCover } from '../edition/PageCover';
 import { TornEdges } from '../edition/TornEdges';
 import { MarketOptions } from '../edition/MarketOptions';
 import { NextSteps } from '../edition/NextSteps';
+import { PartnerOffer } from '../edition/PartnerOffer';
 import { CheckTags } from '../edition/ProofTags';
 import { FeeTerms } from '../edition/FeeTerms';
 import { railFee, railNames } from '../edition/railData';
 import { SentenceSlot } from '../edition/SentenceSlot';
+import { WrittenCheck } from '../edition/WrittenCheck';
 import { useLocale } from '../locale';
 import {
   countries,
+  cryptoFit,
   inMarket,
   label,
   paymentCostPath,
@@ -33,47 +37,11 @@ import {
   writeScorecard,
 } from '../paymentRfp';
 import { csvText, saveCsv } from '../csv';
-import { bound, counted, longDate, plain } from '../wording';
+import { counted, longDate } from '../wording';
 import './provider-fit.css';
 
 /* Which provider can take this company on: the setup is one sentence on the cover, and the answer
-   stands under it. The providers' own documents follow as tags on the thread, which holds only
-   the ones whose published model matches the sentence. */
-
-/* Tags change places when the setup changes; each slides from where it hung. */
-function useShuffle(order: string) {
-  const list = useRef<HTMLOListElement>(null);
-  const hung = useRef<{ width: number; at: Map<Element, { x: number; y: number }> }>(undefined);
-  useLayoutEffect(() => {
-    const node = list.current;
-    if (!node) return;
-    const at = new Map(
-      Array.from(node.children as HTMLCollectionOf<HTMLElement>, (tag) => [
-        tag as Element,
-        { x: tag.offsetLeft, y: tag.offsetTop },
-      ]),
-    );
-    const before = hung.current;
-    hung.current = { width: node.offsetWidth, at };
-    if (
-      before?.width !== node.offsetWidth ||
-      !matchMedia('(prefers-reduced-motion: no-preference)').matches
-    )
-      return;
-    const moves = Array.from(at).flatMap(([tag, { x, y }]) => {
-      const was = before.at.get(tag);
-      const from = was && { x: was.x - x, y: was.y - y };
-      return from && Math.abs(from.x) + Math.abs(from.y) > 1 && 'animate' in tag
-        ? tag.animate([{ translate: `${from.x}px ${from.y}px` }, { translate: 'none' }], {
-            duration: 420,
-            easing: 'cubic-bezier(.22, 1, .36, 1)',
-          })
-        : [];
-    });
-    return () => moves.forEach((move) => move.cancel());
-  }, [order]);
-  return list;
-}
+   stands under it. The providers' own documents follow as tags on the thread (FitCards). */
 
 export function ProviderFit() {
   const { t, language } = useLocale();
@@ -296,6 +264,16 @@ export function ProviderFit() {
             }
           />
           <CheckTags entity={setup.entity} turned={setup.entity === 'local'} />
+          <p className="pg-span fit-crypto">
+            <NLink className="pg-link" to={cryptoFit.path}>
+              <Onward
+                words={t(
+                  'Or take cryptocurrency, in any market',
+                  'Или принимайте криптовалюту, на любом рынке',
+                )}
+              />
+            </NLink>
+          </p>
         </section>
       )}
 
@@ -372,10 +350,6 @@ function ProviderReview({
 }) {
   const { t, language } = useLocale();
   const { entity, settlement } = setup;
-  const [requestOpen, setRequestOpen] = useState(false);
-  const requestPanel = useRef<HTMLElement>(null);
-  const tags = useShuffle(providers.map(({ id, fit }) => id + fit).join());
-
   const pix = reviewId === 'brazil-pix';
   const methodName = paymentMethodLabel(method, language);
   const fee = railFee(market.id, method);
@@ -449,14 +423,8 @@ function ProviderReview({
       ),
       `${pix ? 'pix' : market.id}-providers-${language}.csv`,
     );
-  const openRequest = () => {
-    setRequestOpen(true);
-    requestAnimationFrame(() => {
-      requestPanel.current?.focus({ preventScroll: true });
-      requestPanel.current?.scrollIntoView({ block: 'start' });
-    });
-  };
-
+  // A provider will ask the company how it knows its own customers.
+  const offer = <PartnerOffer place="provider-check" needs={['identity']} className="pg-span" />;
   return (
     <>
       {providers.length > 0 ? (
@@ -476,50 +444,23 @@ function ProviderReview({
               'Прочитано в документации самих провайдеров. На нити держатся те, чья опубликованная схема совпадает с вашей фразой.',
             )}
           />
-          <ol className="fit-cards" ref={tags}>
-            {providers.map((provider) => (
-              <li key={provider.id} data-fit={provider.fit}>
-                <article aria-labelledby={'fit-' + provider.id}>
-                  <h3 id={'fit-' + provider.id}>{provider.name}</h3>
-                  <p className="fit-status" key={provider.fit}>
-                    {fitLabels[provider.fit]}
-                  </p>
-                  <dl className="fit-facts">
-                    <div>
-                      <dt>{t('Company', 'Юрлицо')}</dt>
-                      <dd>
-                        <Kept>{t(provider.entity.en, provider.entity.ru)}</Kept>
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>{t('Settlement', 'Зачисление')}</dt>
-                      <dd>
-                        <Kept>{t(provider.settlement.en, provider.settlement.ru)}</Kept>
-                      </dd>
-                    </div>
-                  </dl>
-                  <p className="fit-question">
-                    <strong>{t('Ask first', 'Спросите сначала')}</strong>
-                    <span>
-                      <Kept>{t(provider.firstQuestion.en, provider.firstQuestion.ru)}</Kept>
-                    </span>
-                  </p>
-                  <ul
-                    className="fit-sources"
-                    aria-label={t('Provider sources', 'Источники провайдера')}
-                  >
-                    {provider.sources.map((source) => (
-                      <li key={source.url}>
-                        <a href={source.url} target="_blank" rel="noreferrer">
-                          {bound(label(source, language))}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              </li>
-            ))}
-          </ol>
+          <FitCards
+            cards={providers.map((provider) => ({
+              id: provider.id,
+              name: provider.name,
+              fit: provider.fit,
+              status: fitLabels[provider.fit],
+              facts: [
+                { term: t('Company', 'Юрлицо'), text: provider.entity[language] },
+                { term: t('Settlement', 'Зачисление'), text: provider.settlement[language] },
+              ],
+              question: provider.firstQuestion[language],
+              sources: provider.sources.map((source) => ({
+                url: source.url,
+                name: label(source, language),
+              })),
+            }))}
+          />
           {fee && (
             <div className="pg-span fit-fee">
               <dl className="fit-facts">
@@ -547,6 +488,7 @@ function ProviderReview({
               {t('Download the table (CSV)', 'Скачать таблицу (CSV)')}
             </button>
           </p>
+          {offer}
         </section>
       ) : (
         <section className="pg-band" id="fit-questions" aria-labelledby="fit-questions-title">
@@ -572,66 +514,22 @@ function ProviderReview({
               )}
             </NLink>
           </p>
+          {offer}
         </section>
       )}
 
-      <section className="pg-band pg-cloth fit-offer" aria-labelledby="fit-offer-title">
-        <TornEdges />
-        <ChapterHead
-          n="02"
-          label={t('Written check', 'Письменная проверка')}
-          id="fit-offer-title"
-          title={t('Get it', 'Получите ответы')}
-          accent={t('in writing.', 'письменно.')}
-          lead={t(
-            'We agree a fixed fee, ask providers who can contract with you and compare written replies on settlement, pricing and reserves.',
-            'Согласуем фиксированную стоимость, узнаем, кто заключит договор с вашим юрлицом, и сравним письменные ответы по зачислению, комиссиям и резервам.',
-          )}
-        >
-          <button
-            type="button"
-            className="btn"
-            onClick={openRequest}
-            aria-expanded={requestOpen}
-            aria-controls="fit-request"
-          >
-            {t('Request a review quote', 'Узнать стоимость проверки')}
-            <Arrow way="down" />
-          </button>
-          <a
-            className="pg-link"
-            href={`data:text/plain;charset=utf-8,${encodeURIComponent(plain(brief))}`}
-            download={`${pix ? 'pix' : market.id}-provider-questions-${language}.txt`}
-          >
-            <Sign name="download" />
-            {t('Download questions for a PSP', 'Скачать вопросы для PSP')}
-          </a>
-        </ChapterHead>
-        <section
-          className="route-quote fit-request sheet"
-          id="fit-request"
-          ref={requestPanel}
-          tabIndex={-1}
-          aria-labelledby="fit-request-title"
-          hidden={!requestOpen}
-        >
-          <h3 id="fit-request-title">
-            {t('Request an onboarding review', 'Запросить проверку подключения')}
-          </h3>
-          <p>
-            {scope} · {entityLabels[entity]} · {settlementLabels[settlement]}.{' '}
-            {t('The price request is free.', 'Запрос стоимости бесплатный.')}
-          </p>
-          {requestOpen && (
-            <RouteQuoteRequest
-              route={readPaymentRoute(market.id, method, 'collections', entity)}
-              scope={scope}
-              context={context}
-              entry={pix ? 'pix-fit-check' : 'provider-fit-check'}
-            />
-          )}
-        </section>
-      </section>
+      <WrittenCheck
+        scope={`${scope} · ${entityLabels[entity]} · ${settlementLabels[settlement]}`}
+        brief={brief}
+        file={`${pix ? 'pix' : market.id}-provider-questions-${language}.txt`}
+      >
+        <RouteQuoteRequest
+          route={readPaymentRoute(market.id, method, 'collections', entity)}
+          scope={scope}
+          context={context}
+          entry={pix ? 'pix-fit-check' : 'provider-fit-check'}
+        />
+      </WrittenCheck>
     </>
   );
 }

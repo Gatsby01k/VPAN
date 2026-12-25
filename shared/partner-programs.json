@@ -1,0 +1,235 @@
+{
+  "note": "The partner programmes behind the offers on the site. Paste the link a programme gives you into its `link`: while `link` is empty, visitors see nothing about it. Where two programmes suit the same reader, the one that stands higher here is offered. The list never reaches a provider comparison.",
+  "programs": [
+    {
+      "id": "oxapay",
+      "name": "OxaPay",
+      "needs": ["crypto"],
+      "suits": {
+        "en": "Companies that want to accept cryptocurrency, online casinos included",
+        "ru": "Компании, которые хотят принимать криптовалюту, в том числе онлайн-казино"
+      },
+      "markets": [],
+      "notFor": [],
+      "text": {
+        "en": "OxaPay takes cryptocurrency and sends it to your own wallet. You open an account with an email address.",
+        "ru": "OxaPay принимает криптовалюту и выводит её на ваш кошелёк. Счёт открывается по адресу почты."
+      },
+      "action": {
+        "en": "Open an OxaPay account",
+        "ru": "Открыть счёт в OxaPay"
+      },
+      "source": "https://oxapay.help/how-do-i-get-started/",
+      "terms": "https://oxapay.com/referrals-program",
+      "checked": "2026-12-25",
+      "link": ""
+    },
+    {
+      "id": "nowpayments",
+      "name": "NOWPayments",
+      "needs": ["crypto"],
+      "suits": {
+        "en": "Companies that want to accept cryptocurrency, online casinos included",
+        "ru": "Компании, которые хотят принимать криптовалюту, в том числе онлайн-казино"
+      },
+      "markets": [],
+      "notFor": [],
+      "text": {
+        "en": "NOWPayments takes more than 350 coins and pays out to your wallet or, through a partner, to a bank account.",
+        "ru": "NOWPayments принимает больше 350 монет и выводит их на кошелёк или, через партнёра, на банковский счёт."
+      },
+      "action": {
+        "en": "Open a NOWPayments account",
+        "ru": "Открыть счёт в NOWPayments"
+      },
+      "source": "https://nowpayments.io/off-ramp",
+      "terms": "https://nowpayments.io/affiliate-program",
+      "checked": "2026-12-25",
+      "link": ""
+    },
+    {
+      "id": "ccpayment",
+      "name": "CCPayment",
+      "needs": ["crypto"],
+      "suits": {
+        "en": "Companies that want to accept cryptocurrency and be paid in dollars; online casinos after a separate approval",
+        "ru": "Компании, которые хотят принимать криптовалюту и получать доллары; онлайн-казино после отдельного одобрения"
+      },
+      "markets": [],
+      "notFor": ["igaming"],
+      "text": {
+        "en": "CCPayment takes cryptocurrency and turns it into dollars on a company bank account.",
+        "ru": "CCPayment принимает криптовалюту и переводит её в доллары на банковский счёт компании."
+      },
+      "action": {
+        "en": "Open a CCPayment account",
+        "ru": "Открыть счёт в CCPayment"
+      },
+      "source": "https://ccpayment.com/en/products/fiat-off-ramp",
+      "terms": "https://ccpayment.com/en/affiliate",
+      "checked": "2026-12-25",
+      "link": ""
+    },
+    {
+      "id": "chargeback",
+      "name": "Chargeback.io",
+      "needs": ["disputes"],
+      "suits": {
+        "en": "Merchants with card disputes",
+        "ru": "Мерчанты, у которых есть споры по картам"
+      },
+      "markets": [],
+      "notFor": [],
+      "text": {
+        "en": "Chargeback.io warns you about a dispute in time to refund it before it becomes a chargeback.",
+        "ru": "Chargeback.io предупреждает о споре заранее: платёж можно вернуть раньше, чем он станет чарджбэком."
+      },
+      "action": {
+        "en": "Try Chargeback.io",
+        "ru": "Попробовать Chargeback.io"
+      },
+      "source": "https://www.chargeback.io/",
+      "terms": "https://www.chargeback.io/partner",
+      "checked": "2026-12-25",
+      "link": ""
+    },
+    {
+      "id": "didit",
+      "name": "Didit",
+      "needs": ["identity"],
+      "suits": {
+        "en": "Companies that have to verify customers or businesses",
+        "ru": "Компании, которым нужно проверять клиентов или бизнес"
+      },
+      "markets": [],
+      "notFor": [],
+      "text": {
+        "en": "A PSP will ask how you verify customers. Didit checks people and companies through one API.",
+        "ru": "PSP спросит, как вы проверяете клиентов. Didit проверяет людей и компании через один API."
+      },
+      "action": {
+        "en": "Try Didit",
+        "ru": "Попробовать Didit"
+      },
+      "source": "https://didit.me/",
+      "terms": "https://didit.me/terms/referral-program/",
+      "checked": "2026-12-25",
+      "link": ""
+    },
+    {
+      "id": "akurateco",
+      "name": "Akurateco",
+      "needs": ["routing"],
+      "suits": {
+        "en": "Payment companies, banks and large merchants with several PSPs",
+        "ru": "Платёжные компании, банки и крупные мерчанты с несколькими PSP"
+      },
+      "markets": [],
+      "notFor": [],
+      "text": {
+        "en": "Akurateco puts several PSPs behind one connection and picks a route for every payment.",
+        "ru": "Akurateco подключает несколько PSP через одну интеграцию и выбирает маршрут для каждого платежа."
+      },
+      "action": {
+        "en": "See a demo of Akurateco",
+        "ru": "Посмотреть Akurateco в деле"
+      },
+      "source": "https://akurateco.com/",
+      "terms": "https://partners.dub.co/akurateco",
+      "checked": "2026-12-25",
+      "link": ""
+    },
+    {
+      "id": "redtrack",
+      "name": "RedTrack",
+      "needs": ["tracking"],
+      "suits": {
+        "en": "Affiliates and media buyers",
+        "ru": "Аффилиаты и медиабайеры"
+      },
+      "markets": [],
+      "notFor": [],
+      "text": {
+        "en": "RedTrack records every click and sale you bring, so you can check the fee you are paid against your own numbers.",
+        "ru": "RedTrack записывает каждый ваш клик и каждую продажу: вознаграждение можно сверить по своим данным."
+      },
+      "action": {
+        "en": "Try RedTrack",
+        "ru": "Попробовать RedTrack"
+      },
+      "source": "https://redtrack.io/",
+      "terms": "https://redtrack.io/partners/",
+      "checked": "2026-12-25",
+      "link": ""
+    },
+    {
+      "id": "wallester",
+      "name": "Wallester",
+      "needs": ["cards"],
+      "suits": {
+        "en": "Companies in Europe that pay for ads and subscriptions by card",
+        "ru": "Компании в Европе, которые платят картами за рекламу и подписки"
+      },
+      "markets": [],
+      "notFor": [],
+      "text": {
+        "en": "Wallester gives companies in Europe cards with spending limits and a business IBAN.",
+        "ru": "Wallester даёт компаниям в Европе карты с лимитами расходов и счёт IBAN."
+      },
+      "action": {
+        "en": "Open a Wallester account",
+        "ru": "Открыть счёт в Wallester"
+      },
+      "source": "https://wallester.com/",
+      "terms": "https://wallester.com/affiliate-program",
+      "checked": "2026-12-25",
+      "link": ""
+    },
+    {
+      "id": "hitpay",
+      "name": "HitPay",
+      "needs": ["local"],
+      "suits": {
+        "en": "Ordinary shops and services in the Philippines; not gambling, adult content or crypto",
+        "ru": "Обычные магазины и услуги на Филиппинах; не азартные игры, не контент для взрослых и не крипто"
+      },
+      "markets": ["philippines"],
+      "notFor": ["igaming", "exchange"],
+      "text": {
+        "en": "HitPay takes GCash, QR\u00a0Ph and cards for shops and services in the Philippines, online and in person.",
+        "ru": "HitPay принимает GCash, QR\u00a0Ph и карты для магазинов и услуг на Филиппинах, онлайн и на кассе."
+      },
+      "action": {
+        "en": "Open a HitPay account",
+        "ru": "Открыть счёт в HitPay"
+      },
+      "source": "https://hitpayapp.com/ph/",
+      "terms": "https://hitpayapp.com/reseller-partner-program",
+      "checked": "2026-12-25",
+      "link": ""
+    },
+    {
+      "id": "airwallex",
+      "name": "Airwallex",
+      "needs": ["local"],
+      "suits": {
+        "en": "Companies that trade across borders in Asia; ask about gambling first",
+        "ru": "Компании, которые торгуют с другими странами в Азии; про азартные игры сначала спросить"
+      },
+      "markets": ["india", "indonesia", "philippines", "thailand"],
+      "notFor": ["igaming", "exchange"],
+      "text": {
+        "en": "Airwallex gives a company accounts in several currencies and sends money abroad.",
+        "ru": "Airwallex открывает компании счета в нескольких валютах и переводит деньги за рубеж."
+      },
+      "action": {
+        "en": "Open an Airwallex account",
+        "ru": "Открыть счёт в Airwallex"
+      },
+      "source": "https://www.airwallex.com/global/affiliate-program",
+      "terms": "https://market.partnerstack.com/page/airwallex",
+      "checked": "2026-12-25",
+      "link": ""
+    }
+  ]
+}

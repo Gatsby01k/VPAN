@@ -8,6 +8,7 @@ import { createApp, openDatabase } from '../server.mjs';
 import { createGrowth, validateGuide, cleanAttribution, scriptJson } from '../growth/engine.mjs';
 import { catalog, sources } from '../growth/catalog.mjs';
 import { checkSource, generateGuide, searchConsoleConnector } from '../growth/connectors.mjs';
+import { outboundName, partnerPrograms } from '../growth/outbound.mjs';
 
 const token = 'growth-integration-fixture-secret';
 const auth = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
@@ -176,6 +177,30 @@ test('scheduled publishing is capped, durable, respects pause, and leaves existi
   assert.equal(growth.report().runs[0].status, 'partial');
   await restarted.stop();
   await failing.stop();
+});
+
+test('every waiting guide comes out, one a day, though the daily run starts at an uneven minute', async (t) => {
+  let date = new Date('2026-12-25T12:00:00Z');
+  const { growth } = engine(t, { now: () => date });
+  const published = [];
+  for (const at of ['2026-12-26T07:41:00Z', '2026-12-27T07:03:00Z', '2026-12-28T07:20:00Z']) {
+    date = new Date(at);
+    published.push(...(await growth.run(true)).published);
+    // A second run on the same day adds nothing.
+    assert.deepEqual((await growth.run(true)).published, []);
+  }
+  const waiting = catalog.filter((guide) => !guide.initial).map(({ slug }) => slug);
+  assert.deepEqual(published.sort(), waiting.sort());
+});
+
+test('a guide names a source only while it cites one that says so', () => {
+  const upi = catalog.find(({ slug }) => slug === 'upi-partner-onboarding-brief');
+  const text = JSON.stringify(upi.sections);
+  assert.doesNotMatch(text, /NPCI’s merchant FAQ|В FAQ NPCI/);
+  assert.match(text, /Press Information Bureau/);
+  const source = sources.find(({ id }) => id === upi.sourceIds[0]);
+  assert.equal(new URL(source.url).hostname, 'www.pib.gov.in');
+  assert.ok(upi.editorialUpdatedAt <= source.checked);
 });
 
 test('database lease prevents two workers publishing concurrently', async (t) => {
@@ -398,6 +423,8 @@ test('source fetches are bounded and reject redirects and challenge pages', asyn
   const valid = await checkSource(source, async (url, options) => {
     assert.equal(url, source.url);
     assert.equal(options.redirect, 'manual');
+    // Banco de México answers 406 to a reader that takes nothing but HTML.
+    assert.match(options.headers.Accept, /^text\/html, \*\/\*/);
     return new Response('Daraja API payment documentation. '.repeat(20));
   });
   assert.equal(valid.hash.length, 64);
@@ -414,7 +441,7 @@ test('source fetches are bounded and reject redirects and challenge pages', asyn
     /HTTP 302/,
   );
   await assert.rejects(
-    checkSource(source, async () => new Response('x'.repeat(300001))),
+    checkSource(source, async () => new Response('x'.repeat(1000001))),
     /size limit/,
   );
 });
@@ -491,4 +518,158 @@ test('AI connector uses the configured gateway, registered evidence and structur
     },
   });
   assert.equal(result.title, 'Generated fixture');
+});
+
+// The programme list as it stands once the owner has pasted one link into it.
+const linkedPrograms = partnerPrograms.map((program) => ({
+  ...program,
+  link: program.id === 'oxapay' ? 'https://oxapay.example/?ref=fixture' : '',
+}));
+const clicPay = 'https://www.clicpay.co.mz/api/documentation';
+
+test('visits, clicks and partner codes are counted, and only for readers who did not opt out', async (t) => {
+  const { base, dbPath } = await app(t, { programs: linkedPrograms });
+  const post = async (route, body, headers = {}) => {
+    const response = await fetch(base + route, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    });
+    assert.deepEqual([response.status, await response.json()], [200, { ok: true }]);
+  };
+  const partner = await fetch(base + '/api/admin/desk/commercial/affiliates', {
+    method: 'POST',
+    headers: auth,
+    body: JSON.stringify({
+      code: 'fixture-partner',
+      name: 'Fixture Partner Ltd',
+      contact: 'partner@example.test',
+      evidence: 'Fixture referral agreement, reviewed by the operator.',
+    }),
+  });
+  assert.equal(partner.status, 201);
+  const news = { source: 'partner-newsletter', ref: 'Fixture-Partner' };
+  // A visit counts once, on its first page; a code nobody holds is not kept.
+  await post('/api/events', { path: '/markets/mozambique', visit: true, attribution: news });
+  await post('/api/events', { path: '/tools', attribution: news });
+  await post('/api/events', { path: '/tools', visit: true, attribution: { ref: 'made-up-code' } });
+  const provider = { path: '/markets/mozambique', url: clicPay, attribution: news };
+  const offer = { path: '/thread', program: 'oxapay', place: 'thread', attribution: news };
+  await post('/api/clicks', provider);
+  await post('/api/clicks', provider);
+  await post('/api/clicks', offer);
+  // Nothing the site does not publish: another address, a page of its own, an offer without a
+  // link, a programme it does not know, a place spelled like markup.
+  await post('/api/clicks', { ...provider, url: 'https://elsewhere.example/' });
+  await post('/api/clicks', { ...provider, path: '/admin' });
+  await post('/api/clicks', { ...offer, program: 'nowpayments' });
+  await post('/api/clicks', { ...offer, program: 'someone-else' });
+  await post('/api/clicks', { ...offer, place: '<b>thread</b>' });
+  // Nobody who asked to be left out, no robots, no other sites.
+  for (const headers of [
+    { DNT: '1' },
+    { 'Sec-GPC': '1' },
+    { 'User-Agent': 'Googlebot' },
+    { Origin: 'https://other.example' },
+  ]) {
+    await post('/api/events', { path: '/tools', visit: true, attribution: news }, headers);
+    await post('/api/clicks', provider, headers);
+    await post('/api/clicks', offer, headers);
+  }
+  assert.equal((await fetch(base + '/api/clicks')).status, 404);
+  const read = async (query = '') =>
+    (await (await fetch(base + '/api/admin/growth' + query, { headers: auth })).json()).traffic;
+  const traffic = await read();
+  assert.equal(traffic.days, 30);
+  assert.equal(traffic.before, 0);
+  assert.deepEqual(traffic.totals, { views: 3, clicks: 2, partners: 1, referrals: 1 });
+  assert.deepEqual(
+    traffic.daily.map(({ views }) => views),
+    [3],
+  );
+  assert.deepEqual(traffic.sources, [
+    { source: 'partner-newsletter', views: 2 },
+    { source: 'direct', views: 1 },
+  ]);
+  assert.deepEqual(traffic.pages, [
+    { path: '/tools', views: 2 },
+    { path: '/markets/mozambique', views: 1 },
+  ]);
+  assert.deepEqual(traffic.clicks, [{ target: 'ClicPay', path: '/markets/mozambique', clicks: 2 }]);
+  assert.equal(traffic.partners.length, 1);
+  assert.equal(traffic.partners[0].clicks, 1);
+  assert.equal(traffic.partnerLog.length, 1);
+  const { at, ...click } = traffic.partnerLog[0];
+  assert.ok(Math.abs(Date.now() - Date.parse(at)) < 60000);
+  assert.deepEqual(click, {
+    program: 'oxapay',
+    place: 'thread',
+    path: '/thread',
+    source: 'partner-newsletter',
+  });
+  assert.deepEqual(
+    traffic.referrals.map(({ code, visits }) => [code, visits]),
+    [['fixture-partner', 1]],
+  );
+  // The period is one of three, and the days before the longest one are no longer kept.
+  assert.equal((await read('?days=7')).days, 7);
+  assert.equal((await read('?days=90')).before, null);
+  assert.equal((await read('?days=100000')).days, 30);
+  assert.equal((await fetch(base + '/api/admin/growth?days=7')).status, 401);
+  const db = openDatabase(dbPath);
+  try {
+    // What is stored says nothing about who it was.
+    for (const table of [
+      'growth_views',
+      'growth_clicks',
+      'growth_partner_clicks',
+      'growth_referrals',
+    ])
+      assert.doesNotMatch(
+        JSON.stringify(db.prepare(`SELECT * FROM ${table}`).all()),
+        /127\.0\.0\.1|undici|node/i,
+      );
+  } finally {
+    db.close();
+  }
+});
+
+test('visits and clicks are deleted after the days the privacy page names', async (t) => {
+  let date = new Date('2026-09-20T09:00:00Z');
+  const { growth, db } = engine(t, { now: () => date, programs: linkedPrograms });
+  const count = () => {
+    growth.view('/tools', {});
+    growth.click({ path: '/markets/mozambique', url: clicPay }, {});
+    growth.click({ path: '/tools', program: 'oxapay', place: 'crypto-check' }, {});
+    growth.referral('fixture-partner');
+  };
+  count();
+  date = new Date('2026-12-20T09:00:00Z');
+  count();
+  await growth.run(true);
+  for (const table of [
+    'growth_views',
+    'growth_clicks',
+    'growth_partner_clicks',
+    'growth_referrals',
+  ])
+    assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n, 1, table);
+  assert.equal(growth.traffic(90).daily.length, 1);
+  // Seven days, today included, and the same number of days before them.
+  const week = (today) => {
+    date = new Date(today + 'T09:00:00Z');
+    const { daily, before } = growth.traffic(7);
+    return [daily.length, before];
+  };
+  assert.deepEqual(week('2026-12-26'), [1, 0]);
+  assert.deepEqual(week('2026-12-27'), [0, 1]);
+  assert.deepEqual(week('2027-01-02'), [0, 1]);
+  assert.deepEqual(week('2027-01-03'), [0, 0]);
+});
+
+test('a click on a source is counted under the provider or the host the page names', () => {
+  assert.equal(outboundName(clicPay), 'ClicPay');
+  assert.equal(outboundName('https://www.npci.org.in/what-we-do/upi/faqs'), 'npci.org.in');
+  assert.equal(outboundName('https://elsewhere.example/'), '');
+  assert.equal(outboundName(undefined), '');
 });

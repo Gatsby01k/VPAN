@@ -13,7 +13,11 @@ declare const __EVIDENCE__: {
     /** What a company from abroad gets from each provider, and what a local one gets. */
     providers: { name: string; fit: ProviderAnswer; local: ProviderAnswer }[];
   }[];
+  /** The providers of the crypto check, by name. */
+  crypto: string[];
 };
+/* The partner programmes that have a link. */
+declare const __PARTNERS__: import('./partnerOffers').PartnerProgram[];
 /* One figure for each market, by its id. */
 declare const __DIAL__: Record<
   string,

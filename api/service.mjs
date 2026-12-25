@@ -23,7 +23,7 @@ export default async function service(req, res) {
   if (
     routeValues.length !== 1 ||
     (!workspace &&
-      !/^\/(?:api\/(?:opportunities|thread|apply|content|events|operations-tick|admin\/[a-z0-9\/-]+)|health|feed\.xml|sitemap\.xml|knowledge(?:\/[a-z0-9-]{1,100})?)$/.test(
+      !/^\/(?:api\/(?:opportunities|thread|apply|content|events|clicks|operations-tick|admin\/[a-z0-9\/-]+)|health|feed\.xml|sitemap\.xml|knowledge(?:\/[a-z0-9-]{1,100})?)$/.test(
         route,
       ))
   )

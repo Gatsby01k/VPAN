@@ -10,7 +10,7 @@ import { label, providerFitPaths, regions } from '../network';
 import { pageSeo } from '../pageSeo';
 import { paymentRouteId } from '../paymentRoute';
 import { useGrowth } from '../growth';
-import { recordPage } from './acquisition';
+import { countOutbound, recordPage } from './acquisition';
 import { PageTurnArt } from './PageTurnArt';
 import { completePageNavigation } from './pageTurn';
 import { enterPlace, holdPlace, notePlace, openPlace, startPlaces } from './readerPlace';
@@ -395,6 +395,7 @@ export function RouteEffects() {
   const previousScrollLocation = useRef<typeof location | null>(null);
   useEffect(() => startEditionMotion(), []);
   useEffect(() => startPlaces(), []);
+  useEffect(() => countOutbound(), []);
   useEffect(() => {
     updatePageHead(pageSeo(location.pathname, language, data));
   }, [location.pathname, language, data]);

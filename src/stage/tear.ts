@@ -131,9 +131,15 @@ export function follow(points: readonly Spot[], step: number): Spot[] {
 const place = (points: readonly Spot[], sx: number, sy: number, top = 0): Spot[] =>
   points.map(([x, y]) => [x * sx, top + y * sy]);
 
-/** The cloth of a cover this size, in pixels from its top left corner. */
-export function coverSheets(width: number, height: number, isTall: boolean): Sheet[] {
-  const step = (isTall ? width * 2.2 : height) / 44;
+/** The cloth of a cover this size, in pixels from its top left corner. A cover that has grown since
+    it stood `rest` high is longer at its foot only: the tear above keeps its place. */
+export function coverSheets(
+  width: number,
+  height: number,
+  isTall: boolean,
+  rest = height,
+): Sheet[] {
+  const step = (isTall ? width * 2.2 : rest) / 44;
   if (isTall)
     return [
       { edge: follow(place(tall, width, width), step), away: [-1, 0] },
@@ -145,7 +151,11 @@ export function coverSheets(width: number, height: number, isTall: boolean): She
       },
       { edge: follow(place(tallFoot, width, width, height), step), away: [0, 1] },
     ];
-  const edge = follow(place(wide, width, height), step);
+  const line = place(wide, width, rest).map(([x, y]): Spot => [
+    x,
+    y > rest * 0.9 ? y + height - rest : y,
+  ]);
+  const edge = follow(line, step);
   const [last] = edge.slice(-1);
   return [
     {

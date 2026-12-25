@@ -253,7 +253,9 @@ test('no query names a column with an SQL keyword, which production would return
      ties trigger unbounded vacuum view virtual with without`.split(/\s+/),
   );
   const root = new URL('../', import.meta.url);
-  const files = fs.readdirSync(new URL('operations/', root)).map((name) => 'operations/' + name);
+  const files = ['operations', 'growth'].flatMap((folder) =>
+    fs.readdirSync(new URL(folder + '/', root)).map((name) => folder + '/' + name),
+  );
   const names = ['server.mjs', ...files].flatMap((file) =>
     [...fs.readFileSync(new URL(file, root), 'utf8').matchAll(/\bAS (\w+)/g)].map((match) => [
       file,

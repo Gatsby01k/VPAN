@@ -11,6 +11,7 @@ export const siteSections = {
   'payment-fee-check': ['Fee check', 'Проверка комиссий'],
   'pix-fit-check': ['Pix check', 'Проверка Pix'],
   'provider-fit-check': ['Provider check', 'Проверка провайдеров'],
+  'crypto-fit-check': ['Crypto check', 'Проверка криптоприёма'],
 };
 
 /* Where each contact of a request can be written to: a Telegram handle or an email address. */

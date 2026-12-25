@@ -82,13 +82,13 @@
   position: relative;
   display: grid;
   grid-row: span 5;
-  grid-template-rows: subgrid;
+  grid-template: subgrid / minmax(0, 1fr);
 }
 .fit-cards article {
   position: relative;
   display: grid;
   grid-row: 1 / -1;
-  grid-template-rows: subgrid;
+  grid-template: subgrid / minmax(0, 1fr);
   align-content: start;
   padding: 58px clamp(18px, 1.9vw, 30px) clamp(12px, 1.3vw, 18px);
   isolation: isolate;
@@ -191,7 +191,7 @@
   border-color: var(--counter-thread);
   background: var(--counter-thread);
 }
-[data-fit='local-entity-required'] .fit-status::before {
+:is([data-fit='local-entity-required'], [data-fit='refused']) .fit-status::before {
   border-color: #3b2c21;
   background: linear-gradient(135deg, transparent 43%, #3b2c21 43% 57%, transparent 57%);
 }
@@ -206,6 +206,19 @@
 .fit-facts dd {
   line-height: 1.5;
   text-wrap: pretty;
+}
+/* The way to open an account, on the cards of providers the site has a partner's link for. The
+   sources keep one line across the thread, with a button above them or without. */
+.fit-cards[data-actions] > li {
+  grid-row: span 6;
+}
+.fit-cards[data-actions] .fit-sources {
+  grid-row: 6;
+}
+.fit-cards article > .btn {
+  align-self: start;
+  justify-self: start;
+  margin-top: 16px;
 }
 .fit-question {
   display: grid;
@@ -235,8 +248,13 @@
 .fit-sources li + li {
   border-top: 1px solid var(--counter-rule);
 }
-.fit-cards + p {
+.fit-cards + :is(p, div) {
   margin-top: 40px;
+}
+.fit-foot {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
 }
 button.pg-link {
   padding: 0;
@@ -309,16 +327,30 @@ button.pg-link {
   color: var(--counter-mark);
 }
 
+/* Three abreast, one long name makes all three smaller. */
+@media (min-width: 901px) {
+  .fit-cards h3 {
+    font-size: min(var(--fs-title), 3.5rem, 5.9vw);
+  }
+  .fit-cards[data-long] h3 {
+    font-size: min(var(--fs-title), 3.5rem, 3.65vw);
+  }
+}
 @media (max-width: 900px) {
   .fit-cards {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--hang);
   }
   .fit-cards > li,
-  .fit-cards article {
+  .fit-cards[data-actions] > li,
+  .fit-cards article,
+  .fit-cards[data-actions] .fit-sources {
     grid-row: auto;
     grid-template-rows: none;
     row-gap: 16px;
+  }
+  .fit-cards article > .btn {
+    margin-top: 0;
   }
   .fit-cards > li:not([data-fit='documented']) article {
     transform: none;

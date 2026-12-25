@@ -9,6 +9,8 @@ export interface Attribution {
   entry?: 'payment-atlas';
 }
 let attribution: Attribution | undefined;
+/** True from the first page of a visit until that page has been counted. */
+let arriving = false;
 export function allowsAttribution() {
   return (
     typeof window !== 'undefined' &&
@@ -72,6 +74,7 @@ export function acquisition(): Attribution {
     /* Direct entry. */
   }
   attribution = value;
+  arriving = true;
   try {
     sessionStorage.setItem(KEY, JSON.stringify({ version: 1, value }));
   } catch {
@@ -79,12 +82,39 @@ export function acquisition(): Attribution {
   }
   return value;
 }
-export function recordPage(path: string) {
+/** Counts one thing on this page, for a reader who has not asked to be left out. */
+function count(route: 'events' | 'clicks', what: Record<string, unknown>) {
   if (!allowsAttribution()) return;
-  void fetch('/api/events', {
+  void fetch('/api/' + route, {
     method: 'POST',
     keepalive: true,
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ path, attribution: acquisition() }),
+    body: JSON.stringify({ ...what, attribution: acquisition() }),
   }).catch(() => {});
+}
+export function recordPage(path: string) {
+  acquisition();
+  count('events', { path, visit: arriving || undefined });
+  arriving = false;
+}
+/* Links out of the site stay plain links. One listener counts each press on them, by the main
+   button, the middle one or a key: a partner's offer by its name and place, any other by the
+   address it leads to. */
+export function countOutbound() {
+  const press = (event: MouseEvent) => {
+    if (event.button > 1 || !(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>('a[href^="http"]');
+    if (!link || link.origin === window.location.origin) return;
+    const { partner, place } = link.dataset;
+    count('clicks', {
+      path: window.location.pathname,
+      ...(partner ? { program: partner, place } : { url: link.getAttribute('href') }),
+    });
+  };
+  document.addEventListener('click', press);
+  document.addEventListener('auxclick', press);
+  return () => {
+    document.removeEventListener('click', press);
+    document.removeEventListener('auxclick', press);
+  };
 }

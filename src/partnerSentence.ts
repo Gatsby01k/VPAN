@@ -93,6 +93,14 @@ export const answerNeeds: readonly {
   },
 ];
 
+/** The company type the quote forms file the same people under. */
+export const companyOf: Record<AnswerRole, string> = {
+  merchant: 'merchant',
+  operator: 'merchant',
+  provider: 'psp',
+  affiliate: 'affiliate',
+};
+
 /** What each side usually looks for first. */
 export const needFor: Record<AnswerRole, AnswerNeed> = {
   merchant: 'psp',

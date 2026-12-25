@@ -25,6 +25,7 @@ import { splitPage } from './pageChunks';
 const pageLoaders: { [K in keyof RoutePages]: () => Promise<{ default: RoutePages[K] }> } = {
   ConnectionEngine: () => import('./pages/ConnectionEngine'),
   Country: () => import('./pages/Country'),
+  CryptoFit: () => import('./pages/CryptoFit'),
   DealDesk: () => import('./pages/DealDesk'),
   PaymentFeeCheck: () =>
     import('./pages/PaymentFeeCheck').then(({ PaymentFeeCheck }) => ({ default: PaymentFeeCheck })),
@@ -64,6 +65,7 @@ function lazyPage<K extends keyof RoutePages>(page: K) {
 const deferredPages: RoutePages = {
   ConnectionEngine: lazyPage('ConnectionEngine'),
   Country: lazyPage('Country'),
+  CryptoFit: lazyPage('CryptoFit'),
   DealDesk: lazyPage('DealDesk'),
   PaymentFeeCheck: lazyPage('PaymentFeeCheck'),
   PaymentRfp: lazyPage('PaymentRfp'),

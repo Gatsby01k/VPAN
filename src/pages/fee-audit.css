@@ -346,6 +346,10 @@
   font: italic 440 2rem / 0.85 var(--counter-display);
   font-variant-numeric: lining-nums;
 }
+/* The columns already keep their parts apart. */
+.audit-console > .offer-line {
+  margin-top: 0;
+}
 .audit-actions {
   display: flex;
   flex-wrap: wrap;

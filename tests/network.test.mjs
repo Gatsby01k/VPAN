@@ -779,6 +779,7 @@ test('the home page counts the primary sources behind the tools from the data it
   for (const file of [
     'market-context',
     'provider-fit-evidence',
+    'crypto-fit',
     'pix-fit',
     'mozambique',
     'payment-rails',
@@ -1063,6 +1064,25 @@ test('the shared provider check is crawlable and non-Pix quote requests retain t
   assert.equal(request.verification, 'unverified');
   assert.deepEqual(desk.pixFitPipeline, { briefs: 0, collected: [] });
   assert.deepEqual(desk.providerFitPipeline, { briefs: 1, collected: [] });
+
+  // The crypto check has no market of its own, so its request names one.
+  const coins = await send(
+    f,
+    body('need', {
+      requestedService: 'psp-fit-review',
+      contact: 'crypto-applicant@example.test',
+      countries: ['brazil'],
+      capabilities: ['collections'],
+      methods: [],
+      settlementCurrencies: [],
+      message: 'Brazil · Cryptocurrency acceptance. Paid into a wallet.',
+      attribution: { entry: 'crypto-fit-check', source: 'website' },
+    }),
+  );
+  assert.equal(coins.status, 201);
+  const later = await report(f);
+  assert.ok(later.opportunities.some((item) => item.attribution.entry === 'crypto-fit-check'));
+  assert.deepEqual(later.providerFitPipeline, { briefs: 2, collected: [] });
 });
 
 test('the UPI merchant fee reads the same on the India page and in the UPI check', () => {

@@ -608,7 +608,9 @@ export function createApp({
         return reply(res, 403, { error: 'This request origin is not allowed.' });
       if (req.method === 'GET' && pathname === '/api/content')
         return reply(res, 200, growth.publicData(safeText(url.searchParams.get('article'), 100)));
-      if (req.method === 'POST' && pathname === '/api/events') {
+      // A page opened, and a link out of the site pressed.
+      if (req.method === 'POST' && (pathname === '/api/events' || pathname === '/api/clicks')) {
+        // A reader who asks not to be tracked is not counted at all, in either.
         if (req.headers.dnt === '1' || req.headers['sec-gpc'] === '1')
           return reply(res, 200, { ok: true });
         if (
@@ -616,7 +618,7 @@ export function createApp({
           /bot|crawler|spider/i.test(String(req.headers['user-agent'] || ''))
         )
           return reply(res, 200, { ok: true });
-        const ip = req.socket.remoteAddress || 'unknown';
+        const ip = address();
         const record = eventAttempts.get(ip) || { count: 0, until: Date.now() + 60000 };
         if (Date.now() > record.until) {
           record.count = 0;
@@ -630,7 +632,23 @@ export function createApp({
         if (record.count > 90) return reply(res, 429, { error: 'Too many events' });
         durableLimit('events', ip, 90, 60000);
         const body = await jsonBody(req);
-        growth.view(safeText(body.path, 180), cleanAttribution(body.attribution));
+        const attribution = cleanAttribution(body.attribution);
+        if (pathname === '/api/clicks')
+          growth.click(
+            {
+              path: safeText(body.path, 180),
+              url: safeText(body.url, 500),
+              program: safeText(body.program, 40),
+              place: safeText(body.place, 40),
+            },
+            attribution,
+          );
+        else {
+          growth.view(safeText(body.path, 180), attribution);
+          // The first page of a visit names the partner whose link opened it.
+          const partner = body.visit === true && desk.commercial.partnerCode(attribution.ref);
+          if (partner) growth.referral(partner);
+        }
         return reply(res, 200, { ok: true });
       }
       if (req.method === 'POST' && pathname === '/api/apply') {
@@ -753,8 +771,13 @@ export function createApp({
             .all();
           return reply(res, 200, { items });
         }
-        if (req.method === 'GET' && pathname === '/api/admin/growth')
-          return reply(res, 200, growth.report());
+        if (req.method === 'GET' && pathname === '/api/admin/growth') {
+          const days = Number(url.searchParams.get('days'));
+          return reply(res, 200, {
+            ...growth.report(),
+            traffic: growth.traffic([7, 30, 90].includes(days) ? days : 30),
+          });
+        }
         if (req.method === 'POST' && pathname === '/api/admin/growth/run') {
           // Return immediately; the durable run and its outcome appear in the operations report.
           void growth.run(true);

@@ -4,6 +4,7 @@ import App from './App';
 import type { GrowthData } from './growth';
 import ConnectionEngine from './pages/ConnectionEngine';
 import Country from './pages/Country';
+import CryptoFit from './pages/CryptoFit';
 import DealDesk from './pages/DealDesk';
 import { PaymentFeeCheck } from './pages/PaymentFeeCheck';
 import { PaymentRfp } from './pages/PaymentRfp';
@@ -17,6 +18,7 @@ import Tools from './pages/Tools';
 const routePages = {
   ConnectionEngine,
   Country,
+  CryptoFit,
   DealDesk,
   PaymentFeeCheck,
   PaymentRfp,

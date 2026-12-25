@@ -29,7 +29,7 @@ import { createReel, type Lettering } from './reel.ts';
 import { createStrip, type Strip, type StripCopies, type StripShot } from './strip.ts';
 import { createRoulette, shortWay, type Pearl } from './roulette.ts';
 import { coverSheets, type Spot } from './tear.ts';
-import { passageAt } from './timing.ts';
+import { coverAt, passageAt } from './timing.ts';
 import { createTunnel } from './tunnel.ts';
 import { createWheel, pocketAngle, wheel as wheelShape } from './wheel.ts';
 
@@ -38,6 +38,9 @@ import { createWheel, pocketAngle, wheel as wheelShape } from './wheel.ts';
    unit is one CSS pixel at the depth of the page itself. */
 
 export type Box = { left: number; top: number; width: number; height: number };
+/** The cover. With a long receipt on it: how tall it stood before, and how far its drawing has stayed
+    behind the page (`coverAt`). */
+export type Cover = Box & { rest?: number; late?: number };
 export type Shot = {
   /** The window, in CSS pixels. */
   width: number;
@@ -48,7 +51,7 @@ export type Shot = {
   dt: number;
   /** The pointer in the window, or nothing. */
   hand: Spot | null;
-  cover: Box | null;
+  cover: Cover | null;
   /** The line under the reply field, and the button at its end. */
   field?: Box | null;
   /** How tight the cord is pulled: 1 while the reader writes the reply address. */
@@ -182,12 +185,12 @@ export async function createStage(canvas: HTMLCanvasElement, kit: StageKit) {
   };
 
   /** The group on the cover: the boy, the wheel and the cord stand together. */
-  function coverGroup(shot: Shot, { left, top, width, height }: Box) {
+  function coverGroup(shot: Shot, { left, top, width, height, rest = height, late = 0 }: Cover) {
     const { width: W, height: H } = shot;
-    const S = shot.tall ? width / 390 : Math.min(width / 1440, height / 900);
+    const S = shot.tall ? width / 390 : Math.min(width / 1440, rest / 900);
     // On a wide page it stands on the cover's foot and keeps to the tear's lowest corner.
     const gx = left + (shot.tall ? 0 : width * 0.522 - corner * S);
-    const gy = top + (shot.tall ? 0 : height - 900 * S);
+    const gy = top + (shot.tall ? 0 : late + rest - 900 * S);
     return {
       S,
       plan: shot.tall ? tall : wide,
@@ -204,7 +207,7 @@ export async function createStage(canvas: HTMLCanvasElement, kit: StageKit) {
     z,
   ];
 
-  function coverPose(shot: Shot, box: Box): Pose {
+  function coverPose(shot: Shot, box: Cover): Pose {
     const { plan, S, gx, gy } = coverGroup(shot, box);
     const { x, y, r, normal } = plan.wheel;
     return {
@@ -273,14 +276,14 @@ export async function createStage(canvas: HTMLCanvasElement, kit: StageKit) {
     gl.disable(gl.DEPTH_TEST);
   }
 
-  function drawCloth(shot: Shot, box: Box) {
-    const { width, height, left, top } = box;
+  function drawCloth(shot: Shot, box: Cover) {
+    const { width, height, left, top, rest, late = 0 } = box;
     const { dt, hand } = shot;
     const { S, gx, gy } = coverGroup(shot, box);
-    const key = `${width}x${height}${shot.tall}`;
+    const key = `${width}x${height}x${rest}${shot.tall}`;
     if (hung !== key) {
       hung = key;
-      cloth.hang(coverSheets(width, height, shot.tall), S * (shot.tall ? 0.72 : 1));
+      cloth.hang(coverSheets(width, height, shot.tall, rest), S * (shot.tall ? 0.72 : 1));
     }
     // The hand presses the cloth where it moves.
     if (hand) {
@@ -292,7 +295,7 @@ export async function createStage(canvas: HTMLCanvasElement, kit: StageKit) {
     } else touch.press = damp(touch.press, 0, 3, dt);
     cloth.body([shot.width, shot.height], {
       origin: [left, top],
-      shift: [gx - left - 60 * S, gy - top + (shot.tall ? 172 : 40) * S],
+      shift: [gx - left - 60 * S, gy - late - top + (shot.tall ? 172 : 40) * S],
       dry: 1e5,
       touch: [touch.x, touch.y, 210 * S, touch.press],
       time: shot.time,
@@ -300,7 +303,7 @@ export async function createStage(canvas: HTMLCanvasElement, kit: StageKit) {
     });
   }
 
-  function drawBoy(view: View, shot: Shot, box: Box, shadow: number) {
+  function drawBoy(view: View, shot: Shot, box: Cover, shadow: number) {
     const { time, dt, hand } = shot;
     const { plan, S, at } = coverGroup(shot, box);
     const { boy: b, wheel: w } = plan;
@@ -343,7 +346,7 @@ export async function createStage(canvas: HTMLCanvasElement, kit: StageKit) {
   }
 
   /** The cord leaves his hand, dives through an eyelet in the paper and comes up under the reply. */
-  function drawCoverCord(view: View, shot: Shot, box: Box) {
+  function drawCoverCord(view: View, shot: Shot, box: Cover) {
     const { plan, S, at } = coverGroup(shot, box);
     const { boy: b } = plan;
     const [ex, ey] = plan.eyelet;
@@ -540,8 +543,9 @@ export async function createStage(canvas: HTMLCanvasElement, kit: StageKit) {
       const inTunnel = !!passage && passageAt(passage.progress, W, H).inside;
       if (!inTunnel) {
         const onCover = !!cover && cover.top + cover.height > 0;
-        grip.place(onCover && cover.top > -0.2 * H ? coverPose(shot, cover) : null);
-        const leaving = cover ? clamp(-cover.top / cover.height) : 1;
+        const near = onCover && cover.top + (cover.late ?? 0) > -0.2 * H;
+        grip.place(near ? coverPose(shot, cover) : null);
+        const leaving = cover ? coverAt(cover, cover.rest).leaving : 1;
         const arrived = shot.tall
           ? dial
             ? ramp(H * 0.9, H * 0.1, dial.top)

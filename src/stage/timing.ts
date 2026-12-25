@@ -3,6 +3,19 @@ import { between, clamp, easeInOut, mix, ramp } from './math.ts';
 /* When things happen as the page moves. The projector moves the text by these numbers and the stage
    moves the picture by the same ones, so the two never disagree. */
 
+/** The cover, which stood `rest` high until a long receipt made its paper longer at the foot; the
+    reader was `from` into it then. The drawing keeps its place on the page, and as the reader goes on
+    it waits in the window for the new foot, so the wheel leaves under the paper and not across the
+    words on it. */
+export function coverAt({ top, height }: { top: number; height: number }, rest = height, from = 0) {
+  return {
+    /** How far the drawing has stayed behind the page. */
+    late: clamp(-top - from, 0, height - rest),
+    /** How far the cover is gone: 1 when its foot leaves the window. */
+    leaving: clamp(1 - (top + height) / rest),
+  };
+}
+
 /** The dial: how far the reader has turned it, resting on every market for a while. */
 export const marketsOnDial = 15;
 export function dialAt(progress: number) {

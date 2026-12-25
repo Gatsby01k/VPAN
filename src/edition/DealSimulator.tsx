@@ -12,6 +12,7 @@ import {
   statement,
 } from '../deal';
 import { plain } from '../wording';
+import { PartnerOffer } from './PartnerOffer';
 import { TornEdges } from './TornEdges';
 import './deal.css';
 
@@ -534,6 +535,7 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
           </figcaption>
         </figure>
       </div>
+      <PartnerOffer place="deal" needs={['tracking', 'cards']} />
     </section>
   );
 }

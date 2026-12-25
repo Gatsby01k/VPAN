@@ -32,6 +32,9 @@ import './desk.css';
 const CommercialDesk = lazy(() =>
   import('../components/CommercialDesk').then((m) => ({ default: m.CommercialDesk })),
 );
+const TrafficDesk = lazy(() =>
+  import('../components/TrafficDesk').then((m) => ({ default: m.TrafficDesk })),
+);
 
 const emptyReport = {
   commercial: {} as Row,
@@ -97,8 +100,8 @@ export default function DealDesk() {
     return () => clearTimeout(timer);
   }, [message]);
 
-  const request = async (path = '', method = 'GET', body?: unknown, auth = token) => {
-    const response = await fetch('/api/admin/desk' + path, {
+  const ask = async (address: string, method = 'GET', body?: unknown, auth = token) => {
+    const response = await fetch(address, {
       method,
       headers: {
         Authorization: 'Bearer ' + auth,
@@ -111,6 +114,8 @@ export default function DealDesk() {
     if (!response.ok) throw new Error(data.error || t('It was not saved.', 'Не сохранилось.'));
     return data;
   };
+  const request = (path = '', method?: string, body?: unknown, auth?: string) =>
+    ask('/api/admin/desk' + path, method, body, auth);
   const load = async (auth = token) => {
     latest.current = await request('', 'GET', undefined, auth);
     setReport(latest.current);
@@ -266,6 +271,7 @@ export default function DealDesk() {
   const stuck = notifications.failed > 0;
   const sections: [id: string, name: string, count?: number][] = [
     ['overview', t('Overview', 'Обзор')],
+    ['traffic', t('Traffic', 'Посещаемость')],
     ['opportunities', t('Requests', 'Заявки'), report.opportunities.length],
     ['introductions', t('Introductions', 'Знакомства'), report.introductions.length],
     ['agreements', t('Agreements', 'Соглашения'), report.agreements.length],
@@ -275,9 +281,10 @@ export default function DealDesk() {
     ['companies', t('Companies', 'Компании'), report.companies.length],
     ['notifications', t('Alerts', 'Уведомления')],
   ];
+  const waiting = <p role="status">{t('Loading…', 'Загружаем…')}</p>;
   const commercial = ['overview', 'affiliates', 'acquisition', 'agreements'].includes(tab) &&
     report.commercial.funnel && (
-      <Suspense fallback={<p role="status">{t('Loading…', 'Загружаем…')}</p>}>
+      <Suspense fallback={waiting}>
         <CommercialDesk
           section={tab}
           data={report.commercial}
@@ -328,6 +335,17 @@ export default function DealDesk() {
             {stuck ? t('See which', 'Посмотреть') : t('Set up', 'Настроить')}
           </button>
         </p>
+      )}
+
+      {tab === 'traffic' && (
+        <Suspense fallback={waiting}>
+          <TrafficDesk
+            load={(days) => ask('/api/admin/growth?days=' + days)}
+            fail={fail}
+            refreshed={report}
+            affiliates={report.commercial.affiliates ?? []}
+          />
+        </Suspense>
       )}
 
       {tab === 'opportunities' && (
