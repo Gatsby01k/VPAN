@@ -10,21 +10,6 @@ export const attribute = { position: 0, normal: 1, uv: 2 } as const;
 /** Gives the page a chance to answer the reader between two heavy steps. */
 export const breathe = (ms = 0) => new Promise<void>((done) => setTimeout(done, ms));
 
-/** A drawing decoded away from the page's own thread, just as the card wants it. */
-export async function loadPicture(url: string): Promise<ImageBitmap | HTMLImageElement> {
-  try {
-    const drawing = await (await fetch(url)).blob();
-    return await createImageBitmap(drawing, { premultiplyAlpha: 'premultiply' });
-  } catch {
-    // An older browser decodes it like any other picture of the page.
-    const picture = new Image();
-    picture.decoding = 'async';
-    picture.src = url;
-    await picture.decode();
-    return picture;
-  }
-}
-
 function compile(gl: Gl, type: number, source: string) {
   const shader = gl.createShader(type)!;
   gl.shaderSource(shader, source);
@@ -155,18 +140,25 @@ export function createMesh(gl: Gl, geometry: Geometry) {
   };
 }
 
-type TextureOptions = { repeat?: boolean | 'mirror'; mipmaps?: boolean; premultiply?: boolean };
+type TextureOptions = {
+  repeat?: boolean | 'mirror';
+  mipmaps?: boolean;
+  premultiply?: boolean;
+  /** Only the ink is kept, a quarter of the memory: for lettering that takes its colour later. */
+  ink?: boolean;
+};
 export function createTexture(
   gl: Gl,
   source: TexImageSource,
-  { repeat = false, mipmaps = true, premultiply = true }: TextureOptions = {},
+  { repeat = false, mipmaps = true, premultiply = true, ink = false }: TextureOptions = {},
 ) {
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   // Pictures read from their top left corner, like the page they come from.
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premultiply);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
+  const [kept, given] = ink ? [gl.R8, gl.RED] : [gl.RGBA8, gl.RGBA];
+  gl.texImage2D(gl.TEXTURE_2D, 0, kept, given, gl.UNSIGNED_BYTE, source);
   if ('close' in source) source.close();
   const wrap = repeat === 'mirror' ? gl.MIRRORED_REPEAT : repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE;
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);

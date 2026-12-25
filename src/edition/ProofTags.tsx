@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { Arrow } from '../components/Ink';
 import { NLink as Link } from '../components/NetworkLayout';
 import { useLocale } from '../locale';
 import { countries, label, paymentMethodLabel, type Language } from '../network';
@@ -79,7 +79,7 @@ export function CheckTags({
                 </p>
                 <Link to={check.path + (entity === 'local' ? '?entity=local' : '')}>
                   {t('Open the check', 'Открыть разбор')}
-                  <ArrowUpRight size={18} aria-hidden="true" />
+                  <Arrow />
                 </Link>
               </footer>
             </article>

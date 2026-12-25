@@ -215,12 +215,9 @@
   margin: 0;
   color: #f0e3cf;
 }
-.route-market-check summary {
-  align-content: center;
-  min-height: 44px;
+.route-market-check > summary {
   color: #ff9abe;
-  font-weight: 650;
-  cursor: pointer;
+  font-size: var(--fs-body);
 }
 .route-market-check p {
   max-width: 40em;
@@ -231,22 +228,6 @@
   flex-wrap: wrap;
   gap: 8px 22px;
   align-items: center;
-}
-.route-profile,
-.route-small-link {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  min-height: 44px;
-  font: 650 var(--fs-body) / 1.4 var(--counter-sans);
-  text-decoration: underline 1px var(--counter-thread);
-  text-underline-offset: 0.3em;
-}
-.route-result :is(.route-profile, .route-small-link) {
-  color: #f8efe1;
-}
-.route-result :is(.route-profile, .route-small-link):hover {
-  color: #ff9abe;
 }
 @media (max-width: 960px) {
   .route-console {

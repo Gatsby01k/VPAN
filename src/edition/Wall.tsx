@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Sign } from '../components/Ink';
 import { useLocale } from '../locale';
 import type { Can } from '../stage/spray';
 import type { LivingPlate } from '../stage/plate';
@@ -129,8 +130,14 @@ export function Wall() {
             />
           ))}
         </div>
-        <button type="button" className="btn btn-quiet" onClick={() => void save()}>
-          {t('Save the picture', 'Сохранить картинку')}
+        <button
+          type="button"
+          className="btn btn-quiet"
+          aria-label={t('Save the picture', 'Сохранить картинку')}
+          onClick={() => void save()}
+        >
+          <Sign name="download" />
+          {t('Save', 'Сохранить')}
         </button>
         {used && (
           <button type="button" className="wall-wipe" onClick={() => can.current?.wipe()}>

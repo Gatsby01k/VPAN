@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, LogOut, RefreshCw, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { Arrow, Sign } from '../components/Ink';
 import {
   agreementLabel,
   agreementTitle,
@@ -232,7 +232,7 @@ export default function DealDesk() {
         <p data-bad={message.bad}>
           {message.text}
           <button aria-label={t('Close', 'Закрыть')} onClick={() => setMessage(null)}>
-            <X size={18} aria-hidden="true" />
+            <Sign name="close" />
           </button>
         </p>
       )}
@@ -300,11 +300,11 @@ export default function DealDesk() {
             void perform(async () => {}, t('Everything is up to date.', 'Всё обновлено.'))
           }
         >
-          <RefreshCw size={16} aria-hidden="true" />
+          <Sign name="turn" />
           {t('Refresh', 'Обновить')}
         </button>
         <button className="desk-link" onClick={lock}>
-          <LogOut size={16} aria-hidden="true" />
+          <Sign name="leave" />
           {t('Lock', 'Запереть')}
         </button>
       </header>
@@ -756,7 +756,7 @@ export default function DealDesk() {
                   <>
                     <a className="btn" href={telegramLink.url} target="_blank" rel="noreferrer">
                       {t('Open the bot', 'Открыть бота')}
-                      <ArrowUpRight size={16} aria-hidden="true" />
+                      <Arrow way="out" />
                     </a>
                     <button
                       className="btn btn-quiet"

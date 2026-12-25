@@ -1,0 +1,89 @@
+/* The signs of Ink.tsx: arrows, icons and the marks of the six tools. */
+.ink {
+  flex: none;
+  inline-size: var(--sign, 17px);
+  block-size: var(--sign, 17px);
+  overflow: visible;
+  fill: currentColor;
+}
+.ink-arrow {
+  transform: rotate(var(--turn, 0deg));
+}
+.ink-arrow[data-way='down'] {
+  --turn: 90deg;
+}
+.ink-arrow[data-way='up'] {
+  --turn: -90deg;
+}
+.ink-arrow[data-way='back'] {
+  --turn: 180deg;
+}
+.ink-arrow[data-way='out'] {
+  --turn: -45deg;
+}
+/* A link whose words may take two lines is set as text: the arrow turns the line with the last word. */
+a:has(> .ink-last) {
+  display: inline-block;
+}
+.ink-last {
+  white-space: nowrap;
+}
+.ink-last > .ink {
+  display: inline-block;
+  margin-left: 7px;
+  vertical-align: -0.2em;
+}
+/* Under the pointer the shaft is pulled longer from its tail, and the head goes with it. */
+.ink-arrow path {
+  transition: transform 0.45s var(--counter-tension);
+}
+.ink-arrow path:first-child {
+  transform-origin: 1.8px 12px;
+}
+:is(a, button, summary):is(:hover, :focus-visible) .ink-arrow path:first-child {
+  transform: scaleX(1.26);
+}
+:is(a, button, summary):is(:hover, :focus-visible) .ink-arrow path:last-child {
+  transform: translateX(4.7px);
+}
+/* The plus of an open disclosure lays its upright down and reads as a minus. */
+.ink-plus path {
+  transform-origin: 12px 12px;
+  transition: transform 0.45s var(--counter-tension);
+}
+[open] > summary .ink-plus path:first-child {
+  transform: rotate(90deg);
+}
+.tool-sign {
+  --tool-thread: var(--counter-thread);
+  flex: none;
+  overflow: visible;
+  transition: transform 0.5s var(--counter-tension);
+}
+a:is(:hover, :focus-visible) > .tool-sign {
+  transform: rotate(-8deg) scale(1.06);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* A tick is drawn when it appears, not switched on. */
+  .ink[data-sign='check'] {
+    animation: ink-drawn 0.38s var(--counter-tension);
+  }
+}
+@keyframes ink-drawn {
+  from {
+    clip-path: inset(-10% 100% -10% -10%);
+  }
+  to {
+    clip-path: inset(-10%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink path,
+  .tool-sign {
+    transition: none;
+  }
+  :is(a, button, summary) .ink-arrow path,
+  a > .tool-sign {
+    transform: none !important;
+  }
+}

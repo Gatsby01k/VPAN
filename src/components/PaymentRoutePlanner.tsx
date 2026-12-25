@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowDown, ArrowRight, ArrowUpRight, Download } from 'lucide-react';
+import { Arrow, Plus, Sign } from './Ink';
 import marketContext from '../../shared/market-context.json';
 import { label, countries, regions, paymentMethodLabel, providerFitLink } from '../network';
 import { paymentRfpPath, rfpFlows } from '../paymentRfp';
@@ -248,36 +248,35 @@ export function PaymentRoutePlanner() {
                 </li>
               ))}
             </ol>
-            <details className="route-market-check">
-              <summary>{t('What to verify in this market', 'Что уточнить на этом рынке')}</summary>
+            <details className="unfold route-market-check">
+              <summary>
+                <Plus />
+                {t('What to verify in this market', 'Что уточнить на этом рынке')}
+              </summary>
               <p>{focus}</p>
             </details>
             <div className="route-result-actions">
               {preview ? (
-                <button
-                  className="btn route-primary"
-                  type="button"
-                  onClick={() => setRoute(examples[0])}
-                >
+                <button className="btn" type="button" onClick={() => setRoute(examples[0])}>
                   {t('Try this route', 'Попробовать этот маршрут')}
-                  <ArrowRight aria-hidden="true" size={17} />
+                  <Arrow />
                 </button>
               ) : (
                 <>
                   <a
-                    className="btn route-primary"
+                    className="btn"
                     href={`data:text/plain;charset=utf-8,${encodeURIComponent(plain(worksheet))}`}
                     download={`vladdos-route-${destination.id}-${language}.txt`}
                   >
-                    {t('Download my plan', 'Скачать мой план')}{' '}
-                    <Download aria-hidden="true" size={16} />
+                    <Sign name="download" />
+                    {t('Download my plan', 'Скачать мой план')}
                   </a>
-                  <NLink className="route-small-link" to={`${paymentRfpPath}?${rfp}`}>
+                  <NLink className="pg-link" to={`${paymentRfpPath}?${rfp}`}>
                     {t('Compare PSP proposals', 'Сравнить предложения PSP')}
                   </NLink>
                   {route.flow === 'collections' && (
                     <NLink
-                      className="route-small-link"
+                      className="pg-link"
                       to={providerFitLink(destination.id, result.method || undefined)}
                       animate={false}
                     >
@@ -286,11 +285,11 @@ export function PaymentRoutePlanner() {
                   )}
                 </>
               )}
-              <NLink className="route-profile" to={profile}>
+              <NLink className="pg-link" to={profile}>
                 {destination.id === 'mozambique'
                   ? t('Compare providers and sources', 'Сравнить провайдеров и источники')
-                  : t('Market profile and sources', 'Профиль рынка и источники')}{' '}
-                <ArrowUpRight aria-hidden="true" size={15} />
+                  : t('Market profile and sources', 'Профиль рынка и источники')}
+                <Arrow />
               </NLink>
             </div>
           </div>
@@ -306,19 +305,19 @@ export function PaymentRoutePlanner() {
             </p>
           </div>
           {preview ? (
-            <NLink className="route-small-link" to="/network#commercial-model">
+            <NLink className="pg-link" to="/network#commercial-model">
               {t('How paid sourcing works', 'Как устроен платный подбор')}
             </NLink>
           ) : (
             <button
-              className="btn route-primary"
+              className="btn"
               type="button"
               aria-expanded={quoteOpen}
               aria-controls="route-quote"
               onClick={openQuote}
             >
-              {t('Get a shortlist quote', 'Узнать стоимость подбора')}{' '}
-              <ArrowDown aria-hidden="true" size={16} />
+              {t('Get a shortlist quote', 'Узнать стоимость подбора')}
+              <Arrow way="down" />
             </button>
           )}
         </div>

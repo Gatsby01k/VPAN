@@ -1,7 +1,6 @@
 import { Suspense, useEffect, useState, type CSSProperties, type Ref } from 'react';
 import { preload } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
 import { useLocale } from '../locale';
 import { useGrowth } from '../growth';
 import { PartnerMessage, type DraftHandle } from '../components/PartnerMessage';

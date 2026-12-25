@@ -1,4 +1,4 @@
-import { SignatureArrow } from '../components/ConnectionProtocol';
+import { Arrow } from '../components/Ink';
 import { NLink as Link } from '../components/NetworkLayout';
 import { useLocale } from '../locale';
 import { Kept } from './Kept';
@@ -37,7 +37,7 @@ export function NextSteps({
               <span>
                 <Kept>{text}</Kept>
               </span>
-              <SignatureArrow />
+              <Arrow />
             </Link>
           </li>
         ))}

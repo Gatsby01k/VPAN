@@ -1,3 +1,29 @@
+/* The colours of the sheet and the cloth, the page's measures and the two faces. */
+:root {
+  --counter-ink: #0b0b09;
+  --counter-paper: #f4ead9;
+  --counter-ivory: #fff8eb;
+  --counter-thread: #ff006d;
+  --counter-mark: #a00045;
+  /* Dark enough to set small type on the paper (5:1). */
+  --counter-gold: #8a5616;
+  --counter-brass: #cf9a55;
+  --counter-rule: #2b1c1140;
+  --counter-dim: #5b4a39;
+  --counter-gutter: clamp(20px, 4.6vw, 86px);
+  --counter-span: min(100% - var(--counter-gutter) * 2, 1512px);
+  --counter-display: 'Bodoni Moda', 'Cormorant', 'Bodoni Stand-in', Georgia, serif;
+  --counter-sans:
+    'Manrope Variable', 'Manrope Stand-in', 'Manrope Stand-in Android', Arial, sans-serif;
+  --counter-meta: var(--counter-sans);
+  --counter-tension: cubic-bezier(0.22, 1, 0.36, 1);
+  --counter-response: 180ms;
+  --counter-stitch: 340ms;
+}
+:lang(ru) {
+  --counter-display: 'Cormorant', 'Bodoni Moda', 'Cormorant Stand-in', Georgia, serif;
+}
+
 /* One type scale for the whole site. Every size in the stylesheets is one of these five:
    display (page and cover headlines), title (section headings), heading (cards, steps,
    leads), body (reading text, fields, buttons) and small (labels and notes, never below
@@ -30,6 +56,26 @@ body {
   font-size: var(--fs-body);
 }
 
+/* Everything that answers the pointer changes colour over the same moment. Weighs nothing, so a
+   part that moves in its own way says so in one word. */
+:where(a, button, summary) {
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    border-color 0.2s,
+    text-decoration-thickness 0.2s;
+}
+/* Words that lead somewhere are underlined with the thread, which is pulled thicker under the
+   pointer. A rule only says whether a link has the line: text-decoration-line. */
+:where(a, button) {
+  text-decoration-color: var(--counter-thread);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+:where(a, button):where(:hover, :focus-visible) {
+  text-decoration-thickness: 2px;
+}
+
 /* One button in two weights, and one chip for choosing. The page rules only place them; how
    they look is decided here. A dark surface turns them over with three variables. */
 .btn,
@@ -40,7 +86,7 @@ body {
   border: 1px solid;
   border-radius: 0;
   font-family: var(--counter-sans);
-  text-decoration: none;
+  text-decoration-line: none;
   cursor: pointer;
   transition:
     background-color 0.2s,
@@ -72,6 +118,42 @@ body {
 .btn:active:not(:disabled) {
   transform: translateY(1px);
 }
+/* Under the pointer a running stitch goes round the inside of the button, as on a sewn label. Each
+   tile carries half a gap at both ends, so four edges of whole stitches meet cleanly in a corner. */
+@property --sewn {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --sewn-from {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: -78deg;
+}
+.btn {
+  position: relative;
+}
+.btn::after {
+  --thread: var(--btn-stitch, #ff3d8b);
+  --across: linear-gradient(90deg, transparent 21%, var(--thread) 0 79%, transparent 0);
+  --down: linear-gradient(transparent 21%, var(--thread) 0 79%, transparent 0);
+  --sewn: 0deg;
+  --sewn-from: -78deg;
+  content: '';
+  position: absolute;
+  inset: 4px;
+  background:
+    var(--across) 0 0 / 11px 1.5px round no-repeat,
+    var(--across) 0 100% / 11px 1.5px round no-repeat,
+    var(--down) 0 0 / 1.5px 11px no-repeat round,
+    var(--down) 100% 0 / 1.5px 11px no-repeat round;
+  mask: conic-gradient(from var(--sewn-from), #000 var(--sewn), transparent 0);
+  pointer-events: none;
+  transition: --sewn 0.65s var(--counter-tension);
+}
+.btn:is(:hover, :focus-visible):not(:disabled, [aria-disabled='true'])::after {
+  --sewn: 360deg;
+}
 .chip {
   min-height: 44px;
   padding: 0 14px;
@@ -97,14 +179,97 @@ body {
   opacity: 0.55;
   cursor: not-allowed;
 }
+/* Not ready yet: only the outline of a button. It fills with colour once there is something to send. */
+.btn:disabled:not([aria-busy='true']) {
+  border-color: currentColor;
+  background: transparent;
+  color: var(--btn-quiet, var(--counter-ink));
+}
+/* At work: a few stitches run round and round until the answer comes. */
+.btn[aria-busy='true'] {
+  opacity: 1;
+  cursor: progress;
+}
+.btn[aria-busy='true']::after {
+  --thread: var(--counter-ivory);
+  --sewn: 110deg;
+  animation: sewing 1.3s linear infinite;
+}
+@keyframes sewing {
+  to {
+    --sewn-from: 282deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn[aria-busy='true']::after {
+    --sewn: 360deg;
+    animation: none;
+  }
+}
 :is(.btn, .chip):focus-visible {
   outline: 2px solid var(--counter-thread);
   outline-offset: 3px;
 }
-:is(.future-scene, .route-result, .ink-ticket, .thread-cloth, .menu-sheet) {
+/* On the cloth a button is turned over: ivory under the pointer and sewn in crimson. On a sheet of
+   paper lying on the cloth it is turned back. */
+:where(
+  .cloth,
+  .window,
+  .dial,
+  .wall,
+  .pg-cloth,
+  .pg-country,
+  .pg-cover-plain,
+  .future-scene,
+  .route-result,
+  .thread-cloth,
+  .menu-sheet
+) {
   --btn-hover: var(--counter-ivory);
   --btn-hover-text: var(--counter-ink);
   --btn-quiet: var(--counter-ivory);
+  --btn-stitch: var(--counter-mark);
+  --link-hover: #ff8fbd;
+}
+:where(.sheet) {
+  --btn-hover: var(--counter-ink);
+  --btn-hover-text: var(--counter-ivory);
+  --btn-quiet: var(--counter-ink);
+  --btn-stitch: #ff3d8b;
+  --link-hover: var(--counter-mark);
+}
+
+/* A disclosure: a plus that lays down into a minus, and what it holds unrolls under it. */
+.unfold > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  color: var(--counter-mark);
+  font: 700 var(--fs-small) / 1.25 var(--counter-sans);
+  list-style: none;
+  cursor: pointer;
+}
+.unfold > summary::-webkit-details-marker {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) and selector(::details-content) {
+    .unfold {
+      interpolate-size: allow-keywords;
+    }
+    .unfold::details-content {
+      block-size: 0;
+      overflow: clip;
+      overflow-clip-margin: 6px;
+      transition:
+        block-size 0.42s var(--counter-tension),
+        content-visibility 0.42s allow-discrete;
+    }
+    .unfold[open]::details-content {
+      block-size: auto;
+    }
+  }
 }
 
 /* Said when a page's scripts did not start: under the fixed header, above the page's own words. */

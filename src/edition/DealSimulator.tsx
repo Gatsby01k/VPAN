@@ -1,13 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import {
-  ArrowUpRight,
-  Check,
-  Download,
-  LockKeyhole,
-  LockKeyholeOpen,
-  RotateCcw,
-  Printer,
-} from 'lucide-react';
+import { Plus, Sign } from '../components/Ink';
 import { useLocale } from '../locale';
 import { NLink } from '../components/NetworkLayout';
 import {
@@ -334,7 +326,7 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
                 onChange={(e) => setGates({ ...gates, [key]: e.target.checked })}
               />
               <span>
-                <Check size={15} strokeWidth={3} aria-hidden="true" />
+                <Sign name="check" />
               </span>
               {labels[key]}
             </label>
@@ -347,7 +339,7 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
           </strong>
         </div>
         <button type="button" className="deal-reset" onClick={reset}>
-          <RotateCcw size={14} />
+          <Sign name="turn" />
           {t('Reset example', 'Сбросить пример')}
         </button>
       </div>
@@ -403,13 +395,13 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
               {result &&
                 (blocked ? (
                   <>
-                    <LockKeyhole size={15} />
+                    <Sign name="lock" />
                     {t('Missing conditions — ', 'Не выполнены условия — ')}
                     {blocked}
                   </>
                 ) : (
                   <>
-                    <LockKeyholeOpen size={15} />
+                    <Sign name="open" />
                     {t(
                       'All four conditions met. No funds move in this simulation.',
                       'Все условия выполнены. Симулятор не переводит деньги.',
@@ -426,20 +418,21 @@ export function DealSimulator({ addDraft }: { addDraft: (line: string) => boolea
             disabled={!result}
             onClick={() => setFailed(!addDraft(question))}
           >
-            {t('Add terms to draft', 'Добавить условия в черновик')} <ArrowUpRight size={18} />
+            <Plus />
+            {t('Add terms to draft', 'Добавить условия в черновик')}
           </button>
           {result && (
             <a
               href={'data:text/plain;charset=utf-8,' + encodeURIComponent(plain(summary))}
               download={'vladdos-example-' + language + '.txt'}
             >
-              <Download size={16} />
+              <Sign name="download" />
               {t('Save breakdown', 'Скачать расчёт')}
             </a>
           )}
           {result && (
             <button type="button" className="deal-print" onClick={printStatement}>
-              <Printer size={16} aria-hidden="true" />
+              <Sign name="print" />
               {t('Print', 'Печать')}
             </button>
           )}

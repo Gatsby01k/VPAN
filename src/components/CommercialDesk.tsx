@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, Copy, Download } from 'lucide-react';
+import { Arrow, Plus, Sign } from './Ink';
 import {
   agreementLabel,
   agreementTitle,
@@ -200,7 +200,7 @@ export function CommercialDesk({
   const source = (url: string, text: string) => (
     <a className="desk-link" href={url} target="_blank" rel="noopener noreferrer">
       {text}
-      <ArrowUpRight size={16} aria-hidden="true" />
+      <Arrow way="out" />
     </a>
   );
   return (
@@ -397,8 +397,11 @@ export function CommercialDesk({
             </section>
           </div>
           <div className="desk-forms">
-            <details className="desk-form">
-              <summary>{t('History', 'История действий')}</summary>
+            <details className="unfold desk-form">
+              <summary>
+                <Plus />
+                {t('History', 'История действий')}
+              </summary>
               <ol className="desk-history">
                 {data.events.map((event: Row) => (
                   <li key={event.id}>
@@ -410,7 +413,7 @@ export function CommercialDesk({
               </ol>
             </details>
             <button className="desk-link" onClick={exportData}>
-              <Download size={16} aria-hidden="true" />
+              <Sign name="download" />
               {t('Download all records', 'Скачать все записи')}
             </button>
           </div>
@@ -445,7 +448,7 @@ export function CommercialDesk({
                         .catch(() => setCopied('error'));
                     }}
                   >
-                    <Copy size={16} aria-hidden="true" />
+                    <Sign name="copy" />
                     {copied === a.id ? t('Copied', 'Скопировано') : `vladdos.com/?ref=${a.code}`}
                   </button>
                 </article>
@@ -1041,7 +1044,7 @@ export function CommercialDesk({
                                       .catch(() => setCopied('error'));
                                   }}
                                 >
-                                  <Copy size={16} aria-hidden="true" />
+                                  <Sign name="copy" />
                                   {copied === d.id
                                     ? t('Copied', 'Скопировано')
                                     : t('Copy the text', 'Скопировать текст')}
@@ -1240,8 +1243,11 @@ export function CommercialDesk({
               action={t('Save the company', 'Сохранить компанию')}
               onSubmit={(v) => save('prospects', v)}
             />
-            <details className="desk-form">
-              <summary>{t('Starting list of companies', 'Стартовый список компаний')}</summary>
+            <details className="unfold desk-form">
+              <summary>
+                <Plus />
+                {t('Starting list of companies', 'Стартовый список компаний')}
+              </summary>
               <p className="desk-lead">
                 {t(
                   'From public pages read on 10 November 2026. We have not written to them, and they are not our partners.',
@@ -1270,8 +1276,9 @@ export function CommercialDesk({
                 })}
               </ul>
             </details>
-            <details className="desk-form">
+            <details className="unfold desk-form">
               <summary>
+                <Plus />
                 {t('Texts for LinkedIn and the first call', 'Тексты для LinkedIn и первого звонка')}
               </summary>
               <h3>{t('Headline', 'Заголовок профиля')}</h3>

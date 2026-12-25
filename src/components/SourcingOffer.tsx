@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Plus, Sign } from './Ink';
 import { useLocale } from '../locale';
 import { capabilities, countries, label, paymentMethodLabel } from '../network';
 
@@ -28,9 +29,9 @@ export function SourcingOffer({ profile }: { profile: SourcingScope }) {
     .filter((country) => profile.countries?.includes(country.id))
     .map((country) => label(country, draftLanguage))
     .join(', ');
-  const methods = (profile.methods || [])
-    .map((method) => paymentMethodLabel(method, draftLanguage))
-    .join(', ');
+  const rails = (to: 'en' | 'ru') =>
+    (profile.methods || []).map((method) => paymentMethodLabel(method, to)).join(', ');
+  const methods = rails(draftLanguage);
   const requested = capabilities
     .filter((capability) => profile.capabilities?.includes(capability.id))
     .map((capability) => label(capability, draftLanguage))
@@ -39,8 +40,8 @@ export function SourcingOffer({ profile }: { profile: SourcingScope }) {
   const fitReview = profile.requestedService === 'psp-fit-review';
   const draft = fitReview
     ? draftLanguage === 'ru'
-      ? `Здравствуйте! Предлагаем проверить подключение вашей компании к Pix (${scope}). Сначала согласуем объём, срок и фиксированную стоимость. Запросим у провайдеров письменные условия по стороне договора, допустимости подключения, счёту и валюте зачисления, срокам, комиссиям и резервам. Сведём ответы и открытые вопросы в одну таблицу.`
-      : `Hello! We can review Pix onboarding and settlement for your company (${scope}). We first agree the scope, timeline and fixed fee. We will request written terms covering the contracting entity, eligibility, receiving account and currency, settlement schedule, fees and reserves. You will receive a comparison of replies and open questions.`
+      ? `Здравствуйте! Предлагаем проверить подключение вашей компании к ${methods || 'местным способам оплаты'} (${scope}). Сначала согласуем объём, срок и фиксированную стоимость. Запросим у провайдеров письменные условия по стороне договора, допустимости подключения, счёту и валюте зачисления, срокам, комиссиям и резервам. Сведём ответы и открытые вопросы в одну таблицу.`
+      : `Hello! We can review ${methods || 'payment'} onboarding and settlement for your company (${scope}). We first agree the scope, timeline and fixed fee. We will request written terms covering the contracting entity, eligibility, receiving account and currency, settlement schedule, fees and reserves. You will receive a comparison of replies and open questions.`
     : draftLanguage === 'ru'
       ? `Здравствуйте! По вашей задаче (${scope}) можем предложить отдельный платный поиск партнёров. Сначала согласуем критерии, сроки и фиксированную стоимость. По итогам вы получите список найденных кандидатов с результатами проверки и открытыми вопросами. Если подходящих вариантов не окажется, мы покажем, что проверили и где возникли ограничения. Хотите обсудить объём поиска?`
       : `Hello! We can offer a paid partner search for your brief (${scope}). We would first agree the criteria, timeline and fixed fee. You would receive a shortlist with our findings and open questions. If no suitable options turn up, we would share what we checked and where we found limitations. Would you like to discuss the scope?`;
@@ -60,10 +61,14 @@ export function SourcingOffer({ profile }: { profile: SourcingScope }) {
   };
 
   return (
-    <details className="desk-form">
+    <details className="unfold desk-form">
       <summary>
+        <Plus />
         {fitReview
-          ? t('Draft a Pix review offer', 'Черновик предложения на проверку Pix')
+          ? t(
+              `Draft a ${rails('en') || 'provider'} review offer`,
+              `Черновик предложения на проверку ${rails('ru') || 'провайдеров'}`,
+            )
           : t('Draft a paid search offer', 'Черновик предложения на платный поиск')}
       </summary>
       <div>
@@ -85,6 +90,7 @@ export function SourcingOffer({ profile }: { profile: SourcingScope }) {
           />
         </label>
         <button type="button" className="btn btn-quiet" onClick={() => void copy()}>
+          <Sign name="copy" />
           {t('Copy the letter', 'Скопировать письмо')}
         </button>
         <span role="status">

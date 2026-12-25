@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { SignatureArrow } from '../components/ConnectionProtocol';
+import { Arrow } from '../components/Ink';
 import { CountryImpression } from '../components/MarketImpression';
 import { PartnerMessage } from '../components/PartnerMessage';
 import { Kept } from '../edition/Kept';
@@ -84,8 +84,8 @@ export function MozambiqueComparison({
               target="_blank"
               rel="noreferrer"
             >
-              {t('Public source', 'Публичный источник', 'Fonte pública')} · {provider.name}{' '}
-              <SignatureArrow />
+              {t('Public source', 'Публичный источник', 'Fonte pública')} · {provider.name}
+              <Arrow way="out" />
             </a>
           </li>
         ))}
@@ -98,8 +98,9 @@ export function MozambiqueComparison({
           {t(
             'Prepare an RFP for Mozambique',
             'Подготовить RFP для Мозамбика',
-            'Preparar um pedido de proposta (em inglês)',
+            'Pedido de proposta (em inglês)',
           )}
+          <Arrow />
         </a>
       </div>
     </section>
@@ -142,10 +143,12 @@ export function MozambiquePortuguese() {
               </p>
               <div className="pg-actions">
                 <a className="btn" href="#mozambique-brief">
-                  Pedir ajuda para escolher um fornecedor
+                  Pedir ajuda na escolha
+                  <Arrow way="down" />
                 </a>
                 <a className="pg-link" href="#mozambique-providers">
                   Comparar fornecedores
+                  <Arrow way="down" />
                 </a>
               </div>
             </div>

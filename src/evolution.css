@@ -2,14 +2,11 @@
 :root {
   --surface: #fbf7ef;
   --surface-soft: #f1eadf;
-  --surface-ink: #191a18;
-  --border-soft: #28251f20;
   --border-strong: #28251f45;
   --text-secondary: #666258;
   --control-line: #96785d;
   --control-radius: 12px;
   --motion-fast: 180ms;
-  --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 html {
   scroll-padding-top: 112px;
@@ -40,7 +37,7 @@ button {
 }
 
 /* Style the closed field while keeping the browser's keyboard and touch picker. */
-#main :where(select:not([multiple], [size], .engine-select > select, .atlas-select-slot select)) {
+#main :where(select:not([multiple], [size])) {
   -webkit-appearance: none;
   appearance: none;
   min-width: 0;
@@ -79,17 +76,14 @@ button {
 #main :where(select[aria-invalid='true']) {
   --select-accent: #a3344f;
 }
-#main
-  :where(
-    select:not([multiple], [size], .engine-select > select, .atlas-select-slot select)
-  ):disabled {
+#main :where(select:not([multiple], [size])):disabled {
   border-color: #c0aa91;
   background-color: var(--surface-soft);
   color: var(--text-secondary);
   cursor: not-allowed;
 }
 @media (forced-colors: active) {
-  #main :where(select:not([multiple], [size], .engine-select > select, .atlas-select-slot select)) {
+  #main :where(select:not([multiple], [size])) {
     -webkit-appearance: auto;
     appearance: auto;
     padding-inline-end: 12px;
@@ -103,23 +97,6 @@ button {
 }
 
 /* Markets are a navigable research catalogue, with explicit, reversible filters. */
-.page-heading {
-  padding-top: 160px;
-  padding-bottom: 48px;
-}
-.page-heading .display {
-  font-size: var(--fs-title);
-  line-height: 1.07;
-}
-.page-heading-bottom p {
-  max-width: 660px;
-  font-size: var(--fs-body);
-  line-height: 1.8;
-  color: var(--text-secondary);
-}
-.page-heading::after {
-  opacity: 0.25;
-}
 .country-result-count {
   font-size: var(--fs-small);
   color: var(--text-secondary);
@@ -142,31 +119,10 @@ button {
   html {
     scroll-padding-top: 96px;
   }
-  .page-heading {
-    padding-top: 125px;
-    padding-bottom: 38px;
-  }
-  .page-heading .display {
-    font-size: var(--fs-title);
-  }
 }
 @media (max-width: 600px) {
   .wrap {
     width: calc(100% - 40px);
-  }
-  .page-heading {
-    padding-top: 115px;
-    padding-bottom: 30px;
-  }
-  .page-heading .display {
-    font-size: var(--fs-title);
-  }
-  .page-heading-bottom {
-    margin-top: 24px;
-  }
-  .page-heading-bottom p {
-    font-size: var(--fs-small);
-    line-height: 1.8;
   }
   .country-result-count {
     margin-block: 20px;

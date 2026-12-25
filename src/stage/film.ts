@@ -1,6 +1,6 @@
 import { pocketCodes } from '../components/wheel-pockets.ts';
 import { pickForPocket } from '../edition/wheel-pick.ts';
-import { clamp, ramp } from './math.ts';
+import { clamp, damp, ramp } from './math.ts';
 import type { Lettering } from './reel.ts';
 import type { Box, Shot, Stage } from './stage.ts';
 import type { StripShot } from './strip.ts';
@@ -11,12 +11,23 @@ import { dialAt, dive, marketsOnDial, passageAt, walkAt } from './timing.ts';
    Without it, or with reduced motion, the page keeps its printed pictures and loses nothing. */
 
 const tallWindow = '(max-width: 740px), (max-aspect-ratio: 1/1)';
+/** Screen pixels to a CSS pixel. A phone's screen is small and dense, so it gets more of them. */
+const denseAt = (width: number) => Math.min(devicePixelRatio || 1, width < 700 ? 2.5 : 2);
+/* A phone laid on its side has no room for the pinned scenes. Its width tells it from an upright
+   phone whose keyboard has taken half of the window. */
+const lowWindow = '(max-height: 480px) and (min-width: 560px)';
 
 function allowed() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   const line = (navigator as { connection?: { saveData?: boolean } }).connection;
   return !line?.saveData && 'WebGL2RenderingContext' in window;
 }
+
+/** Runs the job when the page has nothing better to do. */
+const whenIdle = (job: () => void) =>
+  'requestIdleCallback' in window
+    ? requestIdleCallback(job, { timeout: 1200 })
+    : setTimeout(job, 200);
 
 const boxOf = (element: Element | null): Box | null => {
   if (!element) return null;
@@ -28,9 +39,25 @@ const boxOf = (element: Element | null): Box | null => {
 const frameTop = (box: Box, height: number) =>
   box.top > 0 ? box.top : Math.min(0, box.top + box.height - height);
 
-/** Plays the film on this page until the returned function is called. */
+/** Plays the film on this page until the returned function is called; a low window keeps the page
+ *  printed, and turning the phone upright starts it again. */
 export function startFilm(host: HTMLElement) {
   if (!allowed()) return () => {};
+  const low = matchMedia(lowWindow);
+  let stop: (() => void) | undefined;
+  const turn = () => {
+    stop?.();
+    stop = low.matches ? undefined : runFilm(host);
+  };
+  turn();
+  low.addEventListener('change', turn);
+  return () => {
+    low.removeEventListener('change', turn);
+    stop?.();
+  };
+}
+
+function runFilm(host: HTMLElement) {
   const root = document.documentElement;
   const events = new AbortController();
   const { signal } = events;
@@ -59,6 +86,8 @@ export function startFilm(host: HTMLElement) {
   let turned = -1;
   let asked = false;
   let plan: Plan | null = null;
+  let named: Plan | null = null;
+  let printing: ReturnType<typeof setTimeout> | undefined;
 
   const wake = () => {
     if (!frame && !document.hidden) frame = requestAnimationFrame(play);
@@ -72,7 +101,8 @@ export function startFilm(host: HTMLElement) {
     strip?: { length: number; head: Box; meeting: Box; pictures: StripShot['pictures'] };
   };
   function measure(width: number, height: number): Plan {
-    const key = `${width}x${height}`;
+    const pixel = Math.min(2, devicePixelRatio || 1);
+    const key = `${width}x${height}x${pixel}`;
     if (plan?.key === key) return plan;
     plan = { key };
     if (dial && markets.length) {
@@ -87,6 +117,7 @@ export function startFilm(host: HTMLElement) {
           x: box.left,
           y: 0,
           size: Math.max(...sizes),
+          pixel,
           font: {
             family: style.fontFamily,
             weight: style.fontWeight,
@@ -124,9 +155,21 @@ export function startFilm(host: HTMLElement) {
     turned = index;
   }
 
+  /* A mouse wheel turns a page in steps. What the reader moves through in a pinned act (the dial,
+     the fall, the walk) runs a moment behind the page and rounds the steps off; the page itself,
+     and all that travels with it, is never held back. */
+  const reached: Partial<Record<'dial' | 'fall' | 'walk', number>> = {};
+  function follow(act: keyof typeof reached, goal: number, dt: number) {
+    const from = reached[act] ?? goal;
+    const next = Math.abs(goal - from) < 2e-5 ? goal : damp(from, goal, 15, dt);
+    reached[act] = next;
+    return next;
+  }
+
   function play(now: number) {
     frame = 0;
     const gap = last ? now - last : 16;
+    const dt = Math.min(0.05, gap / 1000);
     last = now;
     began ||= now;
     const width = root.clientWidth;
@@ -139,23 +182,25 @@ export function startFilm(host: HTMLElement) {
 
     let turnedTo = 0;
     if (onDial) {
-      turnedTo = dialAt(clamp(-onDial.top / Math.max(1, onDial.height - height)));
+      const share = clamp(-onDial.top / Math.max(1, onDial.height - height));
+      turnedTo = dialAt(follow('dial', share, dt));
       const nearest = Math.round(turnedTo);
       turnTo(nearest);
       // The figure is read while the wheel rests; between two markets it steps back.
       const { style } = dial!;
       style.setProperty('--rest', (1 - ramp(0.04, 0.24, Math.abs(turnedTo - nearest))).toFixed(3));
       style.setProperty('--set', ramp(height * 0.2, height * 0.02, onDial.top).toFixed(3));
-    }
+    } else delete reached.dial;
     let way: Shot['passage'] = null;
     let walk: StripShot | null = null;
     if (onPassage && track && strip) {
       const fall = dive * height;
       const gone = -onPassage.top;
-      way = { top: onPassage.top, progress: clamp(gone / fall) };
+      way = { top: onPassage.top, progress: follow('fall', clamp(gone / fall), dt) };
       const { hole, out } = passageAt(way.progress, width, height);
       passage!.style.setProperty('--hole', out ? '150%' : `${hole.toFixed(1)}px`);
-      const walked = clamp((gone - fall) / Math.max(1, onPassage.height - height - fall));
+      const share = clamp((gone - fall) / Math.max(1, onPassage.height - height - fall));
+      const walked = follow('walk', share, dt);
       const length = Math.max(1, strip.length - width);
       const { meeting } = strip;
       const pan = length * walkAt(walked, (meeting.left + (meeting.width - width) / 2) / length);
@@ -174,6 +219,9 @@ export function startFilm(host: HTMLElement) {
             5: shift(strip.pictures[5]),
           },
         };
+    } else {
+      delete reached.fall;
+      delete reached.walk;
     }
     // While the cloth is under the header, the header's words are cream.
     const dark = (onDial && onDial.top < 60) || (onPassage && onPassage.top > 60);
@@ -181,8 +229,7 @@ export function startFilm(host: HTMLElement) {
     if (!stage) return;
 
     const tall = matchMedia(tallWindow).matches;
-    // A phone's screen is small and dense, so it gets more of its pixels.
-    const dense = Math.min(devicePixelRatio || 1, width < 700 ? 2.5 : 2);
+    const dense = denseAt(width);
     // The strip's drawings are fetched when the reader is on the way to the wheel.
     if (!asked && strip && (onPassage || (onDial && onDial.top < height / 2))) {
       asked = true;
@@ -210,7 +257,7 @@ export function startFilm(host: HTMLElement) {
       height,
       tall,
       time: (now - began) / 1000,
-      dt: Math.min(0.05, gap / 1000),
+      dt,
       hand,
       // The cloth hangs from the cover, so its place is told for as long as the cloth is seen.
       cover: seen ? coverBox : null,
@@ -236,8 +283,21 @@ export function startFilm(host: HTMLElement) {
       shown = true;
       host.dataset.film = 'on';
     }
+    if (named !== plan) {
+      named = plan;
+      clearTimeout(printing);
+      printing = setTimeout(printNames, 300);
+    }
     if (moving || seen) wake();
     else last = 0;
+  }
+
+  /** The names of the markets are printed before the reader gets to the dial, one in every idle
+      moment: a name printed in the frame that shows it would hold that frame up. */
+  function printNames() {
+    const letters = plan?.names?.letters;
+    if (signal.aborted || !stage || !letters) return;
+    if (stage.printName(letters)) whenIdle(printNames);
   }
 
   /** The stage has the strip's drawings: the printed ones step back. Without them they stay. */
@@ -303,7 +363,7 @@ export function startFilm(host: HTMLElement) {
           width: root.clientWidth,
           height: innerHeight,
           tall: matchMedia(tallWindow).matches,
-          ratio: Math.min(devicePixelRatio || 1, 2),
+          ratio: denseAt(root.clientWidth),
         },
       });
       pace.limit = Math.max(22, (await beat) * 1.3);
@@ -423,10 +483,7 @@ export function startFilm(host: HTMLElement) {
     wake();
   });
   // The words go first: the stage is fetched when the page has loaded and rests.
-  const idle = () =>
-    'requestIdleCallback' in window
-      ? requestIdleCallback(() => void start(), { timeout: 1200 })
-      : setTimeout(() => void start(), 200);
+  const idle = () => whenIdle(() => void start());
   if (document.readyState === 'complete') idle();
   else addEventListener('load', idle, { once: true, signal });
 

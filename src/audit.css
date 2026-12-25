@@ -2,10 +2,6 @@
 :root {
   --muted: #665f55;
 }
-.lucide {
-  flex-shrink: 0;
-  stroke-width: 1.75;
-}
 button,
 a,
 select,
@@ -26,8 +22,7 @@ button:disabled {
   justify-content: center;
   align-items: center;
 }
-.folio,
-.eyebrow {
+.folio {
   color: #5b5145;
 }
 .folio {
@@ -65,16 +60,6 @@ button:disabled {
 .breadcrumbs {
   flex-wrap: wrap;
   font-size: var(--fs-small);
-}
-.action {
-  min-height: 44px;
-}
-.action-icon {
-  align-self: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  margin-left: 0;
 }
 input[aria-invalid='true'],
 select[aria-invalid='true'] {

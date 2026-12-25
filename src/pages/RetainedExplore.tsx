@@ -1,10 +1,9 @@
+import { Arrow, Sign } from '../components/Ink';
 import { Engraving } from '../components/CounterpartArt';
 import type { CSSProperties } from 'react';
-import { SignatureArrow } from '../components/ConnectionProtocol';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { NLink as Link } from '../components/NetworkLayout';
-import { Search, X } from 'lucide-react';
 import { ChapterHead, PageCover } from '../edition/PageCover';
 import { TornEdges } from '../edition/TornEdges';
 import { useLocale } from '../locale';
@@ -90,6 +89,7 @@ export function Markets() {
       >
         <Link className="btn" to="/find-a-partner">
           {t('Find a partner in a market', 'Найти партнёра на рынке')}
+          <Arrow />
         </Link>
         <Link className="pg-link" to="/tools#future">
           {t('See where payments are heading', 'Куда движутся платежи')}
@@ -131,7 +131,7 @@ export function Markets() {
             </p>
           </div>
           <div className="search-field country-search">
-            <Search size={18} aria-hidden="true" />
+            <Sign name="search" />
             <input
               ref={searchInput}
               value={query}
@@ -145,7 +145,7 @@ export function Markets() {
                 onClick={() => updateFilter('q', '')}
                 aria-label={t('Clear search', 'Очистить поиск')}
               >
-                <X size={18} aria-hidden="true" />
+                <Sign name="close" />
               </button>
             )}
           </div>
@@ -166,7 +166,7 @@ export function Markets() {
                 }
               >
                 <span>{t(region.en, region.ru)}</span>
-                <X size={15} aria-hidden="true" />
+                <Sign name="close" />
               </button>
             )}
             {query && (
@@ -178,7 +178,7 @@ export function Markets() {
                 title={query}
               >
                 <span>{t(`“${query}”`, `«${query}»`)}</span>
-                <X size={15} aria-hidden="true" />
+                <Sign name="close" />
               </button>
             )}
             <button type="button" className="market-clear" onClick={reset}>
@@ -243,9 +243,9 @@ export function Markets() {
                 'Измените запрос или выберите другой регион.',
               )}
             </p>
-            <button className="connection-link" onClick={reset}>
-              <span>{t('Reset filters', 'Сбросить фильтры')}</span>
-              <SignatureArrow direction="return" />
+            <button type="button" className="pg-link" onClick={reset}>
+              <Sign name="turn" />
+              {t('Reset filters', 'Сбросить фильтры')}
             </button>
           </div>
         )}
@@ -309,6 +309,7 @@ export function About() {
       >
         <Link className="btn" to="/join">
           {t('Be part of the conversation', 'Начать разговор')}
+          <Arrow />
         </Link>
       </PageCover>
       <section className="pg-band" aria-labelledby="about-statement-title">
@@ -328,7 +329,7 @@ export function About() {
               </em>
             </p>
             <Link className="pg-link" to="/contact">
-              {t('Write to us', 'Написать нам')} <SignatureArrow />
+              {t('Write to us', 'Написать нам')} <Arrow />
             </Link>
           </blockquote>
         </div>
@@ -365,7 +366,7 @@ export function About() {
             <section key={group.id}>
               <h3>
                 <Link to={`/markets?region=${group.id}`}>
-                  {t(group.en, group.ru)} <SignatureArrow />
+                  {t(group.en, group.ru)} <Arrow />
                 </Link>
               </h3>
               <ul>
@@ -373,7 +374,7 @@ export function About() {
                   <li key={market.slug}>
                     <Link to={`/markets/${market.slug}`}>
                       <span>{market.code}</span>
-                      {t(market.en, market.ru)}
+                      <b>{t(market.en, market.ru)}</b>
                     </Link>
                   </li>
                 ))}

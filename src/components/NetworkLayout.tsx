@@ -1,7 +1,5 @@
-import type { ReactNode } from 'react';
 import { Link, useLinkClickHandler, type LinkProps } from 'react-router-dom';
 import { useLocale } from '../locale';
-import { SignatureArrow } from './ConnectionProtocol';
 import { startPageTurn } from './pageTurn';
 
 export function NLink({
@@ -48,26 +46,4 @@ export function NLink({
       {children}
     </Link>
   );
-}
-export function Arrow() {
-  return <SignatureArrow />;
-}
-export function Action({
-  to,
-  children,
-  light = false,
-}: {
-  to: string;
-  children: ReactNode;
-  light?: boolean;
-}) {
-  return (
-    <NLink className={'action' + (light ? ' action-light' : '')} to={to}>
-      {children}
-      <Arrow />
-    </NLink>
-  );
-}
-export function Eyebrow({ children }: { children: ReactNode }) {
-  return <p className="eyebrow">{children}</p>;
 }

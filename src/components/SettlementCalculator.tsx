@@ -76,7 +76,7 @@ export function SettlementCalculator() {
           </label>
         ))}
       </div>
-      <button className="text-link" type="button" onClick={() => setAmounts(settlementExample)}>
+      <button className="pg-link" type="button" onClick={() => setAmounts(settlementExample)}>
         {t('Restore the example', 'Восстановить пример')}
       </button>
       <div className="settlement-results" aria-live="polite">

@@ -38,58 +38,106 @@
 /* ——— Cover ——— */
 .pg-cover {
   --pg-column: min(100vw - var(--pg-paper, 60vw) - var(--counter-gutter), 600px);
+  /* The torn edge reaches this far below the plate, and this share of what the window crops from
+     the plate is taken from its top. */
+  --pg-hem: calc(var(--torn) * 0.4);
+  --pg-crop: 0.3;
+  /* The masks lie over the drawing as object-fit lays the drawing itself. */
+  --pg-span: 100vw;
+  --pg-drawing: auto max(75vw, (100% - var(--pg-hem)) * 1.125);
+  --pg-drawing-at: 0 calc(var(--pg-crop) * (100% + 8.333vw - var(--pg-hem)));
   position: relative;
   isolation: isolate;
   display: grid;
   align-content: center;
-  min-height: max(640px, min(100svh, 100vw * 2 / 3 + var(--counter-header-height)));
+  /* As tall as the whole plate, unless the window is lower; a low window still leaves the words room. */
+  --pg-whole: calc(100vw * 2 / 3 + var(--counter-header-height));
+  min-height: max(min(640px, var(--pg-whole)), min(100svh, var(--pg-whole)));
   padding-top: var(--counter-header-height);
   overflow: clip;
   background: var(--counter-paper) url('/assets/editorial/paper.webp') repeat;
   color: var(--counter-ink);
 }
 /* The plate is a window in the page: its foot is torn like every other edge between the cloth and
-   the paper. On the right the plate is paper already, so there it only fades into the page. */
+   the paper. The cloth goes on down to that edge and the edge ends with it, as each plate has it
+   (plate-cloth.ts); the paper beside it is paper already and fades into the page. */
 .pg-cover-art {
   position: absolute;
   z-index: -1;
-  inset: var(--counter-header-height) 0 calc(var(--torn) * 0.4);
-  overflow: clip;
-  -webkit-mask-image:
-    linear-gradient(to right, #000 var(--pg-tear, 48%), transparent calc(var(--pg-tear, 48%) + 9%)),
-    linear-gradient(to bottom, #000 84%, transparent 98%);
-  mask-image:
-    linear-gradient(to right, #000 var(--pg-tear, 48%), transparent calc(var(--pg-tear, 48%) + 9%)),
-    linear-gradient(to bottom, #000 84%, transparent 98%);
+  inset: var(--counter-header-height) 0 auto;
+  /* Where the words run longer than the plate, it keeps its size and never grows under them. */
+  height: min(100% - var(--counter-header-height), 100vw * 2 / 3);
 }
-.pg-cover > .torn {
-  z-index: -1;
+.pg-cover-plate,
+.pg-cover-foot {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.pg-cover-plate {
+  /* The picture comes closer as the page goes up, and still ends on the torn line. */
+  clip-path: inset(0 0 var(--pg-hem));
+  --fade: linear-gradient(
+    #000 calc((100% - var(--pg-hem)) * 0.84),
+    transparent calc((100% - var(--pg-hem)) * 0.98)
+  );
+  -webkit-mask-image: var(--fade), var(--pg-cloth, none);
+  -webkit-mask-position:
+    0 0,
+    var(--pg-drawing-at);
+  -webkit-mask-size:
+    100% 100%,
+    var(--pg-drawing);
+  mask-image: var(--fade), var(--pg-cloth, none);
+  mask-position:
+    0 0,
+    var(--pg-drawing-at);
+  mask-size:
+    100% 100%,
+    var(--pg-drawing);
+}
+/* Below the threads the edge is only an engraving on the paper, and it runs out round the corner. */
+.pg-cover-foot {
+  --corner: radial-gradient(
+    13vw calc(var(--torn) * 0.4) at calc(var(--pg-tear, 0.5) * var(--pg-span)) 100%,
+    #000 8%,
+    transparent
+  );
+  -webkit-mask-image: var(--corner), var(--pg-cloth, none);
+  -webkit-mask-position:
+    0 0,
+    var(--pg-drawing-at);
+  -webkit-mask-size:
+    100% 100%,
+    var(--pg-drawing);
+  mask-image: var(--corner), var(--pg-cloth, none);
+  mask-position:
+    0 0,
+    var(--pg-drawing-at);
+  mask-size:
+    100% 100%,
+    var(--pg-drawing);
+}
+.pg-cover-foot > .torn {
   bottom: 0;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    #000 var(--pg-tear, 48%),
-    transparent calc(var(--pg-tear, 48%) + 9%)
-  );
-  mask-image: linear-gradient(
-    to right,
-    #000 var(--pg-tear, 48%),
-    transparent calc(var(--pg-tear, 48%) + 9%)
-  );
 }
 .pg-cover-art :is(img, canvas) {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: block;
   width: 100%;
-  height: 100%;
+  height: calc(100% - var(--pg-hem));
   object-fit: cover;
-  object-position: 0 30%;
+  object-position: 0 calc(var(--pg-crop) * 100%);
   transform-origin: 28% 38%;
   transform: scale(calc(1 + var(--push, 0) * 0.08)) translateY(calc(var(--push, 0) * 5%));
   animation: pg-plate-in 1.7s var(--counter-tension) both;
 }
 /* The living copy lies exactly over the printed plate (stage/plate.ts). */
 .pg-cover-art canvas {
-  position: absolute;
-  inset: 0;
   animation: none;
 }
 @keyframes pg-plate-in {
@@ -107,6 +155,46 @@
   margin-left: max(var(--pg-paper, 60vw), 100vw - 600px - var(--counter-gutter));
   padding-block: clamp(40px, 5vw, 88px);
   transform: translateY(calc(var(--push, 0) * -70px));
+}
+/* On scroll the plate comes closer and the words leave faster. The browser moves both without the
+   page's own thread; PageCover.tsx does it where this is not known yet. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Measured from the window's own edge, not from under the header, where anchors stop. */
+    .pg-cover[data-plate] {
+      view-timeline: --pg-cover;
+      view-timeline-inset: 0px;
+    }
+    .pg-cover-art :is(img, canvas) {
+      animation:
+        pg-plate-in 1.7s var(--counter-tension) both,
+        pg-plate-near linear both;
+      animation-timeline: auto, --pg-cover;
+      animation-range:
+        normal,
+        exit-crossing 0% exit-crossing 100%;
+    }
+    .pg-cover-art canvas {
+      animation-name: none, pg-plate-near;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 760px) {
+    .pg-cover[data-plate] > .pg-cover-page {
+      animation: pg-words-leave linear both;
+      animation-timeline: --pg-cover;
+      animation-range: exit-crossing 0% exit-crossing 100%;
+    }
+  }
+}
+@keyframes pg-plate-near {
+  to {
+    transform: scale(1.08) translateY(5%);
+  }
+}
+@keyframes pg-words-leave {
+  to {
+    transform: translateY(-70px);
+  }
 }
 .pg-cover-page > * {
   animation: pg-rise 0.95s var(--counter-tension) both;
@@ -161,23 +249,20 @@
   background: var(--counter-thread);
   vertical-align: middle;
 }
-/* --pg-word is the cover's widest word in rough em. Bodoni runs about a sixth wider than that
-   estimate, Cormorant a little narrower. The older page rules set h1 too, hence two classes here. */
+/* --pg-line is the title's widest line in em (PageCover.tsx): it may run a little into the margin of
+   the page. The older page rules set h1 too, hence two classes here. */
 .pg-cover .pg-masthead {
-  margin-block: -0.06em -0.02em;
-  font: 500
-    min(var(--fs-display), var(--pg-column) / 5.3, var(--pg-column) / var(--pg-word, 1) / 1.16) /
-    0.92 var(--counter-display);
+  --pg-room: calc(var(--pg-column) + var(--counter-gutter) * 0.45);
+  width: var(--pg-room);
+  margin-block: -0.06em 0.05em;
+  font: 500 min(var(--fs-display), var(--pg-column) / 5.3, var(--pg-room) / var(--pg-line, 1)) /
+    0.96 var(--counter-display);
   font-variant-numeric: lining-nums;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
 :lang(ru) .pg-cover .pg-masthead {
-  font-size: min(
-    var(--fs-display),
-    var(--pg-column) / 4.8,
-    var(--pg-column) / var(--pg-word, 1) / 0.95
-  );
+  font-size: min(var(--fs-display), var(--pg-column) / 4.8, var(--pg-room) / var(--pg-line, 1));
   font-weight: 600;
   letter-spacing: -0.02em;
 }
@@ -205,12 +290,10 @@
   min-height: 44px;
   color: inherit;
   font: 700 var(--fs-small) / 1.2 var(--counter-sans);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
+  text-decoration-line: underline;
 }
-.pg-link:hover {
-  color: var(--counter-mark);
+.pg-link:is(:hover, :focus-visible) {
+  color: var(--link-hover, var(--counter-mark));
 }
 /* A cover without a plate: the title alone on the cloth, for documents and notes. */
 .pg-cover-plain {
@@ -230,9 +313,6 @@
 }
 .pg-cover-plain > .torn {
   z-index: 0;
-  bottom: calc(var(--torn) * -0.412);
-  -webkit-mask-image: none;
-  mask-image: none;
 }
 .pg-cover-plain .pg-cover-page {
   position: relative;
@@ -247,12 +327,10 @@
 .pg-cover-plain h1 em {
   color: var(--pg-pink);
 }
-.pg-cover-plain .pg-masthead {
+:is(.pg-cover-plain, :lang(ru) .pg-cover-plain) .pg-masthead {
+  --pg-room: calc(100vw - var(--counter-gutter) * 2);
   max-width: 13em;
-  font-size: min(var(--fs-display), (100vw - var(--counter-gutter) * 2) / var(--pg-word, 1) / 1.16);
-}
-:lang(ru) .pg-cover-plain .pg-masthead {
-  font-size: min(var(--fs-display), (100vw - var(--counter-gutter) * 2) / var(--pg-word, 1) / 0.95);
+  font-size: min(var(--fs-display), var(--pg-room) / var(--pg-line, 1));
 }
 .pg-cover-plain .pg-lead {
   max-width: 38em;
@@ -286,9 +364,6 @@
   padding-block: clamp(116px, 12.4vw, 206px);
   background: var(--cloth);
   color: var(--pg-cream);
-  --btn-hover: var(--counter-ivory);
-  --btn-hover-text: var(--counter-ink);
-  --btn-quiet: var(--counter-ivory);
 }
 .pg-cloth::before {
   content: '';
@@ -402,9 +477,10 @@
   height: 100%;
   padding: 26px clamp(16px, 2vw, 32px) 24px;
   color: inherit;
-  text-decoration: none;
+  text-decoration-line: none;
 }
-.pg-next a > svg {
+.pg-next a > .ink {
+  --sign: 24px;
   grid-area: 1 / 2;
 }
 .pg-next a > span {
@@ -733,16 +809,14 @@
   border-bottom: 2px solid var(--counter-ink);
   color: inherit;
   font: 560 var(--fs-heading) / 1.02 var(--counter-display);
-  text-decoration: none;
+  text-decoration-line: none;
 }
 .pg-regions-list h3 a:hover {
   color: var(--counter-mark);
 }
-.pg-regions-list h3 svg {
-  flex: none;
-  width: 0.8em;
-  height: auto;
-  margin-right: 4px;
+.pg-regions-list h3 .ink {
+  --sign: 0.72em;
+  align-self: center;
 }
 .pg-regions-list li a {
   display: grid;
@@ -752,12 +826,19 @@
   border-bottom: 1px solid var(--counter-rule);
   color: inherit;
   font-weight: 600;
-  text-decoration: none;
-  transition: padding var(--counter-response) var(--counter-tension);
+  text-decoration-line: none;
+}
+.pg-regions-list li a > * {
+  transition: translate var(--counter-response) var(--counter-tension);
 }
 .pg-regions-list li a:is(:hover, :focus-visible) {
-  padding-left: 8px;
   color: var(--counter-mark);
+}
+.pg-regions-list li a:is(:hover, :focus-visible) > * {
+  translate: 8px 0;
+}
+.pg-regions-list li b {
+  font-weight: inherit;
 }
 .pg-regions-list li span {
   color: var(--counter-gold);
@@ -780,18 +861,22 @@
   padding-block: clamp(20px, 2.3vw, 34px);
   border-bottom: 1px solid var(--counter-rule);
   color: inherit;
-  text-decoration: none;
-  transition: padding var(--counter-response) var(--counter-tension);
+  text-decoration-line: none;
 }
-.pg-contents > a:is(:hover, :focus-visible) {
-  padding-left: 10px;
+/* Under the pointer a row steps aside without being set anew: its lines break where they did. */
+.pg-contents > a > :not(.ink) {
+  transition: translate var(--counter-response) var(--counter-tension);
+}
+.pg-contents > a:is(:hover, :focus-visible) > :not(.ink) {
+  translate: 10px 0;
 }
 .pg-contents > a > div {
   padding-right: 56px;
 }
-.pg-contents > a > svg {
+.pg-contents > a > .ink {
+  --sign: 28px;
   position: absolute;
-  top: calc(50% - 12px);
+  top: calc(50% - 14px);
   right: 8px;
 }
 .pg-contents > a:is(:hover, :focus-visible) h3 {
@@ -831,6 +916,7 @@
 .pg-cloth .pg-contents-mark i {
   color: var(--pg-gold);
   font-size: var(--fs-heading);
+  line-height: 1.15;
 }
 /* ——— Markets: the deck ——— */
 .pg-region-tabs {
@@ -921,9 +1007,6 @@
   outline: 2px solid var(--counter-mark);
   outline-offset: 1px;
 }
-.pg-toolbar .country-search svg {
-  flex: none;
-}
 .pg-toolbar .country-search input {
   flex: 1;
   min-width: 0;
@@ -991,7 +1074,7 @@
     0 6px 12px -6px rgb(40 24 12 / 0.4);
   color: var(--counter-ink);
   text-align: center;
-  text-decoration: none;
+  text-decoration-line: none;
   transform: rotate(var(--tilt));
   transition:
     transform 0.55s var(--counter-tension),
@@ -1073,8 +1156,7 @@
 .pg-market-open strong {
   color: #fff;
   font: 700 var(--fs-small) / 1.2 var(--counter-sans);
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
+  text-decoration-line: underline;
 }
 
 /* ——— Country: the market's card, opened ——— */
@@ -1086,9 +1168,6 @@
   overflow-x: clip;
   background: var(--cloth);
   color: var(--pg-cream);
-  --btn-hover: var(--counter-ivory);
-  --btn-hover-text: var(--counter-ink);
-  --btn-quiet: var(--counter-ivory);
 }
 .pg-country::before {
   content: '';
@@ -1163,12 +1242,6 @@
   font-size: var(--fs-body);
   line-height: 1.6;
   text-wrap: pretty;
-}
-.pg-country .pg-link {
-  color: var(--pg-cream);
-}
-.pg-country .pg-link:hover {
-  color: var(--pg-pink);
 }
 .pg-country-card {
   position: relative;
@@ -1251,10 +1324,11 @@
   gap: 0 22px;
 }
 .pg-verify-sources .pg-link {
+  padding-block: 14px;
   color: var(--counter-dim);
 }
-.pg-verify-sources .pg-link:hover {
-  color: var(--counter-mark);
+.pg-verify-sources .pg-link:is(:hover, :focus-visible) {
+  color: var(--link-hover, var(--counter-mark));
 }
 .pg-verify-checks h3 {
   margin-bottom: 16px;
@@ -1286,46 +1360,17 @@
 
 /* ——— Phones and narrow windows ——— */
 @media (max-width: 1179px) {
-  .pg-cover {
+  .pg-cover-plain {
     --pg-column: calc(100vw - var(--counter-gutter) * 2);
     align-content: start;
-    min-height: 0;
-  }
-  /* A wide band of the plate, so the title still opens the first screen of a tablet. */
-  .pg-cover {
-    --pg-ratio: 2;
-  }
-  .pg-cover-art {
-    position: relative;
-    inset: auto;
-    aspect-ratio: var(--pg-ratio);
-  }
-  .pg-cover > .torn {
-    top: calc(var(--counter-header-height) + 100vw / var(--pg-ratio) - var(--torn) * 0.62);
-    bottom: auto;
-  }
-  .pg-cover-art :is(img, canvas) {
-    object-position: 0 45%;
-  }
-  .pg-cover-page {
-    width: min(var(--pg-column), 720px);
-    margin: 0 auto;
-    padding: 16px 0 clamp(48px, 7vw, 80px);
-    transform: none;
-  }
-  .pg-cover-plain > .torn {
-    top: auto;
-    bottom: calc(var(--torn) * -0.412);
   }
   .pg-cover-plain .pg-cover-page {
+    width: min(var(--pg-column), 720px);
     padding: clamp(36px, 6vw, 72px) 0 clamp(72px, 10vw, 110px);
   }
-  :is(.pg-cover, :lang(ru) .pg-cover) .pg-masthead {
-    font-size: min(
-      var(--fs-display),
-      min(var(--pg-column), 720px) / 4.6,
-      min(var(--pg-column), 720px) / var(--pg-word, 1) / 1.16
-    );
+  :is(.pg-cover-plain, :lang(ru) .pg-cover-plain) .pg-masthead {
+    --pg-room: min(var(--pg-column), 720px);
+    font-size: min(var(--fs-display), var(--pg-room) / 4.6, var(--pg-room) / var(--pg-line, 1));
   }
   .pg-stations {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1383,7 +1428,7 @@
   .pg-contents > a > div {
     padding-right: 0;
   }
-  .pg-contents > a > svg {
+  .pg-contents > a > .ink {
     display: none;
   }
   .pg-contents-mark {
@@ -1452,20 +1497,40 @@
     flex: none;
   }
 }
-@media (max-width: 759px) {
-  /* On a phone the frame keeps the boy and lets the paper run off its right edge. */
-  .pg-cover {
+@media (max-width: 759px) and (max-aspect-ratio: 5/4), (max-width: 759px) and (min-height: 481px) {
+  /* On a phone held upright the plate is a frame that keeps the boy and lets the paper run off its
+     right edge; the words follow it. Laid on its side, the phone gets the spread. */
+  .pg-cover[data-plate] {
+    --pg-column: calc(100vw - var(--counter-gutter) * 2);
     --pg-ratio: 1.05;
-    --pg-tear: 74%;
+    --pg-crop: 0;
+    --pg-span: 142.9vw;
+    align-content: start;
+    min-height: 0;
+  }
+  .pg-cover-art {
+    position: relative;
+    inset: auto;
+    height: calc(100vw / var(--pg-ratio) + var(--pg-hem));
+    margin-bottom: calc(var(--pg-hem) * -1);
   }
   .pg-cover-art :is(img, canvas) {
-    position: absolute;
-    inset: 0 auto 0 0;
     width: auto;
     max-width: none;
-    height: 100%;
     object-fit: fill;
   }
+  .pg-cover[data-plate] > .pg-cover-page {
+    width: min(var(--pg-column), 720px);
+    margin: 0 auto;
+    padding: calc(var(--pg-hem) * 0.75) 0 clamp(48px, 7vw, 80px);
+    transform: none;
+  }
+  :is(.pg-cover, :lang(ru) .pg-cover)[data-plate] .pg-masthead {
+    --pg-room: min(var(--pg-column), 720px);
+    font-size: min(var(--fs-display), var(--pg-room) / 4.6, var(--pg-room) / var(--pg-line, 1));
+  }
+}
+@media (max-width: 759px) {
   .pg-stations {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 28px;

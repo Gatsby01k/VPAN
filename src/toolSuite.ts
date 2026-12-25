@@ -12,7 +12,7 @@ export const toolSuite = [
     to: paymentCostPath,
     art: '/assets/pages/fees-800.webp',
     name: { en: 'Fee audit', ru: 'Аудит комиссий' },
-    glyph: 'dial',
+    sign: 'scales',
     line: {
       en: 'Your full rate and break-even',
       ru: 'Полная и предельная ставка',
@@ -31,7 +31,7 @@ export const toolSuite = [
     to: paymentRfpPath,
     art: '/assets/pages/rfp-800.webp',
     name: { en: 'PSP scorecard', ru: 'Карта оценки PSP' },
-    glyph: 'ledger',
+    sign: 'letter',
     line: {
       en: 'One request, replies side by side',
       ru: 'Один запрос, ответы рядом',
@@ -50,7 +50,7 @@ export const toolSuite = [
     to: providerFitPath,
     art: '/assets/pages/provider-fit-800.webp',
     name: { en: 'Provider check', ru: 'Проверка PSP' },
-    glyph: 'clasp',
+    sign: 'key',
     line: {
       en: 'Who can sign with your company',
       ru: 'Кто заключит договор с вашей компанией',
@@ -69,7 +69,7 @@ export const toolSuite = [
     hash: paymentRouteId,
     art: '/assets/pages/markets-800.webp',
     name: { en: 'Route plan', ru: 'Платёжный маршрут' },
-    glyph: 'compass',
+    sign: 'world',
     line: {
       en: 'Market, methods and checks in one plan',
       ru: 'Рынок, методы и проверки в одном плане',
@@ -88,7 +88,7 @@ export const toolSuite = [
     hash: 'deal',
     art: '/assets/pages/network-800.webp',
     name: { en: 'Deal simulator', ru: 'Расчёт сделки' },
-    glyph: 'scale',
+    sign: 'clasp',
     line: {
       en: 'How a referral fee is shared',
       ru: 'Как делится комиссия между партнёрами',
@@ -107,7 +107,7 @@ export const toolSuite = [
     hash: 'future',
     art: '/assets/pages/knowledge-800.webp',
     name: { en: 'Payments 2030', ru: 'Платежи 2030' },
-    glyph: 'globe',
+    sign: 'book',
     line: {
       en: 'Cards, local rails, AI agents',
       ru: 'Карты, местные системы, ИИ-агенты',

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { Arrow } from '../components/Ink';
 import { NLink as Link } from '../components/NetworkLayout';
 import { useLocale } from '../locale';
 import { label } from '../network';
@@ -183,7 +183,7 @@ export function ToolIndex({
                 children: (
                   <>
                     <strong className="suite-name">{label(tool.name, language)}</strong>
-                    <ArrowUpRight className="suite-arrow" aria-hidden="true" />
+                    <Arrow way={here && 'hash' in tool ? 'down' : 'on'} />
                     <span className="suite-question">
                       <Kept>{t(tool.question.en, tool.question.ru)}</Kept>
                     </span>

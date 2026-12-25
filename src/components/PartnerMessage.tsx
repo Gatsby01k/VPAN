@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useImperativeHandle,
   useMemo,
   useRef,
@@ -7,8 +8,8 @@ import {
   type FormEvent,
   type Ref,
 } from 'react';
-import { ArrowUpRight, Check, Copy, CornerDownRight, LockKeyhole } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
+import { Arrow, Sign } from './Ink';
 import { messageLimit, readMessage } from '../../shared/message.mjs';
 import {
   countries,
@@ -113,8 +114,18 @@ export function PartnerMessage({
     setInitial(line);
     setMessage((prev) => prev || line);
   }, [context]);
-  useEffect(() => {
-    if (receipt) confirmation.current?.focus();
+  useLayoutEffect(() => {
+    const letter = confirmation.current;
+    if (!receipt || !letter) return;
+    // In a small window the receipt can still be the taller of the two: the paper unrolls to it.
+    const from = formHeight.current;
+    const to = letter.offsetHeight;
+    if (from && to > from + 2 && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      letter.animate([{ height: from + 'px' }, { height: to + 'px' }], {
+        duration: 460,
+        easing: 'cubic-bezier(0.22, 0.8, 0.24, 1)',
+      });
+    letter.focus();
   }, [receipt]);
   const sentence = sentenceOn ? answerSentence(answer, words) : '';
   const details = message.trim();
@@ -374,7 +385,7 @@ export function PartnerMessage({
       >
         {thread.key && <ThreadTag reference={receipt} caption={thread.day} />}
         <strong>
-          <Check size={20} />
+          <Sign name="check" />
           {t('Message received', 'Сообщение получено', 'Mensagem recebida')}
         </strong>
         <code>{receipt}</code>
@@ -394,16 +405,7 @@ export function PartnerMessage({
         {thread.key && (
           <NLink className="btn vn-thread-open" to={threadPath(thread.key)}>
             {t('Open your thread', 'Открыть вашу нить', 'Abrir o seu fio')}
-            <ArrowUpRight size={19} aria-hidden="true" />
-          </NLink>
-        )}
-        {thread.key && !marketLanguage && (
-          <NLink className="vn-workspace-open" to="/workspace">
-            {t(
-              'Your workspace is ready: every request in one place',
-              'Кабинет готов: все ваши заявки в одном месте',
-              'O seu espaço está pronto: todos os pedidos num só lugar',
-            )}
+            <Arrow />
           </NLink>
         )}
         {check && (
@@ -415,27 +417,38 @@ export function PartnerMessage({
             )}
           </p>
         )}
-        {resource && (
-          <NLink to={resource}>
-            {resource.startsWith('/markets/')
-              ? t('Explore the local market', 'Узнать больше о рынке', 'Conhecer o mercado')
-              : t(
-                  'Check published provider terms',
-                  'Посмотреть условия провайдеров',
-                  'Consultar condições dos fornecedores',
-                )}{' '}
-            ↗
-          </NLink>
-        )}
-        <button
-          type="button"
-          onClick={() => {
-            setMessage(initial);
-            setReceipt('');
-          }}
-        >
-          {t('Write another message', 'Написать ещё', 'Escrever outra mensagem')}
-        </button>
+        <div className="vn-ways">
+          {thread.key && !marketLanguage && (
+            <NLink className="vn-workspace-open" to="/workspace">
+              {t(
+                'Every request is in your workspace',
+                'Все ваши заявки уже в кабинете',
+                'Todos os pedidos já estão no seu espaço',
+              )}
+            </NLink>
+          )}
+          {resource && (
+            <NLink to={resource}>
+              {resource.startsWith('/markets/')
+                ? t('Explore the local market', 'Узнать больше о рынке', 'Conhecer o mercado')
+                : t(
+                    'See provider terms',
+                    'Посмотреть условия провайдеров',
+                    'Consultar condições dos fornecedores',
+                  )}
+              <Arrow />
+            </NLink>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setMessage(initial);
+              setReceipt('');
+            }}
+          >
+            {t('Write another message', 'Написать ещё', 'Escrever outra mensagem')}
+          </button>
+        </div>
       </div>
     );
   return (
@@ -474,7 +487,7 @@ export function PartnerMessage({
         placeholder={
           sentence
             ? locale.t(
-                'Anything else? Volumes, verticals, timing — optional.',
+                'Anything else? Volumes, verticals, timing\u00a0— optional.',
                 'Что ещё важно? Объёмы, вертикаль, сроки — по желанию.',
               )
             : t(
@@ -526,7 +539,7 @@ export function PartnerMessage({
         <div className="vn-prompt" aria-live="polite">
           {question && (
             <p>
-              <CornerDownRight size={15} aria-hidden="true" />
+              <Sign name="corner" />
               {question}
             </p>
           )}
@@ -560,10 +573,10 @@ export function PartnerMessage({
           />
         ) : (
           <span>
-            <LockKeyhole size={14} /> Telegram
+            <Sign name="lock" /> Telegram
           </span>
         )}
-        <button className="btn vn-send" type="submit" disabled={busy}>
+        <button className="btn vn-send" type="submit" disabled={busy} aria-busy={busy || undefined}>
           {busy
             ? t('Sending…', 'Отправка…', 'A enviar…')
             : manual
@@ -571,7 +584,7 @@ export function PartnerMessage({
               : cover
                 ? locale.t('Send privately', 'Отправить')
                 : t('Send', 'Отправить', 'Enviar')}
-          <ArrowUpRight size={19} aria-hidden="true" />
+          <Arrow />
         </button>
       </div>
       {error && (
@@ -594,25 +607,28 @@ export function PartnerMessage({
                   'Copie e cole o texto por partes no Telegram.',
                 )}
           </p>
-          <a href={draft.href} target="_blank" rel="noreferrer">
-            {t('Open Telegram', 'Открыть Telegram', 'Abrir Telegram')} ↗
-          </a>
-          <button
-            type="button"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(handoff);
-                setCopied(true);
-              } catch {
-                input.current?.select();
-              }
-            }}
-          >
-            <Copy size={14} />
-            {copied
-              ? t('Copied', 'Скопировано', 'Copiado')
-              : t('Copy message', 'Скопировать текст', 'Copiar texto')}
-          </button>
+          <div className="vn-ways">
+            <a href={draft.href} target="_blank" rel="noreferrer">
+              {t('Open Telegram', 'Открыть Telegram', 'Abrir Telegram')}
+              <Arrow way="out" />
+            </a>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(handoff);
+                  setCopied(true);
+                } catch {
+                  input.current?.select();
+                }
+              }}
+            >
+              <Sign name="copy" />
+              {copied
+                ? t('Copied', 'Скопировано', 'Copiado')
+                : t('Copy message', 'Скопировать текст', 'Copiar texto')}
+            </button>
+          </div>
         </div>
       )}
       <p className="vn-disclosure">

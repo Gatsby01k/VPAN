@@ -121,8 +121,7 @@ footer.proof-foot {
   min-height: 44px;
   color: #f8efe1;
   font: 700 var(--fs-small) / 1 var(--counter-sans);
-  text-decoration: underline 1px var(--counter-thread);
-  text-underline-offset: 0.3em;
+  text-decoration-line: underline;
 }
 .proof-foot a:is(:hover, :focus-visible) {
   color: #ff9abe;
@@ -227,8 +226,7 @@ ul.proof-fits {
   font: 520 clamp(1.4rem, 1.8vw, 2.1rem) / 1 var(--counter-display);
   font-variant-numeric: lining-nums;
   letter-spacing: -0.02em;
-  text-decoration: underline 1px var(--counter-thread);
-  text-underline-offset: 0.2em;
+  text-decoration-line: underline;
 }
 .proof-total a:is(:hover, :focus-visible) {
   color: #ff9abe;

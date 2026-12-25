@@ -1,6 +1,6 @@
 /* How wide a line runs before the browser has set it: a rough width for each letter, in em. That is
    enough to let type run as large as its line allows; the stylesheet scales it for each face. */
-const narrow = /[fijlrtIJ.,:;!?'’()«»\-іїІЇ\u00a0]/;
+const narrow = /[ fijlrtIJ.,:;!?'’()«»\-іїІЇ\u00a0]/;
 const wide = /[mwMWшщжмюыфШЩЖМЮЫФ]/;
 const capital = /[A-ZА-ЯЁ]/;
 

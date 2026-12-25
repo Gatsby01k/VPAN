@@ -1,12 +1,12 @@
+import { Arrow } from '../components/Ink';
 import { CounterSeal } from '../components/CounterpartArt';
 import { PartnerMessage } from '../components/PartnerMessage';
 import { ContactAddress } from '../components/ContactAddress';
-import { SignatureArrow } from '../components/ConnectionProtocol';
 import { useMemo, useRef } from 'react';
 import { initialAnswer, withMarket, withRole, type AnswerRole } from '../partnerSentence';
 import { useLocale } from '../locale';
 import { industries, label } from '../network';
-import { NLink, Arrow } from '../components/NetworkLayout';
+import { NLink } from '../components/NetworkLayout';
 import { ChapterHead, PageCover } from '../edition/PageCover';
 import { TornEdges } from '../edition/TornEdges';
 import { useLivingPlate } from '../edition/living-plate';
@@ -123,6 +123,7 @@ export function Industries() {
       >
         <NLink className="btn" to="/join">
           {t('Describe your task', 'Описать задачу')}
+          <Arrow />
         </NLink>
       </PageCover>
       <section className="pg-band" aria-labelledby="industries-list">
@@ -215,6 +216,7 @@ export function Network() {
       >
         <NLink className="btn" to="/join">
           {t('Start a conversation', 'Начать разговор')}
+          <Arrow />
         </NLink>
         <NLink className="pg-link" to="/network#commercial-model">
           {t('Read the commercial terms', 'Посмотреть условия работы')}
@@ -293,6 +295,7 @@ export function Network() {
             </p>
             <NLink className="btn btn-quiet" to="/tools#deal">
               {t('Simulate a commission split', 'Рассчитать доли партнёров')}
+              <Arrow />
             </NLink>
           </div>
         </div>
@@ -347,7 +350,7 @@ export function Contact() {
         <section className="contact-community" aria-labelledby="contact-community-title">
           <h2 id="contact-community-title">{t('Community', 'Сообщество')}</h2>
           <a href="https://t.me/vladdos_network" target="_blank" rel="noopener noreferrer">
-            @vladdos_network <SignatureArrow />
+            @vladdos_network <Arrow way="out" />
           </a>
           <p>
             {t(
@@ -374,6 +377,7 @@ export function NotFound() {
       )}
     >
       <NLink className="btn" to="/">
+        <Arrow way="back" />
         {t('Back to the network', 'Вернуться к сети')}
       </NLink>
       <NLink className="pg-link" to="/markets">

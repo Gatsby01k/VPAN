@@ -1,6 +1,7 @@
 import { paintToken, tokenRadius } from '../components/hero-chip';
 import { blink } from '../components/hero-motion';
 import { clamp, stepSpring, type Spring } from '../components/thread-physics';
+import { loadPicture, type Drawing } from '../stage/picture';
 import {
   paintBackdrop,
   paintBezel,
@@ -18,16 +19,6 @@ import { eras, frames, hands, poseAt, presenceOf, weave, type Frame } from './fu
 type Sprite = { canvas: HTMLCanvasElement; reach: number };
 // The painted cloth reaches this far past the stage, so halos and ink are never cut off.
 const pad = 36;
-
-function load(src: string) {
-  return new Promise<HTMLImageElement>((resolve, reject) => {
-    const image = new Image();
-    image.decoding = 'async';
-    image.onload = () => resolve(image);
-    image.onerror = reject;
-    image.src = src;
-  });
-}
 
 export function mountFutureScene(root: HTMLElement, initialEra: number) {
   const stage = root.querySelector<HTMLElement>('.future-stage');
@@ -75,8 +66,8 @@ export function mountFutureScene(root: HTMLElement, initialEra: number) {
     bezels: [Sprite, Sprite];
     backdrop: HTMLCanvasElement;
   } | null = null;
-  let cover: HTMLImageElement | null = null;
-  let cord: HTMLImageElement | null = null;
+  let cover: Drawing | null = null;
+  let cord: Drawing | null = null;
   let raf = 0;
   let last = 0;
   let visible = false;
@@ -326,8 +317,8 @@ export function mountFutureScene(root: HTMLElement, initialEra: number) {
   let gone = false;
   const paint = () =>
     Promise.all([
-      load('/assets/editorial/hero-900.webp'),
-      load('/assets/editorial/rope-strip.webp'),
+      loadPicture('/assets/editorial/hero-900.webp'),
+      loadPicture('/assets/editorial/rope-strip.webp'),
     ])
       .then(([plate, strip]) => {
         if (gone) return;

@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { Onward } from '../components/Ink';
 import { NLink } from '../components/NetworkLayout';
 import { countries, paymentMethodLabel, providerFitReviews, type Language } from '../network';
 import { providerEvidence } from '../providerFit';
@@ -140,8 +140,7 @@ function AnswerProof({ answer, language }: { answer: Answer; language: Language 
   return (
     <p className="answer-proof">
       <NLink to={to}>
-        {ru ? bound(text) : text}
-        <ArrowUpRight size={16} aria-hidden="true" />
+        <Onward words={ru ? bound(text) : text} />
       </NLink>
     </p>
   );

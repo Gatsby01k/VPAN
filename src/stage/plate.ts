@@ -1,5 +1,6 @@
 import { lids, portraitShader, portraitUniforms, type Anatomy } from './figure.ts';
-import { createProgram, createTexture, loadPicture, programsReady, type Gl } from './gl.ts';
+import { createProgram, createTexture, programsReady, type Gl } from './gl.ts';
+import { loadPicture } from './picture.ts';
 import { noise } from './glsl.ts';
 import { clamp, damp } from './math.ts';
 import { createNoise } from './materials.ts';
@@ -152,10 +153,30 @@ void main() {
     float w = max(fwidth(wet), .002);
     alpha *= smoothstep(-w, w, wet);
     float paint = 1. - smoothstep(.34 - w, .34 + w, wet + (grain(p * .8).b - .5) * .12);
-    c = mix(c, vec4(1., .0, .43, 1.), paint);
+    // The brush is lifted before the bare paper, one bristle sooner and another later.
+    float lift = vUv.x - uReach + .055 - hair * .07 - lock * .16;
+    float l = max(fwidth(lift), .001);
+    c = mix(c, vec4(1., .0, .43, 1.), paint * smoothstep(l, -l, lift));
   }
   colour = c * alpha;
 }`;
+
+/** Gives the canvas the plate's own proportions, so the page crops both alike, and answers with the
+    plate's scale on the page. Covers grow and shrink a little as the page scrolls, and a canvas that
+    changes size makes the page wait, so one that is somewhat too large is left as it is. */
+function fit(canvas: HTMLCanvasElement, box: DOMRect, size: readonly [number, number]) {
+  const scale = Math.max(box.width / size[0], box.height / size[1]);
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  const wide = Math.max(size[0] / 2.5, Math.min(1536, size[0] * scale * ratio));
+  const step = Math.ceil((wide / size[0]) * 16) / 16;
+  const [width, height] = size.map((side) => Math.round(side * step));
+  const alike =
+    Math.abs(canvas.width * size[1] - canvas.height * size[0]) <= size[0] + size[1] &&
+    canvas.width >= width &&
+    canvas.width < width * 1.25;
+  if (!alike) [canvas.width, canvas.height] = [width, height];
+  return scale;
+}
 
 export type LivingPlate = { show(name: PlateName, image: HTMLImageElement): void; stop(): void };
 
@@ -167,6 +188,8 @@ export async function playPlate(
   reach = 0.66,
 ): Promise<LivingPlate | null> {
   const canvas = document.createElement('canvas');
+  // Sized before its context: a canvas that grows later makes the page wait for the graphics card.
+  fit(canvas, image.getBoundingClientRect(), sizeOf(plates[name]));
   const gl = canvas.getContext('webgl2', {
     alpha: true,
     antialias: false,
@@ -187,8 +210,10 @@ export async function playPlate(
   };
   let picture = await printOf(name, image);
   await programsReady(gl);
+  grains.paint();
   // The printed picture may still be coming in; the living one takes over when it stands still.
-  await Promise.allSettled(image.getAnimations().map((animation) => animation.finished));
+  const entrance = image.getAnimations().filter(({ timeline }) => timeline === document.timeline);
+  await Promise.allSettled(entrance.map((animation) => animation.finished));
   const events = new AbortController();
   const quiet = { passive: true, signal: events.signal } as const;
   canvas.className = 'plate-live';
@@ -211,7 +236,7 @@ export async function playPlate(
     const drawing: Drawing = plates[key];
     program.use({
       uPicture: texture,
-      uNoise: grains,
+      uNoise: grains.texture,
       ...portraitUniforms(
         { ...drawing, size: sizeOf(drawing) },
         {
@@ -235,18 +260,10 @@ export async function playPlate(
     const dt = Math.min(0.05, (now - (before || now)) / 1000);
     before = now;
     clock += dt;
-    // The canvas has the plate's proportions, so the page crops both alike.
     const size = sizeOf(plates[current]);
-    const box = canvas.getBoundingClientRect();
-    const scale = Math.max(box.width / size[0], box.height / size[1]);
-    const ratio = Math.min(devicePixelRatio || 1, 2);
-    const wide = Math.max(size[0] / 2.5, Math.min(1536, size[0] * scale * ratio));
-    // Whole steps of a sixteenth keep the proportions exact and the canvas from flickering.
-    const step = Math.ceil((wide / size[0]) * 16) / 16;
-    if (canvas.width !== Math.round(size[0] * step)) {
-      canvas.width = Math.round(size[0] * step);
-      canvas.height = Math.round(size[1] * step);
-    }
+    // The first frame is drawn before the canvas is on the page: the picture stands where it will.
+    const box = (canvas.parentNode ? canvas : image).getBoundingClientRect();
+    const scale = fit(canvas, box, size);
     const face = plates[current].eyes[0];
     let [tx, ty] = [0.35, 0.05];
     if (hand) {

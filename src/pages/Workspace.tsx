@@ -1,10 +1,18 @@
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { ArrowUpRight, Check, Copy } from 'lucide-react';
-import { SignatureArrow } from '../components/ConnectionProtocol';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+} from 'react';
+import { Arrow, Onward, Sign } from '../components/Ink';
 import { NLink } from '../components/NetworkLayout';
 import { WorkspaceDeck } from '../components/WorkspaceDeck';
 import { useLocale } from '../locale';
 import { TornEdges } from '../edition/TornEdges';
+import { clothOf } from '../edition/plate-cloth';
 import { countries, label } from '../network';
 import {
   becomePartner,
@@ -98,7 +106,8 @@ function CoverDepth() {
     const observer = window.ResizeObserver ? new ResizeObserver(place) : null;
     observer?.observe(box);
     place();
-    if (!reduce.matches) {
+    // Elsewhere the planes follow the scroll by themselves (workspace.css).
+    if (!reduce.matches && !CSS.supports('animation-timeline: view()')) {
       push();
       window.addEventListener('scroll', scrolled, { passive: true });
     }
@@ -109,29 +118,41 @@ function CoverDepth() {
     };
   }, []);
   return (
-    <div className="ws-cover-art" aria-hidden="true" ref={art}>
-      <img
-        className="ws-cover-plate"
-        src="/assets/workspace/contact-plate.webp"
-        srcSet={layerSet('contact-plate')}
-        sizes="(max-width: 740px) 66vw, 100vw"
-        alt=""
-        width={plate.width}
-        height={plate.height}
-        decoding="async"
-        fetchPriority="high"
-      />
-      <img
-        className="ws-cover-boy"
-        src="/assets/workspace/contact-boy.webp"
-        srcSet={layerSet('contact-boy')}
-        sizes="(max-width: 740px) 66vw, 100vw"
-        alt=""
-        width={plate.width}
-        height={plate.height}
-        decoding="async"
-        fetchPriority="high"
-      />
+    <div
+      className="ws-cover-art"
+      aria-hidden="true"
+      ref={art}
+      style={clothOf('workspace') as CSSProperties}
+    >
+      <div className="pg-cover-plate">
+        <img
+          className="ws-cover-plate"
+          src="/assets/workspace/contact-plate.webp"
+          srcSet={layerSet('contact-plate')}
+          sizes="(max-width: 740px) 66vw, 100vw"
+          alt=""
+          width={plate.width}
+          height={plate.height}
+          decoding="async"
+          fetchPriority="high"
+        />
+      </div>
+      <div className="pg-cover-plate" data-whole="">
+        <img
+          className="ws-cover-boy"
+          src="/assets/workspace/contact-boy.webp"
+          srcSet={layerSet('contact-boy')}
+          sizes="(max-width: 740px) 66vw, 100vw"
+          alt=""
+          width={plate.width}
+          height={plate.height}
+          decoding="async"
+          fetchPriority="high"
+        />
+      </div>
+      <div className="pg-cover-foot">
+        <i className="torn" data-at="foot" />
+      </div>
     </div>
   );
 }
@@ -301,7 +322,7 @@ export default function Workspace() {
               </p>
               <NLink className="btn ws-button" to="/join">
                 {t('Write a message', 'Написать сообщение')}
-                <SignatureArrow />
+                <Arrow />
               </NLink>
             </>
           )}
@@ -423,7 +444,7 @@ export default function Workspace() {
               </ol>
               <NLink className="btn ws-button" to="/join">
                 {t('Tie the first thread', 'Привязать первую нить')}
-                <SignatureArrow />
+                <Arrow />
               </NLink>
             </div>
           </div>
@@ -552,7 +573,7 @@ function ThreadEntry({
       )}
       <NLink className="ws-thread-open" to={threadPath(threadKey)}>
         {t('Open the thread', 'Открыть нить')}
-        <ArrowUpRight size={18} aria-hidden="true" />
+        <Arrow />
       </NLink>
     </li>
   );
@@ -677,8 +698,14 @@ function AccessSlip({ note, onSignedIn }: { note: string; onSignedIn: () => void
               aria-invalid={!!error || undefined}
               aria-describedby={error ? id + 'error' : id + 'fine'}
             />
-            <button type="submit" className="btn ws-button" disabled={busy || !address.trim()}>
+            <button
+              type="submit"
+              className="btn ws-button"
+              disabled={busy || !address.trim()}
+              aria-busy={busy || undefined}
+            >
               {busy ? t('Sending…', 'Отправляем…') : t('Send me a code', 'Прислать код')}
+              <Arrow />
             </button>
           </div>
           <p className="ws-slip-fine" id={id + 'fine'}>
@@ -722,8 +749,14 @@ function AccessSlip({ note, onSignedIn }: { note: string; onSignedIn: () => void
             </span>
           </div>
           <div className="ws-slip-row">
-            <button type="submit" className="btn ws-button" disabled={busy || code.length !== 6}>
+            <button
+              type="submit"
+              className="btn ws-button"
+              disabled={busy || code.length !== 6}
+              aria-busy={busy || undefined}
+            >
               {busy ? t('Checking…', 'Проверяем…') : t('Sign in', 'Войти')}
+              <Arrow />
             </button>
             <button
               type="button"
@@ -848,8 +881,9 @@ function PartnerDesk({
           </li>
         </ol>
         <NLink className="ws-partner-sim" to="/tools#deal">
-          {t('Model a share in the deal simulator', 'Посчитать долю в симуляторе сделки')}
-          <ArrowUpRight size={17} aria-hidden="true" />
+          <Onward
+            words={t('Model a share in the deal simulator', 'Посчитать долю в симуляторе сделки')}
+          />
         </NLink>
       </div>
       <div className="ws-partner-wall">
@@ -898,11 +932,7 @@ function PartnerDesk({
               }
             }}
           >
-            {copied ? (
-              <Check size={16} aria-hidden="true" />
-            ) : (
-              <Copy size={16} aria-hidden="true" />
-            )}
+            {copied ? <Sign name="check" /> : <Sign name="copy" />}
             {copied
               ? t('Link copied', 'Ссылка скопирована')
               : t('Copy the link', 'Скопировать ссылку')}
@@ -984,6 +1014,7 @@ function PartnerDesk({
               type="submit"
               className="btn ws-button"
               disabled={busy || !name.trim() || code.length < 3}
+              aria-busy={busy || undefined}
             >
               {busy ? t('Saving…', 'Сохраняем…') : t('Get my link', 'Получить ссылку')}
             </button>

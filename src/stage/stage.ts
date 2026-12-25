@@ -3,7 +3,8 @@ import { createCloth } from './cloth.ts';
 import { createCords, thread } from './cord.ts';
 import type { Face } from './engrave.ts';
 import { createFigures, lids, type Anatomy } from './figure.ts';
-import { breathe, createTexture, loadPicture, programsReady, type Gl } from './gl.ts';
+import { breathe, createTexture, programsReady, type Gl } from './gl.ts';
+import { loadPicture } from './picture.ts';
 import { createMaterials, createNoise, type View } from './materials.ts';
 import {
   chain,
@@ -109,8 +110,18 @@ function copyFor({ width, height, tall: isTall, ratio }: StageKit['window']) {
   return width < 700 || boy <= 900 ? '-s' : '';
 }
 
+/** Gives the canvas its pixels. A canvas that changes size makes the page wait for the graphics
+ *  card, so it gets them before its context and keeps them. */
+function fit(canvas: HTMLCanvasElement, width: number, height: number, ratio: number) {
+  const [w, h] = [Math.round(width * ratio), Math.round(height * ratio)];
+  if (canvas.width === w && canvas.height === h) return;
+  canvas.width = w;
+  canvas.height = h;
+}
+
 export async function createStage(canvas: HTMLCanvasElement, kit: StageKit) {
   const { face, motto } = kit;
+  fit(canvas, kit.window.width, kit.window.height, kit.window.ratio);
   const context = canvas.getContext('webgl2', {
     alpha: true,
     antialias: true,
@@ -125,7 +136,7 @@ export async function createStage(canvas: HTMLCanvasElement, kit: StageKit) {
   );
   await breathe();
   const materials = createMaterials(gl);
-  const noise = createNoise(gl);
+  const { texture: noise, paint: paintNoise } = createNoise(gl);
   await breathe();
   const cloth = createCloth(gl, noise, {
     edge: createTexture(gl, pictures[0], { repeat: 'mirror' }),
@@ -150,6 +161,7 @@ export async function createStage(canvas: HTMLCanvasElement, kit: StageKit) {
   const roulette = createRoulette();
   const grip = createGrip(roulette);
   await programsReady(gl);
+  paintNoise();
 
   let hung = '';
   let pixel = 1;
@@ -166,11 +178,7 @@ export async function createStage(canvas: HTMLCanvasElement, kit: StageKit) {
 
   const resize = (width: number, height: number, ratio: number) => {
     pixel = ratio;
-    const [w, h] = [Math.round(width * ratio), Math.round(height * ratio)];
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
+    fit(canvas, width, height, ratio);
   };
 
   /** The group on the cover: the boy, the wheel and the cord stand together. */
@@ -495,6 +503,8 @@ export async function createStage(canvas: HTMLCanvasElement, kit: StageKit) {
     get prepared() {
       return !!strip;
     },
+    /** Prints one name of the dial ahead of its turn; answers whether any is left. */
+    printName: (letters: Lettering) => reel.print(letters),
     /** The letter is on its way: light runs back along the cord and the boy winks. */
     sent() {
       light = 0;

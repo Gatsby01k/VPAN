@@ -1,3 +1,4 @@
+import type { Drawing } from '../stage/picture';
 import { plate, type HeroMotion } from './hero-motion';
 
 type Pen = CanvasRenderingContext2D;
@@ -14,7 +15,7 @@ const hand = new Path2D(
 );
 const cordShadow = new Path2D('M494 316 C542 347 555 400 680 437');
 
-function pullThread(p: Pen, image: HTMLImageElement, motion: HeroMotion) {
+function pullThread(p: Pen, image: Drawing, motion: HeroMotion) {
   const pull = motion.hand.value;
   if (pull < 0.002) return;
   // Pivot about the cuff. The strand follows the gripped end while its
@@ -147,7 +148,7 @@ export type Look = {
   wink: number;
 };
 
-export function paintFace(p: Pen, image: HTMLImageElement, look: Look) {
+export function paintFace(p: Pen, image: Drawing, look: Look) {
   const { headX: x, headY: y, closed } = look;
   // Shadow on the printed fabric and the neck beneath the moving jaw.
   p.fillStyle = '#0b0609';
@@ -166,7 +167,7 @@ export function paintFace(p: Pen, image: HTMLImageElement, look: Look) {
   p.restore();
 }
 
-export function paintPortrait(p: Pen, image: HTMLImageElement, motion: HeroMotion, closed: number) {
+export function paintPortrait(p: Pen, image: Drawing, motion: HeroMotion, closed: number) {
   paintFace(p, image, {
     headX: motion.head.x.value,
     headY: motion.head.y.value,

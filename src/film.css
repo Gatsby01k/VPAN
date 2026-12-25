@@ -130,6 +130,10 @@
 .film .cover-note .vn-letter {
   max-width: none;
 }
+/* The thread runs under the contact line and hangs a little below it. */
+.film .cover-note .vn-fail {
+  margin-top: 15px;
+}
 .film .cover-note .vn-disclosure {
   /* Two lines either way, so the note stands still when the server says how it is delivered. */
   min-height: 2lh;
@@ -144,18 +148,52 @@
   width: calc(100% - 1.2vw);
 }
 /* The button is printed before the page knows how a request travels: in English it keeps the room
-   of the longer word. The two Russian words are of a length. */
-.film .cover-note .vn-send:not(:lang(ru)) {
-  min-width: 10.875rem;
-  justify-content: space-between;
-}
-/* The receipt is taller than the form and stretches the tear, so the words step back from it. */
-@media (min-width: 741px) and (min-aspect-ratio: 1/1) {
-  .film .cover-note:has(.vn-sent) > p {
-    margin-left: 6.6vw;
+   of the longer word. The two Russian words are of a length, and on a phone it fills the line. */
+@media (min-width: 421px) {
+  .film .cover-note .vn-send:not(:lang(ru)) {
+    min-width: 10.875rem;
+    justify-content: space-between;
   }
+}
+/* The receipt stands clear of the torn edge, as the paragraph above it does. */
+@media (min-width: 741px) and (min-aspect-ratio: 1/1) {
   .film .cover-note .vn-letter.vn-sent {
-    margin-left: 3.2vw;
+    width: auto;
+    margin-left: 4.6vw;
+    padding-bottom: 10px;
+  }
+  .film .cover-note .vn-sent > :is(p, .btn, .vn-ways) {
+    margin-top: 9px;
+  }
+  /* The plate swings a little beyond its place in the text. */
+  .film .cover-note .vn-sent > .thread-tag {
+    float: right;
+    width: 56%;
+    margin: 0 -8% 0 -4%;
+  }
+}
+/* The squarer the cover, the higher the note begins, and up there the cloth comes further out: on a
+   tablet, and most of all on a phone laid on its side. */
+@media (min-width: 741px) and (min-aspect-ratio: 1/1) and (max-aspect-ratio: 29/20) {
+  .film .cover-note > p {
+    margin-left: 6.2vw;
+  }
+  .film .cover-note .cover-answer {
+    margin-left: 3.4vw;
+  }
+}
+@media (min-width: 741px) and (max-height: 480px) {
+  .film .cover-note > p {
+    margin-left: 7.6vw;
+  }
+  .film .cover-note .cover-answer {
+    margin-left: 5.4vw;
+  }
+  .film .cover-note .vn-send {
+    padding-inline: 14px;
+  }
+  .film .cover-note .vn-send:not(:lang(ru)) {
+    min-width: 0;
   }
 }
 @media (max-width: 740px), (max-aspect-ratio: 1/1) {
@@ -170,7 +208,8 @@
    the note follows on the paper. Everything above the note is a share of the width. */
 @media (max-width: 740px), (max-aspect-ratio: 1/1) {
   .world-cover {
-    --cover-size: 17.7vw;
+    /* «Who would» fills the first line on the narrowest phones too. */
+    --cover-size: min(17.7vw, (100vw - 2 * var(--counter-gutter)) / 5.04);
     --cover-top: max(18vw, 70px);
     display: block;
     min-height: 0;
@@ -351,17 +390,13 @@
   color: inherit;
 }
 .dial-figure a {
-  display: inline-flex;
-  gap: 5px;
-  align-items: baseline;
   padding: 10px 0;
   color: #d9c6a8;
   font-size: var(--fs-small);
   line-height: 1.35;
 }
-.dial-figure a svg {
-  flex: none;
-  align-self: center;
+.dial-figure .ink {
+  --sign: 13px;
 }
 .dial-acts {
   display: flex;
@@ -375,8 +410,7 @@
   align-items: center;
   min-height: 44px;
   font-weight: 650;
-  text-decoration-color: var(--counter-thread);
-  text-underline-offset: 6px;
+  text-decoration-line: underline;
 }
 .dial-codes {
   display: none;
@@ -405,13 +439,11 @@
   width: min(44vw, 780px);
 }
 .film:not([data-film]) .dial-acts .btn {
-  --btn-bg: transparent;
   padding-inline: 0;
   border-color: transparent;
   background: none;
   color: #ff8fbd;
-  text-decoration: underline;
-  text-underline-offset: 6px;
+  text-decoration-line: underline;
 }
 
 /* The film pins the dial: one market in the window, the wheel at its foot on the right. */
@@ -454,8 +486,11 @@
 .film[data-film] .dial-list h3:lang(ru) {
   font-size: min(var(--dial-size), (100vw - 2 * var(--counter-gutter)) / var(--wide) / 0.93);
 }
+/* Fourteen markets of fifteen are out of the window at any time: the browser leaves them out of its
+   work as well, so a press or a turn of the page has less to wait for. */
 .film[data-film] [data-market]:not([data-on='yes']) {
   visibility: hidden;
+  content-visibility: hidden;
 }
 .film[data-film='on'] .dial-list h3 {
   opacity: 0;
@@ -505,7 +540,7 @@
   color: #cdb898;
   font: 650 0.8rem / 1 var(--counter-sans);
   letter-spacing: 0.04em;
-  text-decoration: none;
+  text-decoration-line: none;
 }
 .dial-codes a > span:first-child {
   padding: 5px 1px;
@@ -521,18 +556,23 @@
   .dial > .torn[data-at='head'] {
     display: block;
   }
-  .film[data-film] .dial-list {
+  .film[data-film] .dial-frame {
+    --dial-lead: clamp(1.25rem, 5.4vw, 2.4rem);
     --dial-size: min(30vw, 22vh);
+    --dial-name: calc(24vh - var(--dial-size) / 2);
+  }
+  .film[data-film] .dial-list {
+    --dial-size: inherit;
   }
   .film[data-film] .dial h2 {
     right: var(--counter-gutter);
-    font-size: clamp(1.25rem, 5.4vw, 2.4rem);
+    font-size: var(--dial-lead);
   }
   .film[data-film] .dial-codes {
     display: none;
   }
   .film[data-film] .dial-list h3 {
-    top: calc(24vh - var(--dial-size) / 2);
+    top: var(--dial-name);
   }
   .film[data-film] .dial-figure {
     top: 33vh;
@@ -544,7 +584,7 @@
   .film[data-film] .dial-acts {
     right: var(--counter-gutter);
     bottom: max(24px, 4vh);
-    grid-template-columns: 1.25fr 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
     justify-items: stretch;
   }
@@ -556,7 +596,30 @@
     min-height: 48px;
     background: #0b090a;
     font-size: var(--fs-small);
-    text-decoration: none;
+    text-decoration-line: none;
+  }
+}
+/* On a short phone the two lines above the name keep their room, and the name and its figure move
+   down by as much as they need. No query by height: a phone's address bar would keep answering it. */
+@media (max-width: 480px) {
+  .film[data-film] .dial-frame {
+    --dial-size: min(30vw, 16vh);
+    --dial-name: max(
+      24vh - var(--dial-size) / 2,
+      var(--counter-header-height) + 1.4vh + 2.2 * var(--dial-lead) - 0.08 * var(--dial-size)
+    );
+  }
+  .film[data-film] .dial-figure {
+    top: max(33vh, var(--dial-name) + 1.06 * var(--dial-size));
+  }
+}
+/* Two buttons side by side on a narrow phone: the words take the whole of each. */
+@media (max-width: 389px) {
+  .film[data-film] .dial-acts .btn {
+    padding-inline: 4px;
+  }
+  .film[data-film] .dial-acts .ink {
+    display: none;
   }
 }
 
@@ -604,6 +667,12 @@ html:has(.film):is([data-scrolled='no'], [data-cloth]) .counter-header:not(:has(
   .counter-nav > a:is(:hover, :focus-visible),
   .counter-tools summary:is(:hover, :focus-visible) {
     color: #ff8fbd;
+  }
+}
+/* Between a phone and a laptop the search would lie on the torn edge; it comes with the bar. */
+@media (max-width: 960px) {
+  html:has(.film)[data-scrolled='no'] .counter-quick {
+    display: none;
   }
 }
 /* Over the dial the whole header hangs on the cloth. */

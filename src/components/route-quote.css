@@ -33,15 +33,6 @@
   align-items: center;
   gap: 8px 14px;
 }
-.route-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  text-align: start;
-}
-.route-primary svg {
-  flex: none;
-}
 .route-quote-offer,
 .route-quote {
   padding: clamp(18px, 2.8vw, 40px);
@@ -90,13 +81,8 @@
   padding: 0;
   border: 0;
 }
-.route-quote-form .route-primary {
-  justify-self: start;
-}
-.route-quote-form :is(a, .text-link),
-.route-quote-outcome .text-link {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+.route-quote-form a {
+  text-decoration-line: underline;
 }
 .route-quote-form .route-consent {
   display: flex;

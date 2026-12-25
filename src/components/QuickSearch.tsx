@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { Arrow, Sign } from './Ink';
 import { useGrowth } from '../growth';
 import { useLocale } from '../locale';
 import { label } from '../network';
@@ -21,7 +21,15 @@ function Found({ title, query }: { title: string; query: string }) {
 }
 
 /* One line to type in and everything the site can open under it. */
-export function QuickSearch({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function QuickSearch({
+  open,
+  near,
+  onClose,
+}: {
+  open: boolean;
+  near: boolean;
+  onClose: () => void;
+}) {
   const { language, t } = useLocale();
   const { articles } = useGrowth().data;
   const navigate = useNavigate();
@@ -47,9 +55,15 @@ export function QuickSearch({ open, onClose }: { open: boolean; onClose: () => v
     if (!startPageTurn(url.pathname, () => navigate(target))) navigate(target);
   };
   return (
-    <Dialog open={open} onClose={onClose} title={t('Search', 'Поиск')} className="quick-sheet">
+    <Dialog
+      open={open}
+      near={near}
+      onClose={onClose}
+      title={t('Search', 'Поиск')}
+      className="quick-sheet"
+    >
       <label className="quick-field">
-        <Search size={24} strokeWidth={1.6} aria-hidden="true" />
+        <Sign name="search" />
         <input
           autoFocus
           data-autofocus
@@ -120,6 +134,7 @@ export function QuickSearch({ open, onClose }: { open: boolean; onClose: () => v
           </p>
           <button type="button" className="btn" onClick={() => go('/join')}>
             {t('Write to us', 'Написать нам')}
+            <Arrow />
           </button>
         </div>
       )}

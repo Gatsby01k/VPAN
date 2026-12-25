@@ -6,7 +6,7 @@ The active website reframes the original editorial artwork in `public/assets/edi
 
 The home page is one scene in six acts, drawn live by the stage in `src/stage/` (WebGL2, no library). Every picture it needs is in `public/assets/film/`, cut from the original plates; the same files dress the rest of the site in print. A `-s` copy is the light one: phones take it, and so do plain screens where the drawing stands no larger than the copy.
 
-- `cover-cloth.webp` and `cover-group.webp`: the cover in print, the cloth and the boy with his wheel, for wide windows. `cover-tall.webp` is the upright one. The page shows them first and keeps them wherever the stage cannot run. They are printed by the stage itself (`layer` in `src/stage/stage.ts`), so print them again when the drawing changes.
+- `cover-cloth.webp` and `cover-group.webp`: the cover in print, the cloth and the boy with his wheel, for wide windows. `cover-tall.webp` is the upright one. The page shows them first and keeps them wherever the stage cannot run, and on a phone laid on its side, where the pinned scenes have no room. They are printed by the stage itself (`layer` in `src/stage/stage.ts`), so print them again when the drawing changes.
 - `boy-sit.webp`: the original character without his background. His head, eyes and arm move in `src/stage/figure.ts`.
 - `station-{1,2,3,5}.webp` and `arms.webp`: the five stations of an introduction along the cord. The page prints the same station files, so each is fetched once; the hands in print are `workspace/station-4-480.webp`.
 - `wall-boy.webp`: the character with a spray can on the footer wall.
@@ -38,6 +38,12 @@ Text, controls and forms remain live HTML. The site serves resized copies of sel
 Typography is set in `src/system.css`, the two sheets of paper and cloth in `src/cloth.css`, and the scene in `src/stage/`. `research/COUNTERPART.md` describes the December 2026 edition that came before the film. Original asset preparation is recorded in `research/VLADDOS_EDITORIAL_DESIGN.md`.
 
 An earlier homepage had a connection scene with the original braid texture on separate, constrained strand geometry. `connection-clean-v2.webp` supplies an ImageGen-edited clean plate only inside the narrow removal mask under the old cord; the surrounding composition comes from the unchanged original. The cord has bending stiffness, contact shadows and mouse dragging. The spool stays fixed and the circular endpoint links to the selected intake path. Reduced motion and unavailable graphics retain the source image. See `research/THREAD_MOTION.md` for the exact edit prompt, implementation and verification.
+
+## Signs
+
+One pen draws every small sign: change its lines in `scripts/draw-icons.mjs` and run the script. It writes `src/components/ink-paths.ts` for the signs beside words and `public/assets/tools.svg` for the six tools.
+
+A direction (on, down, up, back, out of the site) stands after the words, held to the last of them. What a button does (download, print, copy, turn, add) stands before them.
 
 ## Field notebook
 

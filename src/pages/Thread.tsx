@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { SignatureArrow } from '../components/ConnectionProtocol';
+import { Arrow, Sign } from '../components/Ink';
 import { NLink } from '../components/NetworkLayout';
 import { ThreadTag, tagDay } from '../edition/ThreadTag';
 import { useLocale } from '../locale';
@@ -285,13 +284,14 @@ export default function Thread() {
                 className="btn thread-button"
                 onClick={() => setAttempt((count) => count + 1)}
               >
+                <Sign name="turn" />
                 {t('Try again', 'Повторить')}
               </button>
             )}
             {(view.status === 'empty' || view.status === 'missing' || closed) && (
               <NLink className="btn thread-button" to="/join">
                 {t('Write a message', 'Написать сообщение')}
-                <SignatureArrow />
+                <Arrow />
               </NLink>
             )}
             {view.status === 'missing' && (
@@ -404,11 +404,7 @@ export default function Thread() {
                     }
                   }}
                 >
-                  {copied ? (
-                    <Check size={16} aria-hidden="true" />
-                  ) : (
-                    <Copy size={16} aria-hidden="true" />
-                  )}
+                  {copied ? <Sign name="check" /> : <Sign name="copy" />}
                   {copied
                     ? t('Link copied', 'Ссылка скопирована')
                     : t('Copy private link', 'Скопировать личную ссылку')}
@@ -441,7 +437,7 @@ export default function Thread() {
             <p className="thread-more">
               <NLink to="/join">
                 {t('Write another message', 'Написать ещё одно сообщение')}
-                <SignatureArrow />
+                <Arrow />
               </NLink>
             </p>
           )}

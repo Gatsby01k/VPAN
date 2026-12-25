@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Download } from 'lucide-react';
+import { Arrow, Plus, Sign } from '../components/Ink';
 import marketContext from '../../shared/market-context.json';
 import { NLink } from '../components/NetworkLayout';
 import { NextSteps } from '../edition/NextSteps';
-import { ThreadLink } from '../components/Editorial';
 import { useLocale } from '../locale';
 import { countries, label, paymentCostPath, paymentMethodLabel, providerFitLink } from '../network';
 import {
@@ -360,9 +359,10 @@ export function PaymentRfp() {
             {country && context && (
               <aside className="rfp-context" aria-label={t('Market context', 'Контекст рынка')}>
                 <p>{t(context.focus, context.focusRu)}</p>
-                <ThreadLink to={`/markets/${country.id}`} variant="utility">
+                <NLink className="pg-link" to={`/markets/${country.id}`}>
                   {t('Read the market profile', 'Изучить рынок')}
-                </ThreadLink>
+                  <Arrow />
+                </NLink>
               </aside>
             )}
             <p className="rfp-hint">
@@ -373,10 +373,11 @@ export function PaymentRfp() {
             </p>
             <div className="rfp-request-actions">
               <a className="btn" href={downloadText(template)} download={`psp-rfp-${suffix}.txt`}>
-                {t('Download RFP template', 'Скачать шаблон RFP')}{' '}
-                <Download aria-hidden="true" size={18} />
+                <Sign name="download" />
+                {t('Download RFP template', 'Скачать шаблон RFP')}
               </a>
               <button type="button" className="btn btn-quiet" onClick={copyTemplate}>
+                <Sign name={copied ? 'check' : 'copy'} />
                 {copied
                   ? t('Text copied', 'Текст скопирован')
                   : t('Copy the text', 'Скопировать текст')}
@@ -434,7 +435,7 @@ export function PaymentRfp() {
                           }))
                         }
                       >
-                        ×
+                        <Sign name="close" />
                       </button>
                     )}
                   </div>
@@ -451,7 +452,8 @@ export function PaymentRfp() {
                     }))
                   }
                 >
-                  + {t('Add a provider', 'Добавить провайдера')}
+                  <Plus />
+                  {t('Add a provider', 'Добавить провайдера')}
                 </button>
               )}
               <ol className="rfp-criteria">
@@ -480,8 +482,11 @@ export function PaymentRfp() {
                         ))}
                       </div>
                     </div>
-                    <details className="rfp-ask">
-                      <summary>{t('What to ask for', 'Что запросить')}</summary>
+                    <details className="unfold rfp-ask">
+                      <summary>
+                        <Plus />
+                        {t('What to ask for', 'Что запросить')}
+                      </summary>
                       <p>{t(check.question.en, check.question.ru)}</p>
                     </details>
                     <div
@@ -606,7 +611,7 @@ export function PaymentRfp() {
                 <a className="ink-peek" href="#rfp-result">
                   <span>{providerName(leader.index)}</span>
                   <strong>{Math.round(leader.score * 100)}</strong>
-                  <span aria-hidden="true">↓</span>
+                  <Arrow way="down" />
                 </a>
               )}
             </section>
@@ -689,12 +694,15 @@ export function PaymentRfp() {
                 {answered ? (
                   <>
                     <button type="button" className="btn" onClick={download}>
+                      <Sign name="download" />
                       {t('Download the table', 'Скачать таблицу')}
                     </button>
                     <button type="button" className="btn btn-quiet" onClick={print}>
+                      <Sign name="print" />
                       {t('Print or save as PDF', 'Печать или PDF')}
                     </button>
                     <button type="button" className="btn btn-quiet" onClick={share}>
+                      <Sign name={shared === 'copied' ? 'check' : 'copy'} />
                       {shared === 'copied'
                         ? t('Link copied', 'Ссылка скопирована')
                         : shared === 'address'
@@ -702,6 +710,7 @@ export function PaymentRfp() {
                           : t('Copy a private link', 'Скопировать ссылку')}
                     </button>
                     <button type="button" className="btn btn-quiet" onClick={startOver}>
+                      <Sign name="turn" />
                       {t('Start over', 'Начать заново')}
                     </button>
                   </>

@@ -14,6 +14,8 @@
 .audit-console {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+  /* The window runs beside both: the fields, and what to raise with the provider. */
+  grid-template-rows: auto 1fr;
   gap: clamp(48px, 6.4vw, 124px);
   align-items: start;
 }
@@ -138,33 +140,6 @@
 .audit-more {
   margin-top: 18px;
 }
-.audit-more summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  cursor: pointer;
-  color: var(--counter-mark);
-  font: 700 var(--fs-small) / 1.2 var(--counter-sans);
-  list-style: none;
-}
-.audit-more summary::-webkit-details-marker {
-  display: none;
-}
-.audit-more summary::before {
-  content: '+';
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  font-size: 15px;
-  line-height: 1;
-}
-.audit-more[open] summary::before {
-  content: '−';
-}
 .audit-more > .audit-fields {
   margin-top: 10px;
 }
@@ -220,6 +195,7 @@
 
 /* The window */
 .audit-output {
+  grid-area: 1 / 2 / span 2 / auto;
   position: sticky;
   top: calc(var(--counter-header-height) + 28px);
 }
@@ -281,8 +257,7 @@
 .audit-threshold[data-over] b {
   color: #ff8fbc;
 }
-.audit-ranking,
-.audit-levers {
+.audit-ranking {
   margin-top: clamp(26px, 6cqi, 48px);
   padding-top: clamp(22px, 5cqi, 40px);
   border-top: 1px solid rgb(248 239 225 / 0.24);
@@ -348,16 +323,16 @@
 }
 .audit-levers ol {
   display: grid;
-  gap: 16px;
-  margin: 22px 0 0;
+  gap: 18px;
+  margin: clamp(22px, 2.4vw, 40px) 0 0;
   padding: 0;
   list-style: none;
   counter-reset: lever;
 }
 .audit-levers li {
   position: relative;
+  max-width: 40em;
   padding-left: 40px;
-  color: #f0e3cf;
   line-height: 1.5;
   text-wrap: pretty;
   counter-increment: lever;
@@ -367,7 +342,7 @@
   position: absolute;
   left: 0;
   top: -0.02em;
-  color: #ff5c9f;
+  color: var(--counter-mark);
   font: italic 440 2rem / 0.85 var(--counter-display);
   font-variant-numeric: lining-nums;
 }
@@ -440,27 +415,17 @@
   border-top: 1px solid var(--audit-line);
   border-bottom: 1px solid var(--audit-line);
 }
-.audit-method summary {
-  display: flex;
-  align-items: center;
+.audit-method > summary {
+  --sign: 26px;
   justify-content: space-between;
   min-height: 76px;
-  cursor: pointer;
+  color: inherit;
   font: 520 var(--fs-heading) / 1.1 var(--counter-display);
   font-variant-numeric: lining-nums;
   letter-spacing: -0.03em;
-  list-style: none;
 }
-.audit-method summary::-webkit-details-marker {
-  display: none;
-}
-.audit-method summary::after {
-  content: '+';
+.audit-method > summary > .ink {
   color: var(--counter-mark);
-  font: 400 2.4rem / 1 var(--counter-display);
-}
-.audit-method[open] summary::after {
-  content: '−';
 }
 .audit-method > :is(ul, p) {
   max-width: 78ch;
@@ -477,8 +442,7 @@
   min-height: 44px;
   color: var(--counter-mark);
   font-weight: 650;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration-line: underline;
 }
 .audit-print-head {
   display: none;
@@ -497,6 +461,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .audit-output {
+    grid-area: auto;
     position: static;
   }
   .audit-fields {
@@ -561,6 +526,13 @@
   }
   body[data-print-audit] .ink-ticket {
     margin: auto;
+  }
+  body[data-print-audit] .audit-levers {
+    margin-top: 28px;
+    break-inside: avoid;
+  }
+  body[data-print-audit] .audit-levers h2 {
+    font-size: 1.8rem;
   }
   body[data-print-audit] .audit-rate {
     font-size: 6.4rem;

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDown } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { Arrow, Onward, Sign } from '../components/Ink';
 import { NLink } from '../components/NetworkLayout';
 import { RouteQuoteRequest } from '../components/RouteQuoteRequest';
 import { Kept } from '../edition/Kept';
@@ -258,8 +258,7 @@ export function ProviderFit() {
             <p>
               {answer.text}{' '}
               <a className="pg-link" href={answer.to}>
-                {answer.link}
-                <ArrowDown size={16} aria-hidden="true" />
+                <Onward words={answer.link} way="down" />
               </a>
             </p>
           </div>
@@ -521,6 +520,7 @@ function ProviderReview({
           </ol>
           <p className="pg-span">
             <button type="button" className="pg-link" onClick={saveTable}>
+              <Sign name="download" />
               {t('Download the table (CSV)', 'Скачать таблицу (CSV)')}
             </button>
           </p>
@@ -567,18 +567,20 @@ function ProviderReview({
         >
           <button
             type="button"
-            className="btn route-primary"
+            className="btn"
             onClick={openRequest}
             aria-expanded={requestOpen}
             aria-controls="fit-request"
           >
             {t('Request a review quote', 'Узнать стоимость проверки')}
+            <Arrow way="down" />
           </button>
           <a
             className="pg-link"
             href={`data:text/plain;charset=utf-8,${encodeURIComponent(plain(brief))}`}
             download={`${pix ? 'pix' : market.id}-provider-questions-${language}.txt`}
           >
+            <Sign name="download" />
             {t('Download questions for a PSP', 'Скачать вопросы для PSP')}
           </a>
         </ChapterHead>

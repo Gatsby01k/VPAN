@@ -30,8 +30,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.market-filters .chip > svg {
-  flex: none;
+.market-filters .chip > .ink {
+  --sign: 13px;
   color: var(--counter-mark);
 }
 .market-clear {
@@ -41,8 +41,7 @@
   background: none;
   color: var(--counter-dim);
   font: 600 var(--fs-small)/1.2 var(--counter-sans);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  text-decoration-line: underline;
   cursor: pointer;
 }
 .market-clear:hover {
@@ -76,10 +75,6 @@
   color: var(--counter-dim);
   font-size: var(--fs-body);
   line-height: 1.6;
-}
-#main[data-public-page='markets'] .empty-state .connection-link {
-  margin-top: 5px;
-  color: var(--counter-mark);
 }
 .country-impression {
   display: block;
@@ -122,9 +117,6 @@
   padding-inline: 8px;
   border-bottom: 1px solid var(--counter-gold);
   color: var(--counter-mark);
-}
-.country-method-link .signature-arrow {
-  width: 20px;
 }
 
 /* A bookplate for the library and its reading lists. */

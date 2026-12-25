@@ -11,6 +11,12 @@
   letter-spacing: -0.03em;
   text-wrap: pretty;
 }
+/* On a phone it takes three lines of a length instead of leaving its last word alone. */
+@media (max-width: 740px) {
+  .answer-sentence {
+    text-wrap: balance;
+  }
+}
 .answer-slot {
   position: relative;
   perspective: 12em;
@@ -63,13 +69,10 @@
     opacity: 0.35;
   }
 }
-.answer-caret {
-  flex: none;
-  width: 0.4em;
-  height: 0.4em;
-  margin-left: 0.12em;
+.answer-slot > .ink {
+  --sign: 0.42em;
   align-self: center;
-  stroke-width: 2.6;
+  margin-left: 0.14em;
   color: var(--counter-thread);
 }
 /* The native list opens over the word itself: a wheel on phones, a menu with a keyboard. */
@@ -101,9 +104,7 @@
 }
 /* The proof reads as one line of text that wraps with its arrow, and stays a full-size target. */
 .cover-answer .answer-proof a {
-  display: inline-block;
   padding-block: 12px;
-  text-underline-offset: 4px;
 }
 .answer-proof a::before {
   content: '';
@@ -113,11 +114,6 @@
   margin-right: 10px;
   vertical-align: 0.3em;
   background: currentColor;
-}
-.answer-proof svg {
-  display: inline-block;
-  margin-left: 5px;
-  vertical-align: -3px;
 }
 @media (prefers-reduced-motion: reduce) {
   .answer-line::after {

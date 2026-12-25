@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { Sign } from '../components/Ink';
 import './partner-sentence.css';
 
 /* One word of a sentence the reader can turn: a native select laid over the word itself, so a
@@ -51,7 +51,7 @@ export function SentenceSlot({
         </span>
       </span>
       {end && <span className="answer-end">{end}</span>}
-      <ChevronDown className="answer-caret" aria-hidden="true" />
+      <Sign name="chevron" />
       <select
         value={value}
         disabled={disabled}

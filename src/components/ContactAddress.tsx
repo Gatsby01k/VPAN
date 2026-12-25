@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { Arrow, Sign } from './Ink';
 import { useLocale } from '../locale';
-import { SignatureArrow } from './ConnectionProtocol';
 
 type ContactAddressProps = {
   label: string;
@@ -41,10 +40,10 @@ export function ContactAddress({ label, address, href, copyLabel, external }: Co
       >
         <span className="contact-label">{label}</span>
         <strong ref={value}>{address}</strong>
-        <SignatureArrow />
+        <Arrow way="out" />
       </a>
       <button type="button" onClick={copy} aria-label={copyLabel} title={copyLabel}>
-        {feedback === 'copied' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+        {feedback === 'copied' ? <Sign name="check" /> : <Sign name="copy" />}
       </button>
       <span role="status" className="contact-copy-status">
         {feedback === 'copied' && t('Copied', 'Скопировано')}

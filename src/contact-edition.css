@@ -41,7 +41,18 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: left center;
+  /* The cord ends in an eyelet: the narrower the window, the further it moves to show it whole. */
+  object-position: 10% center;
+}
+@media (min-width: 741px) and (max-width: 1240px) {
+  .contact-plate :is(img, canvas) {
+    object-position: 19% center;
+  }
+}
+@media (min-width: 741px) and (max-width: 920px) {
+  .contact-plate :is(img, canvas) {
+    object-position: 30% center;
+  }
 }
 .contact-heading {
   grid-area: 1 / 2;
@@ -90,9 +101,7 @@
 .contact-label {
   grid-column: 1 / -1;
   color: #72522e;
-  font: 700 var(--fs-small)/1.3 var(--counter-meta);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 650 var(--fs-small)/1.3 var(--counter-sans);
 }
 .contact-address strong {
   color: var(--counter-ink);
@@ -101,17 +110,14 @@
   font-variant-numeric: lining-nums;
   letter-spacing: -0.035em;
 }
-.contact-address .signature-arrow,
-.contact-community .signature-arrow {
-  align-self: center;
-  color: var(--counter-mark);
-}
 .contact-address > a:is(:hover, :focus-visible) strong,
 .contact-community a:is(:hover, :focus-visible) {
   color: var(--counter-mark);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.15em;
+  text-decoration-line: underline;
+}
+.contact-address > a > .ink {
+  align-self: center;
+  color: var(--counter-mark);
 }
 .contact-address button {
   display: grid;
@@ -124,11 +130,6 @@
 .contact-address button:is(:hover, :focus-visible) {
   color: var(--counter-mark);
   border-color: currentColor;
-}
-.contact-address button svg {
-  width: 18px;
-  height: 18px;
-  stroke-width: 1.5;
 }
 .contact-copy-status {
   grid-column: 1 / -1;
@@ -211,7 +212,7 @@
   .contact-address > a {
     grid-template-columns: minmax(0, 1fr);
   }
-  .contact-address .signature-arrow {
+  .contact-address > a > .ink {
     display: none;
   }
   .contact-address strong {

@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useLocation } from 'react-router-dom';
+import { Arrow, Plus, Sign } from '../components/Ink';
 import { PageCover } from '../edition/PageCover';
 import { NextSteps } from '../edition/NextSteps';
 import { RouteQuoteRequest } from '../components/RouteQuoteRequest';
@@ -449,11 +450,14 @@ export function PaymentFeeCheck() {
         />
       </div>
       <details
-        className="audit-more"
+        className="unfold audit-more"
         open={more}
         onToggle={(event) => setMore(event.currentTarget.open)}
       >
-        <summary>{t('Refunds, disputes and cash held', 'Возвраты, споры и удержания')}</summary>
+        <summary>
+          <Plus />
+          {t('Refunds, disputes and cash held', 'Возвраты, споры и удержания')}
+        </summary>
         <div className="audit-fields">
           <Field
             label={t('Refunds', 'Возвратов')}
@@ -603,7 +607,7 @@ export function PaymentFeeCheck() {
                                 setOfferFields((offers) => offers.filter((_, n) => n !== index))
                               }
                             >
-                              ×
+                              <Sign name="close" />
                             </button>
                           )}
                         </div>
@@ -633,8 +637,9 @@ export function PaymentFeeCheck() {
                             unit={currency}
                           />
                         </div>
-                        <details className="audit-more" open={more}>
+                        <details className="unfold audit-more" open={more}>
                           <summary>
+                            <Plus />
                             {t('Refunds, disputes and cash held', 'Возвраты, споры и удержания')}
                           </summary>
                           <div className="audit-fields">
@@ -692,7 +697,8 @@ export function PaymentFeeCheck() {
                     className="btn btn-quiet audit-add"
                     onClick={() => setOfferFields((offers) => [...offers, { ...emptyOffer }])}
                   >
-                    + {t('Add an offer', 'Добавить предложение')}
+                    <Plus />
+                    {t('Add an offer', 'Добавить предложение')}
                   </button>
                 )}
               </section>
@@ -700,7 +706,7 @@ export function PaymentFeeCheck() {
                 <a className="ink-peek" href="#audit-result">
                   <span>{blank ? t('Example', 'Пример') : t('Full rate', 'Полная ставка')}</span>
                   <strong>{formats.percent(today.allIn)}</strong>
-                  <span aria-hidden="true">↓</span>
+                  <Arrow way="down" />
                 </a>
               )}
             </div>
@@ -825,14 +831,6 @@ export function PaymentFeeCheck() {
                           </ol>
                         </div>
                       )}
-                      <div className="audit-levers">
-                        <h3>{t('Raise with the provider', 'Что обсудить с провайдером')}</h3>
-                        <ol>
-                          {levers.map((lever) => (
-                            <li key={lever.id}>{leverText(lever, formats, t, capitalValue)}</li>
-                          ))}
-                        </ol>
-                      </div>
                     </>
                   ) : (
                     <p className="audit-rate-note">
@@ -852,6 +850,7 @@ export function PaymentFeeCheck() {
                 ) : (
                   <>
                     <button type="button" className="btn" onClick={download} disabled={!today}>
+                      <Sign name="download" />
                       {t('Download the table', 'Скачать таблицу')}
                     </button>
                     <button
@@ -860,6 +859,7 @@ export function PaymentFeeCheck() {
                       onClick={print}
                       disabled={!today}
                     >
+                      <Sign name="print" />
                       {t('Print or save as PDF', 'Печать или PDF')}
                     </button>
                     <button
@@ -868,6 +868,7 @@ export function PaymentFeeCheck() {
                       onClick={share}
                       disabled={!today}
                     >
+                      <Sign name={shared === 'copied' ? 'check' : 'copy'} />
                       {shared === 'copied'
                         ? t('Link copied', 'Ссылка скопирована')
                         : shared === 'address'
@@ -884,6 +885,20 @@ export function PaymentFeeCheck() {
                 </p>
               </div>
             </div>
+
+            {today && (
+              <section className="audit-card audit-levers" aria-labelledby="audit-levers-title">
+                <h2 id="audit-levers-title">
+                  <span className="audit-step">III</span>
+                  {t('Raise with the provider', 'Что обсудить')}
+                </h2>
+                <ol>
+                  {levers.map((lever) => (
+                    <li key={lever.id}>{leverText(lever, formats, t, capitalValue)}</li>
+                  ))}
+                </ol>
+              </section>
+            )}
           </div>
 
           <section className="audit-offer-block" aria-labelledby="audit-sourcing-title">
@@ -910,6 +925,7 @@ export function PaymentFeeCheck() {
                 {requestOpen
                   ? t('Hide form', 'Свернуть форму')
                   : t('Request the shortlist price', 'Узнать стоимость подбора')}
+                <Arrow way={requestOpen ? 'up' : 'down'} />
               </button>
             </div>
             <div
@@ -931,8 +947,11 @@ export function PaymentFeeCheck() {
             </div>
           </section>
 
-          <details className="audit-method">
-            <summary>{t('How the audit works', 'Как устроен расчёт')}</summary>
+          <details className="unfold audit-method">
+            <summary>
+              {t('How the audit works', 'Как устроен расчёт')}
+              <Plus />
+            </summary>
             <ul>
               <li>
                 {t(

@@ -178,6 +178,7 @@
   place-items: center;
   width: 22px;
   height: 22px;
+  --sign: 15px;
   border: 1.5px solid #76572e;
   color: transparent;
 }
@@ -198,8 +199,7 @@
   font-weight: 670;
 }
 :is(.deal-reset, .deal-actions a, .deal-actions .deal-print):hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  text-decoration-line: underline;
 }
 .deal-reset {
   margin-top: 8px;
@@ -292,8 +292,7 @@
   color: #e7d6bd;
   font: 500 var(--fs-small) / 1.45 var(--counter-sans);
 }
-.deal-total p svg {
-  flex: none;
+.deal-total p .ink {
   margin-top: 2px;
   color: #e3b866;
 }
@@ -319,8 +318,7 @@
 }
 .deal-note a {
   color: #ff9abe;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  text-decoration-line: underline;
 }
 
 /* If the fee recurs: a length of cord, and the months as a run of bars under it. */
@@ -507,7 +505,7 @@
   .deal-gates input:checked + span {
     color: Highlight;
   }
-  .deal-gates input:not(:checked) + span svg {
+  .deal-gates input:not(:checked) + span .ink {
     visibility: hidden;
   }
   .deal .deal-rate input[type='range'] {

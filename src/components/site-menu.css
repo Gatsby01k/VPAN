@@ -10,6 +10,7 @@
   background: rgb(11 11 9 / 0.74);
 }
 .dialog-close {
+  --sign: 20px;
   position: absolute;
   z-index: 3;
   display: grid;
@@ -165,7 +166,7 @@
   transform: translateX(6px);
 }
 .menu-links a[aria-current] {
-  color: #ff3d8b;
+  color: #fff8eb;
   font-style: italic;
 }
 .menu-links sup {
@@ -225,6 +226,11 @@
   padding-top: 10px;
   border-top: 1px solid #e6bb7838;
 }
+.menu-tools .tool-sign {
+  --tool-thread: #ff3d8b;
+  width: 32px;
+  height: 32px;
+}
 .menu-tools a {
   display: flex;
   align-items: center;
@@ -232,16 +238,6 @@
   min-height: 48px;
   color: inherit;
   font: 620 0.9375rem/1.2 var(--counter-sans);
-}
-.menu-tools .ed-glyph {
-  width: 30px;
-  height: 30px;
-}
-.menu-tools .ed-glyph-ring {
-  stroke: #e0b26680;
-}
-.menu-tools .ed-glyph-cord {
-  stroke: #ff3d8b;
 }
 @media (min-width: 620px) {
   .menu-tools {
@@ -325,7 +321,8 @@
   border-bottom: 2px solid var(--counter-thread);
   cursor: text;
 }
-.quick-field svg {
+.quick-field .ink {
+  --sign: 24px;
   color: var(--counter-gold);
 }
 .quick-field input {
