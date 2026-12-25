@@ -9,6 +9,7 @@ import { createApp, openDatabase } from '../server.mjs';
 import { createDesk, validateOpportunity } from '../operations/desk.mjs';
 import taxonomy from '../shared/taxonomy.json' with { type: 'json' };
 import providerCatalog from '../shared/provider-fit-catalog.json' with { type: 'json' };
+import paymentRails from '../shared/payment-rails.json' with { type: 'json' };
 import { compareProviders, providerEvidence } from '../src/providerFit.ts';
 const token = 'network-test-operator-key-2026';
 const headers = { 'Content-Type': 'application/json', Origin: 'https://network.example' };
@@ -1082,6 +1083,30 @@ test('the shared provider check is crawlable and non-Pix quote requests retain t
   const later = await report(f);
   assert.ok(later.opportunities.some((item) => item.attribution.entry === 'crypto-fit-check'));
   assert.deepEqual(later.providerFitPipeline, { briefs: 2, collected: [] });
+});
+
+test('the UPI merchant fee reads the same on the India page and in the UPI check', () => {
+  const { fee } = paymentRails.countries.india.rails.find(({ method }) => method === 'UPI');
+  const page = (lang, route) =>
+    fs
+      .readFileSync(path.join('dist', '__pages', lang, route, 'index.html'), 'utf8')
+      .replaceAll('\u00a0', ' ');
+  for (const lang of ['en', 'ru']) {
+    for (const route of ['markets/india', 'payment-provider-fit/india-upi']) {
+      const html = page(lang, route);
+      const text = html.replace(/<[^>]+>/g, '');
+      assert.equal(text.split(fee.terms[lang]).length, 2, `${lang}: ${route} states it once`);
+      assert.ok(html.includes(`<time dateTime="${fee.checked}">`), `${lang}: ${route} dates it`);
+      for (const { url, press } of fee.sources)
+        assert.ok(
+          html.includes(`href="${url ?? press}"`),
+          `${lang}: ${route} links ${url ?? press}`,
+        );
+    }
+    // The checks of the other methods have no fee to show.
+    for (const { id, path: route } of providerCatalog.reviews)
+      assert.equal(page(lang, route).includes('fit-fee'), id === 'india-upi', `${lang}: ${id}`);
+  }
 });
 
 test('a shortlist quote reaches the sourcing queue without advancing its qualification', async (t) => {

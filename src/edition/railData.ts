@@ -9,12 +9,16 @@ export type Source = { name: string; url?: string; press?: string };
 export type RailKind = 'instant' | 'qr' | 'wallet' | 'batch' | 'bank' | 'recurring';
 /** The number that finds one payment in this system: what to ask the payer for. */
 export type Trace = { id: string; form?: Words; where: Words; source: Source };
+/** What the system itself charges the merchant. A fee is announced, put on hold and started between
+    two readings of the sheet, so it keeps its own sources and the day they were read. */
+export type Fee = { terms: Words; checked: string; sources: Source[] };
 export type Rail = {
   method: string;
   kind: RailKind;
   by: Words;
   pay: Words;
   limit?: Words;
+  fee?: Fee;
   hours?: Words;
   since?: string;
   trace?: Trace;
@@ -39,3 +43,7 @@ export const say = (words: Words, language: Language) => {
 /** The methods people name when asked how they pay here. */
 export const railNames = (market: string) =>
   (railSheets[market]?.rails ?? []).map(({ method }) => method).join(', ');
+
+/** What a method charges the merchant in this market, where the site has read it. */
+export const railFee = (market: string, method: string) =>
+  railSheets[market]?.rails.find((rail) => rail.method === method)?.fee;

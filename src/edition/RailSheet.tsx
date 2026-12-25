@@ -3,6 +3,7 @@ import { NLink as Link } from '../components/NetworkLayout';
 import { useLocale } from '../locale';
 import { inMarket, type Language } from '../network';
 import { longDate } from '../wording';
+import { FeeTerms } from './FeeTerms';
 import { Kept } from './Kept';
 import { ChapterHead } from './PageCover';
 import { railSheets, railsReviewed, say, type RailKind } from './railData';
@@ -103,6 +104,7 @@ export function RailSheet({
         {sheet.rails.map((rail) => {
           const facts = [
             [t('Limit', 'Лимит'), rail.limit && <Kept>{say(rail.limit, language)}</Kept>],
+            [t('Merchant fee', 'Комиссия'), rail.fee && <FeeTerms fee={rail.fee} />],
             [t('Hours', 'Часы работы'), rail.hours && <Kept>{say(rail.hours, language)}</Kept>],
             [t('Launched', 'Запуск'), rail.since && monthName(rail.since, language)],
             [t('Run by', 'Управляет'), <Kept>{say(rail.by, language)}</Kept>],
@@ -132,7 +134,11 @@ export function RailSheet({
                   <Kept>{say(rail.pay, language)}</Kept>
                 </p>
                 <ul aria-label={t('Sources', 'Источники')}>
-                  {[...rail.sources, ...(rail.trace ? [rail.trace.source] : [])].map((source) => (
+                  {[
+                    ...rail.sources,
+                    ...(rail.fee?.sources ?? []),
+                    ...(rail.trace ? [rail.trace.source] : []),
+                  ].map((source) => (
                     <li key={source.name}>
                       <SourceLink source={source} />
                     </li>
