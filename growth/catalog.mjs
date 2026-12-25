@@ -13,6 +13,17 @@ export const sources = [
     checked: '2026-12-25',
   },
   {
+    // The release gives no start date. That the fee is on hold is kept, with its own source and the
+    // day it was read, in shared/payment-rails.json, which the India page shows.
+    id: 'upi-fee',
+    name: 'Press Information Bureau of India — UPI merchant fee',
+    url: 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2310586&reg=48&lang=2',
+    markers: ['mdr of 0.4%', 'upi'],
+    facts:
+      'Announced on 15 September 2026: a standard merchant discount rate (MDR) of 0.4% on UPI payments to merchants above INR 2,000, capped at INR 300 a payment. Small merchants paid through UPI QR codes keep zero MDR. The release gives no start date.',
+    checked: '2026-12-25',
+  },
+  {
     id: 'daraja',
     name: 'Safaricom — Daraja API catalogue',
     url: 'https://developer.safaricom.co.ke/apis',
@@ -305,14 +316,14 @@ export const catalog = [
     'Подготовьте вопросы об эквайринге, категории бизнеса, идентификаторах мерчанта и интеграции для партнёра в Индии.',
     'provider',
     'india',
-    ['npci'],
+    ['npci', 'upi-fee'],
     [
       section(
         'acquiring',
         'Identify the acquiring relationship',
         'Определите отношения с эквайером',
-        'India’s Press Information Bureau names four parties to a UPI merchant payment: the acquiring bank, which is the merchant’s bank, the customer’s bank, the payment service provider bank that handles onboarding and the API, and the payment app. In a prospective partner discussion, ask which of these entities the partner represents, who contracts with the merchant and who handles onboarding. Identify whether the proposed partner is the acquirer, an integration provider or an introducer. Request documents relevant to that actual role. The existence of UPI infrastructure does not confirm eligibility for a particular business category, and this guide does not establish VlaDDoS Network’s ability to process UPI payments.',
-        'Бюро печати правительства Индии называет четыре стороны платежа мерчанту по UPI: банк-эквайер, то есть банк мерчанта, банк покупателя, банк-провайдер, который отвечает за подключение и API, и платёжное приложение. У потенциального партнёра уточните, кого из них он представляет, кто заключает договор и проводит подключение. Определите его роль: эквайер, интегратор или посредник знакомства. Запросите относящиеся к роли документы. Наличие инфраструктуры UPI не подтверждает допустимость конкретной категории бизнеса; руководство не устанавливает возможность VlaDDoS Network проводить такие платежи.',
+        'India’s Press Information Bureau names four parties to a UPI merchant payment: the acquiring bank, which is the merchant’s bank, the customer’s bank, the payment service provider bank that handles onboarding and the API, and the payment app. In a prospective partner discussion, ask which of these entities the partner represents, who contracts with the merchant and who handles onboarding. Identify whether the proposed partner is the acquirer, an integration provider or an introducer. Request documents relevant to that actual role. As of 25 December 2026, the UPI merchant fee (MDR) is zero; a standard 0.4% on payments above INR 2,000, capped at INR 300, is announced and on hold. Ask who will charge it and what your quote becomes once it starts. The existence of UPI infrastructure does not confirm eligibility for a particular business category, and this guide does not establish VlaDDoS Network’s ability to process UPI payments.',
+        'Бюро печати правительства Индии называет четыре стороны платежа мерчанту по UPI: банк-эквайер, то есть банк мерчанта, банк покупателя, банк-провайдер, который отвечает за подключение и API, и платёжное приложение. У потенциального партнёра уточните, кого из них он представляет, кто заключает договор и проводит подключение. Определите его роль: эквайер, интегратор или посредник знакомства. Запросите относящиеся к роли документы. На 25 декабря 2026 года комиссия UPI для мерчанта (MDR) составляет 0 %; базовые 0,4 % с платежа выше 2 000 INR, не больше 300 INR, объявлены и отложены. Уточните, кто будет их брать и какой станет цена после запуска. Наличие инфраструктуры UPI не подтверждает допустимость конкретной категории бизнеса; руководство не устанавливает возможность VlaDDoS Network проводить такие платежи.',
       ),
       section(
         'category',

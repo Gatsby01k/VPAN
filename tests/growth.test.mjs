@@ -9,6 +9,8 @@ import { createGrowth, validateGuide, cleanAttribution, scriptJson } from '../gr
 import { catalog, sources } from '../growth/catalog.mjs';
 import { checkSource, generateGuide, searchConsoleConnector } from '../growth/connectors.mjs';
 import { outboundName, partnerPrograms } from '../growth/outbound.mjs';
+import paymentRails from '../shared/payment-rails.json' with { type: 'json' };
+import { longDate } from '../src/wording.ts';
 
 const token = 'growth-integration-fixture-secret';
 const auth = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
@@ -201,6 +203,32 @@ test('a guide names a source only while it cites one that says so', () => {
   const source = sources.find(({ id }) => id === upi.sourceIds[0]);
   assert.equal(new URL(source.url).hostname, 'www.pib.gov.in');
   assert.ok(upi.editorialUpdatedAt <= source.checked);
+});
+
+test('the UPI guide tells the merchant fee the way the India page does', () => {
+  // The fee was announced, dated and put off within weeks. When its line on the India page changes,
+  // this fails until the guide says the same.
+  const { fee } = paymentRails.countries.india.rails.find(({ method }) => method === 'UPI');
+  const upi = catalog.find(({ slug }) => slug === 'upi-partner-onboarding-brief');
+  const amounts = { en: /INR [\d,]*\d|[\d.]+%/g, ru: /\d[\d ,]* (?:INR|%)/g };
+  const onHold = { en: /on hold/i, ru: /отложен/i };
+  for (const [lang, body] of [
+    ['en', 'body'],
+    ['ru', 'bodyRu'],
+  ]) {
+    const told = upi.sections.map((section) => section[body]).join(' ');
+    const line = fee.terms[lang];
+    assert.ok(line.match(amounts[lang]).length >= 3, `${lang}: ${line}`);
+    for (const amount of line.match(amounts[lang])) assert.ok(told.includes(amount), amount);
+    assert.equal(onHold[lang].test(told), onHold[lang].test(line), `${lang}: the same status`);
+    const read = longDate(fee.checked, lang).replaceAll('\u00a0', ' ');
+    assert.ok(told.includes(read), `${lang}: the day it was read`);
+  }
+  // The guide waits for the release that set the fee, and it is the one the India page links to.
+  const release = fee.sources.find(({ url }) => url);
+  const cited = sources.find(({ id }) => id === 'upi-fee');
+  assert.ok(upi.sourceIds.includes(cited.id) && cited.url.startsWith(release.url));
+  assert.equal(cited.checked, fee.checked);
 });
 
 test('database lease prevents two workers publishing concurrently', async (t) => {
@@ -419,7 +447,7 @@ test('quality gates reject duplicate intent, unsafe markup, unknown sources, com
 });
 
 test('source fetches are bounded and reject redirects and challenge pages', async () => {
-  const source = sources[1];
+  const source = sources.find(({ id }) => id === 'daraja');
   const valid = await checkSource(source, async (url, options) => {
     assert.equal(url, source.url);
     assert.equal(options.redirect, 'manual');
