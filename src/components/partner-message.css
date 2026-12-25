@@ -83,8 +83,7 @@
 .vn-letter a:where(:not(.btn, .chip)),
 .vn-letter button:not(.btn, .chip) {
   color: var(--wine);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-line: underline;
 }
 .vn-letter .vn-prompt,
 .vn-letter .vn-fallback,
@@ -105,39 +104,63 @@
   gap: 6px;
   margin: 4px 0;
 }
-.vn-letter .vn-prompt svg {
-  flex: none;
-}
 .vn-letter .vn-fallback p {
   color: #36281e;
   margin: 10px 0;
 }
-.vn-letter .vn-fallback a {
-  margin-right: 18px;
-}
+/* The receipt takes the form's own place and is no taller than it was, so nothing below it moves. */
 .vn-letter.vn-sent {
+  display: flow-root;
   border-block: 1px solid var(--brass);
-  padding: 18px 0;
-  display: grid;
-  /* Safari would make the column as wide as the tag asks and cut the words off on a phone. */
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: start;
-  gap: 12px;
+  padding: 16px 0 12px;
 }
-.vn-sent p {
-  margin: 0;
+.vn-sent > :is(strong, code) {
+  display: flex;
 }
-/* Under a thumb the links that follow stand as rows of their own. */
-@media (pointer: coarse), (max-width: 740px) {
-  .vn-letter.vn-sent > :is(a, button):not(.btn) {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: auto;
-    min-height: 44px;
+.vn-sent > :is(p, .btn, .vn-ways) {
+  margin: 10px 0 0;
+}
+/* The receipt is written out line by line beside the falling tag. */
+@media (prefers-reduced-motion: no-preference) {
+  .vn-letter.vn-sent > :not(.thread-tag) {
+    animation: receipt-line 0.5s var(--counter-tension) calc(var(--line, 0) * 55ms) backwards;
   }
-  .vn-letter.vn-sent > :is(a, button):not(.btn) + :is(a, button) {
-    margin-top: -14px;
+  .vn-sent > :nth-child(3) {
+    --line: 1;
+  }
+  .vn-sent > :nth-child(4) {
+    --line: 2;
+  }
+  .vn-sent > :nth-child(5) {
+    --line: 3;
+  }
+  .vn-sent > :nth-child(n + 6) {
+    --line: 4;
+  }
+}
+@keyframes receipt-line {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+/* Where to go from here, in one running line; under a thumb each link has a full target. */
+.vn-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+.vn-ways > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+@media (pointer: coarse), (max-width: 740px) {
+  .vn-ways {
+    gap: 0 22px;
+  }
+  .vn-letter .vn-ways > :is(a, button) {
+    min-height: 44px;
   }
 }
 .vn-sent code {
@@ -291,10 +314,7 @@
 .vn-letter .vn-workspace-open {
   color: inherit;
   font: 650 var(--fs-body)/1.35 var(--counter-sans);
-  text-decoration: underline;
-  text-decoration-color: var(--counter-thread);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.28em;
+  text-decoration-line: underline;
 }
 .vn-letter .vn-workspace-open:is(:hover, :focus-visible) {
   color: var(--counter-mark);

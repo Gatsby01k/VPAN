@@ -1,20 +1,15 @@
-import { SignatureArrow } from './ConnectionProtocol';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Sign } from './Ink';
 import { NLink as Link } from './NetworkLayout';
-import { X } from 'lucide-react';
 import { useLocale } from '../locale';
 
-export function Brand({ compact = false }: { compact?: boolean }) {
+export function Brand() {
   const { t } = useLocale();
   return (
     <Link
       to="/"
       className="brand"
-      aria-label={
-        compact
-          ? t('VlaDDoS Network — home', 'VlaDDoS Network — на главную')
-          : t('VlaDDoS Network — home', 'VlaDDoS Network — на главную')
-      }
+      aria-label={t('VlaDDoS Network — home', 'VlaDDoS Network — на главную')}
     >
       <span className="editorial-brand-mark" aria-hidden="true" />
       <span className="editorial-brand-caption">NETWORK</span>
@@ -22,82 +17,11 @@ export function Brand({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export function Action({
-  to,
-  children,
-  secondary = false,
-  className = '',
-}: {
-  to: string;
-  children: ReactNode;
-  secondary?: boolean;
-  className?: string;
-}) {
-  return (
-    <Link to={to} className={`action ${secondary ? 'action-secondary' : ''} ${className}`}>
-      <span>{children}</span>
-      <span className="action-icon">
-        <SignatureArrow />
-      </span>
-    </Link>
-  );
-}
-
-export function Reveal({
-  children,
-  className = '',
-}: {
-  children: ReactNode;
-  className?: string;
-  delay?: number;
-}) {
-  return <div className={className}>{children}</div>;
-}
-
-export function Eyebrow({ children, number }: { children: ReactNode; number?: string }) {
-  return (
-    <div className="eyebrow">
-      <span className="signal-dot" />
-      {number && <span className="eyebrow-index">{number} /</span>}
-      <span>{children}</span>
-    </div>
-  );
-}
-
-export function PageHeading({
-  eyebrow,
-  title,
-  accent,
-  description,
-}: {
-  eyebrow: string;
-  title: string;
-  accent: string;
-  description: string;
-}) {
-  return (
-    <section className="page-heading wrap">
-      <Eyebrow>{eyebrow}</Eyebrow>
-      <h1 className="display">
-        <span>{title}</span>
-        {accent && (
-          <>
-            {' '}
-            <span className="display-accent accent">{accent}</span>
-          </>
-        )}
-      </h1>
-      <div className="page-heading-bottom">
-        <p>{description}</p>
-      </div>
-    </section>
-  );
-}
-
 let modalLocks = 0;
 let originalOverflow = '';
 export function Dialog({
   open,
+  near = false,
   onClose,
   title,
   children,
@@ -105,6 +29,8 @@ export function Dialog({
   id,
 }: {
   open: boolean;
+  /** A finger is already on the button that opens it. */
+  near?: boolean;
   onClose: () => void;
   title: string;
   children: ReactNode;
@@ -112,6 +38,9 @@ export function Dialog({
   id?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  // The inside is built once, while the finger is still down, and kept: the press only shows it.
+  const [built, setBuilt] = useState(false);
+  if ((open || near) && !built) setBuilt(true);
   const { t } = useLocale();
   useEffect(() => {
     const dialog = ref.current;
@@ -148,20 +77,10 @@ export function Dialog({
           onClick={onClose}
           aria-label={t('Close', 'Закрыть')}
         >
-          <X size={21} />
+          <Sign name="close" />
         </button>
-        {open && children}
+        {built && children}
       </div>
     </dialog>
   );
-}
-
-export function Spotlight({
-  children,
-  className = '',
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return <div className={`spotlight ${className}`}>{children}</div>;
 }

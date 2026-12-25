@@ -1,7 +1,8 @@
 import { paintToken, tokenRadius } from '../components/hero-chip';
 import { clamp, stepSpring, type Spring } from '../components/thread-physics';
+import { loadPicture, type Drawing } from '../stage/picture';
 import { paintEyelet, paintRosette } from './future-art';
-import { loadImage, paintCord, paintDust, paintSpray, paintWhipping } from './thread-art';
+import { paintCord, paintDust, paintSpray, paintWhipping } from './thread-art';
 
 /* A request's five stations as grommets on the cloth. The cord is laced through every station
    the request has reached and hangs from the last one, weighted by the cover's chip. A sealed
@@ -64,7 +65,7 @@ export function mountThreadLine(root: HTMLElement, state: { station: number; clo
 
   let layout = lineLayouts.wide;
   let zoom = 1;
-  let strip: HTMLImageElement | null = null;
+  let strip: Drawing | null = null;
   let art: { back: Sprite; front: Sprite; rosette: Sprite; cloth: HTMLCanvasElement } | null = null;
   let raf = 0;
   let last = 0;
@@ -310,7 +311,7 @@ export function mountThreadLine(root: HTMLElement, state: { station: number; clo
   watch.observe(root);
   root.addEventListener('pointermove', brush);
   reduced.addEventListener('change', wake);
-  loadImage('/assets/editorial/rope-strip.webp')
+  loadPicture('/assets/editorial/rope-strip.webp')
     .then((image) => {
       if (gone) return;
       strip = image;

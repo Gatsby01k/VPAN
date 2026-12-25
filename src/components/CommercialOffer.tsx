@@ -1,4 +1,4 @@
-import { SignatureArrow } from './ConnectionProtocol';
+import { Arrow } from './Ink';
 import { Kept } from '../edition/Kept';
 import { useLocale } from '../locale';
 import { NLink } from './NetworkLayout';
@@ -87,7 +87,7 @@ export function ParticipantEconomics() {
             <p>{t(copy, copyRu)}</p>
             <NLink className="pg-link" to={scenarioLink(id)}>
               {t('Discuss a partnership', 'Обсудить партнёрство')}
-              <SignatureArrow />
+              <Arrow />
             </NLink>
           </li>
         ))}

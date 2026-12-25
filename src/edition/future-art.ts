@@ -1,5 +1,6 @@
 import { plate } from '../components/hero-motion';
 import { paintFace, type Look } from '../components/hero-portrait';
+import type { Drawing } from '../stage/picture';
 import { flare, gradient, stroke } from '../components/hero-wheel';
 import type { Frame } from './future-route';
 
@@ -158,7 +159,7 @@ export function paintBezel(p: Pen, r: number, seed: number) {
 }
 
 /** The cover's boy, framed in the player's medallion, looking where `look` says. */
-export function paintPlayer(p: Pen, image: HTMLImageElement, window: number, look: Look) {
+export function paintPlayer(p: Pen, image: Drawing, window: number, look: Look) {
   p.save();
   p.clip(circle(window));
   p.fillStyle = '#0c090a';
@@ -166,7 +167,7 @@ export function paintPlayer(p: Pen, image: HTMLImageElement, window: number, loo
   const k = window / 112;
   p.scale(k, k);
   p.translate(-486, -128);
-  const from = image.naturalWidth / plate.width;
+  const from = image.width / plate.width;
   p.drawImage(image, 300 * from, 0, 380 * from, 300 * from, 300, 0, 380, 300);
   paintFace(p, image, look);
   p.restore();
@@ -324,7 +325,7 @@ function ball(p: Pen, x: number, y: number, radius: number, rotation: number) {
 /** Lays the illustrated braided cord along the route, one short slice per segment. */
 export function paintRope(
   p: Pen,
-  strip: HTMLImageElement,
+  strip: Drawing,
   points: readonly number[],
   lengths: readonly number[],
   thickness: number,
@@ -347,8 +348,8 @@ export function paintRope(
   // The braid's own colour underneath, so a tight bend never opens onto the dark outline.
   stroke(p, path, '#c0105a', thickness - 1.5);
   p.restore();
-  const tile = strip.naturalWidth;
-  const texel = strip.naturalHeight / thickness;
+  const tile = strip.width;
+  const texel = strip.height / thickness;
   for (let i = 2; i < points.length; i += 2) {
     const x0 = points[i - 2];
     const y0 = points[i - 1];
@@ -371,7 +372,7 @@ export function paintRope(
         u,
         0,
         Math.max(0.5, piece * texel),
-        strip.naturalHeight,
+        strip.height,
         done - 1.1,
         -thickness / 2,
         piece,

@@ -1,5 +1,4 @@
-import { useEffect, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useRef } from 'react';
 import { useLocale } from '../locale';
 import { PartnerMessage, type DraftHandle } from '../components/PartnerMessage';
 import { PaymentRoutePlanner } from '../components/PaymentRoutePlanner';
@@ -7,7 +6,6 @@ import { FutureScene } from '../edition/FutureScene';
 import { PaymentChecks } from '../edition/PaymentChecks';
 import { DealSimulator } from '../edition/DealSimulator';
 import { ToolIndex } from '../edition/ToolIndex';
-import { paymentRouteId } from '../paymentRoute';
 import '../counterpart-home.css';
 import '../edition/tools.css';
 
@@ -15,21 +13,7 @@ import '../edition/tools.css';
    worked out here can be added to the message at the foot of the page and sent from it. */
 export default function Tools() {
   const { t } = useLocale();
-  const { hash, search } = useLocation();
   const draftRef = useRef<DraftHandle>(null);
-  const arrived = useRef(false);
-  useEffect(() => {
-    if (arrived.current) return;
-    arrived.current = true;
-    // A link from another page arrives before this page has rendered: bring its section in. A
-    // planned route without an anchor opens on the planner.
-    const id = hash
-      ? decodeURIComponent(hash.slice(1))
-      : new URLSearchParams(search).has('routeMarket')
-        ? paymentRouteId
-        : '';
-    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
-  }, [hash, search]);
   return (
     <div className="counterpart-home tools-page">
       <ToolIndex here />

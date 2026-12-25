@@ -1,7 +1,7 @@
 import { flare } from '../components/hero-wheel';
 import { clamp } from '../components/thread-physics';
+import { loadPicture, type Drawing } from '../stage/picture';
 import {
-  loadImage,
   paintCollar,
   paintCord,
   paintTag,
@@ -26,7 +26,7 @@ export function mountThreadTag(root: HTMLElement, text: TagText) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   let zoom = 1;
-  let strip: HTMLImageElement | null = null;
+  let strip: Drawing | null = null;
   let raf = 0;
   let last = 0;
   let gone = false;
@@ -149,7 +149,7 @@ export function mountThreadTag(root: HTMLElement, text: TagText) {
   root.addEventListener('pointermove', brush);
   reduced.addEventListener('change', wake);
   Promise.all([
-    loadImage('/assets/editorial/rope-strip.webp'),
+    loadPicture('/assets/editorial/rope-strip.webp'),
     // The engraving waits for its typefaces, but never for long.
     Promise.race([
       Promise.all(tagFonts.map((font) => document.fonts.load(font, text.reference))),

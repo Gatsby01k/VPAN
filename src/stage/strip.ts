@@ -1,6 +1,7 @@
 import { thread, type Cords } from './cord.ts';
 import { lids, type Anatomy, type Figures } from './figure.ts';
-import { createTexture, loadPicture, type Gl } from './gl.ts';
+import { createTexture, type Gl } from './gl.ts';
+import { loadPicture } from './picture.ts';
 import type { View } from './materials.ts';
 import { clamp, damp, mix, ramp, type Vec3 } from './math.ts';
 import type { Box, Shot } from './stage.ts';

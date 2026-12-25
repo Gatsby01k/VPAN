@@ -22,7 +22,7 @@
   padding-block: 10px;
   border-bottom: 1px solid var(--counter-rule);
   color: inherit;
-  text-decoration: none;
+  text-decoration-line: none;
 }
 .library-markets strong {
   font-weight: 700;
@@ -34,8 +34,7 @@
 }
 .library-markets a:is(:hover, :focus-visible) strong {
   color: var(--counter-mark);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+  text-decoration-line: underline;
 }
 
 /* ——— The head of a guide or a notice ——— */
@@ -59,7 +58,6 @@
   min-height: 44px;
   margin-block: -12px;
   color: #ff9abe;
-  text-underline-offset: 0.3em;
 }
 .note-cover .pg-dateline a + b::before {
   content: '';
@@ -166,7 +164,7 @@
   padding: 8px 0 8px 22px;
   color: var(--counter-dim);
   font: 600 var(--fs-small) / 1.3 var(--counter-sans);
-  text-decoration: none;
+  text-decoration-line: none;
   text-wrap: balance;
 }
 .note-index a:is(:hover, [aria-current]) {
@@ -239,7 +237,7 @@
   border-bottom: 1px solid var(--counter-rule);
   color: inherit;
   font-weight: 600;
-  text-decoration: none;
+  text-decoration-line: none;
 }
 .note-sources ul {
   border-top: 1px solid var(--counter-rule);
@@ -324,10 +322,6 @@
   justify-self: start;
   gap: 8px;
 }
-.note-take .btn svg {
-  width: 16px;
-  height: 16px;
-}
 .note-take-card > p:last-child:not(.note-take-count) {
   font-size: var(--fs-small);
 }
@@ -374,7 +368,6 @@
   color: var(--counter-ink);
   font-size: var(--fs-body);
   font-weight: 700;
-  text-underline-offset: 0.25em;
 }
 .note-numbers-id {
   display: flex;
@@ -403,7 +396,6 @@
   margin-bottom: -8px;
   color: var(--counter-dim);
   font: 600 var(--fs-small) / 1.3 var(--counter-sans);
-  text-underline-offset: 0.3em;
 }
 .note-numbers div > a:hover {
   color: var(--counter-mark);
@@ -663,7 +655,6 @@
 .notice p a {
   color: var(--counter-mark);
   font-weight: 650;
-  text-underline-offset: 0.25em;
 }
 
 /* ——— Narrower windows ——— */

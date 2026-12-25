@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
+import { Arrow } from './Ink';
 import { useLocale } from '../locale';
 import { countries, label, regions } from '../network';
 import { saveOpportunity, validOpportunityContact } from '../opportunitySubmission';
@@ -191,8 +192,9 @@ export function RouteQuoteRequest(props: QuoteRequestProps) {
         <p>{outcome.scope}</p>
         {outcome.thread && (
           <p>
-            <NLink className="text-link" to={threadPath(outcome.thread)}>
-              {t('Open your thread', 'Открыть вашу нить')} ↗
+            <NLink className="pg-link" to={threadPath(outcome.thread)}>
+              {t('Open your thread', 'Открыть вашу нить')}
+              <Arrow />
             </NLink>
           </p>
         )}
@@ -218,16 +220,17 @@ export function RouteQuoteRequest(props: QuoteRequestProps) {
           />
           <div className="route-quote-actions">
             <a
-              className="btn route-primary"
+              className="btn"
               href={telegramDraft(outcome.text).href}
               target="_blank"
               rel="noreferrer"
             >
               {t('Open Telegram', 'Открыть Telegram')}
+              <Arrow way="out" />
             </a>
             <button
               type="button"
-              className="text-link"
+              className="pg-link"
               onClick={() => setOutcome({ status: 'idle' })}
             >
               {t('Edit request', 'Изменить запрос')}
@@ -320,12 +323,13 @@ export function RouteQuoteRequest(props: QuoteRequestProps) {
               )}
             </span>
           </label>
-          <button className="btn route-primary" type="submit">
+          <button className="btn" type="submit" aria-busy={busy || undefined}>
             {busy
               ? t('Submitting…', 'Отправляем…')
               : manualDelivery
                 ? t('Review Telegram message', 'Проверить сообщение для Telegram')
                 : t('Request a quote', 'Запросить стоимость')}
+            <Arrow />
           </button>
         </fieldset>
         {outcome.status === 'invalid' && (
@@ -356,7 +360,7 @@ export function RouteQuoteRequest(props: QuoteRequestProps) {
             </p>
             <button
               type="button"
-              className="text-link"
+              className="pg-link"
               onClick={() => setOutcome({ status: 'draft', text: outcome.text })}
             >
               {t('Prepare Telegram message', 'Подготовить сообщение для Telegram')}

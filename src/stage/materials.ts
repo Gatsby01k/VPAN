@@ -255,7 +255,8 @@ export function createMaterials(gl: Gl) {
   };
 }
 
-/** Four sheets of cloudy noise in one repeating picture, drawn by the graphics card itself. */
+/** Four sheets of cloudy noise in one repeating picture, drawn by the graphics card itself. They are
+ *  bare until painted, and painting waits for the program: call it once `programsReady` has. */
 export function createNoise(gl: Gl, size = 512) {
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -263,12 +264,6 @@ export function createNoise(gl: Gl, size = 512) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-  const frame = gl.createFramebuffer();
-  gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
-  gl.viewport(0, 0, size, size);
-  gl.disable(gl.BLEND);
-  gl.disable(gl.DEPTH_TEST);
   const program = createProgram(
     gl,
     fullVertex,
@@ -314,14 +309,22 @@ void main() {
   colour = clamp((colour - .5) * 1.75 + .5, 0., 1.);
 }`,
   );
-  program.use({});
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  gl.deleteFramebuffer(frame);
-  gl.deleteProgram(program.handle);
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.generateMipmap(gl.TEXTURE_2D);
-  return texture;
+  const paint = () => {
+    const frame = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+    gl.viewport(0, 0, size, size);
+    gl.disable(gl.BLEND);
+    gl.disable(gl.DEPTH_TEST);
+    program.use({});
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(frame);
+    gl.deleteProgram(program.handle);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.generateMipmap(gl.TEXTURE_2D);
+  };
+  return { texture, paint };
 }
 
 /** One triangle that covers the picture; needs no buffers. */

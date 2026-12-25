@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { Onward } from './Ink';
 import { NLink } from './NetworkLayout';
 import { Kept } from '../edition/Kept';
 import { useLocale } from '../locale';
@@ -183,8 +183,7 @@ export function WorkspaceDeck({ markets }: { markets: string[] }) {
                   </p>
                 )}
                 <NLink to={card.path} tabIndex={back ? undefined : -1}>
-                  {pick(card.more)}
-                  <ArrowUpRight size={16} aria-hidden="true" />
+                  <Onward words={pick(card.more)} />
                 </NLink>
               </section>
             </div>

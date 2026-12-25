@@ -15,7 +15,8 @@
 .thread-tag[data-drawn] canvas {
   opacity: 1;
 }
-/* In the receipt the tag hangs from the letter's own brass rule. */
+/* In the receipt the tag hangs from the letter's own brass rule, beside the words where there is
+   room for both. */
 .vn-letter.vn-sent[data-tagged] {
   padding-top: 0;
 }
@@ -23,9 +24,19 @@
 .vn-letter.vn-sent[data-tagged]:focus-visible {
   outline: none;
 }
-.vn-sent .thread-tag {
+.vn-sent > .thread-tag {
   width: min(100%, 372px);
   margin-bottom: -22px;
+}
+@media (min-width: 741px) {
+  .vn-sent > .thread-tag {
+    float: right;
+    width: min(56%, 312px);
+    margin: 0;
+  }
+  .vn-sent[data-tagged] > strong {
+    margin-top: 14px;
+  }
 }
 .route-quote-outcome .thread-tag {
   width: min(100%, 340px);
@@ -81,10 +92,8 @@
   align-items: center;
   gap: 8px 14px;
   margin: 0 0 clamp(14px, 1.6vw, 22px);
-  color: var(--thread-gold);
-  font: 700 var(--fs-small) / 1.3 var(--counter-sans);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  color: #ff9abe;
+  font: 650 var(--fs-body) / 1.3 var(--counter-sans);
 }
 .thread-kicker i {
   width: 30px;
@@ -148,8 +157,7 @@
   background: none;
   color: inherit;
   font-weight: 560;
-  text-decoration: underline;
-  text-underline-offset: 0.24em;
+  text-decoration-line: underline;
   opacity: 0.78;
 }
 .thread-quiet:is(:hover, :focus-visible) {
@@ -233,13 +241,17 @@
 .thread-stations li[data-reached] small {
   color: var(--thread-gold);
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 .thread-line {
   position: relative;
   aspect-ratio: 1200 / 250;
   margin-top: clamp(10px, 1.4vw, 22px);
+}
+/* Nothing hangs from the eyelets until a request is tied: the room for the cord is not kept. */
+@media (min-width: 761px) {
+  .thread-cloth[data-end='cloth'] .thread-line {
+    margin-bottom: -9vw;
+  }
 }
 .thread-line canvas {
   position: absolute;
@@ -308,9 +320,7 @@
 .thread-cues span {
   flex: none;
   color: var(--counter-dim);
-  font: 700 var(--fs-small)/1.4 var(--counter-sans);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: 650 var(--fs-small)/1.4 var(--counter-sans);
 }
 .thread-cues b {
   color: #8d7a66;
@@ -349,7 +359,7 @@
   border: 1px solid var(--counter-brass);
   color: inherit;
   font: 600 var(--fs-small)/1.3 var(--counter-sans);
-  text-decoration: none;
+  text-decoration-line: none;
   transition: background 0.2s;
 }
 .thread-others a:is(:hover, :focus-visible) {
@@ -367,6 +377,7 @@
   margin-block: clamp(30px, 3.6vw, 54px) 0;
 }
 .thread-more a {
+  --sign: 0.72em;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -374,14 +385,11 @@
   color: inherit;
   font: 540 var(--fs-heading) / 1.1 var(--counter-display);
   letter-spacing: -0.02em;
-  text-decoration: none;
+  text-decoration-line: none;
   transition: color 0.2s;
 }
 .thread-more a:is(:hover, :focus-visible) {
   color: var(--counter-mark);
-}
-.thread-more .signature-arrow {
-  font-size: 0.62em;
 }
 
 /* The way back to a request sent from this browser, in the site's header. */

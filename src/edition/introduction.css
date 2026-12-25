@@ -376,8 +376,7 @@
   min-height: 44px;
   color: var(--counter-mark);
   font-weight: 650;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration-line: underline;
 }
 @media (max-width: 740px) {
   .intro-costs header,

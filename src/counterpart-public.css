@@ -90,6 +90,7 @@ html:has(#main[data-public-page]) {
   position: relative;
 }
 .counter-tools summary {
+  --sign: 13px;
   list-style: none;
   height: 100%;
   cursor: pointer;
@@ -97,8 +98,11 @@ html:has(#main[data-public-page]) {
 .counter-tools summary::-webkit-details-marker {
   display: none;
 }
-.counter-tools[open] summary svg {
-  transform: rotate(180deg);
+.counter-tools summary .ink {
+  transition: transform 0.45s var(--counter-tension);
+}
+.counter-tools[open] summary .ink {
+  transform: rotateX(180deg);
 }
 .counter-tools > div {
   position: absolute;
@@ -123,16 +127,6 @@ html:has(#main[data-public-page]) {
 .counter-tools > div a + a {
   border-top: 1px solid var(--counter-rule);
 }
-.counter-tools > div svg {
-  color: var(--counter-mark);
-}
-.navigation-glyph {
-  width: 22px;
-  stroke: currentColor;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 .counter-header-tools {
   display: flex;
   align-items: center;
@@ -147,6 +141,7 @@ html:has(#main[data-public-page]) {
   gap: 8px;
 }
 .counter-header-tools button {
+  --sign: 22px;
   min-width: 44px;
 }
 .counter-header-tools :is(button, a):hover {
@@ -156,9 +151,6 @@ html:has(#main[data-public-page]) {
   position: relative;
   margin-left: 6px;
   white-space: nowrap;
-}
-.counter-header-brief .signature-arrow {
-  width: 23px;
 }
 .counter-language {
   min-width: 44px;
@@ -189,43 +181,6 @@ html:has(#main[data-public-page]) {
 #main[data-public-page] :is(a, button, input, select, textarea, summary):focus-visible {
   outline: 2px solid var(--protocol-accent, var(--counter-mark));
   outline-offset: 3px;
-}
-#main[data-public-page] :is(.page-heading) > .eyebrow {
-  color: #785018;
-}
-#main[data-public-page] :is(.page-heading) h1 {
-  margin: 0;
-  color: inherit;
-  font: 520 var(--fs-display) / 0.94 var(--counter-display);
-  letter-spacing: -0.055em;
-}
-#main[data-public-page] .display .display-accent {
-  display: block;
-  margin: 0;
-  color: var(--counter-mark);
-  font-weight: 470;
-}
-
-#main[data-public-page] > .page-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-  align-items: end;
-  gap: 14px var(--counter-column);
-  padding: calc(var(--counter-header-height) + clamp(35px, 5vw, 72px)) 0 clamp(24px, 4vw, 55px);
-}
-#main[data-public-page] .page-heading::after {
-  display: none;
-}
-#main[data-public-page] .page-heading .eyebrow {
-  grid-column: 1 / -1;
-}
-#main[data-public-page] .page-heading-bottom {
-  margin: 0;
-}
-#main[data-public-page] .page-heading-bottom p {
-  color: var(--counter-dim);
-  line-height: 1.5;
-  font-size: var(--fs-body);
 }
 #main[data-public-page='markets'] .country-search {
   border-radius: 0;
@@ -277,11 +232,6 @@ html:has(#main[data-public-page]) {
     margin-right: -8px;
   }
 }
-@media (max-width: 750px) {
-  #main[data-public-page] > .page-heading {
-    grid-template-columns: 1fr;
-  }
-}
 @media (max-width: 580px) {
   .counter-header .brand {
     width: 88px;
@@ -305,10 +255,6 @@ html:has(#main[data-public-page]) {
   .counter-header-brief {
     margin-right: 0;
   }
-  .counter-header-brief .signature-arrow {
-    min-inline-size: 17px;
-    width: 17px;
-  }
   .counter-header-inner {
     gap: 4px;
   }
@@ -320,8 +266,7 @@ html:has(#main[data-public-page]) {
   }
 }
 @media (max-width: 355px) {
-  .counter-language svg,
-  .counter-header-brief .signature-arrow {
+  :is(.counter-language, .counter-header-brief) > .ink {
     display: none;
   }
   .counter-header-tools button {

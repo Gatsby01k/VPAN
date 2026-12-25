@@ -52,13 +52,7 @@
   min-height: 44px;
   color: var(--counter-mark);
   font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: #a0004566;
-  text-underline-offset: 4px;
-}
-.rfp-hint a:hover,
-.rfp-reading a:hover {
-  text-decoration-color: currentColor;
+  text-decoration-line: underline;
 }
 
 /* Controls */
@@ -119,9 +113,6 @@ label.rfp-answer {
 }
 .rfp-actions {
   margin-top: clamp(44px, 4vw, 68px);
-}
-.rfp-request-actions .btn svg {
-  margin-left: 8px;
 }
 
 /* The board: answers on the left, the standing held in view on the right. */
@@ -219,33 +210,6 @@ label.rfp-answer {
 }
 .rfp-weight .chip {
   padding: 0 12px;
-}
-.rfp-ask summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  cursor: pointer;
-  color: var(--counter-mark);
-  font: 700 var(--fs-small) / 1.2 var(--counter-sans);
-  list-style: none;
-}
-.rfp-ask summary::-webkit-details-marker {
-  display: none;
-}
-.rfp-ask summary::before {
-  content: '+';
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  font-size: 15px;
-  line-height: 1;
-}
-.rfp-ask[open] summary::before {
-  content: '−';
 }
 .rfp-ask p {
   max-width: 70ch;

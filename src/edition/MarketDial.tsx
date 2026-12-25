@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { Arrow, Onward } from '../components/Ink';
 import { NLink as Link } from '../components/NetworkLayout';
 import { housePocket, pocketCodes } from '../components/wheel-pockets';
 import { useLocale } from '../locale';
@@ -50,18 +50,18 @@ export function MarketDial() {
                       <strong>{say(figure.n)}</strong> <span>{say(figure.what)}</span>
                     </p>
                     <a href={figure.source.href} target="_blank" rel="noreferrer">
-                      {figure.source.name}
-                      <ArrowUpRight size={14} aria-hidden="true" />
+                      <Onward words={figure.source.name} way="out" />
                     </a>
                   </div>
                 )}
                 <div className="dial-acts">
                   <button type="button" className="btn" onClick={() => choose(market.code)}>
-                    {t('Find me a partner here', 'Найти партнёра здесь')}
+                    {t('Find a partner', 'Найти партнёра')}
+                    <Arrow way="up" />
                   </button>
                   <Link to={'/markets/' + market.id}>
                     {t('How people pay', 'Как здесь платят')}
-                    <ArrowUpRight size={18} aria-hidden="true" />
+                    <Arrow />
                   </Link>
                 </div>
               </li>

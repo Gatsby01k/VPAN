@@ -1,6 +1,6 @@
 import { preload } from 'react-dom';
 import { useParams } from 'react-router-dom';
-import { SignatureArrow } from '../components/ConnectionProtocol';
+import { Arrow, Onward } from '../components/Ink';
 import { CountryImpression } from '../components/MarketImpression';
 import { NLink as Link } from '../components/NetworkLayout';
 import { Kept } from '../edition/Kept';
@@ -47,6 +47,7 @@ function Providers({ market }: { market: Market }) {
         <div className="onboard-foot">
           <Link className="btn" to={providerFitLink(market.id)}>
             {t('Request a provider check', 'Запросить проверку провайдеров')}
+            <Arrow />
           </Link>
           <p>{t('The price request is free.', 'Запрос стоимости бесплатный.')}</p>
         </div>
@@ -82,6 +83,7 @@ function Providers({ market }: { market: Market }) {
       <div className="onboard-foot">
         <Link className="btn" to={check.path}>
           {t('See what each one asks for', 'Что требует каждый')}
+          <Arrow />
         </Link>
         <p>
           {t('Primary sources read:', 'Прочитано первоисточников:')} {check.sources}
@@ -145,9 +147,11 @@ function CountryPage() {
             <div className="pg-actions">
               <Link className="btn" to={providerFitLink(market.id)}>
                 {t('Check provider eligibility', 'Проверить подключение к PSP')}
+                <Arrow />
               </Link>
               <a className="pg-link" href={`#${market.id}-brief`}>
                 {t('Find a partner here', 'Найти партнёра здесь')}
+                <Arrow way="down" />
               </a>
               <Link className="pg-link" to={paymentRouteLink(market.id)}>
                 {t('Plan payments in this market', 'Собрать маршрут для этой страны')}
@@ -209,7 +213,7 @@ function CountryPage() {
               {context.sources.map((source) => (
                 <li key={source.url}>
                   <a className="pg-link" href={source.url} target="_blank" rel="noreferrer">
-                    {source.name} <SignatureArrow />
+                    <Onward words={source.name} way="out" />
                   </a>
                 </li>
               ))}
@@ -255,7 +259,7 @@ function CountryPage() {
                 )}
               </h2>
             </div>
-            <SignatureArrow />
+            <Arrow />
           </Link>
           {notes.map((note, i) => (
             <Link key={note.slug} to={'/knowledge/' + note.slug}>
@@ -268,7 +272,7 @@ function CountryPage() {
                   <Kept>{t(note.title, note.titleRu)}</Kept>
                 </h2>
               </div>
-              <SignatureArrow />
+              <Arrow />
             </Link>
           ))}
         </div>

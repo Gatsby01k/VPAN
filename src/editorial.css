@@ -3,21 +3,16 @@
 :root {
   color-scheme: light;
   --bg: #f4ead9;
-  --panel: #f6eddf;
-  --panel-raised: #f8f0e4;
   --ink: #0b0b09;
   --muted: #706b63;
   --line: #24201740;
   --pink: #ff006d;
   --gold: #a46b24;
-  --accent: #ff006d;
   --paper: #f4ead9;
   --paper-ink: #0b0b09;
   --body: 'Manrope Variable', 'Manrope Stand-in', 'Manrope Stand-in Android', Arial, sans-serif;
   --serif: var(--counter-display);
   --display: var(--serif);
-  --font-display: var(--serif);
-  --font-body: var(--body);
 }
 * {
   box-sizing: border-box;
@@ -81,7 +76,6 @@ h3,
   letter-spacing: -0.055em;
   text-transform: none;
 }
-.display-accent,
 .accent {
   color: inherit;
   font-family: var(--serif);
@@ -94,24 +88,6 @@ h3,
     var(--fs-small)/1.4 'Courier New',
     monospace;
   letter-spacing: 0.12em;
-}
-.signal-dot {
-  background: var(--pink);
-  border-radius: 50%;
-  box-shadow: none;
-}
-.signal-dot::after {
-  display: none;
-}
-.eyebrow {
-  font:
-    var(--fs-small)/1.5 'Courier New',
-    monospace;
-  letter-spacing: 0.12em;
-  color: var(--muted);
-}
-.eyebrow .signal-dot {
-  display: none;
 }
 
 /* Quiet navigation sits directly on the artwork. */
@@ -145,78 +121,8 @@ h3,
 }
 
 /* The same language continues across the market, story, library and private desk. */
-.page-heading {
-  padding-top: 168px;
-  padding-bottom: 58px;
-  position: relative;
-}
-.page-heading::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  top: 120px;
-  width: 25%;
-  aspect-ratio: 1;
-  border: 1px solid #a96f2c70;
-  border-radius: 50%;
-  background: repeating-conic-gradient(from 15deg, #a96f2c25 0deg 1deg, transparent 1deg 7deg);
-  z-index: -1;
-  mask-image: radial-gradient(circle, transparent 35%, black 36% 68%, transparent 69%);
-}
-.page-heading .display {
-  font-size: var(--fs-display);
-  font-weight: 500;
-  line-height: 1.03;
-  margin-top: 20px;
-  letter-spacing: -0.065em;
-}
-.page-heading .display .accent {
-  margin-left: 10%;
-}
-.page-heading-bottom {
-  margin-top: 35px;
-}
-.page-heading-bottom p {
-  color: #575047;
-  font-size: var(--fs-body);
-  max-width: 630px;
-}
 .section {
   padding-block: 85px;
-}
-.action {
-  background: none;
-  border: 0;
-  color: var(--ink);
-  display: inline-flex;
-  align-items: center;
-  gap: 18px;
-  font-size: var(--fs-body);
-  padding: 0;
-}
-.action > span:first-child {
-  padding-block: 10px;
-  border-bottom: 1px solid var(--ink);
-}
-.action-icon {
-  display: grid;
-  place-items: center;
-  background: var(--pink);
-  color: white;
-  border-radius: 50%;
-  height: 39px;
-  width: 39px;
-  border: 0;
-}
-.action:hover .action-icon {
-  background: var(--ink);
-  color: white;
-}
-.text-link {
-  color: var(--ink);
-}
-.text-link svg {
-  color: var(--pink);
 }
 .button {
   background: var(--ink);
@@ -305,28 +211,6 @@ h3,
   .editorial-brand-caption {
     font-size: 8px;
   }
-  .page-heading {
-    padding-top: 125px;
-    padding-bottom: 40px;
-  }
-  .page-heading .display {
-    font-size: var(--fs-title);
-  }
-  .page-heading .display .accent {
-    margin-left: 0;
-    margin-top: 10px;
-  }
-  .page-heading-bottom {
-    margin-top: 24px;
-  }
-  .page-heading-bottom p {
-    font-size: var(--fs-small);
-  }
-  .page-heading::after {
-    width: 45%;
-    top: 100px;
-    opacity: 0.35;
-  }
   .section {
     padding-block: 55px;
   }
@@ -338,12 +222,6 @@ h3,
   .filters button {
     font-size: var(--fs-small);
     padding-inline: 8px;
-  }
-  .page-heading .display {
-    font-size: var(--fs-title);
-  }
-  .page-heading-bottom p {
-    font-size: var(--fs-small);
   }
 }
 @media (prefers-reduced-motion: reduce) {

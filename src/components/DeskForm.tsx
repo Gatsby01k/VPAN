@@ -1,4 +1,5 @@
 import { useId, type FormEvent, type ReactNode } from 'react';
+import { Plus } from './Ink';
 import { useLocale } from '../locale';
 import type { Row } from '../desk';
 
@@ -173,8 +174,11 @@ export function DeskForm({
     );
   };
   return (
-    <details className="desk-form">
-      <summary>{title}</summary>
+    <details className="unfold desk-form">
+      <summary>
+        <Plus />
+        {title}
+      </summary>
       {/* New starting values, such as a status that was just saved, start the form afresh. */}
       <form onSubmit={submit} key={JSON.stringify(initial)}>
         {fields.map((field) => {
@@ -199,7 +203,12 @@ export function DeskForm({
             </label>
           );
         })}
-        <button className="btn" type="submit" aria-disabled={busy || undefined}>
+        <button
+          className="btn"
+          type="submit"
+          aria-disabled={busy || undefined}
+          aria-busy={busy || undefined}
+        >
           {action}
         </button>
       </form>

@@ -1,7 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
-import { Check, Copy } from 'lucide-react';
-import { SignatureArrow } from '../components/ConnectionProtocol';
+import { Arrow, Sign } from '../components/Ink';
 import { NLink as Link } from '../components/NetworkLayout';
 import { useGrowth, type Guide } from '../growth';
 import { useLocale } from '../locale';
@@ -48,7 +47,7 @@ function Entry({
         </h3>
         {children && <p>{children}</p>}
       </div>
-      <SignatureArrow />
+      <Arrow />
     </Link>
   );
 }
@@ -266,7 +265,7 @@ function Checklist({ note, items }: { note: Guide; items: string[] }) {
           ))}
         </ul>
         <button type="button" className="btn btn-quiet" onClick={copy}>
-          {copied === 'yes' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+          {copied === 'yes' ? <Sign name="check" /> : <Sign name="copy" />}
           {copied === 'yes' ? t('Copied', 'Скопировано') : t('Copy the list', 'Скопировать список')}
         </button>
         {copied === 'no' && (
@@ -463,7 +462,7 @@ function Note({ note }: { note: Guide }) {
                   {sources.map((source) => (
                     <li key={source.id}>
                       <a href={source.url} target="_blank" rel="noreferrer">
-                        {source.name} <SignatureArrow />
+                        {source.name} <Arrow way="out" />
                       </a>
                     </li>
                   ))}

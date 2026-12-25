@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Send } from 'lucide-react';
+import { Plus, Sign } from './Ink';
 import { useLocale } from '../locale';
 
 /* Each way in resolves to whether it worked; the desk itself says why one was refused. */
@@ -58,7 +58,7 @@ export function DeskLogin({ busy, opening, askForCode, openWithCode, openWithKey
                   onChange={(event) => setCode(event.target.value)}
                 />
               </label>
-              <button className="btn" type="submit" aria-disabled={waiting}>
+              <button className="btn" type="submit" aria-disabled={waiting} aria-busy={waiting}>
                 {t('Sign in', 'Войти')}
               </button>
             </form>
@@ -66,17 +66,21 @@ export function DeskLogin({ busy, opening, askForCode, openWithCode, openWithKey
           <button
             className={sent ? 'desk-link' : 'btn'}
             aria-disabled={waiting}
+            aria-busy={waiting}
             onClick={async () => {
               if (await askForCode()) setSent(true);
             }}
           >
-            {!sent && <Send size={18} aria-hidden="true" />}
+            {!sent && <Sign name="send" />}
             {sent
               ? t('Send another code', 'Прислать другой код')
               : t('Sign in with Telegram', 'Войти через Telegram')}
           </button>
-          <details className="desk-form">
-            <summary>{t('Use the operations key', 'Войти по ключу')}</summary>
+          <details className="unfold desk-form">
+            <summary>
+              <Plus />
+              {t('Use the operations key', 'Войти по ключу')}
+            </summary>
             <form className="desk-fields" onSubmit={submit(() => openWithKey(key), setKey)}>
               <label data-wide>
                 <span>{t('Operations key', 'Ключ оператора')}</span>
@@ -94,7 +98,7 @@ export function DeskLogin({ busy, opening, askForCode, openWithCode, openWithKey
                   )}
                 </small>
               </label>
-              <button className="btn" type="submit" aria-disabled={waiting}>
+              <button className="btn" type="submit" aria-disabled={waiting} aria-busy={waiting}>
                 {t('Open the desk', 'Открыть стол')}
               </button>
             </form>

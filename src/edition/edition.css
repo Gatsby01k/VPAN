@@ -1,17 +1,7 @@
-/* ─────────────────────────────────────────────────────────────────────────────
-   The Counterpart — Private Edition
-   One layer over the retained plates: a stricter type scale, folios, tickets,
-   instruments, a brass price list and a quiet motion system. Imported last.
-   ───────────────────────────────────────────────────────────────────────────── */
+/* The site's frame above every page: the bar that shows how far one has read, the Tools panel, how
+   things come into view, and the money route of Payments 2030. */
 :root {
   --ed-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ed-ease-io: cubic-bezier(0.65, 0, 0.35, 1);
-  --ed-ink-warm: #17110d;
-  --ed-kraft: #e8d6b8;
-  --ed-pink: #ff9dc3;
-  --ed-brass-light: #edc18a;
-  --ed-section: clamp(76px, 10.5vw, 168px);
-  --ed-title: var(--fs-title);
   --counter-meta:
     'Manrope Variable', 'Manrope Stand-in', 'Manrope Stand-in Android', Arial, sans-serif;
 }
@@ -46,7 +36,6 @@ p {
 .counter-header {
   transition:
     transform 0.55s var(--ed-ease),
-    height 0.4s var(--ed-ease),
     box-shadow 0.4s;
 }
 html[data-scrolled='yes'] .counter-header {
@@ -105,15 +94,11 @@ html[data-scroll-dir='down'] .counter-header:not(:focus-within):not(:has(details
   margin: 0 0 8px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--counter-rule);
-  font: 700 var(--fs-small)/1 var(--counter-meta);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--counter-gold);
+  font: 650 var(--fs-small)/1.2 var(--counter-sans);
+  color: var(--counter-mark);
 }
 .ed-tools-panel .ed-tools-title em {
   font: italic 500 var(--fs-body)/1 var(--counter-display);
-  letter-spacing: 0;
-  text-transform: none;
   color: var(--counter-dim);
 }
 .counter-tools > div.ed-tools-panel a {
@@ -128,38 +113,11 @@ html[data-scroll-dir='down'] .counter-header:not(:focus-within):not(:has(details
   border-bottom: 1px solid var(--counter-rule);
   white-space: normal;
 }
-.counter-tools > div.ed-tools-panel a .ed-glyph {
+/* The engraved glyphs: a dotted ring, a brass outline and a short run of the cord. */
+.counter-tools > div.ed-tools-panel .tool-sign {
   grid-row: span 2;
   width: 40px;
   height: 40px;
-}
-/* The engraved glyphs: a dotted ring, a brass outline and a short run of the cord. */
-.ed-glyph {
-  flex: none;
-  overflow: visible;
-}
-.ed-glyph-ring {
-  stroke: #a46b2466;
-  stroke-width: 0.8;
-  stroke-dasharray: 1.2 2.6;
-}
-.ed-glyph-brass {
-  stroke: var(--counter-gold);
-  stroke-width: 1.35;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.ed-glyph-cord {
-  stroke: var(--counter-thread);
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0.55;
-  transition: stroke-dashoffset 0.9s var(--ed-ease);
-}
-.ed-glyph-dot {
-  fill: var(--counter-thread);
 }
 .ed-tools-panel a strong {
   font: 700 var(--fs-body)/1.25 var(--counter-sans);
@@ -172,53 +130,6 @@ html[data-scroll-dir='down'] .counter-header:not(:focus-within):not(:has(details
 .ed-tools-panel a:is(:hover, :focus-visible) strong {
   color: var(--counter-mark);
 }
-.ed-tools-panel a:is(:hover, :focus-visible) .ed-glyph-cord {
-  stroke-dashoffset: 0;
-}
-
-/* ── Folios, titles and section rhythm ───────────────────────────────────── */
-
-.ed-folio {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 0;
-  color: var(--counter-gold);
-  font: 720 var(--fs-small)/1 var(--counter-meta);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-.ed-folio[data-light] {
-  color: var(--ed-brass-light);
-}
-.ed-folio-n {
-  font: italic 500 var(--fs-body)/1 var(--counter-display);
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--counter-mark);
-}
-.ed-folio[data-light] .ed-folio-n {
-  color: var(--ed-pink);
-}
-.ed-folio-rule {
-  width: clamp(28px, 4vw, 64px);
-  height: 1px;
-  background: currentColor;
-  opacity: 0.55;
-}
-
-.ed-word {
-  display: inline-block;
-  overflow: clip;
-  padding: 0.08em 0.06em 0.17em;
-  margin: -0.08em -0.06em -0.17em;
-  vertical-align: top;
-}
-.ed-word > span {
-  display: inline-block;
-}
-
-/* Buttons share the brief's ink and the cord's fuchsia. */
 
 /* ── Reveal system (only once motion.ts has switched it on) ─────────────── */
 html[data-motion='on'] [data-reveal] {
@@ -231,120 +142,11 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) {
   opacity: 0;
   transform: translate3d(0, 34px, 0);
 }
-html[data-motion='on'] [data-reveal] .ed-word > span {
-  transition: transform 1.05s var(--ed-ease);
-  transition-delay: calc(var(--i, 0) * 55ms + 60ms);
-}
-html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
-  transform: translate3d(0, 118%, 0);
-}
 
 [data-revealed='instant'],
 [data-revealed='instant'] * {
   transition-delay: 0s !important;
 }
-
-/* ── Atlas, procedure & field notes adopt the folios ───────────────────── */
-@keyframes ed-stitch {
-  to {
-    background-size:
-      100% 1px,
-      100% 1px;
-  }
-}
-
-/* ── 404: the snapped thread ───────────────────────────────────────────── */
-.ed-404 {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--counter-span);
-  margin: 0 auto;
-  padding-bottom: clamp(48px, 7vw, 110px);
-  color: var(--counter-ink);
-  font: 500 clamp(8.5rem, 25vw, 23rem)/0.8 var(--counter-display);
-  letter-spacing: -0.06em;
-  user-select: none;
-}
-.ed-404 svg {
-  flex: none;
-  width: 1.02em;
-  height: 0.78em;
-  margin-inline: -0.04em;
-  overflow: visible;
-}
-.ed-404-ring {
-  fill: none;
-  stroke-width: 22;
-}
-.ed-404-engrave {
-  fill: none;
-  stroke: #a46b24;
-  stroke-width: 1;
-  stroke-dasharray: 2 5;
-  opacity: 0.7;
-}
-.ed-404-rivet {
-  fill: #6d4519;
-}
-.ed-404-cord {
-  fill: none;
-  stroke: var(--counter-thread);
-  stroke-width: 7;
-  stroke-linecap: round;
-}
-.ed-404-twist {
-  fill: none;
-  stroke: #ffb3d1;
-  stroke-width: 1.4;
-  stroke-dasharray: 5 9;
-  stroke-linecap: round;
-  opacity: 0.8;
-}
-.ed-404-fray {
-  fill: none;
-  stroke: var(--counter-mark);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-}
-.ed-404-end-a {
-  transform-origin: -10px 250px;
-}
-.ed-404-end-b {
-  transform-origin: 410px 60px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .ed-404-cord {
-    stroke-dasharray: 1;
-    animation: ed-404-draw 1.5s var(--ed-ease) 0.2s backwards;
-  }
-  .ed-404-end-b .ed-404-cord {
-    animation-delay: 0.45s;
-  }
-  .ed-404-end-a {
-    animation: ed-404-reach 4.6s var(--ed-ease-io) 1.6s infinite;
-  }
-  .ed-404-end-b {
-    animation: ed-404-reach-b 5.2s var(--ed-ease-io) 1.9s infinite;
-  }
-}
-@keyframes ed-404-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-@keyframes ed-404-reach {
-  50% {
-    transform: rotate(1.6deg);
-  }
-}
-@keyframes ed-404-reach-b {
-  50% {
-    transform: rotate(1.3deg);
-  }
-}
-
-/* ── Responsive ──────────────────────────────────────────────────────────── */
 
 /* Paper copies get the whole edition, whatever has scrolled into view. */
 @media print {
@@ -611,8 +413,7 @@ html[data-motion='on'] [data-reveal]:not([data-revealed]) .ed-word > span {
   padding-block: 11px;
   margin-block: -11px;
   color: var(--future-gold);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration-line: underline;
 }
 .future-panels a:focus-visible {
   outline: 2px solid var(--future-pink);

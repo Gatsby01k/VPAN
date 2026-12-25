@@ -1,19 +1,19 @@
-import { NavigationGlyph, SignatureArrow } from './ConnectionProtocol';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
+import { Arrow, Sign, ToolSign } from './Ink';
 import { NLink as Link } from './NetworkLayout';
-import { ChevronDown, Globe2, Menu } from 'lucide-react';
 import { QuickSearch } from './QuickSearch';
 import { SiteMenu } from './SiteMenu';
 import { Brand } from './UI';
 import { documentLanguage, useLocale } from '../locale';
 import { label, providerFitPaths, regions } from '../network';
 import { pageSeo } from '../pageSeo';
+import { paymentRouteId } from '../paymentRoute';
 import { useGrowth } from '../growth';
 import { recordPage } from './acquisition';
 import { PageTurnArt } from './PageTurnArt';
 import { completePageNavigation } from './pageTurn';
-import { InstrumentGlyph } from '../edition/Glyphs';
+import { enterPlace, holdPlace, notePlace, openPlace, startPlaces } from './readerPlace';
 import { Kept } from '../edition/Kept';
 import { Wall } from '../edition/Wall';
 import { startEditionMotion } from '../edition/motion';
@@ -34,6 +34,7 @@ export function Header() {
   if (otherLanguage === 'ru') languageParams.set('lang', otherLanguage);
   const [menu, setMenu] = useState(false);
   const [command, setCommand] = useState(false);
+  const [near, setNear] = useState<'menu' | 'search'>();
   const toolsMenu = useRef<HTMLDetailsElement>(null);
   // A request sent from this browser keeps its thread one click away.
   const [thread, setThread] = useState('');
@@ -103,7 +104,7 @@ export function Header() {
       replace
       aria-label={t('Switch to Russian', 'Переключить на английский')}
     >
-      <Globe2 size={17} strokeWidth={1.55} aria-hidden="true" />
+      <Sign name="globe" />
       {language.toUpperCase()}
     </Link>
   );
@@ -128,7 +129,7 @@ export function Header() {
             <details ref={toolsMenu} className="counter-tools">
               <summary>
                 {t('Tools', 'Инструменты')}
-                <ChevronDown size={14} aria-hidden="true" />
+                <Sign name="chevron" />
               </summary>
               <div className="ed-tools-panel">
                 <p className="ed-tools-title" aria-hidden="true">
@@ -143,7 +144,7 @@ export function Header() {
                       if (toolsMenu.current) toolsMenu.current.open = false;
                     }}
                   >
-                    <InstrumentGlyph name={tool.glyph} />
+                    <ToolSign name={tool.sign} />
                     <strong>{label(tool.name, language)}</strong>
                     <small>
                       <Kept>{t(tool.line.en, tool.line.ru)}</Kept>
@@ -156,11 +157,12 @@ export function Header() {
           <div className="counter-header-tools">
             <button
               className="counter-quick"
+              onPointerDown={() => setNear('search')}
               onClick={() => setCommand(true)}
               aria-label={t('Search', 'Поиск')}
               aria-keyshortcuts="Meta+K Control+K"
             >
-              <NavigationGlyph search />
+              <Sign name="search" />
             </button>
             <Link
               className="counter-thread"
@@ -196,23 +198,25 @@ export function Header() {
               data-magnetic=""
             >
               {t('Get in touch', 'Связаться')}
-              <SignatureArrow />
+              <Arrow />
             </Link>
             <button
               className="counter-menu-toggle"
+              onPointerDown={() => setNear('menu')}
               onClick={() => setMenu(true)}
               aria-label={t('Open menu', 'Открыть меню')}
               aria-expanded={menu}
               aria-controls="site-menu"
               aria-haspopup="dialog"
             >
-              <Menu size={23} strokeWidth={1.6} aria-hidden="true" />
+              <Sign name="menu" />
             </button>
           </div>
         </div>
       </header>
       <SiteMenu
         open={menu}
+        near={near === 'menu'}
         onClose={() => setMenu(false)}
         onSearch={() => {
           setMenu(false);
@@ -223,7 +227,7 @@ export function Header() {
       >
         {languageLink}
       </SiteMenu>
-      <QuickSearch open={command} onClose={() => setCommand(false)} />
+      <QuickSearch open={command} near={near === 'search'} onClose={() => setCommand(false)} />
     </>
   );
 }
@@ -244,6 +248,7 @@ export function Footer() {
           <div className="foot-direct">
             <Link className="btn" to="/join">
               {t('Write to us', 'Написать нам')}
+              <Arrow />
             </Link>
             <a href="mailto:hello@vladdos.com">hello@vladdos.com</a>
           </div>
@@ -321,7 +326,7 @@ export function Footer() {
             }}
           >
             {t('Back to top', 'Наверх')}
-            <SignatureArrow direction="up" />
+            <Arrow way="up" />
           </button>
         </div>
       </div>
@@ -389,6 +394,7 @@ export function RouteEffects() {
   const { data } = useGrowth();
   const previousScrollLocation = useRef<typeof location | null>(null);
   useEffect(() => startEditionMotion(), []);
+  useEffect(() => startPlaces(), []);
   useEffect(() => {
     updatePageHead(pageSeo(location.pathname, language, data));
   }, [location.pathname, language, data]);
@@ -399,42 +405,45 @@ export function RouteEffects() {
   useLayoutEffect(() => {
     const previous = previousScrollLocation.current;
     previousScrollLocation.current = location;
-    if (
-      navigationType === 'PUSH' &&
-      location.state?.providerFitFilter === true &&
-      previous &&
-      providerFitPaths.includes(previous.pathname) &&
-      providerFitPaths.includes(location.pathname)
-    )
-      return;
-    if (
-      previous &&
-      previous.pathname === location.pathname &&
-      previous.hash === location.hash &&
-      previous.search !== location.search
-    )
-      return;
-    const scroll = () => {
-      const changedPage = previous && previous.pathname !== location.pathname;
-      if (changedPage) document.getElementById('main')?.focus({ preventScroll: true });
-      const anchorId = location.hash.slice(1);
-      const anchor = anchorId ? document.getElementById(anchorId) : null;
-      if (anchor)
-        anchor.scrollIntoView({
-          behavior:
-            changedPage || window.matchMedia('(prefers-reduced-motion: reduce)').matches
-              ? 'instant'
-              : 'smooth',
-        });
-      // A fragment that names no element (a shared calculation) opens a new page at its top.
-      else if (!anchorId || changedPage) window.scrollTo({ top: 0, behavior: 'instant' });
-      if (changedPage) completePageNavigation(previous.pathname, location.pathname);
-    };
-    if (previous?.pathname !== location.pathname && document.documentElement.dataset.pageTurn) {
-      scroll();
+    const left = enterPlace(location);
+    const changedPage = previous !== null && previous.pathname !== location.pathname;
+    const backTo = navigationType === 'POP' ? left : undefined;
+    // A planned route opens on the planner even when its link names no place.
+    const planned = new URLSearchParams(location.search).has('routeMarket') ? paymentRouteId : '';
+    const anchorId = location.hash.slice(1) || planned;
+    if (!previous) return openPlace(left, anchorId);
+    if (changedPage) {
+      const filtered =
+        navigationType === 'PUSH' &&
+        location.state?.providerFitFilter === true &&
+        providerFitPaths.includes(previous.pathname) &&
+        providerFitPaths.includes(location.pathname);
+      if (filtered) return notePlace();
+      document.getElementById('main')?.focus({ preventScroll: true });
+      if (backTo !== undefined) holdPlace(backTo);
+      else {
+        // A fragment that names no element (a shared calculation) opens a new page at its top.
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        if (anchorId) holdPlace(anchorId);
+      }
+      notePlace();
+      completePageNavigation(previous.pathname, location.pathname);
       return;
     }
-    const frame = requestAnimationFrame(scroll);
+    // A tool that writes its answers into the address leaves the reader where they are; a link to
+    // the page already open takes them to its top.
+    const answered =
+      previous.hash === location.hash
+        ? previous.search !== location.search
+        : navigationType === 'REPLACE';
+    if (answered) return notePlace();
+    const frame = requestAnimationFrame(() => {
+      const anchor = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (anchor) anchor.scrollIntoView({ behavior: still ? 'instant' : 'smooth' });
+      else if (!location.hash) window.scrollTo({ top: backTo ?? 0, behavior: 'instant' });
+      notePlace();
+    });
     return () => cancelAnimationFrame(frame);
   }, [location.pathname, location.hash, location.search, location.key, navigationType]);
   return <PageTurnArt />;

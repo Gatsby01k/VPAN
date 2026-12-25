@@ -15,6 +15,9 @@ export type Lettering = {
   y: number;
   /** The size of the largest word: it sets the drum. */
   size: number;
+  /** Screen pixels to a CSS pixel as the words are printed. A stage that gives up some of its
+      sharpness later goes on with the same prints. */
+  pixel: number;
   /** The font as the page sets it; the letter spacing is a share of the size. */
   font: { family: string; weight: string; style: string; spacing: number };
 };
@@ -55,12 +58,12 @@ export function createReel(gl: Gl) {
   const strip = createMesh(gl, grid(1, 24));
   const printed = new Map<string, { texture: WebGLTexture; width: number }>();
   let press = '';
-  const pen = document.createElement('canvas').getContext('2d')!;
+  // The card reads every print back, so the pen draws where that is quick.
+  const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
 
   const print = (
     { text: word, size }: Lettering['words'][number],
-    { size: largest, font }: Lettering,
-    pixel: number,
+    { size: largest, font, pixel }: Lettering,
   ) => {
     const known = printed.get(word);
     if (known) return known;
@@ -85,14 +88,31 @@ export function createReel(gl: Gl) {
       pen.canvas.height / 2 + size * pixel * 0.3,
     );
     const made = {
-      texture: createTexture(gl, pen.canvas, { premultiply: false }),
+      texture: createTexture(gl, pen.canvas, { premultiply: false, ink: true }),
       width: width / pixel,
     };
     printed.set(word, made);
     return made;
   };
 
+  /** Another window or another language is another set of prints. */
+  const reset = (letters: Lettering) => {
+    const { size, font, pixel, words } = letters;
+    const key = [size.toFixed(1), words[0]?.text, font.family, pixel].join();
+    if (key === press) return;
+    for (const { texture } of printed.values()) gl.deleteTexture(texture);
+    printed.clear();
+    press = key;
+  };
+
   return {
+    /** Prints the next word ahead of its turn; answers whether any is left. */
+    print(letters: Lettering) {
+      reset(letters);
+      const next = letters.words.find(({ text }) => !printed.has(text));
+      if (next) print(next, letters);
+      return printed.size < letters.words.length;
+    },
     /** Draws the drum turned to `value`: a whole number shows one word to the reader. */
     draw(
       view: View,
@@ -102,18 +122,7 @@ export function createReel(gl: Gl) {
       ink: readonly number[],
       alpha = 1,
     ) {
-      const pixel = Math.min(2, view.pixel);
-      const key = [
-        letters.size.toFixed(1),
-        letters.words[0]?.text,
-        letters.font.family,
-        pixel,
-      ].join();
-      if (key !== press) {
-        for (const { texture } of printed.values()) gl.deleteTexture(texture);
-        printed.clear();
-        press = key;
-      }
+      reset(letters);
       const radius = letters.size * 1.02;
       for (let i = Math.floor(value - 0.95); i <= Math.ceil(value + 0.95); i++) {
         const word = letters.words[i];
@@ -122,7 +131,7 @@ export function createReel(gl: Gl) {
         // At rest only one name faces the reader; its neighbours have turned away.
         const seen = 1 - ramp(0.7, 1.2, Math.abs(angle));
         if (!seen) continue;
-        const { texture, width } = print(word, letters, pixel);
+        const { texture, width } = print(word, letters);
         // The strip has a margin round the word; the word itself starts on the line.
         const middle = letters.x - word.size * 0.12 + width / 2;
         program.use({

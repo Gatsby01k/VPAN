@@ -10,8 +10,6 @@
   border-radius: 50%;
   background: transparent;
   color: var(--counter-dim);
-  font-size: 22px;
-  line-height: 1;
   cursor: pointer;
 }
 .ink-remove:hover {
@@ -99,7 +97,7 @@
     background: var(--cloth);
     box-shadow: 0 -12px 26px -18px rgb(53 23 6 / 0.7);
     font: 650 var(--fs-small) / 1.2 var(--counter-sans);
-    text-decoration: none;
+    text-decoration-line: none;
   }
   .ink-peek::before {
     content: '';
@@ -120,9 +118,10 @@
     font: 450 2rem / 1 var(--counter-display);
     font-variant-numeric: lining-nums tabular-nums;
   }
-  .ink-peek span:last-child {
+  .ink-peek .ink {
+    --sign: 20px;
+    align-self: center;
     color: #ff3d8b;
-    font-size: 1.25rem;
   }
 }
 /* On paper the result is one dark block: a frayed edge would be cut where a page ends. */

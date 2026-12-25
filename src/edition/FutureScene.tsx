@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { Arrow } from '../components/Ink';
 import { countries, paymentMethodLabel } from '../network';
 import { useLocale } from '../locale';
 import type { WheelPick } from './wheel-pick';
@@ -43,7 +44,7 @@ const chapters: {
   {
     tab: ['Card', 'Карта'],
     text: [
-      'A card deposit to an operator abroad passes through many hands — each one a contract, a fee and a wait.',
+      'A card deposit to an operator abroad passes through many hands\u00a0— each one a contract, a fee and a wait.',
       'Депозит картой оператору за рубежом идёт через много рук — и каждая это договор, комиссия и ожидание.',
     ],
     note: [
@@ -55,7 +56,7 @@ const chapters: {
   {
     tab: ['Instant rail', 'Быстрые платежи'],
     text: [
-      'Local instant systems move money in seconds — Pix, UPI, SPEI, M-Pesa. The leg abroad is still a bank wire.',
+      'Local instant systems move money in seconds\u00a0— Pix, UPI, SPEI, M-Pesa. The leg abroad is still a bank wire.',
       'Местные мгновенные системы переводят деньги за секунды — Pix, UPI, SPEI, M-Pesa. Но путь за границу — всё ещё банковский перевод.',
     ],
     sources: ['pix', 'upi'],
@@ -71,7 +72,7 @@ const chapters: {
   {
     tab: ['AI agent', 'ИИ-агент'],
     text: [
-      'Visa and Mastercard are launching payments an AI agent makes on a person’s behalf — with a token, not a card number.',
+      'Visa and Mastercard are launching payments an AI agent makes on a person’s behalf\u00a0— with a token, not a card number.',
       'Visa и Mastercard запускают платежи, которые ИИ-агент совершает от имени человека, — токеном, а не номером карты.',
     ],
     sources: ['visa', 'mastercard'],
@@ -349,7 +350,8 @@ export function FutureScene() {
             'Любой короткий маршрут начинается с местного партнёра.',
           )}{' '}
           <button type="button" className="btn future-cta" onClick={toComposer}>
-            {t('Find the partner', 'Найти партнёра')} <span aria-hidden="true">→</span>
+            {t('Find the partner', 'Найти партнёра')}
+            <Arrow way="down" />
           </button>
         </p>
       </div>

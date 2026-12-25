@@ -17,11 +17,20 @@
     ),
     url('/assets/film/weave.webp'), #0b090a;
 }
+/* Where a piece of cloth runs on into the next one, neither has a fold of light on the seam. */
+:is([data-end='cloth'], .film .proof) {
+  --cloth:
+    radial-gradient(70% 50% at 82% 6%, rgb(255 238 222 / 0.075), transparent 72%),
+    linear-gradient(152deg, transparent 9%, rgb(255 238 222 / 0.05) 15%, transparent 23%),
+    url('/assets/film/weave.webp'), #0b090a;
+}
+#main:has([data-end='cloth']) + .counter-footer {
+  --cloth:
+    linear-gradient(152deg, transparent 54%, rgb(255 238 222 / 0.05) 66%, transparent 78%),
+    url('/assets/film/weave.webp'), #0b090a;
+}
 .cloth {
   --protocol-accent: #ff3d8b;
-  --btn-hover: var(--counter-ivory);
-  --btn-hover-text: var(--counter-ink);
-  --btn-quiet: var(--counter-ivory);
   position: relative;
   background: var(--cloth);
   color: #f8efe1;
@@ -60,18 +69,12 @@
   --ring: 190;
   --line: 106;
   --protocol-accent: var(--counter-mark);
-  --btn-hover: var(--counter-ink);
-  --btn-hover-text: var(--counter-ivory);
-  --btn-quiet: var(--counter-ink);
   color: var(--counter-ink);
 }
 .window {
   --ring: 160;
   --line: 76;
   --protocol-accent: #ff3d8b;
-  --btn-hover: var(--counter-ivory);
-  --btn-hover-text: var(--counter-ink);
-  --btn-quiet: var(--counter-ivory);
   color: #f8efe1;
 }
 :is(.sheet, .window)::before {

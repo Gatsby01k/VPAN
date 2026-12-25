@@ -53,13 +53,7 @@
   gap: 8px;
   min-height: 44px;
   font: 650 var(--fs-small) / 1.3 var(--counter-sans);
-  text-decoration: underline 1px;
-  text-underline-offset: 0.3em;
-}
-.rail-figure a svg,
-.rail-how li a svg {
-  flex: none;
-  width: 20px;
+  text-decoration-line: underline;
 }
 
 /* ——— The sheet ——— */
@@ -173,7 +167,7 @@
   border: 1px solid #92623573;
   color: inherit;
   font: 650 var(--fs-small) / 1.2 var(--counter-sans);
-  text-decoration: none;
+  text-decoration-line: none;
 }
 .rails-foot .country-method-link:is(:hover, :focus-visible) {
   border-color: var(--counter-mark);

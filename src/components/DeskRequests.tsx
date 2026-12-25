@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { Arrow, Plus } from './Ink';
 import { listedRequests } from '../../shared/message.mjs';
 import { contactLinks, requestFacts, requestWords } from '../../shared/request.mjs';
 import { companyLabel, day, historyLine, moment, requestTitle, word, type Row } from '../desk';
@@ -153,7 +153,12 @@ function Decision({
         <span>{t('Who handles it', 'Кто ведёт')}</span>
         <input value={draft.owner} maxLength={100} onChange={change('owner')} />
       </label>
-      <button className="btn" type="submit" aria-disabled={busy || undefined}>
+      <button
+        className="btn"
+        type="submit"
+        aria-disabled={busy || undefined}
+        aria-busy={busy || undefined}
+      >
         {t('Save the decision', 'Сохранить решение')}
       </button>
     </form>
@@ -196,7 +201,7 @@ function RequestRecord({
     <article className="desk-record" ref={sheet} tabIndex={-1} aria-labelledby="desk-record">
       <header>
         <button className="desk-link" onClick={close}>
-          <ArrowLeft size={16} aria-hidden="true" />
+          <Arrow way="back" />
           {t('All requests', 'Все заявки')}
         </button>
         <h2 id="desk-record">
@@ -225,8 +230,11 @@ function RequestRecord({
                 <li key={point}>{point}</li>
               ))}
             </ol>
-            <details className="desk-form">
-              <summary>{t('The whole message', 'Сообщение целиком')}</summary>
+            <details className="unfold desk-form">
+              <summary>
+                <Plus />
+                {t('The whole message', 'Сообщение целиком')}
+              </summary>
               <p className="desk-message">{profile.message}</p>
             </details>
           </>

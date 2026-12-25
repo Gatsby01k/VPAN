@@ -1,4 +1,5 @@
 import { gradient, stroke } from '../components/hero-wheel';
+import type { Drawing } from '../stage/picture';
 import { paintEyelet, paintRope, seeded } from './future-art';
 
 /* The brass tag the cord ties to a request, and the small parts of the thread page, painted in
@@ -17,16 +18,6 @@ export const tag = { width: 280, height: 150, hole: 24, eyelet: 13, collar: 40 }
 export type TagText = { reference: string; caption: string };
 export const tagFonts = ['700 30px ' + display, '700 11px ' + sans];
 
-export function loadImage(src: string) {
-  return new Promise<HTMLImageElement>((resolve, reject) => {
-    const image = new Image();
-    image.decoding = 'async';
-    image.onload = () => resolve(image);
-    image.onerror = reject;
-    image.src = src;
-  });
-}
-
 /** A polyline with its running lengths, as the rope painter wants it. */
 export function strand(points: number[]) {
   const lengths = [0];
@@ -38,7 +29,7 @@ export function strand(points: number[]) {
   return { points, lengths };
 }
 
-export function paintCord(p: Pen, strip: HTMLImageElement, points: number[], thickness: number) {
+export function paintCord(p: Pen, strip: Drawing, points: number[], thickness: number) {
   const line = strand(points);
   paintRope(p, strip, line.points, line.lengths, thickness);
 }
@@ -205,7 +196,7 @@ export function paintTag(p: Pen, text: TagText, turned: number, stir: number) {
 
 /** The loop of cord that holds the tag: it comes down over the plate's edge and dives into the
  *  hole, so the lower lip of the grommet is laid back over its end. */
-export function paintCollar(p: Pen, strip: HTMLImageElement) {
+export function paintCollar(p: Pen, strip: Drawing) {
   const { collar, eyelet } = tag;
   const hole = eyelet * 0.56;
   paintCord(p, strip, [0, -collar, 0, hole * 0.55], 10);

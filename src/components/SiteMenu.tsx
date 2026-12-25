@@ -1,8 +1,7 @@
-import { InstrumentGlyph } from '../edition/Glyphs';
+import { Arrow, Sign, ToolSign } from './Ink';
 import { useLocale } from '../locale';
 import { countries, label } from '../network';
 import { toolPath, toolSuite } from '../toolSuite';
-import { NavigationGlyph } from './ConnectionProtocol';
 import { NLink as Link } from './NetworkLayout';
 import { Brand, Dialog } from './UI';
 import type { CSSProperties, ReactNode } from 'react';
@@ -11,6 +10,7 @@ import type { CSSProperties, ReactNode } from 'react';
    stops, on its chip, at the page being read. */
 export function SiteMenu({
   open,
+  near,
   onClose,
   onSearch,
   here,
@@ -18,6 +18,7 @@ export function SiteMenu({
   children,
 }: {
   open: boolean;
+  near: boolean;
   onClose: () => void;
   onSearch: () => void;
   /** The address being read, without its query. */
@@ -47,6 +48,7 @@ export function SiteMenu({
     <Dialog
       id="site-menu"
       open={open}
+      near={near}
       onClose={onClose}
       title={t('Menu', 'Меню')}
       className="menu-sheet"
@@ -58,7 +60,7 @@ export function SiteMenu({
       >
         <Brand />
         <button type="button" onClick={onSearch} aria-label={t('Search', 'Поиск')}>
-          <NavigationGlyph search />
+          <Sign name="search" />
         </button>
         {children}
       </div>
@@ -103,7 +105,7 @@ export function SiteMenu({
         <nav className="menu-tools" aria-label={t('Tools', 'Инструменты')}>
           {toolSuite.map((tool) => (
             <Link key={tool.id} to={toolPath(tool)} onClick={onClose} animate={!('hash' in tool)}>
-              <InstrumentGlyph name={tool.glyph} />
+              <ToolSign name={tool.sign} />
               {label(tool.name, language)}
             </Link>
           ))}
@@ -112,6 +114,7 @@ export function SiteMenu({
       <div className="menu-foot">
         <Link className="btn" to="/join" onClick={onClose}>
           {t('Write to us', 'Написать нам')}
+          <Arrow />
         </Link>
         <Link className="btn btn-quiet" to="/workspace" onClick={onClose}>
           {live && <i aria-hidden="true" />}

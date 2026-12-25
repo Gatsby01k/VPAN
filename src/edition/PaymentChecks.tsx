@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { Arrow } from '../components/Ink';
 import { NLink } from '../components/NetworkLayout';
 import { useLocale } from '../locale';
 import { countries, label, paymentCostPath, providerFitPath, providerFitReviews } from '../network';
@@ -51,20 +51,20 @@ export function PaymentChecks() {
                   ? documented.join(' · ')
                   : t('Ask providers to confirm this setup', 'Нужно подтверждение провайдера')}
               </span>
-              <ArrowUpRight aria-hidden="true" />
+              <Arrow />
             </NLink>
           );
         })}
       </nav>
       <div className="checks-links">
         <NLink to={providerFitPath + query}>
-          {t('All markets', 'Все рынки')} <ArrowUpRight size={16} aria-hidden="true" />
+          {t('All markets', 'Все рынки')} <Arrow />
         </NLink>
         <NLink to={paymentCostPath}>
-          {t('Check fees', 'Комиссии')} <ArrowUpRight size={16} aria-hidden="true" />
+          {t('Check fees', 'Комиссии')} <Arrow />
         </NLink>
         <NLink to={paymentRfpPath}>
-          {t('Compare quotes', 'Тарифы PSP')} <ArrowUpRight size={16} aria-hidden="true" />
+          {t('Compare quotes', 'Тарифы PSP')} <Arrow />
         </NLink>
       </div>
     </section>

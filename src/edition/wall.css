@@ -96,12 +96,7 @@
 }
 .wall-play .btn {
   background: #0b090a;
-  color: #f8efe1;
-}
-.wall-play .btn:is(:hover, :focus-visible) {
-  border-color: #f8efe1;
-  background: #f8efe1;
-  color: var(--counter-ink);
+  white-space: nowrap;
 }
 .wall-cans {
   display: flex;
@@ -138,8 +133,7 @@
   background: none;
   color: #f8efe1;
   font: 650 var(--fs-small) / 1 var(--counter-sans);
-  text-decoration: underline 1px var(--counter-thread);
-  text-underline-offset: 0.3em;
+  text-decoration-line: underline;
   cursor: pointer;
 }
 .wall-play .wall-take {
@@ -184,10 +178,10 @@
   .wall-play {
     right: var(--counter-gutter);
     bottom: 17vw;
-    flex-direction: column;
+    flex-flow: column;
     gap: 6px;
     align-items: flex-end;
-    max-width: 44vw;
+    max-width: none;
     text-align: right;
   }
   .wall-cans {
