@@ -244,6 +244,23 @@ button.pg-link {
   background: none;
   cursor: pointer;
 }
+/* What the method costs whoever the provider is: one line under the three tags, its sources under
+   the third. */
+.fit-fee {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(14px, 1.8vw, 28px);
+  margin-top: 40px;
+}
+.fit-fee .fit-facts {
+  grid-column: span 2;
+}
+.fit-fee .fit-sources {
+  border-top: 1px solid var(--counter-rule);
+}
+.fit-fee + p {
+  margin-top: 28px;
+}
 
 /* ——— Where nothing is compared yet: the questions themselves ——— */
 .fit-asks {
@@ -305,6 +322,12 @@ button.pg-link {
   }
   .fit-cards > li:not([data-fit='documented']) article {
     transform: none;
+  }
+  .fit-fee {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fit-fee .fit-facts {
+    grid-column: auto;
   }
   .fit-asks li {
     grid-template-columns: 1.6em minmax(0, 1fr);
