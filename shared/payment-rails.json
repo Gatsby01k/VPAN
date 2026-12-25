@@ -33,6 +33,23 @@
             "en": "INR 500,000 a payment in listed merchant categories; INR 100,000 a day between people",
             "ru": "500 000 INR за платёж в отдельных категориях мерчантов; 100 000 INR в день между людьми"
           },
+          "fee": {
+            "terms": {
+              "en": "Zero MDR for now. On hold: a standard 0.4% on payments above INR 2,000, capped at INR 300; small QR merchants exempt",
+              "ru": "Пока MDR 0 %. Отложено: базовые 0,4 % с платежа выше 2 000 INR, не больше 300 INR; малые мерчанты с QR освобождены"
+            },
+            "checked": "2026-12-25",
+            "sources": [
+              {
+                "name": "Government of India · UPI merchant fee",
+                "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2310586"
+              },
+              {
+                "name": "News On AIR · Fee on hold",
+                "press": "https://newsonair.gov.in/centre-defers-implementation-of-proposed-mdr-framework-for-upi-transactions/"
+              }
+            ]
+          },
           "hours": "24/7",
           "since": "2016-04",
           "sources": [

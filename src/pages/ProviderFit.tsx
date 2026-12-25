@@ -9,7 +9,8 @@ import { TornEdges } from '../edition/TornEdges';
 import { MarketOptions } from '../edition/MarketOptions';
 import { NextSteps } from '../edition/NextSteps';
 import { CheckTags } from '../edition/ProofTags';
-import { railNames } from '../edition/railData';
+import { FeeTerms } from '../edition/FeeTerms';
+import { railFee, railNames } from '../edition/railData';
 import { SentenceSlot } from '../edition/SentenceSlot';
 import { useLocale } from '../locale';
 import {
@@ -377,6 +378,7 @@ function ProviderReview({
 
   const pix = reviewId === 'brazil-pix';
   const methodName = paymentMethodLabel(method, language);
+  const fee = railFee(market.id, method);
   const scope = [label(market, language), methodName, t('Payment acceptance', 'Приём платежей')]
     .filter(Boolean)
     .join(' · ');
@@ -518,6 +520,27 @@ function ProviderReview({
               </li>
             ))}
           </ol>
+          {fee && (
+            <div className="pg-span fit-fee">
+              <dl className="fit-facts">
+                <div>
+                  <dt>{t(`${methodName} merchant fee`, `Комиссия ${methodName}`)}</dt>
+                  <dd>
+                    <FeeTerms fee={fee} />
+                  </dd>
+                </div>
+              </dl>
+              <ul className="fit-sources" aria-label={t('Fee sources', 'Источники о комиссии')}>
+                {fee.sources.map(({ name, url, press }) => (
+                  <li key={name}>
+                    <a href={url ?? press} target="_blank" rel="noreferrer">
+                      {name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <p className="pg-span">
             <button type="button" className="pg-link" onClick={saveTable}>
               <Sign name="download" />
